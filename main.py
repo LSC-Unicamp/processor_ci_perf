@@ -57,6 +57,8 @@ def main() -> None:
                         help='Bound nextpnr placement in seconds for metrics runs')
     parser.add_argument('--fpga-frontend', choices=['synlig', 'yosys'],
                         default='synlig', help='FPGA RTL frontend')
+    parser.add_argument('--fpga-slang-multi-unit', action='store_true',
+                        help='Parse each FPGA SLANG fallback source in its own compilation unit')
     parser.add_argument('--vivado-systemverilog', action='store_true',
                         help='Read .v sources as SystemVerilog in Vivado')
     parser.add_argument('--top-params', nargs='+', default=[],
@@ -257,6 +259,7 @@ def main() -> None:
             nextpnr_args=shlex.split(args.nextpnr_args),
             nextpnr_timeout=args.nextpnr_timeout,
             frontend=args.fpga_frontend,
+            slang_multi_unit=args.fpga_slang_multi_unit,
             vivado_systemverilog=args.vivado_systemverilog,
             top_params=args.top_params,
             defines=args.defines,

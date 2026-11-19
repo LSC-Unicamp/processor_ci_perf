@@ -142,6 +142,24 @@ def test_fpga_defines_reach_every_yosys_read_path(tmp_path, monkeypatch):
                              if "-link" not in line)
 
 
+def test_fpga_slang_compilation_unit_mode_is_explicit(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    flow = YosysFlow(
+        technology="colorlight_i9", project_files=["/src/top.sv"],
+        constraint_file="default", top_module="top", include_dirs=[], env=_environment(),
+    )
+    flow.generate_project()
+    script = (tmp_path / "yosys_slang.tcl").read_text()
+    assert "yosys read_slang --single-unit " in script
+
+    flow.slang_multi_unit = True
+    flow.generate_project()
+    for name in ("yosys_slang.tcl", "yosys_slang_noabc9.tcl"):
+        script = (tmp_path / name).read_text()
+        assert "yosys read_slang {*}$rvbench_includes" in script
+        assert "--single-unit" not in script.split("yosys read_slang", 1)[1]
+
+
 @pytest.mark.parametrize("bitstream", [False, True])
 def test_vivado_synthesis_receives_defines(tmp_path, monkeypatch, bitstream):
     monkeypatch.chdir(tmp_path)

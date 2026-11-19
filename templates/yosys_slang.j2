@@ -11,16 +11,12 @@
 # Reached only after both the Surelog and the plain `read_verilog` projects
 # have failed, so cores that already synthesise are untouched.
 #
-# RV-Bench local addition (not upstream): `--single-unit` is what makes the
-# read equivalent to the other two frontends.  Slang treats each file as its
-# own compilation unit by default, so a `` `define `` in one file is invisible
-# in the next -- and a flat multi-file project that relies on exactly that
-# (e.g. one `values.v` of opcode macros, used by every other file) then fails
-# with "unknown macro".  `read_systemverilog` (single call) and Yosys's own
-# `read_verilog` (one global preprocessor) both already share macros across
-# the files, so this only brings slang in line with them.
+# By default, `--single-unit` matches the shared macro scope of the other
+# frontends. A declared multi-unit design can instead parse each source in
+# its own compilation unit. This matters for headers whose include guards
+# must reset for every source file, as in SCR1.
 {% include 'yosys_file_args.j2' %}
-yosys read_slang --single-unit {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
+yosys read_slang{% if slang_single_unit %} --single-unit{% endif %} {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
 
 # RV-Bench local addition (not upstream): mark that the read step
 # succeeded, so run_tool() can tell a failed read from a failed

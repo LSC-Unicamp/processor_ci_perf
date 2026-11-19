@@ -438,6 +438,7 @@ class YosysFlow(ImplementationFlow):
             'tcl_define_args': [
                 _tcl_word(f'-D{item}') for item in getattr(self, 'defines', [])
             ],
+            'slang_single_unit': not getattr(self, 'slang_multi_unit', False),
             # Named core presets: NAME=VALUE tokens applied with `chparam`
             # after the read step (see templates/yosys.j2).
             'frontend': getattr(self, 'frontend', 'synlig'),
@@ -924,6 +925,7 @@ def run_fpga_flow(
     synlig_args: list[str] | None = None,
     nextpnr_args: list[str] | None = None,
     frontend: str = 'synlig',
+    slang_multi_unit: bool = False,
     top_params: list[str] | None = None,
     defines: list[str] | None = None,
     bitstream: bool = True,
@@ -956,6 +958,7 @@ def run_fpga_flow(
     flow.nextpnr_args = nextpnr_args or []
     flow.nextpnr_timeout = nextpnr_timeout
     flow.frontend = frontend
+    flow.slang_multi_unit = slang_multi_unit
     flow.report_path = report_path
     flow.top_params = top_params or []
     flow.defines = defines or []
