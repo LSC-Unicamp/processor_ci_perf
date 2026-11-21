@@ -175,6 +175,22 @@ def test_fpga_slang_compilation_unit_mode_is_explicit(tmp_path, monkeypatch):
         assert "--single-unit" not in script.split("yosys read_slang", 1)[1]
 
 
+def test_fpga_latch_policy_is_explicit_in_both_mappers(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    flow = YosysFlow(
+        technology="colorlight_i9", project_files=["/src/top.sv"],
+        constraint_file="default", top_module="top", include_dirs=[], env=_environment(),
+    )
+    flow.generate_project()
+    assert "-latches warn" not in (tmp_path / "yosys_slang.tcl").read_text()
+    flow.fpga_latches = "warn"
+    flow.generate_project()
+    assert "synth_ecp5 -json" in (tmp_path / "yosys_slang.tcl").read_text()
+    for name in ("yosys_project.tcl", "yosys_slang.tcl"):
+        assert "-latches warn" in (tmp_path / name).read_text()
+    assert "-noabc9 -latches warn" in (tmp_path / "yosys_slang_noabc9.tcl").read_text()
+
+
 @pytest.mark.parametrize("bitstream", [False, True])
 def test_vivado_synthesis_receives_defines(tmp_path, monkeypatch, bitstream):
     monkeypatch.chdir(tmp_path)

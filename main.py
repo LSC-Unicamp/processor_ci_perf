@@ -167,6 +167,12 @@ def main() -> None:
         default='',
         help='Extra read_slang flags for the FPGA fallback, as one space-separated string.',
     )
+    parser.add_argument(
+        '--fpga-latches',
+        choices=('error', 'warn', 'info'),
+        default='error',
+        help='ECP5 handling for latches mapped into LUTs; default rejects them.',
+    )
 
     args = parser.parse_args()
     if args.filelist and (args.files or args.use_config):
@@ -265,6 +271,7 @@ def main() -> None:
             include_dirs=include_dirs,
             synlig_args=shlex.split(args.synlig_args),
             fpga_slang_args=shlex.split(args.fpga_slang_args),
+            fpga_latches=args.fpga_latches,
             nextpnr_args=shlex.split(args.nextpnr_args),
             nextpnr_timeout=args.nextpnr_timeout,
             frontend=args.fpga_frontend,

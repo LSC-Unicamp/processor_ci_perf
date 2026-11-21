@@ -468,7 +468,10 @@ class YosysFlow(ImplementationFlow):
             # same design.  Each read frontend is rendered twice -- once with
             # `-abc9` (better timing) and once with `-noabc9` -- and run_tool()
             # retries the `-noabc9` copy when the `-abc9` synth step fails.
-            'synth_ecp5_flags': '-abc9',
+            'synth_ecp5_flags': '-abc9' + (
+                f" -latches {self.fpga_latches}"
+                if getattr(self, 'fpga_latches', 'error') != 'error' else ''
+            ),
         }
 
         write_template_to_file(
@@ -503,7 +506,12 @@ class YosysFlow(ImplementationFlow):
         # the classic `abc` instead of `abc9` (see synth_ecp5_flags above).
         # run_tool() falls back to these when the `-abc9` synth step aborts on
         # a combinational loop.
-        noabc9_context = dict(context, synth_ecp5_flags='-noabc9')
+        noabc9_context = dict(
+            context, synth_ecp5_flags='-noabc9' + (
+                f" -latches {self.fpga_latches}"
+                if getattr(self, 'fpga_latches', 'error') != 'error' else ''
+            ),
+        )
         write_template_to_file(
             self.env, 'yosys.j2', noabc9_context, 'yosys_project_noabc9.tcl'
         )
@@ -940,6 +948,7 @@ def run_fpga_flow(
     report_path: str = 'reports',
     synlig_args: list[str] | None = None,
     fpga_slang_args: list[str] | None = None,
+    fpga_latches: str = 'error',
     nextpnr_args: list[str] | None = None,
     frontend: str = 'synlig',
     slang_multi_unit: bool = False,
@@ -974,6 +983,9 @@ def run_fpga_flow(
     )
     flow.synlig_args = synlig_args or []
     flow.fpga_slang_args = fpga_slang_args or []
+    if fpga_latches not in {'error', 'warn', 'info'}:
+        raise ValueError(f'unsupported FPGA latch policy: {fpga_latches}')
+    flow.fpga_latches = fpga_latches
     flow.nextpnr_args = nextpnr_args or []
     flow.nextpnr_timeout = nextpnr_timeout
     flow.frontend = frontend
