@@ -439,6 +439,18 @@ class YosysFlow(ImplementationFlow):
                 _tcl_word(f'-D{item}') for item in getattr(self, 'defines', [])
             ],
             'slang_single_unit': not getattr(self, 'slang_multi_unit', False),
+            # Slang otherwise elaborates every uninstantiated module as an
+            # implicit top. Some vendor helper modules have invalid default
+            # parameters and are not part of the selected design. Bind the
+            # same named top and parameter values used by the synthesis step.
+            'tcl_slang_top_args': [
+                _tcl_word('--top'), _tcl_word(self.top_module),
+                *[
+                    word
+                    for token in getattr(self, 'top_params', [])
+                    for word in (_tcl_word('-G'), _tcl_word(token))
+                ],
+            ],
             # Named core presets: NAME=VALUE tokens applied with `chparam`
             # after the read step (see templates/yosys.j2).
             'frontend': getattr(self, 'frontend', 'synlig'),

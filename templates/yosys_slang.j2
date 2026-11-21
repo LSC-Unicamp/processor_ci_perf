@@ -16,7 +16,8 @@
 # its own compilation unit. This matters for headers whose include guards
 # must reset for every source file, as in SCR1.
 {% include 'yosys_file_args.j2' %}
-yosys read_slang{% if slang_single_unit %} --single-unit{% endif %} {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
+set rvbench_slang_top_args [list {{ tcl_slang_top_args | join(' ') }}]
+yosys read_slang{% if slang_single_unit %} --single-unit{% endif %} {*}$rvbench_slang_top_args {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
 
 # RV-Bench local addition (not upstream): mark that the read step
 # succeeded, so run_tool() can tell a failed read from a failed
