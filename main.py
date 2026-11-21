@@ -161,6 +161,12 @@ def main() -> None:
             'separate flag rather than reusing --slang-args.'
         ),
     )
+    parser.add_argument(
+        '--fpga-slang-args',
+        type=str,
+        default='',
+        help='Extra read_slang flags for the FPGA fallback, as one space-separated string.',
+    )
 
     args = parser.parse_args()
     if args.filelist and (args.files or args.use_config):
@@ -258,6 +264,7 @@ def main() -> None:
             report_path=args.report_path,
             include_dirs=include_dirs,
             synlig_args=shlex.split(args.synlig_args),
+            fpga_slang_args=shlex.split(args.fpga_slang_args),
             nextpnr_args=shlex.split(args.nextpnr_args),
             nextpnr_timeout=args.nextpnr_timeout,
             frontend=args.fpga_frontend,

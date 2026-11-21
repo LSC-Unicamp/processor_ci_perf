@@ -435,6 +435,9 @@ class YosysFlow(ImplementationFlow):
             'tcl_synlig_args': [
                 _tcl_word(arg) for arg in getattr(self, 'synlig_args', [])
             ],
+            'tcl_fpga_slang_args': [
+                _tcl_word(arg) for arg in getattr(self, 'fpga_slang_args', [])
+            ],
             'tcl_define_args': [
                 _tcl_word(f'-D{item}') for item in getattr(self, 'defines', [])
             ],
@@ -936,6 +939,7 @@ def run_fpga_flow(
     clean: bool = False,
     report_path: str = 'reports',
     synlig_args: list[str] | None = None,
+    fpga_slang_args: list[str] | None = None,
     nextpnr_args: list[str] | None = None,
     frontend: str = 'synlig',
     slang_multi_unit: bool = False,
@@ -969,6 +973,7 @@ def run_fpga_flow(
         env=env,
     )
     flow.synlig_args = synlig_args or []
+    flow.fpga_slang_args = fpga_slang_args or []
     flow.nextpnr_args = nextpnr_args or []
     flow.nextpnr_timeout = nextpnr_timeout
     flow.frontend = frontend

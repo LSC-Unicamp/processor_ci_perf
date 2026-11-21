@@ -17,7 +17,8 @@
 # must reset for every source file, as in SCR1.
 {% include 'yosys_file_args.j2' %}
 set rvbench_slang_top_args [list {{ tcl_slang_top_args | join(' ') }}]
-yosys read_slang{% if slang_single_unit %} --single-unit{% endif %}{% if slang_top_interface_ports %} --allow-toplevel-iface-ports{% endif %} {*}$rvbench_slang_top_args {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
+set rvbench_fpga_slang_args [list {{ tcl_fpga_slang_args | join(' ') }}]
+yosys read_slang{% if slang_single_unit %} --single-unit{% endif %}{% if slang_top_interface_ports %} --allow-toplevel-iface-ports{% endif %} {*}$rvbench_fpga_slang_args {*}$rvbench_slang_top_args {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
 
 # RV-Bench local addition (not upstream): mark that the read step
 # succeeded, so run_tool() can tell a failed read from a failed
