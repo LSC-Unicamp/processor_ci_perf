@@ -153,6 +153,12 @@ def test_fpga_slang_compilation_unit_mode_is_explicit(tmp_path, monkeypatch):
     assert "yosys read_slang --single-unit " in script
     assert 'set rvbench_slang_top_args [list "--top" "top"]' in script
     assert "{*}$rvbench_slang_top_args" in script.split("yosys read_slang", 1)[1]
+    assert "--allow-toplevel-iface-ports" not in script
+
+    flow.slang_top_interface_ports = True
+    flow.generate_project()
+    script = (tmp_path / "yosys_slang.tcl").read_text()
+    assert "yosys read_slang --single-unit --allow-toplevel-iface-ports" in script
 
     flow.top_params = ["DEPTH=16", "ENABLE=1"]
     flow.generate_project()
@@ -163,7 +169,7 @@ def test_fpga_slang_compilation_unit_mode_is_explicit(tmp_path, monkeypatch):
     flow.generate_project()
     for name in ("yosys_slang.tcl", "yosys_slang_noabc9.tcl"):
         script = (tmp_path / name).read_text()
-        assert "yosys read_slang {*}$rvbench_slang_top_args" in script
+        assert "yosys read_slang --allow-toplevel-iface-ports {*}$rvbench_slang_top_args" in script
         assert "--single-unit" not in script.split("yosys read_slang", 1)[1]
 
 

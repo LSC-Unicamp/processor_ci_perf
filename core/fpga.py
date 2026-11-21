@@ -439,6 +439,7 @@ class YosysFlow(ImplementationFlow):
                 _tcl_word(f'-D{item}') for item in getattr(self, 'defines', [])
             ],
             'slang_single_unit': not getattr(self, 'slang_multi_unit', False),
+            'slang_top_interface_ports': getattr(self, 'slang_top_interface_ports', False),
             # Slang otherwise elaborates every uninstantiated module as an
             # implicit top. Some vendor helper modules have invalid default
             # parameters and are not part of the selected design. Bind the
@@ -938,6 +939,7 @@ def run_fpga_flow(
     nextpnr_args: list[str] | None = None,
     frontend: str = 'synlig',
     slang_multi_unit: bool = False,
+    slang_top_interface_ports: bool = False,
     top_params: list[str] | None = None,
     defines: list[str] | None = None,
     bitstream: bool = True,
@@ -971,6 +973,7 @@ def run_fpga_flow(
     flow.nextpnr_timeout = nextpnr_timeout
     flow.frontend = frontend
     flow.slang_multi_unit = slang_multi_unit
+    flow.slang_top_interface_ports = slang_top_interface_ports
     flow.report_path = report_path
     flow.top_params = top_params or []
     flow.defines = defines or []
