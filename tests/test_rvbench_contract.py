@@ -115,6 +115,7 @@ def test_fpga_includes_and_flags_reach_one_compilation_unit(tmp_path, monkeypatc
     assert 'set rvbench_synlig_args [list "-noassert"]' in script
     assert 'set rvbench_files [list "/src/a.sv" "/src/b.sv"]' in script
     assert '{*}$rvbench_files' in lines[0]
+    assert 'yosys read_systemverilog -link -top core' in lines
     assert "yosys chparam -set DEPTH 16 -set ENABLE 1 core" in script
 
 

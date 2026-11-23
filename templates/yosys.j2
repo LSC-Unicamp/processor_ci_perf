@@ -15,8 +15,10 @@ set rvbench_effective_parser read_systemverilog
 # offer that flag natively (this Surelog-based frontend does not).
 yosys read_systemverilog {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_synlig_args -defer {*}$rvbench_files
 
-# Linkar todos os módulos
-yosys read_systemverilog -link
+# Link only the selected core top. Surelog otherwise elaborates unrelated
+# library modules as standalone tops, including parameterized helpers whose
+# default values are deliberately invalid unless instantiated with overrides.
+yosys read_systemverilog -link -top {{ top_module }}
 {% endif %}
 
 {% if top_params %}
