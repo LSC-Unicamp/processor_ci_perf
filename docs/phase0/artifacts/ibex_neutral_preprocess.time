@@ -1,0 +1,23 @@
+	Command being timed: "verilator -E --top-module ibex_top -Wno-fatal -Irtl -Ivendor/lowrisc_ip/ip/prim_generic/rtl -Ivendor/lowrisc_ip/ip/prim/rtl -Ivendor/lowrisc_ip/ip/prim_xilinx/rtl -Ivendor/lowrisc_ip/dv/sv/dv_utils -I. vendor/lowrisc_ip/ip/prim/rtl/prim_secded_pkg.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p_pkg.sv vendor/lowrisc_ip/ip/prim/rtl/prim_mubi_pkg.sv vendor/lowrisc_ip/ip/prim/rtl/prim_util_pkg.sv vendor/lowrisc_ip/ip/prim/rtl/prim_count_pkg.sv rtl/ibex_pkg.sv vendor/lowrisc_ip/ip/prim/rtl/prim_cipher_pkg.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_22_16_dec.sv rtl/ibex_fetch_fifo.sv vendor/lowrisc_ip/ip/prim/rtl/prim_onehot_enc.sv rtl/ibex_compressed_decoder.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_22_16_enc.sv vendor/lowrisc_ip/ip/prim/rtl/prim_onehot_check.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_dec.sv rtl/ibex_csr.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_gating.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_28_22_dec.sv rtl/ibex_controller.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_39_32_dec.sv rtl/ibex_multdiv_fast.sv vendor/lowrisc_ip/ip/prim/rtl/prim_prince.sv rtl/ibex_alu.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_28_22_enc.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_22_16_enc.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_mux2.sv vendor/lowrisc_ip/ip/prim/rtl/prim_lfsr.sv rtl/ibex_dummy_instr.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_22_16_dec.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_flop.sv vendor/lowrisc_ip/ip/prim/rtl/prim_count.sv rtl/ibex_branch_predict.sv rtl/ibex_pmp.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_and2.sv vendor/lowrisc_ip/ip/prim/rtl/prim_onehot_mux.sv rtl/ibex_decoder.sv rtl/ibex_counter.sv rtl/ibex_id_stage.sv vendor/lowrisc_ip/ip/prim/rtl/prim_subst_perm.sv vendor/lowrisc_ip/ip/prim_generic/rtl/prim_buf.sv rtl/ibex_register_file_fpga.sv rtl/ibex_register_file_ff.sv rtl/ibex_register_file_latch.sv rtl/ibex_cs_registers.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_enc.sv rtl/ibex_icache.sv rtl/ibex_prefetch_buffer.sv rtl/ibex_if_stage.sv rtl/ibex_multdiv_slow.sv rtl/ibex_ex_block.sv rtl/ibex_load_store_unit.sv rtl/ibex_wb_stage.sv rtl/ibex_core.sv rtl/ibex_lockstep.sv vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_39_32_enc.sv vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_adv.sv vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_scr.sv rtl/ibex_top.sv"
+	User time (seconds): 0.05
+	System time (seconds): 0.01
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.06
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 15528
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6128
+	Voluntary context switches: 9
+	Involuntary context switches: 2
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
