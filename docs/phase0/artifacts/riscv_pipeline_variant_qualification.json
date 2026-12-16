@@ -1,0 +1,87 @@
+{
+  "kind": "riscv-pipeline-variant-qualification",
+  "source_revision": "f511e8751506fe2766a52e5ae14de06c62906fa5",
+  "config_sha256": "8397f513cf637c520e4d1d39f6d682e4c6749d70ab639ba437f50cb7dab6381b",
+  "patch_sha256": "bd38102f53a1465930b82c0166e627020f39ee69fbce846f964cd779124f3798",
+  "defines_sha256": "17cc0b09b97d1899193e7c4b78d01ef8517b7bd1c2a2d0f979c88bcc33720536",
+  "variants": {
+    "modelsim": {
+      "files": [
+        "modelsim/xgriscv_pp.v",
+        "modelsim/xgriscv_mem.v",
+        "modelsim/xgriscv_cpu.v",
+        "modelsim/xgriscv_ctl.v",
+        "modelsim/xgriscv_regfile.v",
+        "modelsim/xgriscv_muxs.v",
+        "modelsim/xgriscv_alu.v"
+      ],
+      "source_sha256": {
+        "modelsim/xgriscv_pp.v": "ebe475f17c24386a799e675a842864e5777e742780061fd5be0352818e89799c",
+        "modelsim/xgriscv_mem.v": "1a4d919a74b6ab09fed820912677c1b3c7339c0085e4458e22fe5f4c7cca727c",
+        "modelsim/xgriscv_cpu.v": "abafe4784b30cc613e382b18f4485eb7cc6dbf58342e4a68acaf8035d6f65ffe",
+        "modelsim/xgriscv_ctl.v": "dc93b44a3fac68d4746397c5df1c6c720c2d004ad982863c5801aaec8f5c2065",
+        "modelsim/xgriscv_regfile.v": "9a7326af45347e1409fa58957d9706412428e5857ca6bfc271beef292cbfe165",
+        "modelsim/xgriscv_muxs.v": "7d3f91ec3eb91e5ce4443c5e9a45c1443959177cb4dfe5613910daf57db44eb0",
+        "modelsim/xgriscv_alu.v": "2f55170c3553fb57b15aeebe3fb1afc8f32c18d549a79509db1231ce9573964b"
+      },
+      "providers": {
+        "imem": 1,
+        "dmem": 1
+      },
+      "verilator_lint_exit": 0,
+      "verilator_warning_classes": {
+        "IMPLICIT": 9,
+        "WIDTHEXPAND": 6,
+        "WIDTHTRUNC": 3,
+        "CASEINCOMPLETE": 2,
+        "COMBDLY": 11,
+        "LATCH": 1
+      },
+      "full_top_iverilog_exit": 0,
+      "full_top_iverilog_warnings": 2,
+      "memory_iverilog_exit": 0,
+      "memory_vvp_exit": 0,
+      "memory_result": "MEMORY_PROBE_PASS word_index=1 imem=00c00093"
+    },
+    "vivado": {
+      "files": [
+        "vivado/xgriscv_regfile.v",
+        "vivado/xgriscv_imem.v",
+        "vivado/xgriscv_mem.v",
+        "vivado/xgriscv_ctl.v",
+        "vivado/xgriscv_alu.v",
+        "vivado/xgriscv_muxs.v",
+        "vivado/xgriscv_cpu.v",
+        "vivado/xgriscv_pp.v"
+      ],
+      "source_sha256": {
+        "vivado/xgriscv_regfile.v": "05eb1c0ca75b9eaa24c518a00f15330862caac01c3930b2993c92fc748efee86",
+        "vivado/xgriscv_imem.v": "5494256d42db267a76e06349a54ee17adfa0b7348bee2cf17554effe049b8bb1",
+        "vivado/xgriscv_mem.v": "985958271172963c6490c8df8414041df2463f68fa0f0da7708c43a38916f700",
+        "vivado/xgriscv_ctl.v": "dc93b44a3fac68d4746397c5df1c6c720c2d004ad982863c5801aaec8f5c2065",
+        "vivado/xgriscv_alu.v": "2f55170c3553fb57b15aeebe3fb1afc8f32c18d549a79509db1231ce9573964b",
+        "vivado/xgriscv_muxs.v": "7d3f91ec3eb91e5ce4443c5e9a45c1443959177cb4dfe5613910daf57db44eb0",
+        "vivado/xgriscv_cpu.v": "935ca60ff0f8e9f41f3d0487065a3b1f76229e1840c61841e55cf1223eb6fd0d",
+        "vivado/xgriscv_pp.v": "cd4cab758ddeaeefd43e5a58ea7caa1213207a2688a1e9e376f57eb30332564f"
+      },
+      "providers": {
+        "imem": 1,
+        "dmem": 1
+      },
+      "verilator_lint_exit": 0,
+      "verilator_warning_classes": {
+        "IMPLICIT": 9,
+        "WIDTHEXPAND": 6,
+        "WIDTHTRUNC": 3,
+        "CASEINCOMPLETE": 2,
+        "COMBDLY": 11,
+        "LATCH": 1
+      },
+      "full_top_iverilog_exit": 0,
+      "full_top_iverilog_warnings": 2,
+      "memory_iverilog_exit": 0,
+      "memory_vvp_exit": 0,
+      "memory_result": "MEMORY_PROBE_PASS word_index=1 imem=00c00093"
+    }
+  }
+}

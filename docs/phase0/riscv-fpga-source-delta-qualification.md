@@ -62,11 +62,14 @@ Phase 0 checks were not changed.
 `riscv_pipeline` has two different `dmem` implementations:
 `modelsim/xgriscv_mem.v` declares 1,024 words indexed by `a[11:2]`, whereas
 `vivado/xgriscv_mem.v` declares 128 words indexed by `a[6:0]`. Both declare
-the same module name. The current flat config's `files` selects the ModelSim
-file; its `sim_files` includes **both** files. A bounded Yosys read of that
+the same module name. At the time of this probe, the flat config's `files`
+selected the ModelSim file and its `sim_files` included **both** files. A bounded Yosys read of that
 pair failed with `Re-definition of module \\dmem`. The ModelSim file also
 provides `imem`, so simply excluding it would remove another required
 provider. The [pinned probe receipt](artifacts/riscv_pipeline_same_name_receipt.json)
 records both file hashes and the compiler's first error. This is a concrete
 candidate for an explicit replacement or split
-source design, not a certified ASIC/FPGA substitution today.
+source design, not a certified ASIC/FPGA substitution at the time. The
+[follow-up qualification](riscv-pipeline-source-variant-qualification.md)
+records the corrected independent lists and their bounded compile and memory
+evidence.
