@@ -49,10 +49,77 @@ facts. The target profile joins the neutral effective job in a Perf run plan;
 both digests are retained. A new authored neutral field requires a versioned
 schema change and a comparison with the selected legacy job.
 
+## Source delta discovery and qualification — Phase 0
+
+The current Perf snapshot consumes RV-Bench's flat `files` list for ASIC and
+both FPGA variants, with an optional metrics exclusion. This does not establish
+that the same list is complete or appropriate for all three stages. Discover's
+neutral `source_sets.files` is a validated selected source list, often proven
+for simulation only. Perf must establish each synthesis stage independently
+before publishing `source_sets.stages.*` changes.
+
+1. Freeze the source revision, preparation recipe and generated outputs,
+   neutral base list, top, selected parameters, defines, include directories,
+   VHDL libraries and source hashes. Capture the existing RV-Bench command's
+   **final ordered RTL inputs** for ASIC, FPGA metrics and FPGA hardware,
+   including the actual frontend, target and options. Dry-run plans and flat
+   config values are candidates, not proof of what a tool read.
+2. Inventory all selected configs cheaply, then investigate a stratified set
+   with real frontends. The audit includes cases with distinct `files` and
+   `sim_files`, the existing FPGA metrics exclusions, generated HDL, VHDL
+   libraries, memory images, FPGA primitives, parameter variants and
+   single/dual memory wrappers. Avoid a full 202-core synthesis sweep while
+   deriving the rules.
+3. Build a source graph from authored manifests, declarations, instantiations,
+   imports and textual includes using the **effective stage defines and
+   parameters**. Compare that graph with the captured compile list. For each
+   missing declaration, identify its exact owning file and reason; reject
+   ambiguous duplicate providers or incompatible source variants. Recheck the
+   proposed list with the same frontend path used by the production flow.
+4. Classify each observed difference before editing a neutral document:
+
+   | Difference | Disposition |
+   | --- | --- |
+   | RTL required in every selected stage but missing from Discover's base | Return the source-closure finding to Discover for a new reviewed base publication. |
+   | Core RTL or model required only for ASIC, metrics, or hardware | Propose an exact `source_sets.stages.<stage>.include` entry with source and compile evidence. |
+   | Base RTL replaced by a synthesis or board variant | Propose the exact stage `exclude` and `include` pair; prove that the excluded implementation does not remain instantiated. |
+   | Same members, different required compile order | Use `ordered_override` with its required reason, evidence reference and review target. The resolver permits it to reorder, not change membership. |
+   | Wrapper, Controller, board library, PDK cell, or generated VHDL conversion output | Record a pinned final-job asset or derived artifact outside the core source delta; hash it alongside the effective job. |
+   | Change required only by one board, PDK, or backend | Put it in the versioned target profile. If it changes core-stage semantics, propose a reviewed neutral schema extension instead of making a generic stage delta target-dependent. |
+
+5. Resolve the proposed neutral stage through the shared contracts package.
+   Its `exclude` entries must name base members; `include` entries append to
+   the retained base; a reviewed override may only reorder that resulting
+   set. Compare absolute resolved paths, source bytes, order, libraries,
+   include directories, defines, frontend flags and final tool arguments with
+   the captured legacy job. Record each exact match or reviewed difference.
+6. Elaborate the selected top with the real ASIC or FPGA frontend and inspect
+   unresolved modules/packages, duplicate definitions, unexpected black boxes,
+   an empty design and missing memory. ASIC validates its core top and memory
+   policy; FPGA metrics validates the core top and stage images; FPGA hardware
+   validates `fpga_top` plus qualified Wrapper/Controller assets and board
+   constraints. A successful parser exit with a hollow design does not prove
+   source closure. Preserve failures as `unresolved` with their logs.
+
+The Phase 0 output is a reviewed source-selection receipt for each selected
+stage: base digest, proposed include/exclude/order, per-path reason and hash,
+target asset and generated-file digests, final ordered inputs, frontend argv,
+compile outcome and equality disposition. Only accepted deltas enter the
+next version of the single neutral config through a reviewed publication; Perf
+does not mutate Discover's published input in place. The same receipt is the
+starting evidence for the relevant ASIC, metrics or hardware MCP inspect tool.
+
+**Exit:** The inventory identifies candidate differences for the 202-config
+selection; selected representatives have actual final-input comparisons and
+frontend outcomes for all three stages. Every promoted delta has a source
+reason and a successful or explicitly limited compile check. Unknown source
+closure remains unsupported for that stage.
+
 ## Shared foundation — Phase 1
 
-1. Resolve each of `asic`, `fpga_metrics`, and `fpga_hardware` through the
-   shared configuration-contracts API. Apply stage deltas in their declared
+1. Consume accepted Phase 0 source selections and resolve each of `asic`,
+   `fpga_metrics`, and `fpga_hardware` through the shared
+   configuration-contracts API. Apply stage deltas in their declared
    order and fail on missing, duplicate, or escaping paths. Retain VHDL library
    assignments, selected parameters, and distinct authored-source provenance.
 2. Define a typed Perf plan: core/effective-job digest, target profile digest,
@@ -187,9 +254,10 @@ metrics result into a hardware result by changing one flag. Read-only inspect
 and plan tools run before synthesis and are useful even when no repair is
 needed. The MCP adapter never has independent synthesis logic.
 
-Phase 2 and Phase 3 can proceed in parallel after Phase 1. Phase 4 requires
-the shared foundation, a qualified Wrapper/Controller interface, and a board
-profile; it does not require a metrics run for the same core. Release requires
+Phase 2 and Phase 3 can proceed in parallel after Phases 0 and 1. Phase 4
+requires the stage source receipt, shared foundation, a qualified
+Wrapper/Controller interface, and a board profile; it does not require a
+metrics run for the same core. Release requires
 the selected CLI/MCP comparisons, a documented unsupported result for absent
 tools or boards, and versioned results that RV-Bench can index without parsing
 free-form console output. The selected fixture set should exercise distinct
