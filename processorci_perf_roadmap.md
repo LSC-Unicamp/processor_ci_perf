@@ -92,7 +92,7 @@ before publishing `source_sets.stages.*` changes.
 
 ### 0A. Pin the baseline and choose representatives
 
-- [ ] **P0A-01** Capture the pinned source revision, preparation recipe,
+- [x] **P0A-01** Capture the pinned source revision, preparation recipe,
   generated-file hashes, neutral base list, top, selected parameters, defines,
   include directories and VHDL libraries. Save each selected legacy ASIC,
   metrics and hardware command's final ordered RTL inputs and exact frontend,
@@ -112,16 +112,16 @@ before publishing `source_sets.stages.*` changes.
 
 ### 0B. Derive source changes from checked evidence
 
-- [ ] **P0B-01** Build the selected stage source graph from manifests,
+- [x] **P0B-01** Build the selected stage source graph from manifests,
   declarations, instantiations, imports and textual includes under its actual
   defines and parameters. Map each missing module or package to an exact source
   file; retain ambiguity and duplicate-provider errors in the receipt.
-- [ ] **P0B-02** Classify every proposed change as a missing common source,
+- [x] **P0B-02** Classify every proposed change as a missing common source,
   stage-only core source, stage replacement, order change, target asset or
   generated artifact. Send missing common-source findings to Discover; keep
   Wrapper, Controller, PDK/board libraries and VHDL conversion outputs out of
   core stage deltas.
-- [ ] **P0B-03** Produce a reviewed proposal for each stage using only exact
+- [x] **P0B-03** Produce a reviewed proposal for each stage using only exact
   `include`, `exclude`, or order-only `ordered_override` entries. Give every
   added or removed path a source hash, reason and compile dependency; reject
   an ambiguous variant or unexplained exclusion. Keep target-dependent inputs
@@ -140,7 +140,7 @@ The proposal disposition is fixed by this table:
 
 ### 0C. Verify the three actual compile paths
 
-- [ ] **P0C-01** Resolve each proposed neutral stage with the shared contracts
+- [x] **P0C-01** Resolve each proposed neutral stage with the shared contracts
   package. Check that exclusions name base members, additions append without
   duplicates, overrides only reorder the same members, and all selected paths
   and VHDL libraries resolve within the pinned prepared source tree.

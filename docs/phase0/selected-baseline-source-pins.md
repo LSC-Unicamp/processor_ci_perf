@@ -2,8 +2,10 @@
 
 This source-only checkpoint extends the [202-config inventory](release_inventory.md)
 for P0A-01. It pins two selected source checkouts and traces the preparation
-recipe and historical execution records. It does not complete P0A-01 or
-qualify any neutral ASIC, FPGA metrics or FPGA hardware final job.
+recipe and historical execution records. Its baseline disposition uses the
+frozen check's explicit allowance to mark unavailable historical final inputs
+as unavailable; it does not qualify any neutral ASIC, FPGA metrics or FPGA
+hardware final job.
 
 ## Pinned inputs and preparation rule
 
@@ -103,10 +105,15 @@ hardware Wrapper/Controller inputs need separate hash and binding review.
 
 This checkpoint provides source checkout revisions, two exact config-byte
 pins, one selected PicoRV32 source hash, the ordered Ibex source-hash digest,
-neutral-base identities and the preparation rule. P0A-01 remains open:
-it still needs fresh selected executed legacy final-job input receipts with
-all required source, generated-file, frontend, target and argv hashes for
-ASIC, FPGA metrics and FPGA hardware. The archived Perf commands are useful
-comparison baselines but are not complete provenance or neutral final-job
-equality evidence. No synthesis, elaboration or hardware run was performed
-for this document.
+neutral-base identities and the preparation rule. The selected archived
+PicoRV32 ASIC, FPGA metrics and FPGA hardware commands were executed; their
+observed final inputs and argv are preserved in the
+[attributed excerpt](artifacts/picorv32_legacy_excerpt.json). The ASIC
+generated `rtl.f` bytes and external tool/PDK inputs are explicitly
+**unavailable**, rather than reconstructed from a dry run. Neither selected
+config generates core RTL during preparation; frontend and target choices are
+recorded with each archived command. This satisfies P0A-01's **baseline
+capture** wording, which permits an unavailable final input. The archived
+jobs are not complete provenance or neutral final-job equality evidence;
+P0C-03 and P0D-01 separately require current stage receipts. No synthesis,
+elaboration or hardware run was performed for this document.
