@@ -1,0 +1,135 @@
+{
+  "kind": "perf-verilog-stage-delta-discovery",
+  "input_sha256": "1d0186c72ca1d908743e6aaf6fe94e8af52cb644c5731214cc3e5e2213de11a6",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "prepared_patch_sha256": "f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee",
+  "stages": {
+    "asic": {
+      "top": "riscv",
+      "defines": [],
+      "candidate_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "candidate_sha256": {
+        "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+        "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+        "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+        "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+        "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+        "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+        "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+        "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+        "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+      },
+      "selected_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "unreachable_files": [],
+      "module_providers": {
+        "eeprom": "src/eeprom.v",
+        "mandelbrot": "src/mandelbrot.v",
+        "memory_bus": "src/memory_bus.v",
+        "peripherals": "src/peripherals.v",
+        "ram": "src/ram.v",
+        "riscv": "src/ciscv.v",
+        "rom": "src/rom.v",
+        "spi": "src/spi.v",
+        "uart": "src/uart.v"
+      },
+      "yosys_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "yosys_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read_verilog -defer -sv -I/tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/spi.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/peripherals.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/rom.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/ram.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/memory_bus.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/ciscv.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/eeprom.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/mandelbrot.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/uart.v; hierarchy -check -top riscv; proc; write_json /tmp/perf-verilog-discovery-fkog50lr/hierarchy.json"
+      ],
+      "stdout_sha256": "68ebfd7a658f9dc3627da32442ceb585ca9bb8716400d9ea6038390892994733",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fpga_metrics": {
+      "top": "riscv",
+      "defines": [
+        "PROCESSOR_CI"
+      ],
+      "candidate_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "candidate_sha256": {
+        "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+        "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+        "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+        "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+        "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+        "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+        "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+        "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+        "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+      },
+      "selected_files": [
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v"
+      ],
+      "unreachable_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/uart.v"
+      ],
+      "module_providers": {
+        "eeprom": "src/eeprom.v",
+        "mandelbrot": "src/mandelbrot.v",
+        "riscv": "src/ciscv.v"
+      },
+      "yosys_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "yosys_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read_verilog -defer -sv -I/tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src -DPROCESSOR_CI /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/spi.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/peripherals.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/rom.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/ram.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/memory_bus.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/ciscv.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/eeprom.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/mandelbrot.v /tmp/perf-riscv-fpga-fresh-patch-GeUbGn/source/src/uart.v; hierarchy -check -top riscv; proc; write_json /tmp/perf-verilog-discovery-c0rd25n6/hierarchy.json"
+      ],
+      "stdout_sha256": "0c0ec366b387ac462ccb5fef18c1e99dbdef7cce89dd7863e3e4716ab6a92d03",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "common_unreachable": [],
+  "asic_only": [
+    "src/spi.v",
+    "src/peripherals.v",
+    "src/rom.v",
+    "src/ram.v",
+    "src/memory_bus.v",
+    "src/uart.v"
+  ],
+  "fpga_metrics_only": []
+}

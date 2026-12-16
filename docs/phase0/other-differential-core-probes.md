@@ -26,6 +26,9 @@ the original nine files produced exactly the same eight warnings, so the
 source reduction did not introduce them. The [probe receipt](artifacts/riscv_fpga_discovery_probe_receipt.json)
 pins the placeholder bytes and warnings. Functional behavior, a final FPGA
 metrics job, and source publication are still unqualified.
+The later [qualification follow-up](riscv-fpga-source-delta-qualification.md)
+replaced the placeholder ROM with an assembled program, fixed the selected
+output wiring, and recorded the remaining final-job metrics drift.
 
 ## e603_hbird
 

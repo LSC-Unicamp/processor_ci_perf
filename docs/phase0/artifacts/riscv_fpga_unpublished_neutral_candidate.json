@@ -1,0 +1,60 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.1.0",
+  "config_key": "riscv_fpga",
+  "name": "riscv_fpga",
+  "folder": "riscv_fpga",
+  "repository": "https://github.com/mikeakohn/riscv_fpga",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "path": "overlay/_repos/riscv_fpga/patches/riscv_fpga.patch",
+        "sha256": "f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee"
+      }
+    ]
+  },
+  "source_sets": {
+    "files": [
+      "src/spi.v",
+      "src/peripherals.v",
+      "src/rom.v",
+      "src/ram.v",
+      "src/memory_bus.v",
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v",
+      "src/uart.v"
+    ],
+    "include_dirs": [
+      "src"
+    ],
+    "stages": {
+      "asic": {
+        "include": [],
+        "exclude": []
+      },
+      "fpga_metrics": {
+        "include": [],
+        "exclude": [
+          "src/spi.v",
+          "src/peripherals.v",
+          "src/rom.v",
+          "src/ram.v",
+          "src/memory_bus.v",
+          "src/uart.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "riscv"
+  },
+  "tool_options": {
+    "fpga_metrics": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    }
+  }
+}

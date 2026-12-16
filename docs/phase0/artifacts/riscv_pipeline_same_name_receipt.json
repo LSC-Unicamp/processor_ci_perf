@@ -1,0 +1,18 @@
+{
+  "kind": "same-name-stage-variant-probe",
+  "config_key": "riscv_pipeline",
+  "source_revision": "f511e8751506fe2766a52e5ae14de06c62906fa5",
+  "config_sha256": "5ed1bfe7b778e4579728a3aaf750876e63ae90e1e8c0e156d75c28c44996082c",
+  "sources": {
+    "modelsim/xgriscv_mem.v": "1a4d919a74b6ab09fed820912677c1b3c7339c0085e4458e22fe5f4c7cca727c",
+    "vivado/xgriscv_mem.v": "cac019dd57d4930b7cc8fdbc915e10d7c052206abf241ac29e57273637f4a80f"
+  },
+  "module_name": "dmem",
+  "model_sim_definition": "1024 words indexed by a[11:2]",
+  "vivado_definition": "128 words indexed by a[6:0]",
+  "declared_normal_files": "modelsim/xgriscv_mem.v",
+  "declared_sim_files": "both definitions",
+  "yosys_pair_exit": 1,
+  "yosys_first_error": "vivado/xgriscv_mem.v:3: ERROR: Re-definition of module `\\dmem'!",
+  "disposition": "explicit replacement is needed; current config is not a certified stage substitution"
+}

@@ -1,0 +1,72 @@
+{
+  "kind": "perf-stage-source-qualification",
+  "core": "riscv_fpga",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "config_sha256": "594b84f63b5525102d5f650a1ceb336ee51155862794f586cefab124ed4915fe",
+  "patch_sha256": "f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee",
+  "graph_input_sha256": "4ea20ed136df97b50a98210b8f9d92cdc1086f15cce56c576e1af6064c71bbc9",
+  "graph_result_sha256": "83f36730d38a446dcb6c1fff42613f7161e704cf6c90e43e227b55d4f8d3bb35",
+  "program": {
+    "authored_source": "test/blink.asm",
+    "authored_sha256": "4291a6c585eef1f62bed541f1accd66ec7aa79ecc1fc5c1a8ac0583741aa3823",
+    "binary_sha256": "f8e192b09c8d42b354960e6e5e707f184e02b0c2548545e684b2cc2520e4c5c7",
+    "rom_sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86",
+    "rom_words": 1024,
+    "program_words": 12,
+    "padding_word": "00000013",
+    "linked_text_address": "0x4000",
+    "assembler": "GNU Binutils 2.47.20260726",
+    "rom_probe": "REAL_ROM_IMAGE_PASS"
+  },
+  "stages": {
+    "asic": {
+      "selected_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "yosys_hierarchy_check": "0 problems",
+      "yosys_synth_noabc_check": "0 problems"
+    },
+    "fpga_metrics": {
+      "defines": [
+        "PROCESSOR_CI"
+      ],
+      "selected_files": [
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v"
+      ],
+      "yosys_hierarchy_check": "0 problems",
+      "reduced_job_exit": 0,
+      "full_job_exit": 0,
+      "fixed_nextpnr_seed": 1,
+      "reduced_report_sha256": "eb6b55cea9fea7814217d26ffa8f4a268a078c9dbcb5dfd0e2d53bd3a59800c1",
+      "full_report_sha256": "af26a073fe96ad4d488ea3b50087bfea2dc49813d6b8e1ab47af813282d11800",
+      "reduced_synth_json_sha256": "b305fb99c7e62bd5b5144a649b32cb9d3233a965fb14594565639ed082833c9e",
+      "full_synth_json_sha256": "906f63960ff42ed0dd4c4337fe3f25005b9ffcbc4ed3ebbc63c85a7b6f455854",
+      "reduced_LUT": "4138",
+      "full_LUT": "4011",
+      "reduced_FMAX": "56.66",
+      "full_FMAX": "55.45",
+      "nextpnr_warnings_each": 118,
+      "nextpnr_errors_each": 0,
+      "missing_target_clock_constraints": [
+        "sck",
+        "clk"
+      ],
+      "idle_probe": "EXTERNAL_MEMORY_IDLE_OUTPUTS_PASS",
+      "reduced_report_artifact": "riscv_fpga_final_reduced_fpga_report.csv.gz",
+      "full_report_artifact": "riscv_fpga_final_full_fpga_report.csv.gz"
+    }
+  },
+  "disposition": "source membership demonstrated and structural blockers fixed; report drift and target constraint mismatch prevent metrics equivalence or publication",
+  "unpublished_neutral_candidate_sha256": "394b9eaa99c40dcc23482ac2361e0c9b0b9fd4368e3edaeeb8a4ce5d2116aa00",
+  "rvbench_patch_commit": "e942161"
+}

@@ -50,3 +50,6 @@ published those two stage selections in Discover. Its ASIC timing route and
 functional CPU behavior remain unqualified. [Further probes](other-differential-core-probes.md)
 found a source graph for `riscv_fpga` with an unresolved output-driver gate,
 and an e603 technology parser boundary; neither is published.
+The later [riscv_fpga follow-up](riscv-fpga-source-delta-qualification.md)
+fixed its output drivers and supplied an assembled ROM image; its differing
+FPGA reports and mismatched board constraints still prevent publication.

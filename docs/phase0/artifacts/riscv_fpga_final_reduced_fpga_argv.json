@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/time.txt",
+    "timeout",
+    "180",
+    "python",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "riscv",
+    "--reports",
+    "--report-path",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/reports",
+    "--no-bitstream",
+    "--fpga-frontend",
+    "yosys",
+    "--nextpnr-timeout",
+    "60",
+    "--nextpnr-args=--seed 1",
+    "--files",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/src/ciscv.v",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/src/eeprom.v",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/src/mandelbrot.v",
+    "--defines",
+    "PROCESSOR_CI",
+    "--include-dirs",
+    "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced/src"
+  ],
+  "cwd": "/tmp/perf-riscv-fpga-final-jobs-p9y3n6kt/reduced",
+  "selected_files": [
+    "src/ciscv.v",
+    "src/eeprom.v",
+    "src/mandelbrot.v"
+  ]
+}
