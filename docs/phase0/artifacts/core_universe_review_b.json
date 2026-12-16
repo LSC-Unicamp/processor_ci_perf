@@ -1,0 +1,135 @@
+{
+  "kind": "perf-matrix-attribution-cohort-b",
+  "source_receipt": "docs/phase0/artifacts/core_universe_cohort_b.json",
+  "cases": {
+    "RISC-V_Angelo": {
+      "graph": "passed",
+      "attribution": [
+        "passed"
+      ],
+      "evidence": [
+        "9/9 selected; both Yosys check -assert and Slang pass on selected list"
+      ]
+    },
+    "RISCVPipelinedProcessor": {
+      "graph": "rejected",
+      "attribution": [
+        "yosys_frontend_language_limit"
+      ],
+      "evidence": [
+        "pkg/rv32i_types.sv:5 uses SystemVerilog import pcmux::*; Yosys read_verilog rejects TOK_IMPORT",
+        "Slang on full 22-file configured list passes"
+      ],
+      "frontend_scope": "direct_full_candidate_after_graph_rejection"
+    },
+    "RISCV_Single_Cycle": {
+      "graph": "passed",
+      "attribution": [
+        "passed"
+      ],
+      "evidence": [
+        "13/13 selected; both Yosys check -assert and Slang pass on selected list"
+      ]
+    },
+    "RS5": {
+      "graph": "rejected",
+      "attribution": [
+        "yosys_frontend_language_limit",
+        "compilation_unit_configuration"
+      ],
+      "evidence": [
+        "rtl/aes_unit.sv:22 imports RS5_pkg inside module header; Yosys read_verilog rejects TOK_IMPORT",
+        "rtl/RS5_pkg.sv:26 defines package, while rtl/regbank.sv:24 and other files include it; default Slang rejects duplicate package definitions",
+        "Diagnostic direct Slang --single-unit on the same 19 configured files passes with zero errors"
+      ],
+      "frontend_scope": "direct_full_candidate_after_graph_rejection"
+    },
+    "RV12": {
+      "graph": "rejected",
+      "attribution": [
+        "yosys_frontend_language_limit"
+      ],
+      "evidence": [
+        "rtl/verilog/pkg/riscv_state_20240411_pkg.sv:444 uses $bits(exceptions_t); Yosys read_verilog rejects at this expression",
+        "Slang on full 33-file configured list passes"
+      ],
+      "frontend_scope": "direct_full_candidate_after_graph_rejection"
+    },
+    "RV32IC-CPU": {
+      "graph": "rejected",
+      "attribution": [
+        "discovery_path_policy_limit"
+      ],
+      "evidence": [
+        "Configured and existing source RTL/Other Units/ClkDiv.v contains spaces",
+        "core/verilog_source_discovery.py _SAFE_TOKEN rejects that filename before Yosys; core/frontend_input_capture.py _TOKEN rejects it before either frontend"
+      ],
+      "frontend_scope": "helpers_reject_before_frontend_execution"
+    },
+    "Ridecore": {
+      "graph": "passed",
+      "attribution": [
+        "source_rtl_undriven"
+      ],
+      "evidence": [
+        "35/39 selected; direct Yosys replay reports 32 used-but-undriven bits of pipeline.pc_mul[31:0]",
+        "src/fpga/pipeline.v:337 declares pc_mul; line 1777 captures it; source search finds no driver",
+        "Slang passes syntax/elaboration but does not perform Yosys check -assert"
+      ],
+      "frontend_scope": "graph_selected"
+    },
+    "Risco-5": {
+      "graph": "passed",
+      "attribution": [
+        "source_rtl_macro_mismatch"
+      ],
+      "evidence": [
+        "10/10 selected; Yosys reports 128 undriven bits across four 32-bit Core registers",
+        "src/core/config.vh:2 defines UNALIGNED_ENABLE; src/core/core.v:41-44 declares the registers under that macro, but driver blocks at lines 277 and 288 use UNALIGNED_EN",
+        "Slang parses successfully but does not perform Yosys check -assert"
+      ],
+      "frontend_scope": "graph_selected"
+    },
+    "RudolV": {
+      "graph": "passed",
+      "attribution": [
+        "source_order_frontend_compatibility"
+      ],
+      "evidence": [
+        "1/4 selected; Yosys passes",
+        "Slang first rejects pipeline.v:205 NumStates used before its declaration at line 384; further forward references follow"
+      ],
+      "frontend_scope": "graph_selected",
+      "limit": "This evidence establishes a Slang/Yosys language-handling difference; it does not establish runtime malfunction."
+    },
+    "SparrowRV": {
+      "graph": "passed",
+      "attribution": [
+        "passed"
+      ],
+      "evidence": [
+        "9/11 selected; both Yosys check -assert and Slang pass on selected list"
+      ]
+    },
+    "SprintRV": {
+      "graph": "rejected",
+      "attribution": [
+        "source_rtl_syntax_and_binding"
+      ],
+      "evidence": [
+        "rtl/core/ifu/if_id.v:14 lacks a comma before the next input declaration at line 16; Yosys rejects syntax",
+        "Slang reports undeclared branch_redirect_i in rtl/core/ifu/ifu.v:50 and core_top.v:176 binds a non-existent ifu port"
+      ],
+      "frontend_scope": "direct_full_candidate_after_graph_rejection"
+    },
+    "Stardusten_riscv": {
+      "graph": "passed",
+      "attribution": [
+        "passed"
+      ],
+      "evidence": [
+        "12/12 selected; both Yosys check -assert and Slang pass on selected list"
+      ]
+    }
+  }
+}

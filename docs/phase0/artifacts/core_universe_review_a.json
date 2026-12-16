@@ -1,0 +1,137 @@
+{
+  "kind": "perf-cohort-a-failure-attribution",
+  "source_receipt": "docs/phase0/artifacts/core_universe_cohort_a.json",
+  "cases": {
+    "AUK-V-Aethia": {
+      "primary": "rtl_undeclared_net",
+      "graph": "passed",
+      "evidence": [
+        "rtl/core/aukv.v:255 uses ex0_instr_valid before rtl/core/aukv.v:320 connects it; no declaration found",
+        "Slang rejects ex0_instr_valid used before declaration; Yosys accepts implicit net"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "AdamRiscv": {
+      "primary": "rtl_synthesis_template_or_yosys_proc_limit",
+      "graph": "rejected",
+      "evidence": [
+        "Yosys proc reports Multiple edge sensitive events found for this signal after visiting reg_if_id.id_inst_reg",
+        "module/CORE/RTL_V1_2/reg_if_id.v:46-49 uses posedge clk/negedge rstn with (!rstn) || if_id_flush in the reset branch",
+        "Direct Slang --top on configured files exits 0"
+      ],
+      "confidence": "medium",
+      "algorithm_fault": false
+    },
+    "Anfield": {
+      "primary": "configured_simulation_mode_and_source_macros",
+      "graph": "rejected",
+      "evidence": [
+        "Yosys rejects DPI-C import in vsrc/Anfield/Balotelli/Pipeline/Ex.v:476",
+        "vsrc/defines.v:48 defines CpuTestsMode, activating that test-only import",
+        "Direct Slang configured-list run rejects missing `DataBus macro at vsrc/Anfield/Balotelli/ALU/Div/Div.v:17"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "Baby-Risco-5": {
+      "primary": "rtl_procedural_assignment_to_net",
+      "graph": "passed",
+      "evidence": [
+        "src/core/core.v:13 declares byte_enable as output wire",
+        "src/core/core.v:52-58 assigns byte_enable in always @(*)",
+        "Slang rejects procedural assignment to a net; Yosys frontend passes"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "Evensgn_RISC-V-CPU": {
+      "primary": "discovery_include_provider_boundary",
+      "graph": "rejected",
+      "evidence": [
+        "src/cpu/cache.v:4 textually includes simple_ram.v",
+        "src/cpu/simple_ram.v:1 defines module simple_ram",
+        "simple_ram.v is absent from the 13 configured candidate files; Yosys graph rejects module provider outside candidates"
+      ],
+      "confidence": "high",
+      "algorithm_fault": true,
+      "note": "The selector currently requires module providers to be candidate files and cannot attribute modules supplied by a consumed include."
+    },
+    "Fahad-Habib_RISC-V-Single-Cycle-Processor": {
+      "primary": "config_filelist_omission",
+      "graph": "rejected",
+      "evidence": [
+        "Processor.sv:14 instantiates InstructionMemory",
+        "InstructionMemory.sv:1 defines the module",
+        "config/cores/Fahad-Habib_RISC-V-Single-Cycle-Processor.json includes InstructionMemory.sv in source_files but omits it from files at lines 21-33"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "Fede997_RISCV-PROCESSOR": {
+      "primary": "testbench_in_synthesis_filelist",
+      "graph": "passed",
+      "evidence": [
+        "Configured sole file cpuRISCV-cpu_test.v contains Cpu_testbench at line 2 and initial $stop at line 3",
+        "Yosys checked frontend executes $stop and exits 1; direct Slang parse exits 0"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "Grande-Risco-5": {
+      "primary": "yosys_native_package_parser_limit",
+      "graph": "rejected",
+      "evidence": [
+        "rtl/core/core.sv:45 imports opcodes_pkg::*",
+        "rtl/core/grande_risco5_types.sv:3 defines the package and appears first in config.files",
+        "Yosys read_verilog -sv rejects TOK_IMPORT; direct Slang --top configured-list run exits 0"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false,
+      "note": "The graph backend is limited to Yosys native Verilog parsing for this profile."
+    },
+    "Minimax": {
+      "primary": "mixed_frontend_and_source_issues",
+      "graph": "rejected",
+      "evidence": [
+        "rtl/minimax.v:369 uses SystemVerilog streaming concatenation {<<{regD}}; Yosys native parser rejects OP_SHL",
+        "Direct Slang configured-list run rejects PC_BITS used before declaration at rtl/minimax.v:31 and oshift at line 214"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "NF5": {
+      "primary": "yosys_unroll_limit_and_missing_slang_macros",
+      "graph": "rejected",
+      "evidence": [
+        "src/memAccess/Dcache.v:76 resets 9,216 data words in a for loop",
+        "Yosys proc rejects loop variable i exceeding unroll limit 4000",
+        "Direct Slang configured-list run rejects missing `DATA_WIDTH macro in src/execute/EX.v:9 and timescale consistency"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "Pequeno-Risco-5": {
+      "primary": "passed",
+      "graph": "passed",
+      "evidence": [
+        "Pinned top Core selected 10/10 configured files",
+        "Both Yosys and Slang checked frontend receipts pass"
+      ],
+      "confidence": "high",
+      "algorithm_fault": false
+    },
+    "PipyV": {
+      "primary": "mixed_dialect_profile_and_undriven_rtl",
+      "graph": "passed",
+      "evidence": [
+        "Config language_version is 2005; generic capture invokes SystemVerilog mode, where src/mem_ctrl.v:31 identifier type is reserved",
+        "Direct Slang --std 1364-2005 --single-unit exits 0; with default SystemVerilog or without --single-unit it rejects",
+        "Yosys Verilog-2005 check -assert still reports all 32 bits of cpu.dbgreg_dout undriven; src/cpu.v:16 declares that output without a driver"
+      ],
+      "confidence": "high",
+      "algorithm_fault": true,
+      "note": "The checked frontend adapter needs a dialect and compilation-unit profile; the separate undriven debug output is an RTL defect."
+    }
+  }
+}
