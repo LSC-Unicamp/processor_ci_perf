@@ -35,6 +35,12 @@ to be marked. Phase 3 and Phase 4 were subsequently frozen in the
 [version 2 extension](docs/phase3-4-freeze-amendment-v2.md); the original
 version 1 wording and denominator remain in Git history.
 
+The [version 3 extension](docs/phase5-measurement-quality-freeze-amendment-v3.md)
+adds 12 measurement-quality checks without changing the 61 Phase 0–4 check
+statements. The current frozen denominator is **73 checks**. The linked
+[gap review](docs/perf-gap-review-2026-12-16.md) is an audit appendix, not
+completion evidence.
+
 Implementation may be split across workers, but a reviewer integrates changes
 and records evidence against the existing IDs. No worker may add a new check,
 change an ID, or change the denominator as a routine implementation step. A
@@ -473,6 +479,99 @@ with linked evidence, including a real selected board run against the exact
 bitstream. On hosts without that board, record `unsupported` and leave the
 physical-board checks and Phase 4 open.
 
+## Measurement quality and comparability — Phase 5 (`PERF-QUALITY`)
+
+Frozen in version 3 on 2026-12-16: **12 checks**. This cross-phase gate makes
+ASIC area, FPGA utilization, timing and power claims interpretable before any
+core comparison. It can start while Phases 1–3 are implemented; it does not
+require the Phase 4 physical board run. All 202 configurations are inventory
+scope, not a real-tool execution requirement.
+
+### 5A. Define measurement identity and qualification levels
+
+- [ ] **P5A-01** Add a versioned `measurement_profile/v1` section to typed
+  results, bound to the source/parameter and target digests. Record design
+  boundary (bare core or full FPGA integration), implementation stage,
+  backend and tool versions, part or PDK, PVT corner, clock objective and
+  constraint coverage, activity source, memory-model fidelity, frontend,
+  mapping method and validity reason. Unknown dimensions remain null or
+  absent, never fabricated numeric zeros.
+- [ ] **P5A-02** Publish a target capability matrix that distinguishes
+  advertised, installed, build-capable, metrics-capable, bitstream-capable and
+  board-tested status per backend and target. Define area-only,
+  timing-qualified, vectorless-power and activity-qualified-power result
+  levels. Return `unsupported` for a missing report implementation, including
+  current Gowin metrics, instead of treating a successful build as a metric.
+- [ ] **P5A-03** Verify each selected measured design retains its intended
+  top, clock and memory organization. Flag unexpected black boxes,
+  unconnected clocks, optimized-away logic or memories, and implausible
+  resource ratios against elaboration and raw reports. A nonzero area or a
+  compiler exit alone cannot establish design preservation.
+
+### 5B. Qualify raw-report parsers
+
+- [ ] **P5B-01** Pin a small corpus of real raw reports and parser/tool
+  versions for the selected ORFS, Yosys/ECP5, nextpnr and Vivado routes.
+  Qualify each parser against source fields, units and stage markers; add
+  Gowin only after a reporting implementation exists. A new backend report
+  format or version requires renewed parser qualification.
+- [ ] **P5B-02** Check missing, malformed, truncated and stale reports,
+  unrecognized resource cells, zero achieved frequency, empty utilization,
+  absent power and synthesis-only fallback. Keep a missing field unavailable
+  rather than using `0.0`; accept a genuine zero only when the raw field and
+  reached stage explicitly support it. Retain valid partial utilization
+  without inventing placed or routed timing.
+- [ ] **P5B-03** Report `fmax_mhz` and `clock_target_mhz` as separate typed
+  dimensions with a timing-objective outcome. Keep Fmax out of generic
+  resource-utilization rows, guard derived ratios against zero or invalid
+  inputs, and reconcile WNS/TNS and achieved frequency with the raw report,
+  clock coverage and implementation stage.
+
+### 5C. Record timing, area and power methodology
+
+- [ ] **P5C-01** Record which clocks, generated clocks, input/output paths
+  and asynchronous groups are constrained at the measured stage. Label
+  out-of-context and unconstrained-path results as such; a clock period
+  inferred from a port name is a measurement assumption, not verified timing
+  intent. Unbound clocks qualify only area or utilization, not timing.
+- [ ] **P5C-02** Keep standard-cell, sequential-cell, macro and physical
+  footprint area separate, including filler/tap overhead where reported.
+  Power names the voltage, corner and vectorless assumptions or a pinned
+  VCD/SAIF activity source. An unsupported or incomplete power flow reports
+  `unavailable`; a substituted memory model cannot claim functional
+  equivalence without independent behavioral evidence.
+- [ ] **P5C-03** Version method choices in the target profile and receipt:
+  optimization effort, placement density, hierarchy, seed, frontend and
+  mapping engine. Preserve every attempted parser, fallback reason, reached
+  stage and selected `abc9` or classic `abc` mapping with tool/plugin version.
+  A fallback that changes method identity cannot silently join an existing
+  comparison cohort.
+
+### 5D. Gate comparisons and review the selected evidence
+
+- [ ] **P5D-01** Provide a typed comparison operation that returns compatible
+  only when both source/parameter identities are known and design boundary,
+  target, stage, metric kind/units, constraints, corner, memory fidelity,
+  power-activity level and tool method support the requested comparison.
+  Different core identities are allowed for a qualified cross-core
+  comparison. Return an explicit reason for every incompatible dimension
+  instead of a combined ranking.
+- [ ] **P5D-02** Exercise one selected directly comparable result pair and
+  focused incompatibility controls for bare-core out-of-context versus full
+  hardware, `abc9` versus `abc`, and changed ASIC memory model or activity.
+  Preserve the raw receipts and check source/target digests; no cross-target
+  ranking is inferred from a common metric name.
+- [ ] **P5D-03** Independently review a selected ASIC and FPGA metrics result,
+  the comparable pair, incompatibility reasons, raw-report parser evidence
+  and legacy snapshot command parity. Verify missing and extra source files,
+  failed or partial runs, and unavailable historical equality retain their
+  limitations. Optional multi-seed variability work follows single-run
+  qualification and is outside this freeze.
+
+**Phase 5 closure:** All 12 checks from P5A-01 through P5D-03 are marked
+with linked evidence. No comparison or ranking may use a result with missing
+identity, invalid metrics or incompatible methodology.
+
 ## MCP interface and release rules
 
 Shared MCP operations are `inspect_job`, `plan_job`, `start_job`, `get_job`,
@@ -492,6 +591,14 @@ tools or boards, and versioned results that RV-Bench can index without parsing
 free-form console output. The selected fixture set should exercise distinct
 source roles, one VHDL conversion, memory images, one ASIC memory binding,
 one partial FPGA metrics result, and one hardware build and board handoff.
+
+Phase 5 parser and profile work may begin alongside the shared foundation;
+its comparison closure uses qualified Phase 2 and Phase 3 results and is
+independent of Phase 4 board availability. Preserve the RV-Bench snapshot's
+selected CLI behaviors for read failures, timeouts, synthesis-only fallback,
+frontend choice and Vivado source order. Do not expand to 202 synthesis runs,
+new PDKs or automatic patching before the selected source, metric and receipt
+gates are qualified.
 
 No phase adds LoC to Perf. The earlier cross-tool `PERF-04` LoC proposal is
 superseded by the user's scope decision and must be updated when that index is
