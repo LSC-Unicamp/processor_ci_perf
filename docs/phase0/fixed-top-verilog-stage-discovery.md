@@ -48,3 +48,7 @@ not prove consumed include closure, VHDL library bindings, generated-file
 provenance, or final ASIC/FPGA job equivalence. Ambiguous replacements and
 the final source order still require independent review. The frozen Phase 0
 check text, IDs, and denominator are unchanged.
+
+The [checked-job follow-up](checked-job-stage-source-pools.md) now derives
+the eligible stage pools, defines, and include directories from verified
+effective jobs while retaining the same core top.

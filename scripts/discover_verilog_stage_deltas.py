@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from core.checked_job_source_pools import build_discovery_spec_from_checked_jobs
 from core.verilog_source_discovery import (
     SourceDiscoveryError, derive_stage_file_deltas, discover_verilog_sources,
     verify_candidate_hashes,
@@ -36,22 +37,26 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
         if stage not in stages:
             continue
         mode = stages[stage]
-        if (not isinstance(mode, dict) or set(mode) - {"defines", "candidate_files"}
+        if (not isinstance(mode, dict) or set(mode) - {"defines", "candidate_files", "include_dirs"}
                 or not isinstance(mode.get("defines"), list)
                 or any(not isinstance(value, str) for value in mode["defines"])):
             raise SourceDiscoveryError(f"invalid stage mode: {stage}")
         eligible = mode.get("candidate_files", files)
+        includes = mode.get("include_dirs", spec["include_dirs"])
         if (not isinstance(eligible, list) or not eligible
                 or len(eligible) != len(set(eligible))
-                or any(name not in files for name in eligible)):
+                or any(name not in files for name in eligible)
+                or not isinstance(includes, list)
+                or any(not isinstance(name, str) for name in includes)
+                or len(includes) != len(set(includes))):
             raise SourceDiscoveryError(f"invalid stage candidate pool: {stage}")
-        eligible_by_stage[stage] = eligible
+        eligible_by_stage[stage] = (eligible, includes)
     receipts = {}
-    for stage, eligible in eligible_by_stage.items():
+    for stage, (eligible, includes) in eligible_by_stage.items():
         mode = stages[stage]
         receipt = discover_verilog_sources(
             source_root=source_root, candidate_files=eligible,
-            include_dirs=spec["include_dirs"], defines=mode["defines"],
+            include_dirs=includes, defines=mode["defines"],
             top=spec["top"], yosys=yosys,
         )
         if receipt["candidate_sha256"] != {
@@ -86,13 +91,27 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
     return result
 
 
+def discover_checked_jobs(bundle: dict, *, source_root: Path, yosys: Path) -> dict:
+    """Use verified effective jobs for stage pools, then discover file deltas."""
+    spec, pins = build_discovery_spec_from_checked_jobs(
+        bundle, source_root=source_root,
+    )
+    result = discover(spec, source_root=source_root, yosys=yosys)
+    result["input_kind"] = "checked-effective-jobs"
+    result["checked_job_pins"] = pins
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
     parser.add_argument("source_root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--yosys", type=Path, default=Path("/opt/oss-cad-suite/bin/yosys"))
+    parser.add_argument("--checked-jobs", action="store_true",
+                        help="derive file pools and defines from saved effective jobs")
     args = parser.parse_args()
-    result = discover(json.loads(args.inputs.read_text(encoding="utf-8")),
-                      source_root=args.source_root, yosys=args.yosys)
+    run = discover_checked_jobs if args.checked_jobs else discover
+    result = run(json.loads(args.inputs.read_text(encoding="utf-8")),
+                 source_root=args.source_root, yosys=args.yosys)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
