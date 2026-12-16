@@ -1,0 +1,190 @@
+{
+  "artifacts": {
+    "picorv32_asic_highmem.time": {
+      "bytes": 877,
+      "sha256": "ee0213659d6a60bf19cbce101f6fedd6606063a979ab8476122ec785ea7f7e24"
+    },
+    "picorv32_asic_highmem_final.v.gz": {
+      "bytes": 215930,
+      "sha256": "6995b9c622eb00294ee218360540f5cd79e6329070ca3de94d9deef1d03cd5d0"
+    },
+    "picorv32_asic_highmem_finish.rpt": {
+      "bytes": 50656,
+      "sha256": "404c3f6357f96b8d8db5ba728b58c3dbe7c46c4c9918903120dc378d00c312ee"
+    },
+    "picorv32_asic_highmem_report.csv.gz": {
+      "bytes": 576,
+      "sha256": "82b1e892e998b3a33c8b0d63de4064b77771b5879ec76521a5018d9905ffee89"
+    },
+    "picorv32_asic_highmem_stderr.log.gz": {
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    "picorv32_asic_highmem_stdout.log.gz": {
+      "bytes": 46775,
+      "sha256": "9031671fa665f44f5a95ff9bb082f7aca44744ce07c597add7f5100c875e317a"
+    },
+    "picorv32_asic_highmem_synth_check.txt": {
+      "bytes": 118,
+      "sha256": "969e25d2051039d5e66eaf2dbc03f3f0bdbab99abf0af325ac2638b0e291296d"
+    }
+  },
+  "comparison": {
+    "archived_asic_final_input_equality": "unavailable: archived rtl.f and external target/tool bytes absent",
+    "core_source_pin": "matches archived PicoRV32 revision and source SHA",
+    "current_generated_filelist_and_make_config": "identical bytes to prior bounded 8-GiB image run",
+    "current_outcome": "completed route and final report; prior image run stopped at route 20 percent",
+    "current_target_vs_archived": "unavailable exact equality: historical PDK/tool inputs incomplete"
+  },
+  "derived": {
+    "filelist": {
+      "bytes": 19,
+      "path": "/work/rtl.f",
+      "sha256": "f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff"
+    },
+    "final_netlist_sha256": "b8b268d6536faef09b339afd3e7380c91fcc380d8b98a5a19f709395d14d6dfc",
+    "make_config": {
+      "bytes": 567,
+      "path": "/work/openroad.mk",
+      "sha256": "b04f371ed0da6a029c8250df0b31669cd7ed73236961b257f257d4b632ddaf2c"
+    }
+  },
+  "kind": "phase0-selected-picorv32-asic-final-job-receipt",
+  "launch": {
+    "limits": {
+      "cpus": 2,
+      "memory": "28g",
+      "memory_swap": "60g",
+      "num_cores": 1,
+      "timeout_seconds": 1800
+    },
+    "orfs_make_targets": [
+      "check-yosys",
+      "check-openroad",
+      "synth",
+      "floorplan",
+      "place",
+      "cts",
+      "route",
+      "do-finish"
+    ],
+    "outer_argv": [
+      "docker",
+      "run",
+      "--rm",
+      "--init",
+      "--memory=28g",
+      "--memory-swap=60g",
+      "--cpus=2",
+      "--user=1000:1000",
+      "--env",
+      "HOME=/work/home",
+      "--env",
+      "XDG_CACHE_HOME=/work/cache",
+      "--env",
+      "NUM_CORES=1",
+      "--mount",
+      "type=bind,source=/home/gabcro/.cache/processorci-perf/p0-asic-highmem,target=/work",
+      "--mount",
+      "type=bind,source=/home/gabcro/Code/Processor_CI/processor_ci_perf,target=/perf,readonly",
+      "--mount",
+      "type=bind,source=/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v,target=/source/picorv32.v,readonly",
+      "--workdir",
+      "/work",
+      "rv-bench:cf84007",
+      "bash",
+      "-c",
+      "timeout 1800 /usr/bin/time -v -o /work/time.txt python /perf/main.py --flow asic --technology asap7 --top picorv32 --reports --report-path /work/reports --filelist /work/rtl.f"
+    ],
+    "perf_argv": [
+      "python",
+      "/perf/main.py",
+      "--flow",
+      "asic",
+      "--technology",
+      "asap7",
+      "--top",
+      "picorv32",
+      "--reports",
+      "--report-path",
+      "/work/reports",
+      "--filelist",
+      "/work/rtl.f"
+    ],
+    "preflight": {
+      "mem_available_kib": 13463720,
+      "tmp_free_kib": 4238312
+    }
+  },
+  "outcome": {
+    "antenna_net_violations": 0,
+    "antenna_pin_violations": 0,
+    "cts": "passed",
+    "detailed_route": "passed",
+    "elapsed_seconds": 1497.75,
+    "finish_report": "produced",
+    "floorplan": "passed",
+    "hold_violation_count": 0,
+    "ir_drop_worst_percent": 28.48,
+    "mapped_cells": 12055,
+    "mapped_flip_flops": 1597,
+    "nominal_clock_period_ns": 10,
+    "outer_exit_code": 0,
+    "peak_process_rss_kib": 13565816,
+    "perf_exit_code": 0,
+    "placement": "passed",
+    "reported_fmax_mhz": 1135.66,
+    "route_drc_violations": 0,
+    "setup_violation_count": 1597,
+    "swap_events": 0,
+    "synthesis": "passed",
+    "timing_disposition": "selected 10 ns target failed; not a qualified timing result",
+    "worst_slack_ns": -870.54,
+    "yosys_check_problems": 0
+  },
+  "published_core_config": {
+    "base_digest": "6827726bad7ceb515c678861c539a50a4a84e43c161d0a58a6052c8ef37a90ac",
+    "branch": "perf/picorv32-phase0-source-publication",
+    "commit": "b29b98a",
+    "path": "published/core-config/perf/v1/picorv32.json",
+    "repository": "processor_ci_discover",
+    "sha256": "71b671e2b0ababa573fcfc40dcabff08a7139ec567f0e9008acc76da7ed86867"
+  },
+  "schema_version": "1.0.0",
+  "selection": {
+    "defines": [],
+    "include_dirs": [],
+    "ordered_rtl": [
+      {
+        "path": "picorv32.v",
+        "provenance": "reviewed Discover neutral base at pinned RV-Bench source revision",
+        "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+      }
+    ],
+    "parameters": {},
+    "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+    "stage": "asic",
+    "stage_delta": {
+      "exclude": [],
+      "include": [],
+      "ordered_override": null,
+      "reason": "selected ASIC source graph needs only the base core file"
+    },
+    "stage_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+    "top": "picorv32",
+    "vhdl_libraries": {}
+  },
+  "target": {
+    "container_image": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e2c",
+    "orfs_asset_sha256": "83ba43e54f16c4f07e736766782f6a37455a6e5655a1bdd951d00ecf00458193",
+    "pdk_tree_sha256": "569eb47b9eca2889b24fccd9f61beb5a3ef0b38e4500c491f37066f4020fde7a",
+    "perf_source_hashes": {
+      "constraints/openroad.sdc": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
+      "core/asic.py": "cd0c7d32aa1153faae10c36871ba7d3e5b256251f6f76e365f7b8ea4c257a8a1",
+      "main.py": "ff532451f7619e7d057f94518c38b5a1c7e4dc2ca0e7111dc98ec69b5126e73e",
+      "templates/openroad.j2": "8892e4c607506f723b85fa502177055f8119888d7108560d581eca5b160d0574"
+    },
+    "technology": "asap7",
+    "toolchain_lock_sha256": "abb745b7ca0b4d13da4c2dd1391aef9a8576b6072b01aecb8514dbabf05e0b2f"
+  }
+}

@@ -151,14 +151,14 @@ The proposal disposition is fixed by this table:
   memories as unresolved rather than accepting a parser exit alone. Confirm
   the intended top is retained; flag unconnected clocks, optimized-away logic
   and implausible resource ratios with source and report evidence.
-- [ ] **P0C-03** Compare each selected legacy and neutral stage's final source
+- [x] **P0C-03** Compare each selected legacy and neutral stage's final source
   bytes/order, include paths, defines, parameters, libraries, frontend options,
   target assets, command and outcome. Record exact equality, reviewed intended
   drift or unavailable historical equality separately.
 
 ### 0D. Publish a source-selection receipt
 
-- [ ] **P0D-01** Emit a receipt with base and stage digests, every path's
+- [x] **P0D-01** Emit a receipt with base and stage digests, every path's
   provenance and hash, include/exclude/order rationale, target and derived
   artifact hashes, final frontend argv, compile outcome and comparison result.
   An unresolved stage retains its failing log and cannot claim closure.

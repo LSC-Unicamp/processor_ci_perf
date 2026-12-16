@@ -1,9 +1,11 @@
 # Phase 0 implementation checkpoint
 
 The [frozen roadmap](../../processorci_perf_roadmap.md) has 12 Phase 0 checks.
-Ten checks are Done; P0C-03 and P0D-01 remain Open. The evidence below
-updates their disposition without changing the frozen check text, IDs, or
-denominator. An executed frontend probe is not a final synthesis-stage job.
+All 12 selected Phase 0 checks are Done. The evidence below updates their
+disposition without changing the frozen check text, IDs, or denominator.
+The source-selection qualification is scoped to pinned PicoRV32; timing
+signoff, board reset behavior and other representative cores remain outside
+this selected publication.
 
 | Check | State | Current evidence and remaining boundary |
 | --- | --- | --- |
@@ -15,25 +17,21 @@ denominator. An executed frontend probe is not a final synthesis-stage job.
 | P0B-03 | Done | The [reviewed proposal](picorv32-stage-source-review.md) specifies exact empty include/exclude and no order override for ASIC, FPGA metrics and FPGA hardware, with one pinned core source and target asset provenance. No source delta is silently invented. Publication is P0D-02. |
 | P0C-01 | Done | The [shared-contract candidate receipts](artifacts/picorv32_unpublished_stage_receipts.json) resolve all three reviewed Pico stages to the same one-file core without duplicates, missing paths or VHDL libraries; the [review](picorv32-stage-source-review.md) checks the final core selection. Ibex/NOEL-V observations remain representative risk records, not extra selected stage proposals. |
 | P0C-02 | Done | The selected Pico [ASIC](picorv32-asic-image-synthesis.md), [metrics](picorv32-current-metrics-final-job.md) and [hardware](picorv32_hardware_final_v2_checkpoint.md) frontends retain their intended tops, clocks and mapped logic, with zero structural `check` problems and no missing core provider. The [source-backed ASIC latch review](picorv32-mem-wordsize-preservation-review.md) qualifies only post-fetch operation; pre-reset behavior is not asserted. The [first hardware failure](picorv32_hardware_final_v1_checkpoint.md), later correction and board-reset limitation remain visible. NOEL-V's unbound components are [recorded](noelv-multilibrary-graph.md) outside this selected Pico publication. |
-| P0C-03 | Open | The current [metrics](picorv32-current-metrics-final-job.md) and [hardware](picorv32_hardware_final_v2_checkpoint.md) final receipts distinguish intended source/tool/asset drift from unavailable historical equality. The host-only [ASIC CLI attempt](picorv32-asic-final-job-boundary.md) stopped before synthesis; the [container run](picorv32-asic-image-synthesis.md) completed synthesis through CTS but stopped during detailed routing. No completed current ASIC final-job outcome exists. |
-| P0D-01 | Open | [Source snapshots](source-snapshot-boundary.md) and the current [metrics](artifacts/picorv32_metrics_final_receipt.json) and [hardware](artifacts/picorv32_hardware_final_v2_receipt.json) receipts pin ordered source and asset bytes, argv and outcomes. The [ASIC container receipt](artifacts/picorv32_asic_image_receipt.json) now pins the image, PDK, inputs, synthesis outcome and interrupted route. It has no final routed outcome or Perf PPA report. An unresolved stage cannot claim closure under the frozen wording. |
+| P0C-03 | Done | The [three-stage comparison](picorv32-final-job-comparison.md) records the exact shared core source pin, selected input order, frontend/options/target/command drift, and reported outcomes. The [higher-memory ASIC final job](picorv32-asic-highmem-final-job.md) completed route and final reporting. Historical exact equality stays **unavailable** where the archive lacks the ASIC filelist or external target/tool bytes; the frozen check explicitly permits that classification. |
+| P0D-01 | Done | The [selected-stage receipt](artifacts/picorv32_selected_stage_selection_receipt.json) has the published base and stage digests, ordered source provenance/hash, no-delta rationale, target and generated asset hashes, final argv, compile outcomes and comparison for ASIC, metrics and hardware. The [ASIC final receipt](artifacts/picorv32_asic_highmem_receipt.json) preserves the completed route and final report; its 1,597 setup violations are classified as an unqualified timing target, not a source compilation failure. Prior failed/stopped runs remain preserved. |
 | P0D-02 | Done | The [publication review](picorv32-neutral-publication.md) records Discover commit `b29b98a`, which adds one schema-valid, reviewed PicoRV32 neutral document with all three no-delta stage selections. The prior unpublished base draft is retained by SHA; there was no earlier published PicoRV32 input to overwrite. |
 | P0D-03 | Done | The [selected launch guard](picorv32-selected-stage-launch-guard.md) rejects source-byte, stage-membership/order and target-asset mutation before invoking its runner, with one focused negative per boundary. A fresh selected FPGA metrics final job passed through the guard, captured exact argv/assets and exited 0. General legacy CLI migration and unlisted include closure are outside this selected Phase 0 check. |
 
-## Closure dependency
+## Closure limits
 
-The host checkout lacks installed OpenROAD Flow Scripts, but the locked
-[RV-Bench image](picorv32-asic-image-synthesis.md) contains the exact flow and
-asap7 platform. Current Perf synthesis in that image succeeds. The one bounded
-full job was stopped during detailed routing as memory approached its 8-GiB
-container limit. A higher-memory ASIC job is running separately. The
+The host checkout lacks installed OpenROAD Flow Scripts; the locked
+[RV-Bench image](picorv32-asic-highmem-final-job.md) supplied the exact
+ORFS/asap7 flow and completed it within a 28-GiB container limit. The
 [`mem_wordsize` review](picorv32-mem-wordsize-preservation-review.md) bounds
-the frontend difference to pre-reset state; it does not claim pre-reset
-equivalence. A completed selected ASIC job is still needed before the ASIC
-stage can be admitted. Historical final-job equality may remain **unavailable**
-with its archived missing inputs recorded; it is not a substitute for a
-current final-job receipt.
-
-The remaining open rows need a completed selected ASIC final job and its
-comparison and receipt. The hardware result qualifies structural synthesis for one pinned
-Colorlight profile; it does not claim functional board reset behavior.
+the frontend difference to pre-reset state without asserting pre-reset
+equivalence. Historical final-job equality remains unavailable where archived
+inputs were not saved. The ASIC target has severe setup failures and an IR
+drop warning; Phase 0 does not qualify its timing or power delivery. The
+hardware result qualifies structural synthesis for one pinned Colorlight
+profile and does not claim functional board reset behavior. Other inventory
+representatives retain their separately recorded source/preparation risks.
