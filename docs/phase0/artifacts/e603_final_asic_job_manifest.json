@@ -1,0 +1,54 @@
+{
+  "kind": "e603-final-asic-job-raw-artifacts",
+  "archive_sha256": "f98e4f26a9a1d441882ff58a43c18f7be5764bddad8e963b7836b92da629549d",
+  "files": {
+    "rtl.f": {
+      "sha256": "83dab3608e57968c7beb386e1dbf14bd62266cf3d0252b26295680ca988daede",
+      "bytes": 390
+    },
+    "openroad.mk": {
+      "sha256": "63fe2e186525e6627a0025e1f9c370e210efecc18cacfc0661fe6c0a8197397d",
+      "bytes": 708
+    },
+    "synth.stdout": {
+      "sha256": "74880d09065215575a8335b5c6b5c77a53c11c5f6bfe5b8978fc4fbc200b54f0",
+      "bytes": 25814
+    },
+    "synth.stderr": {
+      "sha256": "a7e7fac1647ac47594e3be3f854d6c3cac723ab3ba9fc5476d13341b1268d543",
+      "bytes": 220
+    },
+    "synth.time": {
+      "sha256": "0713dab3946282073c71b224c568f591d4e2a3350117002c704ff19ab1287029",
+      "bytes": 73
+    },
+    "slang.stdout": {
+      "sha256": "d30ad41b4dc61fb225065dc4528eafd93e0cbc2e60c9515a0c78b41a3fa84cf1",
+      "bytes": 84
+    },
+    "slang.stderr": {
+      "sha256": "cc8b12d20c0e419e859f905851df5f7b4d4568e0ebf2302ac9ef0157dca0d514",
+      "bytes": 34277
+    },
+    "orfs-includes.d": {
+      "sha256": "7a11ec24223a83025d463ee8ac3dc9ca68dff8ec9b9611e12e7e8ee745cc597e",
+      "bytes": 24
+    },
+    "1_1_yosys_canonicalize.log": {
+      "sha256": "6ee83ac7983c2992b6cd8c1844f22e37e10e41675d7bc408f94f5514f20e9667",
+      "bytes": 2969
+    },
+    "1_2_yosys.log": {
+      "sha256": "60118f20f4274389575f5cceaec74d2336152f4380dde7d0dc5c4b97e99c42e7",
+      "bytes": 22514
+    },
+    "synth_preamble.tcl": {
+      "sha256": "91c1fe0d1be79ffe9ede698c74c933c8ce4c488a2b4c8dbcca2b7bbae19f83ee",
+      "bytes": 7034
+    },
+    "synth_canonicalize.tcl": {
+      "sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
+      "bytes": 498
+    }
+  }
+}

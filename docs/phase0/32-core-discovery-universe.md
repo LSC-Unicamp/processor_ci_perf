@@ -59,3 +59,7 @@ therefore **not** a general correctness estimate or a reason to publish
 unreviewed source deltas. This corpus establishes reproducible outcomes and
 specific next compatibility work while leaving the frozen Phase 0 checks
 unchanged.
+
+The [e603 final-job review](e603-final-asic-job-source-review.md) subsequently
+confirmed its eight ASIC compile inputs with the original library; synthesis
+stopped at the flow's memory-size limit before a mapped result.

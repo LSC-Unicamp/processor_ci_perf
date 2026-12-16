@@ -40,3 +40,7 @@ compile is not a physical ASIC synthesis job. Any published neutral source
 list still needs review against the final ASIC job and its actual technology
 library. The prior raw-Yosys parse failure remains a valid boundary record.
 The frozen Phase 0 checklist is unchanged.
+
+The later [pinned ORFS/asap7 job](e603-final-asic-job-source-review.md)
+confirms the original eight-file ASIC compile-input list and consumed header,
+then stops at the flow's default memory-size limit before mapping.
