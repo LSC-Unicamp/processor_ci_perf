@@ -43,8 +43,8 @@ completion evidence.
 
 The [version 4 amendment](docs/phase0-4-quality-wording-amendment-v4.md)
 adds the review's concrete acceptance details to selected Phase 0–4 checks.
-Their IDs and the 73-check denominator remain unchanged; all checks remain
-unchecked.
+Their IDs and the 73-check denominator remain unchanged; all checks were
+unchecked at the version 4 freeze.
 
 Implementation may be split across workers, but a reviewer integrates changes
 and records evidence against the existing IDs. No worker may add a new check,
@@ -98,15 +98,17 @@ before publishing `source_sets.stages.*` changes.
   metrics and hardware command's final ordered RTL inputs and exact frontend,
   target and argv. Mark unavailable final inputs as unavailable; a dry run does
   not substitute for an executed input receipt.
-- [ ] **P0A-02** Inventory all 202 selected configs without running all 202
+- [x] **P0A-02** Inventory all 202 selected configs without running all 202
   synthesis jobs. Record the presence and difference of `files`, `sim_files`,
   metrics exclusions, stage defines, memory images, generated files and known
   target-specific inputs. Publish the inventory counts and unresolved entries.
-- [ ] **P0A-03** Pin a representative matrix before real-tool work: ordinary
+  Evidence: [pinned release inventory](docs/phase0/release_inventory.md).
+- [x] **P0A-03** Pin a representative matrix before real-tool work: ordinary
   Verilog/SystemVerilog, VHDL libraries, generated HDL, distinct source lists,
   FPGA metrics exclusions, memory images/primitive models, selected parameter
   variants, and single/dual memory hardware. Record why each case was chosen
-  and which of the three stages it exercises.
+  and which of the three stages it exercises. Evidence:
+  [seven-case matrix](docs/phase0/release_inventory.md#pinned-representative-candidates).
 
 ### 0B. Derive source changes from checked evidence
 
