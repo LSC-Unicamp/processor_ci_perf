@@ -1,0 +1,5 @@
+read_slang -F /tmp/perf-p0-asic-graph/docs/phase0/artifacts/picorv32_asic_rtl.f --top picorv32
+hierarchy -check -top picorv32
+check -assert
+stat
+write_json /tmp/perf-p0-asic-slang-probe/netlist.json

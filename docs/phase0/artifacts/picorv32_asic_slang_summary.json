@@ -1,0 +1,60 @@
+{
+  "blackbox_module_count": 0,
+  "cell_count": 1543,
+  "cell_types": {
+    "$add": 10,
+    "$and": 2,
+    "$buf": 44,
+    "$dff": 151,
+    "$dlatch": 68,
+    "$eq": 284,
+    "$ge": 1,
+    "$logic_and": 107,
+    "$logic_not": 89,
+    "$logic_or": 41,
+    "$lt": 2,
+    "$memrd_v2": 2,
+    "$memwr_v2": 1,
+    "$mux": 647,
+    "$not": 3,
+    "$or": 1,
+    "$pmux": 61,
+    "$reduce_and": 4,
+    "$reduce_bool": 1,
+    "$reduce_or": 17,
+    "$shl": 2,
+    "$sshr": 1,
+    "$sub": 3,
+    "$xor": 1
+  },
+  "clock_port_bits": [
+    2
+  ],
+  "clocked_dff_count": 151,
+  "dff_clock_bits": [
+    "(2,)"
+  ],
+  "filelist_sha256": "c11bc3ead04aeea6e54b3beed07e98493a556cb901038c1acb30fa347ca59b5a",
+  "frontend": "Yosys read_slang plugin",
+  "latch_count": 68,
+  "latch_source_locations": {
+    "../../home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v:401.2": 68
+  },
+  "memory": {
+    "cpuregs": {
+      "size": 32,
+      "start_offset": 0,
+      "width": 32
+    }
+  },
+  "module_count": 1,
+  "netlist_sha256": "920bb033d71a044d27b5f9a2e4fe5461ca176995810fb73a65de78eb0bb72fec",
+  "orfs_executed": false,
+  "script_sha256": "fae2e7b755bcd5b1990320439454da6ac71b4460761c0ef9235ddb049c8daa4b",
+  "source_bytes": 94657,
+  "source_path": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v",
+  "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+  "stage": "asic_core_frontend_only",
+  "top": "picorv32"
+}
