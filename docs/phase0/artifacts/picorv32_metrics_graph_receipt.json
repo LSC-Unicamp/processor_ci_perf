@@ -1,0 +1,50 @@
+{
+  "stage": "fpga_metrics",
+  "top": "picorv32",
+  "source_commit": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "source_files": [
+    "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v"
+  ],
+  "explicit_defines": [],
+  "include_dirs": [],
+  "parameters": {},
+  "frontend": "Yosys read_verilog 0.69+274",
+  "frontend_equivalent_to_archived_synlig": false,
+  "command": "/usr/bin/time -v -o docs/phase0/artifacts/picorv32_metrics_yosys.time timeout 120 /home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys -Q -l docs/phase0/artifacts/picorv32_metrics_yosys.log -s docs/phase0/artifacts/picorv32_metrics_yosys.ys",
+  "input_and_output_sha256": {
+    "config": "5d1ebde8a445dccafb619c42a8c10780b9bbcf96d79c13728da13091216d50d1",
+    "source": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "yosys": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+    "script": "a12c8db2dc33a74a78e2ea456af072fb66408171babbc512705d5911618aa124",
+    "log_gzip": "7112904400dd45253c1a21cbe7ff4dd74eb8e6a50f740537b059e41ee8ee6949",
+    "netlist_gzip": "2491ba08de6918147386af0ca7ce804e2f3457a2d8dab4ec5b02ce7990563c9a",
+    "time": "dab4d6cd0482941bf06e043087da47fb5c36c0d12f0aaf6b924dc2ce3ebfe04f",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "exit_code": 0,
+    "check_problems": 0,
+    "top_retained": true,
+    "active_modules": [
+      "picorv32"
+    ],
+    "blackbox_modules": [],
+    "cells": 1599,
+    "dffs": 155,
+    "dffs_clocked_from_top_clk": 155,
+    "memories": {
+      "cpuregs": {
+        "width": 32,
+        "size": 32,
+        "bits": 1024
+      }
+    }
+  },
+  "resource_gate": {
+    "mem_available_kib": 11457064,
+    "tmp_free_kib": 4462852,
+    "team_mem_threshold_gib": 12,
+    "threshold_met": false,
+    "deviation": "run launched despite memory threshold shortfall; bounded run completed at 34144 KiB peak RSS"
+  }
+}

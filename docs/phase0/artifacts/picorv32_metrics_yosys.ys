@@ -1,0 +1,6 @@
+read_verilog /home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v
+hierarchy -check -top picorv32
+proc
+check -assert
+stat
+write_json /tmp/perf-p0-metrics-picorv32.json
