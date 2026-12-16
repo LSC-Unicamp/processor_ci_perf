@@ -1,0 +1,785 @@
+{
+  "config_sha256": "69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8",
+  "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src",
+  "ghdl": "GHDL 6.0.0 (tarball) [Dunoon edition]",
+  "preflight": {
+    "mem_available_kib": 12730000,
+    "tmp_free_kib": 4438268,
+    "mem_threshold_kib": 12582912,
+    "tmp_threshold_kib": 4194304
+  },
+  "files": [
+    {
+      "path": "lib/gaisler/arith/arith.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4818,
+      "sha256": "fba6d843ac870ea638367fd3d493fb6750dd4642a526734cb787ae264f456b5d"
+    },
+    {
+      "path": "lib/gaisler/noelv/pkg/noelv_cfg.vhd",
+      "authored_library": "gaisler",
+      "bytes": 1430,
+      "sha256": "8b322105b8fd20e0eb8753659bf431f7d157ab18b5d27ff69db2a317bfbd993e"
+    },
+    {
+      "path": "lib/grlib/modgen/leaves.vhd",
+      "authored_library": "grlib",
+      "bytes": 682913,
+      "sha256": "2f7326400c3fc37e0d9276d02ff043a8cf2051952352db10d39e8ba658e44bd5"
+    },
+    {
+      "path": "lib/grlib/modgen/multlib.vhd",
+      "authored_library": "grlib",
+      "bytes": 1614,
+      "sha256": "91a2af10f8cde138f541c24d54d08acdb10bb836cfc5de19afd9d74597b8d8dd"
+    },
+    {
+      "path": "lib/grlib/riscv/riscv.vhd",
+      "authored_library": "grlib",
+      "bytes": 32421,
+      "sha256": "ea77bf3a0ac51cb871c950d9f5c5181a42e32663f1c8e23dcf87ec6880fc92e5"
+    },
+    {
+      "path": "lib/grlib/sparc/sparc.vhd",
+      "authored_library": "grlib",
+      "bytes": 11248,
+      "sha256": "06686c0b9f8b0c6dbd659d24d51d949ac3a8635f65e79990455815c0f1152f55"
+    },
+    {
+      "path": "lib/grlib/stdlib/config_types.vhd",
+      "authored_library": "grlib",
+      "bytes": 3672,
+      "sha256": "e07f40fb9143ded17a13243665b8027080dddf0555c436198d9d6bccc120f71d"
+    },
+    {
+      "path": "lib/grlib/stdlib/config.vhd",
+      "authored_library": "grlib",
+      "bytes": 2964,
+      "sha256": "153ab2053bc8ec82438c5fc26becf8831c169fda7640b5ee1792706f1204f751"
+    },
+    {
+      "path": "lib/grlib/stdlib/stdio.vhd",
+      "authored_library": "grlib",
+      "bytes": 9067,
+      "sha256": "b4bbb8b17f8fa1ef0c297d30b067156d6c9e6fb01a20e0ddfabf9cb0f56f53b1"
+    },
+    {
+      "path": "lib/grlib/stdlib/version.vhd",
+      "authored_library": "grlib",
+      "bytes": 114,
+      "sha256": "1cf178c851607914e2923a4a4d93fdb2fc15f1a43856ccfe925836fdb6557259"
+    },
+    {
+      "path": "lib/techmap/alltech/allmem.vhd",
+      "authored_library": "techmap",
+      "bytes": 74712,
+      "sha256": "65865f1c6072b295a4e413994bf632418897809398fe92fc27a769f19e66201c"
+    },
+    {
+      "path": "lib/techmap/alltech/allmul.vhd",
+      "authored_library": "techmap",
+      "bytes": 3200,
+      "sha256": "018d821106cac66ebca219989a5f9684c5a9408f14357a0775da8e1705c2d4f3"
+    },
+    {
+      "path": "lib/techmap/alltech/alltap.vhd",
+      "authored_library": "techmap",
+      "bytes": 13961,
+      "sha256": "2b5d169cd63d05a22a36b332026aff49850343ed346337c734d7da0a31160129"
+    },
+    {
+      "path": "lib/techmap/gencomp/gencomp.vhd",
+      "authored_library": "techmap",
+      "bytes": 100502,
+      "sha256": "3d821923837f93b122c7a2cb1c9d2d43f4964e96ed642b4ef87cf53f1a9eeea0"
+    },
+    {
+      "path": "lib/techmap/inferred/ddr_inferred.vhd",
+      "authored_library": "techmap",
+      "bytes": 3305,
+      "sha256": "34e5a159d501e5879aabbb5e8c81231fe5f356ab2a232f44bea1f887e33787ab"
+    },
+    {
+      "path": "lib/techmap/inferred/ddrphy_datapath.vhd",
+      "authored_library": "techmap",
+      "bytes": 9471,
+      "sha256": "2561833006dc0b2388487469bdd1bf8847968b718e60193b7b03e59f0fa85b83"
+    },
+    {
+      "path": "lib/techmap/inferred/lpddr2_phy_inferred.vhd",
+      "authored_library": "techmap",
+      "bytes": 10252,
+      "sha256": "3720897471dec3f7e38731c3ccb1a5f3a5c67768f580ede9db4386bcb69df286"
+    },
+    {
+      "path": "lib/gaisler/misc/rstgen.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4597,
+      "sha256": "35be33f6079a838f235fe31ad86d6e644068c8d96be70beb5110353fdc2f0ddf"
+    },
+    {
+      "path": "lib/grlib/stdlib/stdlib.vhd",
+      "authored_library": "grlib",
+      "bytes": 23863,
+      "sha256": "d389a57926bf40da68523581f0af8deb07800bd6969b7b6101d3d87dbcf875ee"
+    },
+    {
+      "path": "lib/grlib/stdlib/testlib.vhd",
+      "authored_library": "grlib",
+      "bytes": 32523,
+      "sha256": "7c1fd8ba78ef436207ceddf645638b20983af4a9cae4d3e18cbbd6441f8585f3"
+    },
+    {
+      "path": "lib/techmap/alltech/allclkgen.vhd",
+      "authored_library": "techmap",
+      "bytes": 24567,
+      "sha256": "94411c23e17e0863b5863a4d7d93594b8dd25fe957494f93cc5bcb1214be31c5"
+    },
+    {
+      "path": "lib/techmap/alltech/allddr.vhd",
+      "authored_library": "techmap",
+      "bytes": 51142,
+      "sha256": "ac0a43e5941e4aaa58ab71f9bb8517297ac61605a1cff26e487bacf7bf7c1a55"
+    },
+    {
+      "path": "lib/techmap/alltech/allpads.vhd",
+      "authored_library": "techmap",
+      "bytes": 34751,
+      "sha256": "c5a1a1f1d4ee93e1d6e62193dde019344e6196ccfa58fc9ee1ae1a26cb4478d9"
+    },
+    {
+      "path": "lib/techmap/inferred/ddr_phy_inferred.vhd",
+      "authored_library": "techmap",
+      "bytes": 16495,
+      "sha256": "34edc5c6e80ee3cd71e208f394f18209d85e4cdeb67e23544ddf99babb947a86"
+    },
+    {
+      "path": "lib/techmap/inferred/memory_inferred.vhd",
+      "authored_library": "techmap",
+      "bytes": 14073,
+      "sha256": "f4374bae7d00a909a97eeccd8e7569bd52a387a8bf4cc1b87028f5b6408c9b58"
+    },
+    {
+      "path": "lib/techmap/inferred/sim_pll.vhd",
+      "authored_library": "techmap",
+      "bytes": 6498,
+      "sha256": "8f0dbc0337f5e7a39e8ab882bdfcf7873f8abb8337bb4c68f60072e6f4b1677d"
+    },
+    {
+      "path": "lib/gaisler/arith/div32.vhd",
+      "authored_library": "gaisler",
+      "bytes": 9877,
+      "sha256": "94988d77f9a7bc76e5755168daf292f853900b422f826daeaa280ab6d6faf003"
+    },
+    {
+      "path": "lib/gaisler/arith/mul32.vhd",
+      "authored_library": "gaisler",
+      "bytes": 15135,
+      "sha256": "f6561448c06e26ecb06cc7a7f3ebe2eda6bff2eab4474009d4a9dd5d93fe012d"
+    },
+    {
+      "path": "lib/gaisler/misc/charrom_package.vhd",
+      "authored_library": "gaisler",
+      "bytes": 1746,
+      "sha256": "95794fdaabadd9d287656b1424a53292e38e3c5659e11cfa7254f08e6580505b"
+    },
+    {
+      "path": "lib/gaisler/misc/charrom.vhd",
+      "authored_library": "gaisler",
+      "bytes": 119270,
+      "sha256": "7f531012f5bc58215ba1c896b70add03defa93c30e9daca1070e9997789195b5"
+    },
+    {
+      "path": "lib/grlib/amba/amba.vhd",
+      "authored_library": "grlib",
+      "bytes": 77085,
+      "sha256": "c2041b9d0a7355f7000d3ba624de2ce9e13748138d5a842ec370435cbc4abeb7"
+    },
+    {
+      "path": "lib/grlib/amba/apbctrldp.vhd",
+      "authored_library": "grlib",
+      "bytes": 3599,
+      "sha256": "c244e5604c16a37ccc774c17cda77496490acb19af31564c2c23d3411f566084"
+    },
+    {
+      "path": "lib/grlib/amba/apbctrlsp.vhd",
+      "authored_library": "grlib",
+      "bytes": 3453,
+      "sha256": "4a5292c912a669be06234ddbd61094d357271bd864c92e4e088b80f380b68958"
+    },
+    {
+      "path": "lib/grlib/amba/apbctrl.vhd",
+      "authored_library": "grlib",
+      "bytes": 3370,
+      "sha256": "96bd689cfa257e2eb85373172a5f0857b7abcf5f80958be5f3497dcb1199b909"
+    },
+    {
+      "path": "lib/grlib/amba/defmst.vhd",
+      "authored_library": "grlib",
+      "bytes": 1967,
+      "sha256": "cbc03acbc0bbbd7d6f18e1796e36a5d5e7cbcd4be996903764fbaeb79099616f"
+    },
+    {
+      "path": "lib/grlib/amba/devices.vhd",
+      "authored_library": "grlib",
+      "bytes": 64556,
+      "sha256": "ae835d4ff475b4e30ba9997a8857b2490d024750895fe7ca4914d4144130a774"
+    },
+    {
+      "path": "lib/grlib/amba/dma2ahb_pkg.vhd",
+      "authored_library": "grlib",
+      "bytes": 6047,
+      "sha256": "2bc5d1c7bacd7a7aa94b5be4e9d2a2050aacb56fe6a39aa54acfe80e5e38af95"
+    },
+    {
+      "path": "lib/grlib/amba/dma2ahb_tp.vhd",
+      "authored_library": "grlib",
+      "bytes": 67526,
+      "sha256": "ecad808415b802fd0ec64c5c3a9a3d173108cf2ff9f77a63eef007748d027e7e"
+    },
+    {
+      "path": "lib/grlib/amba/dma2ahb.vhd",
+      "authored_library": "grlib",
+      "bytes": 25136,
+      "sha256": "29615f09466454c4591796ec279686f4e671c73663081d47fe91b1598a7f32d7"
+    },
+    {
+      "path": "lib/grlib/riscv/riscv_disas.vhd",
+      "authored_library": "grlib",
+      "bytes": 64341,
+      "sha256": "745b141b213b2bbaab2e521e08ef98169a37e110687a90deb1a591b9a2bb8914"
+    },
+    {
+      "path": "lib/grlib/sparc/sparc_disas.vhd",
+      "authored_library": "grlib",
+      "bytes": 28450,
+      "sha256": "b2374f4b10d30de3a774e6d0bd153567328c7cd9c75d863eeaa874b296e8edcc"
+    },
+    {
+      "path": "lib/techmap/gencomp/netcomp.vhd",
+      "authored_library": "techmap",
+      "bytes": 75296,
+      "sha256": "8f36f2526d757c4063f5745afb33f697741e5e037e2eb351d8d17b3b4c14f005"
+    },
+    {
+      "path": "lib/techmap/maps/techmult.vhd",
+      "authored_library": "techmap",
+      "bytes": 7832,
+      "sha256": "920302343640d2d1988085800546de035a182566466ab422c9c71b0eb133d04e"
+    },
+    {
+      "path": "lib/techmap/maps/syncram.vhd",
+      "authored_library": "techmap",
+      "bytes": 18213,
+      "sha256": "b0c31b118b72a30b1dbae805d900149cdc12b524feb5d0d07f6797beb14a1307"
+    },
+    {
+      "path": "lib/techmap/maps/syncram_2p.vhd",
+      "authored_library": "techmap",
+      "bytes": 21752,
+      "sha256": "cbdbd92047b2c4923fd2c890baf2b1e15f898d092042f96c2529ddfb6b4cb0e3"
+    },
+    {
+      "path": "lib/techmap/maps/syncram_dp.vhd",
+      "authored_library": "techmap",
+      "bytes": 15921,
+      "sha256": "7ee8608f6d2d9393581dced967861a97e0760d270e0a2730bd2e77403802a848"
+    },
+    {
+      "path": "lib/techmap/maps/syncrambw.vhd",
+      "authored_library": "techmap",
+      "bytes": 8489,
+      "sha256": "d9e627367edb3b8f15c7ed936f14236f10bcca9b6e5cd4539bd9ef4676c21072"
+    },
+    {
+      "path": "lib/techmap/maps/syncram64.vhd",
+      "authored_library": "techmap",
+      "bytes": 9158,
+      "sha256": "2d58738b359ebb0f2948c7e5a7acebfb40c939c46ca80571cdd4b752c244265f"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbdpram.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5708,
+      "sha256": "12fd7cdee65973632936e4549a6a4afc76e992d6b09be91e151d033fd9040dfc"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbmmux.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2547,
+      "sha256": "14abeeaaa44603c0a57aed621ff02adf02a02c04eb5d49ffa7956518e9e018d0"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbram.vhd",
+      "authored_library": "gaisler",
+      "bytes": 9946,
+      "sha256": "c34f06b80917053ecdd270b819de6675180779ea474cc808b4d93c81e1f9572d"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbsmux.vhd",
+      "authored_library": "gaisler",
+      "bytes": 8885,
+      "sha256": "14fc930d8101768aa3cb94bdf74676acb6b0ddd503ef062752b016294e70e453"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbtrace_mmb.vhd",
+      "authored_library": "gaisler",
+      "bytes": 24759,
+      "sha256": "a9c6d7cb0446ad5b6ac4cd83dc332f604944e2cca51367010ae94a25cc6cd8d5"
+    },
+    {
+      "path": "lib/gaisler/misc/apb3cdc.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4366,
+      "sha256": "53bc19fccc9dbbb33b374533508e49c9623b086b66fcb51a222c0c93d45328ec"
+    },
+    {
+      "path": "lib/gaisler/misc/grgprbank.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5174,
+      "sha256": "c21c850f6b43a94029275a07a704ddb0765880023db4e6a0fc21e471c739e328"
+    },
+    {
+      "path": "lib/gaisler/misc/misc.vhd",
+      "authored_library": "gaisler",
+      "bytes": 62187,
+      "sha256": "7bc0be72d021b5ac380062f9b1f5bacc4dd64cfac0fbc0992e7d8c5a4a7e0d5d"
+    },
+    {
+      "path": "lib/gaisler/misc/svgactrl.vhd",
+      "authored_library": "gaisler",
+      "bytes": 27591,
+      "sha256": "2fd56716ba2e2e4babc8f2aa7cf3d52fc338cdf7bff1c01f8ed3d8fac9c88526"
+    },
+    {
+      "path": "lib/gaisler/noelv/subsys/dummy_pnp.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2787,
+      "sha256": "dfe6d24c09dc1bcc7647e3c001293c677bc8883a6f4aff899f22710a6dd86c96"
+    },
+    {
+      "path": "lib/gaisler/uart/uart.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2926,
+      "sha256": "117a73662be8ff193274037e270ccaea1a384c940de5ace42042a7cfc4987b25"
+    },
+    {
+      "path": "lib/grlib/amba/ahbctrl.vhd",
+      "authored_library": "grlib",
+      "bytes": 44378,
+      "sha256": "4b1a6438e33ffa0e1152c830dceb20e78f0763690d0c9273b13f221d70c536c1"
+    },
+    {
+      "path": "lib/grlib/amba/ahblitm2ahbm.vhd",
+      "authored_library": "grlib",
+      "bytes": 9162,
+      "sha256": "b8295daa917c53d5ac36bf8e4baafa69115752cb70ae2f2b433624b415485b3f"
+    },
+    {
+      "path": "lib/grlib/amba/ahbmst.vhd",
+      "authored_library": "grlib",
+      "bytes": 5778,
+      "sha256": "50a3f69195f7a797c31f50cda62a9dae3a299923526b564e7fcc41c05d775f9c"
+    },
+    {
+      "path": "lib/grlib/amba/amba_tp.vhd",
+      "authored_library": "grlib",
+      "bytes": 72495,
+      "sha256": "9d01c728f0795efaf90d6af9856a771ec7c6ae8843e30b63ff80f9f4bc8a1d84"
+    },
+    {
+      "path": "lib/grlib/amba/apbctrlx.vhd",
+      "authored_library": "grlib",
+      "bytes": 18003,
+      "sha256": "3c92a799eb199c0c74d0a757bd7197e7ac13edbaa320d32e317f3a8a27ef11de"
+    },
+    {
+      "path": "lib/grlib/riscv/cpu_disas.vhd",
+      "authored_library": "grlib",
+      "bytes": 7422,
+      "sha256": "51e937c08c2dc43bda8d011f95443cd7a5678718e66cf31411e08202a60b4d98"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbdma.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5555,
+      "sha256": "d5affeb11adf8374363ab0e12e7061f0327ed9e19c0204ba91b163d2c16f469e"
+    },
+    {
+      "path": "lib/gaisler/misc/ahb_mst_iface.vhd",
+      "authored_library": "gaisler",
+      "bytes": 6326,
+      "sha256": "208641e7620e7707e2fd7df6b6ef963508aa80b9fe133846720ed833b18bf6de"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbstat.vhd",
+      "authored_library": "gaisler",
+      "bytes": 7043,
+      "sha256": "4cd0ea243621c101c5bd15f5794d94c77e28ab32d1e18c7afcc72bd4191449f6"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbtrace_mb.vhd",
+      "authored_library": "gaisler",
+      "bytes": 3264,
+      "sha256": "a31cfcbca0b0db2b4c0190910fe5d2f719fafd05117ad75326df43faa165b886"
+    },
+    {
+      "path": "lib/gaisler/misc/ahbtrace.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2904,
+      "sha256": "f194d35066ddc1031bc76ae55931a326cc7a6aa7310d72f0ecc5c16ec67cfc54"
+    },
+    {
+      "path": "lib/gaisler/misc/apbps2.vhd",
+      "authored_library": "gaisler",
+      "bytes": 13643,
+      "sha256": "677ac3d0e5a0869d9bbf7cb5ced9b2e268d8383bc505a07fe2e72cdd6516d9c1"
+    },
+    {
+      "path": "lib/gaisler/misc/apbvga.vhd",
+      "authored_library": "gaisler",
+      "bytes": 11979,
+      "sha256": "d64158cc34953397fdaf524651a833480d448ac0433dc380fb5e20001bbb3022"
+    },
+    {
+      "path": "lib/gaisler/misc/gptimer.vhd",
+      "authored_library": "gaisler",
+      "bytes": 21915,
+      "sha256": "d78a366e70fdd8eb20e1b0cd1601009cf2ade83667a9fbd94d047997f2327346"
+    },
+    {
+      "path": "lib/gaisler/misc/gracectrl.vhd",
+      "authored_library": "gaisler",
+      "bytes": 14070,
+      "sha256": "df27cb4b18811bcf0c4ca1e38f27df3e410a5fafac0f57a19804979eda50734e"
+    },
+    {
+      "path": "lib/gaisler/misc/grgpio.vhd",
+      "authored_library": "gaisler",
+      "bytes": 15833,
+      "sha256": "274c57404fd3d7f4c9ec880a5668410fe6bf7a2ee9c7403df5cc30dbd7cab3dd"
+    },
+    {
+      "path": "lib/gaisler/misc/grgpreg.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4712,
+      "sha256": "bca11c3cc169d9b231dec3cbe521e967cf6bb98dab92eecbde2ac04cdd7af4c5"
+    },
+    {
+      "path": "lib/gaisler/misc/grsysmon.vhd",
+      "authored_library": "gaisler",
+      "bytes": 16897,
+      "sha256": "23e32269b26256c4004b7a9231709213c661a55d1fed61962795ed029a72e3cc"
+    },
+    {
+      "path": "lib/gaisler/misc/grversion.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4812,
+      "sha256": "1d181f2497bb098b403022fe624440ed59839bb0c9dda9bfb51c6e70e5fbec92"
+    },
+    {
+      "path": "lib/gaisler/misc/logan.vhd",
+      "authored_library": "gaisler",
+      "bytes": 17489,
+      "sha256": "90ad202e31a601146b480dde62954d1eb6f39e6f203a2d29d6c1430293039a58"
+    },
+    {
+      "path": "lib/gaisler/noelv/pkg/noelv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 18806,
+      "sha256": "2e9bca9b29c72714882c967747f69573f9005a7f2624c0e5462887bc608ef01b"
+    },
+    {
+      "path": "lib/gaisler/uart/apbuart.vhd",
+      "authored_library": "gaisler",
+      "bytes": 21060,
+      "sha256": "5b8fa87d4a0a5e035e43fcd36e855716a1bb13982d307ee5c0ff9ede4c0dbe7d"
+    },
+    {
+      "path": "lib/gaisler/uart/libdcom.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5361,
+      "sha256": "24f53dcfaaf08311c3335f5fcd88a7ec8e0de932ff13df655e19bcc37d8bd477"
+    },
+    {
+      "path": "lib/gaisler/noelv/clint/clint_ahb.vhd",
+      "authored_library": "gaisler",
+      "bytes": 11751,
+      "sha256": "affab9697942336548780113642b1852a2d04b32ec66f0260b2fa3a68006ba4f"
+    },
+    {
+      "path": "lib/gaisler/noelv/clint/clint.vhd",
+      "authored_library": "gaisler",
+      "bytes": 8319,
+      "sha256": "96d95ecd4d4e7319cd9c051f93de22723dfe5b2551f24268f7c198ae1aba91d1"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/noelvint.vhd",
+      "authored_library": "gaisler",
+      "bytes": 92101,
+      "sha256": "bcad6227c57ad25894e53dd363f47f9fdb4ed29758c44afe1cd28e1637d030b7"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/progbuf.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2854,
+      "sha256": "d490d8914238084f6461a3a5d9c6dcd6545ec82177fbd5515cd890b19985bf38"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/rasnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 4556,
+      "sha256": "c02aebe271d95a3441242318332a1b33fd99f51d88d6cd05a032a9c172be89c2"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/regfile64dffnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5897,
+      "sha256": "da7da4e6f23d5fda9cbd123c4f2bf0bbf0ec3bc76ae2b94ae515d3becb35882b"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/regfile64sramnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 8498,
+      "sha256": "228f860cb9d90c9714f0acd1fc74c56f97623ef9f4d1215a144103be5ae0e39d"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/rvdm.vhd",
+      "authored_library": "gaisler",
+      "bytes": 3656,
+      "sha256": "0637833b1931e4d4ca83f6bba8ac2dcd05efbec40a32f6dc0d27640eea201db8"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/rvdmx.vhd",
+      "authored_library": "gaisler",
+      "bytes": 43030,
+      "sha256": "9d5fedcc097d59d873f5394aca80d155a9dc28de098785888225975548d1e46d"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/tbufmemnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 3626,
+      "sha256": "49487908f589119105199c65aa332e37cf2597c3c560bce5056f7e2f82431a8b"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/utilnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 22892,
+      "sha256": "58d15bb4818fdd7e21c35b559630cdedb11063a9b16ced8cc3cb2280b9b9974e"
+    },
+    {
+      "path": "lib/gaisler/noelv/subsys/noelvcpu.vhd",
+      "authored_library": "gaisler",
+      "bytes": 13706,
+      "sha256": "31ba084b7e0e87d8b67f3ac24d8fe3fc4055b9d767845cded0152486035639f4"
+    },
+    {
+      "path": "lib/gaisler/uart/ahbuart.vhd",
+      "authored_library": "gaisler",
+      "bytes": 2701,
+      "sha256": "e03f4de7cd7c073edd64021ac71e64c0ef4a0eed4121478707226f4cfcd4593d"
+    },
+    {
+      "path": "lib/gaisler/uart/dcom_uart.vhd",
+      "authored_library": "gaisler",
+      "bytes": 11521,
+      "sha256": "7efd98f3d0146d3220d2e388ef2aa9a522d1a35dd860f9ffa793703eadbd5d8a"
+    },
+    {
+      "path": "lib/gaisler/uart/dcom.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5672,
+      "sha256": "e320d0fab5de05efcda9c1272183a48d511a121a807cfd291139cb7b63f7f00c"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/bhtnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 12268,
+      "sha256": "c44fd8877faff57962ae10a4c459f0ae0d435b0ecb74af96fb168cab447cd150"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/btbnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 11546,
+      "sha256": "f36a794b24181cd7add96e19fd5db9f45e2287635b5544b97a89905f6785a257"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/cachememnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 14298,
+      "sha256": "965ef8bc7e49ea1277a44d329de3d71f5e7bd8d66029fbaf89333a3476132d30"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/div64.vhd",
+      "authored_library": "gaisler",
+      "bytes": 12316,
+      "sha256": "d810bdf2d3610e3d7e0377b70f6abcdd7ca431a2552db79d94fccb6f3bedd862"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/fakefpunv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 39001,
+      "sha256": "798b7afc512410f46d5a96d4279610801f0272a51616b72246685b2724299a92"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/mmuconfig.vhd",
+      "authored_library": "gaisler",
+      "bytes": 48494,
+      "sha256": "5f6e8148b2c2b45dfaa0b30859081fd8c12751f1bf5fb7f6842e26d0da9a3385"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/mul64.vhd",
+      "authored_library": "gaisler",
+      "bytes": 5473,
+      "sha256": "fe7776ae20a1adac510919365edfed15d3215525d0d64993f41e69a51b923183"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/nanofpunv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 101107,
+      "sha256": "08e7f3a83e51bc72251b94d5c9682483651c66eb06a888e46d7bd4c231eeb8a8"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/cctrlnv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 195890,
+      "sha256": "e82ba840cc0cb97c19fd036dd7b73749b69069af52d104fc21c81c01ae103689"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/cpucorenv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 27681,
+      "sha256": "12294cd17e65cb3fec365f802a64db5027106e3a87172990e68b23936cc45473"
+    },
+    {
+      "path": "lib/gaisler/noelv/core/iunv.vhd",
+      "authored_library": "gaisler",
+      "bytes": 497724,
+      "sha256": "bf2521b8df7f114a5995d04d11c8645a6cb3feb053fc0a31ceb1588ee47d824a"
+    }
+  ],
+  "steps": [
+    {
+      "step": "analyze",
+      "argv": [
+        "/usr/bin/ghdl",
+        "-a",
+        "--std=93c",
+        "--work=gaisler",
+        "--workdir=/tmp/perf-p0-vhdl93-run/gaisler",
+        "-Wno-hide",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/arith/arith.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/pkg/noelv_cfg.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/modgen/leaves.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/modgen/multlib.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/riscv/riscv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/sparc/sparc.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/config_types.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/config.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdio.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/version.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/allmem.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/allmul.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/alltap.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/gencomp/gencomp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/ddr_inferred.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/ddrphy_datapath.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/lpddr2_phy_inferred.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/rstgen.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdlib.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/testlib.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/allclkgen.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/allddr.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/alltech/allpads.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/ddr_phy_inferred.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/memory_inferred.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/inferred/sim_pll.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/arith/div32.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/arith/mul32.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/charrom_package.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/charrom.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/amba.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/apbctrldp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/apbctrlsp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/apbctrl.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/defmst.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/devices.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/dma2ahb_pkg.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/dma2ahb_tp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/dma2ahb.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/riscv/riscv_disas.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/sparc/sparc_disas.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/gencomp/netcomp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/techmult.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/syncram.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/syncram_2p.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/syncram_dp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/syncrambw.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/techmap/maps/syncram64.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbdpram.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbmmux.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbram.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbsmux.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbtrace_mmb.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/apb3cdc.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/grgprbank.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/misc.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/svgactrl.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/subsys/dummy_pnp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/uart.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/ahbctrl.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/ahblitm2ahbm.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/ahbmst.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/amba_tp.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/amba/apbctrlx.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/riscv/cpu_disas.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbdma.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahb_mst_iface.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbstat.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbtrace_mb.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/ahbtrace.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/apbps2.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/apbvga.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/gptimer.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/gracectrl.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/grgpio.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/grgpreg.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/grsysmon.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/grversion.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/misc/logan.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/pkg/noelv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/apbuart.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/libdcom.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/clint/clint_ahb.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/clint/clint.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/noelvint.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/progbuf.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/rasnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/regfile64dffnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/regfile64sramnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/rvdm.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/rvdmx.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/tbufmemnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/utilnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/subsys/noelvcpu.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/ahbuart.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/dcom_uart.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/uart/dcom.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/bhtnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/btbnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/cachememnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/div64.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/fakefpunv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/mmuconfig.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/mul64.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/nanofpunv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/cctrlnv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/cpucorenv.vhd",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/gaisler/noelv/core/iunv.vhd"
+      ],
+      "exit_code": 1,
+      "elapsed_s": 0.018
+    }
+  ],
+  "status": "failed_analysis"
+}
