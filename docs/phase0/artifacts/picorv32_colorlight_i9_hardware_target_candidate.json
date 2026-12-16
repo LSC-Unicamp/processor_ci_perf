@@ -1,0 +1,114 @@
+{
+  "kind": "perf-hardware-target-profile-candidate",
+  "schema_version": "0.1-candidate",
+  "stage": "fpga_hardware",
+  "technology": "colorlight_i9",
+  "backend": "yosys",
+  "core_top": "picorv32",
+  "integration_top": "fpga_top",
+  "rv_bench_revision": "8654c00038fc3c4c58154484ad6742557cd1b0b7",
+  "core_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "ordered_external_assets": [
+    {
+      "role": "wrapper",
+      "path": "overlay/picorv32/wrappers/picorv32.sv",
+      "sha256": "094d95ed676e5989dc1d28146ecb569b14baedd1f392e6d957bb40bcf7ff0d58",
+      "bytes": 5457
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/modules/uart.sv",
+      "sha256": "68d5bcd8d926b1d3bf24f7ca19aa2aa2669899928c0af179faf203c368645f39",
+      "bytes": 7747
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/modules/UART/rtl/uart_rx.v",
+      "sha256": "0295dbde45729965fe0101b6be5299898d901ebe0d4d65a35952a49a2311b85e",
+      "bytes": 5718
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/modules/UART/rtl/uart_tx.v",
+      "sha256": "89801628609fd73cbb6e3eab0fe0e229c31545cfa66f5e361668f6e4ccc1162e",
+      "bytes": 5268
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/fifo.sv",
+      "sha256": "f6419e6980b96dc0be22ab5f77fb6b04ff04f82fa6469a04f5c626d517ddad9d",
+      "bytes": 1378
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/reset.sv",
+      "sha256": "83618269fa0c1524163f0ff1e82058b9631c11a54487548ebef078cbd9be4161",
+      "bytes": 1507
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/clk_divider.sv",
+      "sha256": "80692e0860abb62fd8b82b3995df9e62aac2033952272e8bf23646fc78e0f695",
+      "bytes": 1736
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/memory.sv",
+      "sha256": "04864fefd3d2a33876aedde5ff5217bff1af8510f821c96e6bb6051a48d35397",
+      "bytes": 3434
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/interpreter.sv",
+      "sha256": "c35fc2d5e8cf4dbf9f08dbf7631ec640ef6740501b9761398d0ab11372729d21",
+      "bytes": 20598
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/controller.sv",
+      "sha256": "35b993dcb93acbe26da62d78b37d428870de0ad96beb2a852876e52c97d6f810",
+      "bytes": 15450
+    },
+    {
+      "role": "controller",
+      "path": "tools/controller/rtl/timer.sv",
+      "sha256": "6f40841689a532ebdce406d7ac4d60cf6eee2329148e8e0e3ab94c3c96cef5e6",
+      "bytes": 466
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "overlay/_shared/wrappers/fpga_top.sv",
+      "sha256": "6fdce794db61eac4ddb552aa9b514ae77304da2b60a0aa0afcdb264e0df40a37",
+      "bytes": 1844
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "sha256": "2e8fc7718daee99fd3345074a195fd2fff2576834de33d0deb77bb25f41d5759",
+      "bytes": 4705
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "sha256": "0e890b1a3fa3211b8075834c4b85b132c8d59c4d680b7f471f31131ffff5522b",
+      "bytes": 3900
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "overlay/_shared/wrappers/ahblite_to_wishbone.sv",
+      "sha256": "1ed625a66972a185f62b0150b4fbcce1cab4a44918f085580683e59a965e039d",
+      "bytes": 5167
+    }
+  ],
+  "constraint": {
+    "path": "constraints/colorlight_i9.lpf",
+    "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35",
+    "bytes": 1281
+  },
+  "generated_header": {
+    "path": "processor_ci_defines.vh",
+    "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d",
+    "generator": "core/board_defines.py",
+    "generator_sha256": "c80c15ade8af2db404aa759f6ad11acc6a6ed0ef05133a28397440cb2f32a7b5"
+  }
+}

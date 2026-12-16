@@ -42,7 +42,33 @@ only that the shared contract can structurally resolve the three PicoRV32
 one-file, no-delta candidates without silently treating historical source or
 target provenance as complete.
 
+## Hardware integration top and external assets
+
+The existing RV-Bench `synth_fpga.py` source owns the hardware file assembly:
+one core list, one per-core wrapper, ten Controller files and four shared
+wrapper files. It names `FPGA_TOP_MODULE = "fpga_top"` for the hardware variant;
+Perf `main.py` also switches the hardware top to `fpga_top`. This is a distinct
+integration design boundary, while the neutral core's own top remains
+`picorv32`. The `resolve_job` request contract accepts a frontend and execution
+policy; it cannot override `job.top`. Replacing the core top in the neutral
+document would misdescribe the core and break the metrics/ASIC selection.
+
+The [unpublished Colorlight i9 target-profile candidate](artifacts/picorv32_colorlight_i9_hardware_target_candidate.json)
+keeps `core_top=picorv32` and adds `integration_top=fpga_top`, a versioned board
+and backend selection, fifteen ordered external asset hashes, the constraint
+hash and the generated header/generator hashes. A pure projection of the
+candidate `fpga_hardware` effective job's one core path followed by those
+fifteen assets exactly reproduced the ordered paths in the
+[executed Yosys input manifest](artifacts/picorv32_hardware_pcpi_inputs.json).
+The `read_verilog` line and `hierarchy -check -top fpga_top` in the saved
+[Yosys script](artifacts/picorv32_hardware_yosys.ys) match that projection;
+all fifteen asset hashes match the current source tree. This is evidence for a
+separate **final hardware integration top**, not authorization for requests to
+replace `effective_job.top`. It requires reviewed target-profile validation and
+an executed neutral final-job command before final-job parity or P0C-03 closes.
+
 | Artifact | SHA-256 |
 | --- | --- |
 | Unpublished neutral base | `3658ab380d86e935a047fe4a0dba1974374fa17671326c9fd6637f1aac3ca792` |
 | Candidate and source-snapshot receipts | `c13b1b6847d45f8210c93b7457faaea80ff9164b9130fa75ad0deb397864821d` |
+| Unpublished hardware target-profile candidate | `31e3578abd340c4261053bceab72ffab193d5df2bf540744c165ee567edd4a8a` |
