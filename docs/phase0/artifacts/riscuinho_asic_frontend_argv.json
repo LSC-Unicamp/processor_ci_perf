@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+    "-Q",
+    "-T",
+    "-p",
+    "read_verilog -sv -I/tmp/perf-p0-riscuinho-stage/src /tmp/perf-p0-riscuinho-stage/src/BranchControlUnit.v /tmp/perf-p0-riscuinho-stage/src/DataBusControl.v /tmp/perf-p0-riscuinho-stage/src/InstructionDecoderCSO.v /tmp/perf-p0-riscuinho-stage/src/InstructionDecoderRV32I.v /tmp/perf-p0-riscuinho-stage/src/IntegerBasicALU.v /tmp/perf-p0-riscuinho-stage/src/IVerilogInstructionTable.v /tmp/perf-p0-riscuinho-stage/src/ProgramCountControlUnit.v /tmp/perf-p0-riscuinho-stage/src/ProgramMemory.v /tmp/perf-p0-riscuinho-stage/src/RegisterBank.v /tmp/perf-p0-riscuinho-stage/src/RISCuin.v; hierarchy -check -top RISCuin; proc; check -assert; stat"
+  ],
+  "cwd": "/tmp/perf-p0-riscuinho-stage/src",
+  "files": [
+    "src/BranchControlUnit.v",
+    "src/DataBusControl.v",
+    "src/InstructionDecoderCSO.v",
+    "src/InstructionDecoderRV32I.v",
+    "src/IntegerBasicALU.v",
+    "src/IVerilogInstructionTable.v",
+    "src/ProgramCountControlUnit.v",
+    "src/ProgramMemory.v",
+    "src/RegisterBank.v",
+    "src/RISCuin.v"
+  ]
+}

@@ -1,9 +1,12 @@
 # Phase 0 implementation checkpoint
 
 The [frozen roadmap](../../processorci_perf_roadmap.md) has 12 Phase 0 checks.
-All 12 selected Phase 0 checks are Done. The evidence below updates their
-disposition without changing the frozen check text, IDs, or denominator.
-The source-selection qualification is scoped to pinned PicoRV32; timing
+All 12 checks are Done **for the selected PicoRV32 profile**. No core with
+different ASIC and FPGA source lists has qualified yet: the bounded
+[RISCuinho diagnostic](riscuinho-differential-stage-boundary.md) exercises
+different lists but fails both frontend gates. The evidence below updates
+the Pico checks' disposition without changing the frozen check text, IDs, or
+denominator. The source-selection qualification is scoped to PicoRV32; timing
 signoff, board reset behavior and other representative cores remain outside
 this selected publication.
 
@@ -35,3 +38,6 @@ drop warning; Phase 0 does not qualify its timing or power delivery. The
 hardware result qualifies structural synthesis for one pinned Colorlight
 profile and does not claim functional board reset behavior. Other inventory
 representatives retain their separately recorded source/preparation risks.
+The RISCuinho ASIC image and `internal_rst` issues must be resolved before
+its nonempty FPGA stage delta can be published or used as a generalization
+check.
