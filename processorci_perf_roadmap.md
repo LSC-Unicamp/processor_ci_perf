@@ -144,7 +144,7 @@ The proposal disposition is fixed by this table:
   package. Check that exclusions name base members, additions append without
   duplicates, overrides only reorder the same members, and all selected paths
   and VHDL libraries resolve within the pinned prepared source tree.
-- [ ] **P0C-02** Run focused real frontend elaboration for the selected ASIC
+- [x] **P0C-02** Run focused real frontend elaboration for the selected ASIC
   core top, FPGA metrics core top and FPGA hardware `fpga_top` with qualified
   Wrapper/Controller assets. Capture exact argv and logs; classify missing or
   duplicate definitions, unexpected black boxes, empty designs and hidden
