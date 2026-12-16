@@ -3,7 +3,9 @@
 `core.source_receipt` captures the selected `effective-job` identity, base and
 stage digests, ordered RTL file hashes, authored-source hashes, include-dir
 paths, VHDL library map, and separately named target and generated asset
-hashes. `verify_source_snapshot` repeats this read before a future promotion
+hashes. It checks the resolver's stage digest against the selected ordered
+sources, includes and VHDL libraries. `verify_source_snapshot` repeats this
+read before a future promotion
 and rejects changed source bytes, ordered job membership, target assets,
 generated assets or resolved paths. Paths cannot escape the prepared source
 root; target and generated asset paths must be absolute.

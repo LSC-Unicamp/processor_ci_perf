@@ -1,6 +1,8 @@
 """Phase 0D pre-promotion input-drift boundaries."""
 
 from copy import deepcopy
+import hashlib
+import json
 
 import pytest
 
@@ -8,15 +10,26 @@ from core.source_receipt import (SourceReceiptError, capture_source_snapshot,
                                  verify_source_snapshot)
 
 
+def _stage_digest(job):
+    sources = {"rtl_files": job["rtl_files"], "source_files": job["source_files"],
+               "include_dirs": job["include_dirs"],
+               "vhdl_libraries": job["vhdl_libraries"]}
+    return hashlib.sha256(json.dumps(
+        sources, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode()).hexdigest()
+
+
 def _job():
-    return {
+    job = {
         "kind": "effective-job", "stage": "fpga_metrics",
-        "core_digest": "base-pin", "source_list_digest": "stage-pin",
+        "core_digest": "base-pin",
         "source_revision": "revision-pin", "top": "core_top",
         "frontend": "yosys", "frontend_version": "pinned",
         "rtl_files": ["a.sv", "b.sv"], "source_files": [],
         "include_dirs": ["headers"], "vhdl_libraries": {},
     }
+    job["source_list_digest"] = _stage_digest(job)
+    return job
 
 
 def test_selected_bytes_stage_order_and_target_asset_drift_fail_closed(tmp_path):
@@ -45,6 +58,11 @@ def test_selected_bytes_stage_order_and_target_asset_drift_fail_closed(tmp_path)
 
     reordered = deepcopy(job)
     reordered["rtl_files"].reverse()
+    with pytest.raises(SourceReceiptError) as error:
+        verify_source_snapshot(saved, reordered, source_root=source_root,
+                               target_assets=assets)
+    assert error.value.code == "stage_digest_mismatch"
+    reordered["source_list_digest"] = _stage_digest(reordered)
     with pytest.raises(SourceReceiptError) as error:
         verify_source_snapshot(saved, reordered, source_root=source_root,
                                target_assets=assets)

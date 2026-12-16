@@ -142,6 +142,10 @@ def capture_source_snapshot(
     libraries = job.get("vhdl_libraries")
     if not isinstance(libraries, dict) or any(p not in rtl for p in libraries):
         raise SourceReceiptError("invalid_job", "$.vhdl_libraries")
+    sources = {"rtl_files": rtl, "source_files": job.get("source_files"),
+               "include_dirs": includes, "vhdl_libraries": libraries}
+    if _digest(sources) != job["source_list_digest"]:
+        raise SourceReceiptError("stage_digest_mismatch", "$.source_list_digest")
 
     include_records = []
     for name in includes:
