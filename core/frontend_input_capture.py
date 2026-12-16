@@ -13,7 +13,7 @@ from core.verilog_source_discovery import SourceDiscoveryError
 
 _TOKEN = re.compile(r"[A-Za-z0-9_./+-]+")
 _DEFINE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_]+)?")
-_PUSH = re.compile(r'`file_push "([^"]+)"')
+_PUSH = re.compile(rb'`file_push "([^"]+)"')
 
 
 def _hash(path: Path) -> str:
@@ -81,25 +81,33 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
                                *(f"-D{x}" for x in defines), *selected_files])
             script += f"; hierarchy -check -top {top}; proc; check -assert; stat"
             argv = [str(tool), "-Q", "-T", "-p", script]
-            run = subprocess.run(argv, cwd=root, capture_output=True, text=True,
+            run = subprocess.run(argv, cwd=root, capture_output=True,
                                  timeout=timeout_seconds)
             push_lines = [line for line in run.stdout.splitlines()
-                          if line.startswith("`file_push")]
+                          if line.startswith(b"`file_push")]
             if any(_PUSH.fullmatch(line) is None for line in push_lines):
                 raise SourceDiscoveryError("malformed frontend include record")
-            opened = [_PUSH.fullmatch(line).group(1) for line in push_lines]
+            try:
+                opened = [_PUSH.fullmatch(line).group(1).decode("ascii")
+                          for line in push_lines]
+            except UnicodeDecodeError as exc:
+                raise SourceDiscoveryError("non-ASCII frontend input path") from exc
             if run.returncode or not opened:
-                raise SourceDiscoveryError(f"final frontend failed: yosys {run.returncode}: {run.stderr[-300:]}")
+                raise SourceDiscoveryError(
+                    f"final frontend failed: yosys {run.returncode}: "
+                    f"{run.stderr[-300:].decode('utf-8', errors='replace')}")
         else:
             with tempfile.TemporaryDirectory(prefix="perf-slang-includes-") as temp:
                 dependency_file = Path(temp) / "includes.d"
                 argv = [str(tool), "--top", top, "--Minclude", str(dependency_file),
                         *(f"-I{x}" for x in includes),
                         *(f"-D{x}" for x in defines), *selected_files]
-                run = subprocess.run(argv, cwd=root, capture_output=True, text=True,
+                run = subprocess.run(argv, cwd=root, capture_output=True,
                                      timeout=timeout_seconds)
                 if run.returncode or not dependency_file.is_file():
-                    raise SourceDiscoveryError(f"final frontend failed: slang {run.returncode}: {run.stderr[-300:]}")
+                    raise SourceDiscoveryError(
+                        f"final frontend failed: slang {run.returncode}: "
+                        f"{run.stderr[-300:].decode('utf-8', errors='replace')}")
                 opened = dependency_file.read_text(encoding="utf-8").splitlines()
     except subprocess.TimeoutExpired as exc:
         raise SourceDiscoveryError("final frontend timed out") from exc
@@ -124,8 +132,8 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
         "consumed_header_sha256": {name: _hash(root / name) for name in headers},
         "tool_version": version_run.stdout.strip(), "tool_sha256": _hash(tool),
         "argv": argv, "exit_code": run.returncode,
-        "stdout_sha256": hashlib.sha256(run.stdout.encode()).hexdigest(),
-        "stderr_sha256": hashlib.sha256(run.stderr.encode()).hexdigest(),
+        "stdout_sha256": hashlib.sha256(run.stdout).hexdigest(),
+        "stderr_sha256": hashlib.sha256(run.stderr).hexdigest(),
     }
     verify_frontend_input_receipt(receipt, source_root=root)
     return receipt

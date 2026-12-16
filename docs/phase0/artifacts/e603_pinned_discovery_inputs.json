@@ -1,0 +1,40 @@
+{
+  "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "prepared_patch_sha256": "003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0",
+  "top": "e603_core_rams",
+  "candidate_files": [
+    "design/tech/e603_hand_mux_bit.v",
+    "design/tech/e603_gnrl_tech_ram.v",
+    "design/tech/e603_gnrl_tech_sync.v",
+    "design/tech/e603_gnrl_tech_clkgate.v",
+    "design/core/e603_core_wrapper.v",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v",
+    "design/core/e603_core_rams.v",
+    "design/soc/e603_soc_misc.v"
+  ],
+  "candidate_sha256": {
+    "design/tech/e603_hand_mux_bit.v": "e6a49b1897b37cd46da5e0bffd51a0f863d04adf38bcc1b7bafe94c03fc3cb48",
+    "design/tech/e603_gnrl_tech_ram.v": "caa317be9119fed54560aca485ffbbc7c57e09cda4ac07507aa136050b82eb29",
+    "design/tech/e603_gnrl_tech_sync.v": "ede499c7dbac699f08a5407e29d11977407d59d2c80097afc0f3162c2c2f34e1",
+    "design/tech/e603_gnrl_tech_clkgate.v": "c9f7d68cb5b4b0324983afc1db00b032d0c01338e7ab4ed897f4bca299a8af2b",
+    "design/core/e603_core_wrapper.v": "69a5ccc3034b07d6124bb6988dad7ddd8209e43a8dd97c112972e0610b96cf9e",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v": "efc129d7d85dbc7985bdf55aca6303a9688137a37aba2101b5ab6c2d4b9d1d1e",
+    "design/core/e603_core_rams.v": "f9d784f21dedd00afad3b77ac087d4b618cae9b280c6e5b50dfc13cd907361f8",
+    "design/soc/e603_soc_misc.v": "4b76c0d48cc24add539fa6e296d1b978106e6c15bb453eba530935b6c2a022bb"
+  },
+  "include_dirs": [
+    "design/core",
+    "design/tech",
+    "design/soc"
+  ],
+  "stages": {
+    "asic": {
+      "defines": []
+    },
+    "fpga_metrics": {
+      "defines": [
+        "FPGA_SOURCE"
+      ]
+    }
+  }
+}
