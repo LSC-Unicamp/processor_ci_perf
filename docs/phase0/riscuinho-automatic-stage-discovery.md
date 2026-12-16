@@ -73,3 +73,8 @@ and the independent final builds check that removing these four files did not
 alter the selected outputs. A different top, macro set or source revision needs
 a new graph and review. The frozen Phase 0 check IDs and denominator are
 unchanged.
+
+The later [fixed-top runner extension](fixed-top-verilog-stage-discovery.md)
+replays these selected lists and derives their include/exclude candidates
+directly from the graph while retaining this publication's separate review
+and frontend evidence.

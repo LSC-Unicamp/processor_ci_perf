@@ -29,6 +29,37 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _checked_sources(root: Path, candidate_files: Sequence[str]) -> tuple[dict[Path, str], dict[str, str]]:
+    paths: dict[Path, str] = {}
+    hashes: dict[str, str] = {}
+    for name in candidate_files:
+        if (not isinstance(name, str) or not _SAFE_TOKEN.fullmatch(name)
+                or Path(name).is_absolute() or ".." in Path(name).parts):
+            raise SourceDiscoveryError(f"unsafe source path: {name}")
+        try:
+            path = (root / name).resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise SourceDiscoveryError(f"missing source provider: {name}") from exc
+        if not path.is_relative_to(root) or not path.is_file() or path in paths:
+            raise SourceDiscoveryError(f"invalid source provider: {name}")
+        paths[path] = name
+        hashes[name] = _digest(path)
+    return paths, hashes
+
+
+def verify_candidate_hashes(*, source_root: Path, candidate_files: Sequence[str],
+                            expected_sha256: dict[str, str]) -> None:
+    """Pin the full candidate universe, including stage-ineligible files."""
+    if (not candidate_files or any(not isinstance(name, str) for name in candidate_files)
+            or len(candidate_files) != len(set(candidate_files))
+            or not isinstance(expected_sha256, dict)):
+        raise SourceDiscoveryError("invalid candidate universe")
+    root = source_root.resolve(strict=True)
+    _, observed = _checked_sources(root, candidate_files)
+    if observed != expected_sha256:
+        raise SourceDiscoveryError("candidate source bytes changed")
+
+
 def discover_verilog_sources(
     *, source_root: Path, candidate_files: Sequence[str],
     include_dirs: Sequence[str], defines: Sequence[str], top: str,
@@ -51,17 +82,7 @@ def discover_verilog_sources(
     if len(defines) != len(set(defines)) or any(not _DEFINE.fullmatch(x) for x in defines):
         raise SourceDiscoveryError("invalid stage defines")
 
-    paths: dict[Path, str] = {}
-    hashes: dict[str, str] = {}
-    for name in candidate_files:
-        if (not _SAFE_TOKEN.fullmatch(name) or Path(name).is_absolute()
-                or ".." in Path(name).parts):
-            raise SourceDiscoveryError(f"unsafe source path: {name}")
-        path = (root / name).resolve(strict=True)
-        if not path.is_relative_to(root) or not path.is_file() or path in paths:
-            raise SourceDiscoveryError(f"invalid source provider: {name}")
-        paths[path] = name
-        hashes[name] = _digest(path)
+    paths, hashes = _checked_sources(root, candidate_files)
     includes: list[Path] = []
     for name in include_dirs:
         if (not _SAFE_TOKEN.fullmatch(name) or Path(name).is_absolute()
@@ -117,3 +138,88 @@ def discover_verilog_sources(
         "stdout_sha256": hashlib.sha256(run.stdout.encode()).hexdigest(),
         "stderr_sha256": hashlib.sha256(run.stderr.encode()).hexdigest(),
     }
+
+
+def derive_stage_file_deltas(
+    *, top: str, base_files: Sequence[str], candidate_sha256: dict[str, str],
+    stages: dict[str, dict],
+) -> dict:
+    """Derive source-only candidates from fixed-top stage graph receipts.
+
+    A possible same-module replacement is identified across stage graphs, but
+    neither that relationship nor a changed compile order is approved here.
+    """
+    base = tuple(base_files)
+    if (not base or len(base) != len(set(base))
+            or any(name not in candidate_sha256 for name in base)
+            or not stages):
+        raise SourceDiscoveryError("invalid base source list")
+    for stage, receipt in stages.items():
+        selected = receipt.get("selected_files")
+        providers = receipt.get("module_providers")
+        candidates = receipt.get("candidate_files")
+        if (receipt.get("top") != top or not isinstance(selected, list)
+                or len(selected) != len(set(selected)) or not selected
+                or not isinstance(candidates, list)
+                or any(name not in candidates for name in selected)
+                or receipt.get("candidate_sha256") != {
+                    name: candidate_sha256[name] for name in candidates
+                    if name in candidate_sha256
+                }
+                or any(name not in candidate_sha256 for name in selected)
+                or not isinstance(providers, dict)
+                or any(name not in selected for name in providers.values())):
+            raise SourceDiscoveryError(f"invalid fixed-top graph: {stage}")
+
+    selected_sets = [set(receipt["selected_files"]) for receipt in stages.values()]
+    common_additions = set.intersection(*selected_sets) - set(base)
+    result: dict[str, dict] = {}
+    for stage, receipt in stages.items():
+        selected = receipt["selected_files"]
+        selected_set = set(selected)
+        removed = [name for name in base if name not in selected_set]
+        added = [name for name in selected if name not in base]
+        replacements: list[dict[str, object]] = []
+        stage_only: list[str] = []
+        replaced: set[str] = set()
+        for name in added:
+            if name in common_additions:
+                continue
+            modules = sorted(module for module, path in receipt["module_providers"].items()
+                             if path == name)
+            old = {other["module_providers"][module]
+                   for other_stage, other in stages.items() if other_stage != stage
+                   for module in modules if module in other["module_providers"]
+                   and other["module_providers"][module] in removed}
+            if len(old) > 1 or old & replaced:
+                raise SourceDiscoveryError(f"ambiguous replacement: {stage}: {name}")
+            if old:
+                prior = old.pop()
+                replaced.add(prior)
+                shared_modules = sorted(
+                    module for module in modules
+                    if any(other_stage != stage
+                           and other["module_providers"].get(module) == prior
+                           for other_stage, other in stages.items())
+                )
+                replacements.append({"file": name, "replaces": prior,
+                                     "modules": shared_modules,
+                                     "sha256": candidate_sha256[name]})
+            else:
+                stage_only.append(name)
+        expected_order = [name for name in base if name in selected_set] + added
+        result[stage] = {
+            "include": added, "exclude": removed,
+            "changed_sha256": {name: candidate_sha256[name]
+                               for name in (*removed, *added)},
+            "possible_replacements": replacements,
+            "stage_only_additions": stage_only,
+            "common_source_additions": [name for name in added
+                                        if name in common_additions],
+            "order_review_required": selected != expected_order,
+            "selected_files": selected,
+        }
+    return {"status": "candidate_requires_frontend_and_review",
+            "fixed_top": top,
+            "requires_discover_base_review": bool(common_additions),
+            "stages": result}
