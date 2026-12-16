@@ -1,0 +1,3044 @@
+{
+  "configs": [
+    {
+      "config_path": "config/cores/AUK-V-Aethia.json",
+      "config_sha256": "ef590fa36a578f3ccb7107b9d9e9450e6227191e2b27b920d6154e191ebe8235",
+      "files_count": 8,
+      "key": "AUK-V-Aethia",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "aukv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/AdamRiscv.json",
+      "config_sha256": "c0068b50502673622113ef3816c5d3adbf45e61a5f25ec3aec2c3eb86392b084",
+      "files_count": 22,
+      "key": "AdamRiscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "adam_riscv",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Anfield.json",
+      "config_sha256": "cde8146452de29b9df6703963cd657021eb8c0b383f0551b8eea9635df5005d5",
+      "files_count": 43,
+      "key": "Anfield",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Balotelli",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Aquila.json",
+      "config_sha256": "5cfef5d34d1811590973eb966f33e1f5f099b7c6578d31c13fa822cc2dae959e",
+      "files_count": 27,
+      "key": "Aquila",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_memory_images",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "aquila_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Baby-Risco-5.json",
+      "config_sha256": "baaaeee8dbfe15c2b372ef047b28f8a1ad423a6c012fa7edb9c5a3fff9cdc4e0",
+      "files_count": 6,
+      "key": "Baby-Risco-5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Cores-VeeR-EH1.json",
+      "config_sha256": "be3a35a3bb427fb2b5a21e07a83024da8921548a9f8ba2bb35f1514fe365232a",
+      "files_count": 44,
+      "key": "Cores-VeeR-EH1",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "veer_wrapper",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Cores-VeeR-EH2.json",
+      "config_sha256": "08491e950b250da0b1e5a2a04d5117ebba52d9bf2171c3c1a89c17662ccdd287",
+      "files_count": 50,
+      "key": "Cores-VeeR-EH2",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "eh2_veer_wrapper",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Cores-VeeR-EL2.json",
+      "config_sha256": "b3ae6dd5c1ff57efa31d02a8407e03823dff38c478ce1095ecd0e340fafe2018",
+      "files_count": 55,
+      "key": "Cores-VeeR-EL2",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "el2_veer_wrapper",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Croc.json",
+      "config_sha256": "e7cd5ec6f012ea6c2b6df403a043a64be6c3168fc763819f8df1f6191b41ef1c",
+      "files_count": 160,
+      "key": "Croc",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "croc_soc",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Evensgn_RISC-V-CPU.json",
+      "config_sha256": "bbef6cd497ea6807a89f48e1056cb00f43c5959c4181b1597677a7310ba9711f",
+      "files_count": 13,
+      "key": "Evensgn_RISC-V-CPU",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "riscv_cpu",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/F03x.json",
+      "config_sha256": "35a38a22094b2b1afae40c0203d4d2bb8cdce721ffe8f63e416e5163f8ec436f",
+      "files_count": 9,
+      "key": "F03x",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "klessydra_f0_3th_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Fahad-Habib_RISC-V-Single-Cycle-Processor.json",
+      "config_sha256": "504cca9f65d732ff7e928fbd87bc4e7aadbb23660b5b3c77ca644798d471b6e8",
+      "files_count": 11,
+      "key": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "source_files",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "Processor",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Fede997_RISCV-PROCESSOR.json",
+      "config_sha256": "fe0622b50a966f4cea03163e61a1985746d9ae95c5d939c07a3357639498848b",
+      "files_count": 1,
+      "key": "Fede997_RISCV-PROCESSOR",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "synth_fpga_slang_args",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Fuxi.json",
+      "config_sha256": "8b13303b8ca8aa3e93366c098ba9a312c722c4e7ff2e7de798bf48a484481d51",
+      "files_count": 1,
+      "key": "Fuxi",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Fuxi",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Grande-Risco-5.json",
+      "config_sha256": "beef3b83dae625318915b9ff43b936732416875a6bcdec5107bf4c81ce6ca949",
+      "files_count": 17,
+      "key": "Grande-Risco-5",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Grande-Risco-5_complete.json",
+      "config_sha256": "7d43bedc104d188e77804c434cf915fb70dd2cfdf40d1e33a7914f5447284b78",
+      "files_count": 21,
+      "key": "Grande-Risco-5_complete",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Grande_Risco5",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Grande-Risco-5_max.json",
+      "config_sha256": "5d9dcee9f90d93332550e895c277d0253a2aac402b6fd049dc67ef6563faac64",
+      "files_count": 21,
+      "key": "Grande-Risco-5_max",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Grande_Risco5",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Grande-Risco-5_min.json",
+      "config_sha256": "d3bcaea663c75708a8daa686cd89e337864b5d5bd6776ce061884f0fe3002286",
+      "files_count": 17,
+      "key": "Grande-Risco-5_min",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Hazard3.json",
+      "config_sha256": "512d1b3c8a142eb26e4d000f8814a4b154ea7e555a5a44b153e114dd3b800a85",
+      "files_count": 21,
+      "key": "Hazard3",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "hazard3_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Iguana.json",
+      "config_sha256": "b04b43dc13d74658a2df82290e44de5517bb128bee1ed0f956a0d577bfffc236",
+      "files_count": 262,
+      "key": "Iguana",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "cva6",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/KianV.json",
+      "config_sha256": "40afaf62422a2f744429c63c4cf83537f1a2b57a2b30cdd9f7d712ada5010309",
+      "files_count": 29,
+      "key": "KianV",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "kianv_harris_mc_edition",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/MagiCore.json",
+      "config_sha256": "46855501ad0975ae4725fe58acaca2b06ddbf0c8368cf082ed3803fbe88ecda3",
+      "files_count": 1,
+      "key": "MagiCore",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CorpusMagiCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Minimax.json",
+      "config_sha256": "428f445a7b4642b81456be6d024eb10dc64d8c97a79f7571f0d4af77b95c0549",
+      "files_count": 1,
+      "key": "Minimax",
+      "present_fields": [
+        "files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "minimax",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/NF5.json",
+      "config_sha256": "303d5bc160a906c9f76b268e355a8f8a6784204d2b125032b9c9bf79caa7f629",
+      "files_count": 29,
+      "key": "NF5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/NOEL-V.json",
+      "config_sha256": "69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8",
+      "files_count": 108,
+      "key": "NOEL-V",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "work_library"
+      ],
+      "sim_files_count": null,
+      "top_module": "noelvcpu",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/NaxRiscv.json",
+      "config_sha256": "f12c2f941dd98f62908f2986dac772c3fde781f7f62dd2ef3952a3b9f80c72f5",
+      "files_count": 1,
+      "key": "NaxRiscv",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "NaxRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/NutShell.json",
+      "config_sha256": "41dd0eb7251618d57cbcebd952a1476eee1f0d055b88f02b56a91750060f33ed",
+      "files_count": 58,
+      "key": "NutShell",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "NutCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ORCA.json",
+      "config_sha256": "6df349b5ae2a941955d20ae318200ee67f724164ef737f11c7695481218e6d95",
+      "files_count": 23,
+      "key": "ORCA",
+      "present_fields": [
+        "files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "orca",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/OpenPiton_Ariane.json",
+      "config_sha256": "02f99f221ca0bc65c62def7285a687a553aab83fa2c414b5e5ee92a99119fa34",
+      "files_count": 218,
+      "key": "OpenPiton_Ariane",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "ariane",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/OpenXuantie_C906.json",
+      "config_sha256": "53799307967fbdb12b7496f331695ebb9600ecacada862d94229b54c40fc2e54",
+      "files_count": 247,
+      "key": "OpenXuantie_C906",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "aq_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Pequeno-Risco-5.json",
+      "config_sha256": "9801beeee053c4103cd3fc068933859025f7c6f197d0747639b33b3856f22b1c",
+      "files_count": 10,
+      "key": "Pequeno-Risco-5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/PipyV.json",
+      "config_sha256": "c803a898cf7847cb41bd8a4e53b335d487e04687a97252d7c74c8232fa5fa483",
+      "files_count": 14,
+      "key": "PipyV",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/PulseRain_RISCV_MCU.json",
+      "config_sha256": "d31c4a2e46eafa50cee1073f0b5e75d718fe242efa14c39c6f91402c8dc433df",
+      "files_count": 18,
+      "key": "PulseRain_RISCV_MCU",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 18,
+      "top_module": "PulseRain_Reindeer_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RISC-V-Pipelined-Processor.json",
+      "config_sha256": "685fc53ba42a0c1b8ae387a49816872244b57130a90322d6260e8dbbc246d31b",
+      "files_count": 1,
+      "key": "RISC-V-Pipelined-Processor",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "RISC_V_Processor",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISC-V_Angelo.json",
+      "config_sha256": "11f941973eb4f970e8d7571476fab3023dd0dece715ebe9bb1301e12e7b2e78c",
+      "files_count": 9,
+      "key": "RISC-V_Angelo",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rv32i_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISCV-CPU.json",
+      "config_sha256": "7d424805e1d2958a53dedd7ed5bb2d0db9484227cb23a65c675a59526d441ce0",
+      "files_count": 1,
+      "key": "RISCV-CPU",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "openmips_min_sopc",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RISCV-RV32IM-AXI4-Lite-SoC.json",
+      "config_sha256": "ace5ae6a58b7cdb5422772b680e39a457ee37825adb58b40c99eea0d0c510108",
+      "files_count": 44,
+      "key": "RISCV-RV32IM-AXI4-Lite-SoC",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_soc_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISCVPipelinedProcessor.json",
+      "config_sha256": "d2130fab67dc58fbb85c2176dc2a3625306b79a83503d96f1eabf88d70bd6356",
+      "files_count": 22,
+      "key": "RISCVPipelinedProcessor",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISCV_Pipeline_Core.json",
+      "config_sha256": "5aee6df13630da56953d4a53252939d2e2ec3a88a54a5e962cbf7dbe4d935299",
+      "files_count": 1,
+      "key": "RISCV_Pipeline_Core",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Pipeline_top",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RISCV_Single_Cycle.json",
+      "config_sha256": "ed2f3b3dc2cbe996c1eab7138a7f20f3777979ae5f1432d47b1aa081b3cd725a",
+      "files_count": 13,
+      "key": "RISCV_Single_Cycle",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RISCV_Single_Cycle_Core.json",
+      "config_sha256": "59926675cbe3cdaaeec36fb313762ba973517b4e8dcac06e86c89320dea8a544",
+      "files_count": 1,
+      "key": "RISCV_Single_Cycle_Core",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Single_Cycle_Top",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RISCV_Three_Stage.json",
+      "config_sha256": "e45066600783274146382127e708d09dd5917c883e9977821558f9722e8c47f1",
+      "files_count": 1,
+      "key": "RISCV_Three_Stage",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "pipe",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISCV_Verilog.json",
+      "config_sha256": "df765dfd932658275e57832fd4af7f9c91af524d31e41ecb713dcd1f37e1155d",
+      "files_count": 1,
+      "key": "RISCV_Verilog",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RISCuinho.json",
+      "config_sha256": "ba07b6317c5f4a4754468b7e5590960bdafeb36f8d199f4d2e2c7d48940672c3",
+      "files_count": 10,
+      "key": "RISCuinho",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_metrics_exclude_files",
+        "synth_fpga_metrics_defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RISCuin",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RPU.json",
+      "config_sha256": "f2c548bf83f404167409af6039fb070f1f5864688fc66d65a02dc58c15e0df69",
+      "files_count": 11,
+      "key": "RPU",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RS5.json",
+      "config_sha256": "a4d5bda026d545931339c4b33fa092c1951558b8c8ddb9835d7f51187bd12efe",
+      "files_count": 19,
+      "key": "RS5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RS5",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RS5_max.json",
+      "config_sha256": "6ab721c86270bba2f9d9bad97731071d356d012e1ad7ebeb3b9961d28e78b7a5",
+      "files_count": 31,
+      "key": "RS5_max",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RS5",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RS5_min.json",
+      "config_sha256": "974af809a9a4083792d93b23942c0a3796110f3069c73b1dad754ba4b63a7d63",
+      "files_count": 19,
+      "key": "RS5_min",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RS5",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RV12.json",
+      "config_sha256": "0d49ab5fb64ad6fb4c3c86d3e75f7aad06498ccde24ce0cd7589304f3d65494f",
+      "files_count": 33,
+      "key": "RV12",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RV32IC-CPU.json",
+      "config_sha256": "9411c1526618ac8643b1581d9b17e4f647804e8b257b6a8d2a1ae497bdd60aba",
+      "files_count": 34,
+      "key": "RV32IC-CPU",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RISCV_TOP",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/RV32i-Verilog.json",
+      "config_sha256": "e60e015b4c098b98322800535466fa478c1c926b042262e3ec316e715fdf89f9",
+      "files_count": 1,
+      "key": "RV32i-Verilog",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RVCoreP.json",
+      "config_sha256": "5682b64c7dcea6188ead5410ba049c5fad483c1a75924663af0765c9fcb5d113",
+      "files_count": 1,
+      "key": "RVCoreP",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RVCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ReonV.json",
+      "config_sha256": "360cedb5391f93b418086d41ade62db78dbb0016c1d00044a32178a10ab13652",
+      "files_count": 109,
+      "key": "ReonV",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "work_library"
+      ],
+      "sim_files_count": null,
+      "top_module": "leon3x",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/Ridecore.json",
+      "config_sha256": "9690af30c95f7e9bafe8c0a8d14b1576b8436bd5196d8e8e42b9d1cf833b4372",
+      "files_count": 39,
+      "key": "Ridecore",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "pipeline",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Rift2Core.json",
+      "config_sha256": "35f6adb2ba4282e0779f852202649b69b0bf6ab243fe0934fb20644d05c95ce4",
+      "files_count": 299,
+      "key": "Rift2Core",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Rift2Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RiftCore.json",
+      "config_sha256": "859ebae90801a15d45e65e59850df9f513de2d16ac1d2ab162674556d2166c01",
+      "files_count": 54,
+      "key": "RiftCore",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riftCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Risco-5.json",
+      "config_sha256": "77a226677f845e8a65fc50018cfb5dcd1152ad30c2d8ba30d2ab4d986ed07753",
+      "files_count": 10,
+      "key": "Risco-5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Rudi-RV32I.json",
+      "config_sha256": "55165f86767486a735668e12676b1635939bbec0a41a8f223d0f523b70b18dd2",
+      "files_count": 11,
+      "key": "Rudi-RV32I",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_cpu",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/RudolV.json",
+      "config_sha256": "12bb0cadfe1a4c1e5227ecc09af800776241bb10bb7311a94d3cf42206a7b5e9",
+      "files_count": 4,
+      "key": "RudolV",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Pipeline",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Sargantana.json",
+      "config_sha256": "677c46d0e56681489a188181856daae294be378c5b02dffb66fdd6b954954582",
+      "files_count": 151,
+      "key": "Sargantana",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "top_drac",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/SiFive_Freedom_E310.json",
+      "config_sha256": "5568653cdc4dfb94f7778b9ebb88133dd4fc24d699bdd3ab0777459b2b64b78b",
+      "files_count": 5,
+      "key": "SiFive_Freedom_E310",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "RocketTile",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/SparrowRV.json",
+      "config_sha256": "593fe9b54bc5ca5cc4b5d22382eeb7b89b99b84eb19c044651ad208a773899ee",
+      "files_count": 11,
+      "key": "SparrowRV",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/SprintRV.json",
+      "config_sha256": "96597e96ae1e0d2167a168e31fcad7d3f61ed75b0591982725395c543f109faa",
+      "files_count": 14,
+      "key": "SprintRV",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "core_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Stardusten_riscv.json",
+      "config_sha256": "528fd7f053cf3865b492624e3d0a53163075597d4f0f81698ad93bc29ddeb36d",
+      "files_count": 12,
+      "key": "Stardusten_riscv",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "riscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/SuperScalar-RISCV-CPU.json",
+      "config_sha256": "bdbe2e51be6d50f6e57eeb0d3aa483767920ce7afe937791f6c4c67f29cbf866",
+      "files_count": 11,
+      "key": "SuperScalar-RISCV-CPU",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "ssrv_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/T-Head_E902.json",
+      "config_sha256": "cfae581dea126395200b7d0154a50e7753cd2e4467d2933d5aed300d644f3221",
+      "files_count": 88,
+      "key": "T-Head_E902",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "openE902",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/T-Head_E906.json",
+      "config_sha256": "142e988937f75348cdefa63c93dd45f4c55cbe2e9cfef7e53de2c1f977cb5a22",
+      "files_count": 242,
+      "key": "T-Head_E906",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "pa_core_top",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/T02x.json",
+      "config_sha256": "b173d5524e956838690ca75a16f5186d634a98f98bfb09b896db4f1b97478c1d",
+      "files_count": 7,
+      "key": "T02x",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "klessydra_t0_2th_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/T03x.json",
+      "config_sha256": "693fefe7f0045504d99a132bfdd245fc0470851ae1e9b6ab339a525a043c0ba6",
+      "files_count": 7,
+      "key": "T03x",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "klessydra_t0_3th_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/T13x.json",
+      "config_sha256": "dea756b67b8e835cc5aa689f1c31feff3896b9c235c98b2a2f8486539eb3c542",
+      "files_count": 15,
+      "key": "T13x",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "work_library",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "klessydra_t1_3th_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Taiga.json",
+      "config_sha256": "11e3fe2f9ead24906516cb90e9cec7c9efa18be6bfc4a921e6141ca6b192a027",
+      "files_count": 66,
+      "key": "Taiga",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "taiga",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Tiny-RISCV-CPU.json",
+      "config_sha256": "45ff50d38b77fb582199b495b20aa0c1e98803d602a5d2a4b3da5d3d4c356a88",
+      "files_count": 3,
+      "key": "Tiny-RISCV-CPU",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RISCV_TOP",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/VexRiscv.json",
+      "config_sha256": "0b93b78d9e513a3dc690a4b1ab4616cf1e240725966b4d42f13a3f72b9c05ce6",
+      "files_count": 1,
+      "key": "VexRiscv",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "VexRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/VexiiRiscv.json",
+      "config_sha256": "5817ad372edcbeb49b2f451db8ab9f832d359e78fdafdc45a3cce8dd4b6161fa",
+      "files_count": 1,
+      "key": "VexiiRiscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "VexiiRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/Vicuna.json",
+      "config_sha256": "463d8ee0b857b01daea48beab9c3f23795e722a16b64d2ad2479c3355c727a67",
+      "files_count": 66,
+      "key": "Vicuna",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "vproc_top",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/Vroom.json",
+      "config_sha256": "3e04bba67a9bd8ac473b04963db17262755543b246c62668576b1be19b8b6d0f",
+      "files_count": 47,
+      "key": "Vroom",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "chip",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ZC-RISCV-CORE.json",
+      "config_sha256": "df8d0971eb4634b61c4d09d78684349683587d465dbf85097a406bf5833104d3",
+      "files_count": 30,
+      "key": "ZC-RISCV-CORE",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core_top",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/Zhulong-RISCV-CPU.json",
+      "config_sha256": "a44223df393a101859057ced171b2b022343924c6d36b7e7cb7b4019eabf8afe",
+      "files_count": 19,
+      "key": "Zhulong-RISCV-CPU",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "TOP_RISCV",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/airisc_core_complex.json",
+      "config_sha256": "1a391506d78bd858bae4b7dde8c01cbad619fc85a6e2050c6956e4d78762aaeb",
+      "files_count": 47,
+      "key": "airisc_core_complex",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "airi5c_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/arRISCado.json",
+      "config_sha256": "c905294e803a374a867c2d67d67e341350afcaf030144d3fa4765703aec68d23",
+      "files_count": 17,
+      "key": "arRISCado",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/ataradov_riscv.json",
+      "config_sha256": "696a266bb58c96526c49b5254bb02d0d9baf48de82fc4a181b70cd8d8c2e850f",
+      "files_count": 1,
+      "key": "ataradov_riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/azalea8_riscv_cpu.json",
+      "config_sha256": "032ddc41ced662378553022eb4722968299ee63265489d16190d0d5c01d4464a",
+      "files_count": 12,
+      "key": "azalea8_riscv_cpu",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/biriscv.json",
+      "config_sha256": "3c2c16031dd4908cf4fa808017f3ff17b854520488efe9d85b404f89c59f5ddb",
+      "files_count": 19,
+      "key": "biriscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/biriscv_max.json",
+      "config_sha256": "7738de5c4109abc9be19ef9b4df752b4bce2b7b829a306c760db2cae7050f4dc",
+      "files_count": 19,
+      "key": "biriscv_max",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/biriscv_min.json",
+      "config_sha256": "168a3818b161daf1ff9646de1c8a9883433bf956df54debd1a575b63da4fae6e",
+      "files_count": 19,
+      "key": "biriscv_min",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/black-parrot.json",
+      "config_sha256": "e0b033127c4bdf017c5e531a893a6993cb6cffd930bca27af476e4385878027b",
+      "files_count": 285,
+      "key": "black-parrot",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "bp_unicore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/brockboe_riscv_processor_mp3.json",
+      "config_sha256": "6d97bdc672f92539e79100bcc74b8370d42f2df8e74181310ca1a771d1e0fd66",
+      "files_count": 35,
+      "key": "brockboe_riscv_processor_mp3",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 33,
+      "top_module": "mp3",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/championnan_RISCV.json",
+      "config_sha256": "39aef3c104c04ad3bebd3959c4da69e17cce10a55128dc6cbaaddd886cf9b150",
+      "files_count": 43,
+      "key": "championnan_RISCV",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 43,
+      "top_module": "RV32ICore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cheriot-ibex.json",
+      "config_sha256": "80e293c0dbb1ece726c4212cc53bca7beef25df66a2858c641848cacd890a10d",
+      "files_count": 86,
+      "key": "cheriot-ibex",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "ibex_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/chiselv.json",
+      "config_sha256": "557d5212d9bf018731ac2d08f363c3cb71cc20d32377efcaef2a7daff23b8950",
+      "files_count": 10,
+      "key": "chiselv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPUSingleCycle",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/clarvi.json",
+      "config_sha256": "f1dd13de9e89f38dda136962f4d235037982afbd057aaeac3502a3e47b4d6e0b",
+      "files_count": 1,
+      "key": "clarvi",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_slang_args",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "clarvi",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/core_uriscv.json",
+      "config_sha256": "bd35a17990ecd4d169dc507acba5ac40e1a2d1f0a547abcb36bbb6b4eb6c609c",
+      "files_count": 6,
+      "key": "core_uriscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cv32e40p.json",
+      "config_sha256": "10a99bb6477844e71d3c06349691cfec242e6b80ea94367fe1e34fe4ccd29d9e",
+      "files_count": 28,
+      "key": "cv32e40p",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cv32e40p_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cv32e40s.json",
+      "config_sha256": "a494b346757a8834116ec4548cc584734f462cbf8d72202b780000f569c799d8",
+      "files_count": 50,
+      "key": "cv32e40s",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cv32e40s_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cv32e40x.json",
+      "config_sha256": "5ba420609f6a035b6019fe4e1b8bdf4eaf2353b4934d37cd6f64800fc6c11954",
+      "files_count": 46,
+      "key": "cv32e40x",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cv32e40x_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cv32e41p.json",
+      "config_sha256": "0035172fab2a0b506e38f910c01f7dbe09992ccf0beeec106c71beec7aaa5b4b",
+      "files_count": 28,
+      "key": "cv32e41p",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "synth_fpga_slang_args",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cv32e41p_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/cva5.json",
+      "config_sha256": "f09a3483e62ed325307018ed061e1b2a0b35ca756ca37df2d54edbabd90fa786",
+      "files_count": 84,
+      "key": "cva5",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cva5",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/cva6.json",
+      "config_sha256": "61f125a69b3eb6e236f134cbfda1a12901ecf5699e6f606731f3eb46200a6c18",
+      "files_count": 319,
+      "key": "cva6",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": 320,
+      "top_module": "cva6_processorci",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/cve2.json",
+      "config_sha256": "f620273761dbb1f08b1247d1d993b1ff697ef68e9b8d5804dd152c22b91dd637",
+      "files_count": 19,
+      "key": "cve2",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "cve2_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/darkriscv.json",
+      "config_sha256": "deafbb8a3033cc61a1bc123f8d3b1c296d889de5a295be773c8588cd7ee4b7d5",
+      "files_count": 2,
+      "key": "darkriscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "darkriscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/darkriscv_max.json",
+      "config_sha256": "28fab5f47e284a8e619b797de6c1b3a42ec4e8b9b40b0ed347d0bccaaea497c1",
+      "files_count": 2,
+      "key": "darkriscv_max",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "darkriscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/darkriscv_min.json",
+      "config_sha256": "a2dc0494f0012a037bb56a58cbd21ec0c60a4e760ce54b3e0b7e945cb35ae690",
+      "files_count": 2,
+      "key": "darkriscv_min",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "darkriscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/drim-s.json",
+      "config_sha256": "d1059ef679b3bc97d1c2598721841ec67c31b688ff3ba0be9d672d5df755c925",
+      "files_count": 49,
+      "key": "drim-s",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "processor_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/dv-cpu-rv.json",
+      "config_sha256": "2ae7687281f15e100eb4e5d65b1eae480e094265b3b975a0efde34ee37e5e1f7",
+      "files_count": 16,
+      "key": "dv-cpu-rv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rv_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/e203_hbirdv2.json",
+      "config_sha256": "55a3b21c194f564c5de871922783e0b1128e2bd052d91c9c09be4401ece67cdc",
+      "files_count": 46,
+      "key": "e203_hbirdv2",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "e203_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/e603_hbird.json",
+      "config_sha256": "c9e70b6632c675b7543211b4c01cdf096f2ae030646d3d23e125c6b79192d05f",
+      "files_count": 8,
+      "key": "e603_hbird",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "synth_fpga_metrics_exclude_files",
+        "synth_fpga_metrics_defines",
+        "two_memory"
+      ],
+      "sim_files_count": 3,
+      "top_module": "e603_core_rams",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/f32c.json",
+      "config_sha256": "88fed10326d406c782e89bc8a49ff19f66e2fde00f56de1f31a94e99ed651bf6",
+      "files_count": 7,
+      "key": "f32c",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "f32c_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/fazyrv.json",
+      "config_sha256": "d2e7866130e37548d7e83ac880121be761a9ecea818c97eb8ce356b7100404d3",
+      "files_count": 20,
+      "key": "fazyrv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "fazyrv_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/fedar-e1-rv32i.json",
+      "config_sha256": "92ce5c98b55bd65ba32a4be6c357f5982ec7c04dcb515b49f3d759f845b94a9f",
+      "files_count": 1,
+      "key": "fedar-e1-rv32i",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPU",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/fedar-f1-rv64im.json",
+      "config_sha256": "29ec4d6a21c4fe3d64d727dfdae50b131859b320f493e10a859a89c92d2006f8",
+      "files_count": 3,
+      "key": "fedar-f1-rv64im",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPU",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/femtorv_electron.json",
+      "config_sha256": "cee74157b7ad7dcf6b0b96b673e23272c754a8f39576b74accd6e19db9da2cff",
+      "files_count": 1,
+      "key": "femtorv_electron",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "FemtoRV32",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/femtorv_gracilis.json",
+      "config_sha256": "01c9a48f123f3b867a075d349d91e8ef12d837e353eec9bd148f711c5ca19431",
+      "files_count": 1,
+      "key": "femtorv_gracilis",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "FemtoRV32",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/femtorv_petitbateau.json",
+      "config_sha256": "302f26a07aceba2f30aeef7d109caa42f11d9d36b36e5ea12cd792c06fd67ee3",
+      "files_count": 1,
+      "key": "femtorv_petitbateau",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "FemtoRV32",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/femtorv_quark.json",
+      "config_sha256": "9bf21e5cbb5ded12114f60be52bc0f5f540afb2da28087f35d4880c3e7348ae1",
+      "files_count": 1,
+      "key": "femtorv_quark",
+      "present_fields": [
+        "files",
+        "include_dirs"
+      ],
+      "sim_files_count": null,
+      "top_module": "FemtoRV32",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/flute_intermediate.json",
+      "config_sha256": "bb413a2d8c2088dfedc6394edf6feb29ae9591a8a85223012af715ee055d00fd",
+      "files_count": 32,
+      "key": "flute_intermediate",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mkCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/flute_maximum.json",
+      "config_sha256": "e0b4b9c4b03bcad448532a26255818e68850e801cc3f4d4977f3aecac42ce77e",
+      "files_count": 46,
+      "key": "flute_maximum",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mkCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/flute_minimal.json",
+      "config_sha256": "f3aded331b2c50ed495e07c14890e52d75c651743706c7e7b5e2e2b752449830",
+      "files_count": 29,
+      "key": "flute_minimal",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mkCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/friscv.json",
+      "config_sha256": "3e9c3a50a0169a4507a525e4f77df224cba889ac44b1dec1f38061e9941f0688",
+      "files_count": 25,
+      "key": "friscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "friscv_rv32i_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/harv.json",
+      "config_sha256": "c9f2fb353ce5ec427a8fd4d868651fa68df64366c4b080fdc6596fe81a401ac0",
+      "files_count": 13,
+      "key": "harv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "harv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/hdu-riscv32.json",
+      "config_sha256": "92ee29db96eb43204f93f1ff37c637dd65574bce6fe60a0aa5a4ac11e85606b5",
+      "files_count": 6,
+      "key": "hdu-riscv32",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/homemade-riscv.json",
+      "config_sha256": "bc5063a5374e1628d5a8d97e032ced77db3a0827d826232c462ae760241b14ab",
+      "files_count": 1,
+      "key": "homemade-riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "PencilRocketII",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/hornet.json",
+      "config_sha256": "680faf1ff92d47ddc08076398bbc325e02e1693611ee47d351a8602289129cd4",
+      "files_count": 14,
+      "key": "hornet",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ibex.json",
+      "config_sha256": "4bd90ca5fcb2b824fa41ce89616d113f8dcf261daa4e0c873edca06c55b12216",
+      "files_count": 58,
+      "key": "ibex",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 8,
+      "top_module": "ibex_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ibex_lockstep.json",
+      "config_sha256": "247f78825447d6360fd9331e3c093864ca6987b8f0e53ce29542588a6b17b5e7",
+      "files_count": 58,
+      "key": "ibex_lockstep",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 8,
+      "top_module": "ibex_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ibex_max.json",
+      "config_sha256": "8e58719668af411746ac8a4f77c16e3cac8ee6b274809899be443832d1528e0e",
+      "files_count": 58,
+      "key": "ibex_max",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 8,
+      "top_module": "ibex_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/ibex_min.json",
+      "config_sha256": "69e35146a99e0b9ed73d4e3799f15032bf8af31f05dec2e6c62483a07efde93c",
+      "files_count": 58,
+      "key": "ibex_min",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 8,
+      "top_module": "ibex_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/kleine-riscv.json",
+      "config_sha256": "b23b8be4bb52023e3514ab47c1c841bb6210e835e50de50139d93601c4f6c389",
+      "files_count": 13,
+      "key": "kleine-riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/kronos.json",
+      "config_sha256": "5c5850077b957821236483139704d14463484d00d98f51d3a70a534bfac2ff31",
+      "files_count": 13,
+      "key": "kronos",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "kronos_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/leaf.json",
+      "config_sha256": "5c787fade766524a436e6283c2a368e2248688ec3061c23b643c61dffe26b995",
+      "files_count": 17,
+      "key": "leaf",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "leaf",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/learn-rv32i-asap.json",
+      "config_sha256": "3f6a38e15447cbe7bbf351d15c8ebb76d0e208f67eddf5ddcab0e68d4013414d",
+      "files_count": 1,
+      "key": "learn-rv32i-asap",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rvcore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/microrv32.json",
+      "config_sha256": "1ce2858f93edecbea031c78b08b8d4cfa48e7f87e4a13b5f0a56e14101f93d88",
+      "files_count": 1,
+      "key": "microrv32",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "SBRV32Core",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/minerva.json",
+      "config_sha256": "dab97c9af2653ab59131a93f148a0220178e3311dfae9229ed01bf235769259f",
+      "files_count": 1,
+      "key": "minerva",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "minerva_cpu",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/mmRISC-1.json",
+      "config_sha256": "f96e7ad3ea3d7fa948aead803ca372dbd657ad753cd562bf437a5f3233eaabef",
+      "files_count": 15,
+      "key": "mmRISC-1",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mmRISC",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/mr1.json",
+      "config_sha256": "c5917a1289e4135e7ac6d679f723d48a0ee59445a0aa4c87922981135d1dac45",
+      "files_count": 1,
+      "key": "mr1",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "MR1",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/mriscv.json",
+      "config_sha256": "daeb7438e3de031d96e7a9bb2cb9433c0330c2b85eebc2348bb0d373d0c048b3",
+      "files_count": 9,
+      "key": "mriscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mriscvcore",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/muntjac.json",
+      "config_sha256": "38147cdfe39e218ab844b2d02adc862f15c6f6a375454e587fa0cd51be0d5567",
+      "files_count": 72,
+      "key": "muntjac",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "muntjac_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/mystic_riscv64.json",
+      "config_sha256": "dbbfd2f044ea89d067d739aa2cd5c1ffe8bba8314ff6dd1e3f623fb56ef28bc5",
+      "files_count": 9,
+      "key": "mystic_riscv64",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mystic_riscv",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/neorv32.json",
+      "config_sha256": "ad10a5c0ee6c4495931137c37816c0008f761fe711fd376cab870f9f68bafc87",
+      "files_count": 20,
+      "key": "neorv32",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "work_library",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "neorv32_cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/neorv32_max.json",
+      "config_sha256": "7fdab617f46bb3090d3add44ddf78fc06354bc9eb0911061ddd4636efed2ca8b",
+      "files_count": 20,
+      "key": "neorv32_max",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "work_library",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "neorv32_cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/neorv32_min.json",
+      "config_sha256": "2947116033ff564d5a1a41a8efc706e48250d4618e0cf0bc1a4c24148086bb30",
+      "files_count": 20,
+      "key": "neorv32_min",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "parameters",
+        "work_library",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "neorv32_cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/nerv.json",
+      "config_sha256": "c07f6768310e3f5686541e2bd925d516971e644b8b107fcd7ba73dde741db5bf",
+      "files_count": 1,
+      "key": "nerv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "nerv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/nox.json",
+      "config_sha256": "cf72956728961fc3bb509c6469369563c15783ea005a1c744a91e702e06c8da9",
+      "files_count": 14,
+      "key": "nox",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "synth_fpga_slang_args",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "nox",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/nucleusrv.json",
+      "config_sha256": "ac7071d434dc47bcaaf22cbbe6903d3c490244db6329b6f2122c564915a8a96c",
+      "files_count": 1,
+      "key": "nucleusrv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/openc910.json",
+      "config_sha256": "35fe660c05d672cca320b9e80dbafae29485ebe1bd53bf2abb30f6db6e095edf",
+      "files_count": 485,
+      "key": "openc910",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "ct_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/phoeniX.json",
+      "config_sha256": "ea5423f98968dfe4232a34ba3f892725c4e784d81bba564f2b72f670187d4c0a",
+      "files_count": 1,
+      "key": "phoeniX",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "phoeniX",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/piccolo_intermediate.json",
+      "config_sha256": "dd3951667b99366773c0fb67526af6bfe0ff95a0e5b8c57543b042d97b17498c",
+      "files_count": 23,
+      "key": "piccolo_intermediate",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mkCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/piccolo_minimal.json",
+      "config_sha256": "8400eaa7f3cf2ea9af07a15312864cb8982eaa26a0563a09855b1e1531bd2736",
+      "files_count": 20,
+      "key": "piccolo_minimal",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "mkCore",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/picorv32.json",
+      "config_sha256": "5d1ebde8a445dccafb619c42a8c10780b9bbcf96d79c13728da13091216d50d1",
+      "files_count": 1,
+      "key": "picorv32",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_hardware_frontend",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "picorv32",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/potato.json",
+      "config_sha256": "c2764db654fa93472d11582d21edb85f4e68a8b1cc4e1e0af71c38d023a1224b",
+      "files_count": 24,
+      "key": "potato",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "pp_potato",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/pulpino.json",
+      "config_sha256": "7b00feb6805a712e2d57ba5afaee8363f4c6c9444161cd884c1e2028ce14c89e",
+      "files_count": 150,
+      "key": "pulpino",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "pulpino_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscado-v.json",
+      "config_sha256": "cee0412ffb994af780487c8a44fa8c29c13e0a01fce1a6f2f89564b9b25d6d77",
+      "files_count": 6,
+      "key": "riscado-v",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RISCV",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv.json",
+      "config_sha256": "c90d125c305b91ae3f14dafb8d4027cfca08a5d5373dd1f368fa10e4adb718d8",
+      "files_count": 16,
+      "key": "riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-atom.json",
+      "config_sha256": "579c18fd8c322cc5fb697324057eb1393ead3ad4662b7c9c0e5b4c81e591d55b",
+      "files_count": 8,
+      "key": "riscv-atom",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 0,
+      "top_module": "AtomRV_wb",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-boom.json",
+      "config_sha256": "9ac7243921b85b54992b779d1f42728a07519106dfee16d52847bdf01be9c43e",
+      "files_count": 392,
+      "key": "riscv-boom",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "BoomTile",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/riscv-core.json",
+      "config_sha256": "bc44aa1c5c1033c6635500ca509b7cfbf3ea658a7ef7377365c7a716285f648e",
+      "files_count": 1,
+      "key": "riscv-core",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rv32",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv-hls.json",
+      "config_sha256": "373081a3dd2516fed8652928b4814d3200cae9d5cc54a1de73c0e75e4c37f962",
+      "files_count": 3,
+      "key": "riscv-hls",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu_step",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv-invicta.json",
+      "config_sha256": "f711295bafa75a4f4a4705bb901206d267a68de74639c1bedad474f842edc989",
+      "files_count": 10,
+      "key": "riscv-invicta",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "datapath",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv-mini.json",
+      "config_sha256": "c0a502412843106376362738b4ba023d783c1983d32d17bedf44988b03e4c5c0",
+      "files_count": 1,
+      "key": "riscv-mini",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-multi-core-lotr.json",
+      "config_sha256": "315d11c5602527aaec0c60b50e4a672bd4b7889a5d268ca5c88b0da150ebb925",
+      "files_count": 2,
+      "key": "riscv-multi-core-lotr",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "core_4t",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv-pipeline-cpu.json",
+      "config_sha256": "2b46227620f113e617bf33499985fded71d2ccf32b6c6347ce3c8e8789dbf862",
+      "files_count": 12,
+      "key": "riscv-pipeline-cpu",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "openriscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-proc.json",
+      "config_sha256": "d5d9b3104c76da44bc3b7c8c2b6435a71b4f9c66376a0616462393e06f886df3",
+      "files_count": 23,
+      "key": "riscv-proc",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "riscv_pip_27",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-processor.json",
+      "config_sha256": "c185321ab85c4e50b22425c08ff73733bb90032a30d8570cdcacb038b91c9cb1",
+      "files_count": 21,
+      "key": "riscv-processor",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-self.json",
+      "config_sha256": "84ab1ffcb3a661722c0716316c377d1b3457aa461053061b9ade2780843a06fc",
+      "files_count": 1,
+      "key": "riscv-self",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Datapath",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv-simple.json",
+      "config_sha256": "43fd69246ec4629132975602dcc843ff2502409da329d63833ad34a1af60c98c",
+      "files_count": 18,
+      "key": "riscv-simple",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPU",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv32-cpu-chisel.json",
+      "config_sha256": "93649158e8a6c8f713a1db09f9581ac26befdab1a271d15cf5873b2d594c4595",
+      "files_count": 1,
+      "key": "riscv32-cpu-chisel",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv_cpu.json",
+      "config_sha256": "ab7681b9542d83eb99b3455e085057fd8f03b7704e7efabb69437c5848585170",
+      "files_count": 11,
+      "key": "riscv_cpu",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv_fpga.json",
+      "config_sha256": "594b84f63b5525102d5f650a1ceb336ee51155862794f586cefab124ed4915fe",
+      "files_count": 9,
+      "key": "riscv_fpga",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "synth_fpga_metrics_defines",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "riscv",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/riscv_pipeline.json",
+      "config_sha256": "5ed1bfe7b778e4579728a3aaf750876e63ae90e1e8c0e156d75c28c44996082c",
+      "files_count": 7,
+      "key": "riscv_pipeline",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 8,
+      "top_module": "xgriscv_480",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riscv_vhdl.json",
+      "config_sha256": "548c0990283137631e75a12c1095f9f800485bbd00b5959700dec555c59575fb",
+      "files_count": 125,
+      "key": "riscv_vhdl",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Processor",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/riskow.json",
+      "config_sha256": "ccf9fc3e9f64dbd50e172c06da8fea4e149eac71a8aad62f5bace11e14dff294",
+      "files_count": 6,
+      "key": "riskow",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPU",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/ritter-soc.json",
+      "config_sha256": "2c6b0dcac6162a4ed903f1b17e02fc49af662f77db8bc7ebe71b95727ada1e69",
+      "files_count": 30,
+      "key": "ritter-soc",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RITTER_TOP",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/rocket-chip.json",
+      "config_sha256": "06a398706b9904ea7ad9ac21131cb12545f61da2a6e1cb6f5aa4f372e7799190",
+      "files_count": 72,
+      "key": "rocket-chip",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "RocketTile",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/rsd.json",
+      "config_sha256": "4dbd4d045943578c57374d10135f1fd822a25f9e1c1b0272df239802fb33b4cd",
+      "files_count": 161,
+      "key": "rsd",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/rv3n.json",
+      "config_sha256": "002659ae707c030536db106d797babb3dcaec7d5d16f14ff4330351aa14e4466",
+      "files_count": 13,
+      "key": "rv3n",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rv3n_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/rvx.json",
+      "config_sha256": "defa4f3c26ae12954f6aff523301f8e8370a3e5dc92e4e820a028cc98b2e1d53",
+      "files_count": 1,
+      "key": "rvx",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "rvx_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/saturn.json",
+      "config_sha256": "8b0ac174ec918611d01deb4f2d026c815e8eff863b92db454ba106967632c0a1",
+      "files_count": 394,
+      "key": "saturn",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "RocketTile",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/scarv-cpu.json",
+      "config_sha256": "d3755f3d7cf40a3f4a183237d8f5f2a63935d2bece96afca04c0c61d6fb5ac00",
+      "files_count": 34,
+      "key": "scarv-cpu",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 11,
+      "top_module": "frv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/scr1.json",
+      "config_sha256": "1e14562711e7043a2d49b8f104713cd2ffc5fa639f9088146e92f4cf87b7b683",
+      "files_count": 21,
+      "key": "scr1",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "synth_fpga_latches",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "scr1_core_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/serv.json",
+      "config_sha256": "a251b261250c875ef4988084775c747219d6310bd34f543c15937daddce7af6b",
+      "files_count": 12,
+      "key": "serv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "serv_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/shuttle.json",
+      "config_sha256": "1ba200e5cb8c819543a811553588e931254b520b28f5d5e18364432f43ac7816",
+      "files_count": 309,
+      "key": "shuttle",
+      "present_fields": [
+        "files",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "ShuttleTile",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/simodense.json",
+      "config_sha256": "47bbf1e7a4fb6766dc1f7554f4a07aee2dc063f240cf630aeffa7370d43b6ea3",
+      "files_count": 1,
+      "key": "simodense",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/simple_riscv_cpu.json",
+      "config_sha256": "30c4dcf56ec1a75de0aa7fc4cd144ecda2d1090e18b8bdf98733d143eb725548",
+      "files_count": 3,
+      "key": "simple_riscv_cpu",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 3,
+      "top_module": "simple_cpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/single_cycle_RISCV_CPU_Design-32bit.json",
+      "config_sha256": "7a338092f246ce9fb4dc9831b9c548a3e964e3bb521093bb00f3ad3033e6f514",
+      "files_count": 14,
+      "key": "single_cycle_RISCV_CPU_Design-32bit",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "RISCcpu",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/sodor_1stage.json",
+      "config_sha256": "b83c88be7c591809131f1cbcdd774df49d88df4044155299c067201521ddc5fd",
+      "files_count": 2,
+      "key": "sodor_1stage",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/sodor_2stage.json",
+      "config_sha256": "566bf178a4bd502fb39c3e72f52fde7f3e9d2382a1da44bcae511f3f5cca2ab2",
+      "files_count": 2,
+      "key": "sodor_2stage",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/sodor_3stage.json",
+      "config_sha256": "0572b533e8d49788d7060b9007c3e1dce6119045e3be3bf1ab256277054f0c84",
+      "files_count": 2,
+      "key": "sodor_3stage",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/sodor_5stage.json",
+      "config_sha256": "a1707a33a1b6dc0aa4e78055b2dc1144e17e849424630f3c1ed038d4d55b7116",
+      "files_count": 2,
+      "key": "sodor_5stage",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "Core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/soft_riscv.json",
+      "config_sha256": "bf0efdec5d140addbbc4e92268e696b5d56837082ba8bb627bed13253a4aaa08",
+      "files_count": 2,
+      "key": "soft_riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "cpu_top",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/soric_project.json",
+      "config_sha256": "373513fa7da8dfdf1504e111ee5066f61bae9afc9460f11f14f848d5d5d1400e",
+      "files_count": 23,
+      "key": "soric_project",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "ibex_top",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/starsea_riscv.json",
+      "config_sha256": "f813fccc728583dc15782ea6d11142cddf1291c3fa1d1401ca84309a61b3fe15",
+      "files_count": 10,
+      "key": "starsea_riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "starsea_core",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/super-riscv.json",
+      "config_sha256": "a43b190272841cf714035365e5a2d5147e2cc4124d71dec1a9abfa84a40f762d",
+      "files_count": 13,
+      "key": "super-riscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "super_riscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/tinyriscv.json",
+      "config_sha256": "6bdb86f684c83bd1d436f2cf8d52b433dfdd5433ae5286f39cae0b64a151c097",
+      "files_count": 16,
+      "key": "tinyriscv",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "tinyriscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/undefined01_riscv.json",
+      "config_sha256": "1f64f651b02ee2917d4929d3858fb77198aa1d70b7fd61d2e34b055dc57366f8",
+      "files_count": 6,
+      "key": "undefined01_riscv",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "riscv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/vanilla-riscv.json",
+      "config_sha256": "8157bc550b09bb14ad020e831c661ed9d85dbd88eb609e38edabb37cdc8ca92a",
+      "files_count": 17,
+      "key": "vanilla-riscv",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 2,
+      "top_module": "frv_core",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/vexriscv_intermediate.json",
+      "config_sha256": "2d3a52aa88594bc98af21d32876d9130ef97fe0d435d39d9e3d0362855c17386",
+      "files_count": 1,
+      "key": "vexriscv_intermediate",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "VexRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/vexriscv_maximum.json",
+      "config_sha256": "2e0681c821d77a4b40a205f8327c90c7538f0922aea9c01148dd983e85a83151",
+      "files_count": 1,
+      "key": "vexriscv_maximum",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "VexRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/vexriscv_minimal.json",
+      "config_sha256": "ad41022cb554b0855e67dcd3a0bef48afba563229eb0e247d352bdae35d49a77",
+      "files_count": 1,
+      "key": "vexriscv_minimal",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "source_files",
+        "pre_script",
+        "parameters",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "VexRiscv",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/wb_riscvscale.json",
+      "config_sha256": "6243fb603eaee4f5cc1a8baa725156f1a98f48163d68f0d26cd848aaa045f8d6",
+      "files_count": 11,
+      "key": "wb_riscvscale",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": 1,
+      "top_module": "wb_vscale",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/yarvi.json",
+      "config_sha256": "9ef318dc9ff80c419d06a4ca37ddb2af3562d15cca97bd20ff3bb982f1bc8eac",
+      "files_count": 5,
+      "key": "yarvi",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "defines",
+        "synth_memory_images",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "yarvi",
+      "two_memory": false
+    },
+    {
+      "config_path": "config/cores/yatcpu.json",
+      "config_sha256": "def1b1733ba9e142c61bfd1734cef2d3af7053c7517d5410234fdb10df73b804",
+      "files_count": 1,
+      "key": "yatcpu",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "source_files",
+        "pre_script"
+      ],
+      "sim_files_count": null,
+      "top_module": "CPU",
+      "two_memory": null
+    },
+    {
+      "config_path": "config/cores/ysyx_riscv64_cpu.json",
+      "config_sha256": "c2f0da8bf0e2a1a11c130e73f266bd935367f4ecca0e6fe01d5c0306d100a9e8",
+      "files_count": 26,
+      "key": "ysyx_riscv64_cpu",
+      "present_fields": [
+        "files",
+        "sim_files",
+        "include_dirs",
+        "defines",
+        "two_memory"
+      ],
+      "sim_files_count": 20,
+      "top_module": "core_top",
+      "two_memory": true
+    },
+    {
+      "config_path": "config/cores/zero-riscy.json",
+      "config_sha256": "c34e455d045014fd1ad147cea991fa931446d722e5dd9ab16e133c52242ac6b0",
+      "files_count": 20,
+      "key": "zero-riscy",
+      "present_fields": [
+        "files",
+        "include_dirs",
+        "two_memory"
+      ],
+      "sim_files_count": null,
+      "top_module": "zeroriscy_core",
+      "two_memory": true
+    }
+  ],
+  "field_nonempty": {
+    "defines": 14,
+    "files": 202,
+    "include_dirs": 141,
+    "parameters": 20,
+    "pre_script": 44,
+    "sim_files": 34,
+    "source_files": 50,
+    "synth_fpga_latches": 6,
+    "synth_fpga_metrics_defines": 3,
+    "synth_fpga_metrics_exclude_files": 2,
+    "synth_fpga_slang_args": 4,
+    "synth_hardware_frontend": 1,
+    "synth_memory_images": 2,
+    "two_memory": 133,
+    "work_library": 6
+  },
+  "field_presence": {
+    "defines": 14,
+    "files": 202,
+    "include_dirs": 180,
+    "parameters": 28,
+    "pre_script": 44,
+    "sim_files": 40,
+    "source_files": 50,
+    "synth_fpga_latches": 6,
+    "synth_fpga_metrics_defines": 3,
+    "synth_fpga_metrics_exclude_files": 2,
+    "synth_fpga_slang_args": 4,
+    "synth_hardware_frontend": 1,
+    "synth_memory_images": 2,
+    "two_memory": 183,
+    "work_library": 6
+  },
+  "file_entry_types": {
+    "path": 7487,
+    "vhdl_library_entry": 217
+  },
+  "kind": "perf-phase0-release-inventory/v1",
+  "revision": "bc479527debe00bee704f16a86b2ae739114adad",
+  "selected_count": 202,
+  "selection_path": "config/release-selection-v1.3.json",
+  "selection_sha256": "b6687a8ccd9358d067b5706ca547430fa0d2a8113e37276fd48066a5938b998e",
+  "sim_files_relationship": {
+    "absent": 162,
+    "different": 27,
+    "equal": 13
+  },
+  "two_memory_values": {
+    "absent": 19,
+    "false": 50,
+    "true": 133
+  }
+}
