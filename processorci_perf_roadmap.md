@@ -41,6 +41,11 @@ statements. The current frozen denominator is **73 checks**. The linked
 [gap review](docs/perf-gap-review-2026-12-16.md) is an audit appendix, not
 completion evidence.
 
+The [version 4 amendment](docs/phase0-4-quality-wording-amendment-v4.md)
+adds the review's concrete acceptance details to selected Phase 0–4 checks.
+Their IDs and the 73-check denominator remain unchanged; all checks remain
+unchecked.
+
 Implementation may be split across workers, but a reviewer integrates changes
 and records evidence against the existing IDs. No worker may add a new check,
 change an ID, or change the denominator as a routine implementation step. A
@@ -141,7 +146,9 @@ The proposal disposition is fixed by this table:
   core top, FPGA metrics core top and FPGA hardware `fpga_top` with qualified
   Wrapper/Controller assets. Capture exact argv and logs; classify missing or
   duplicate definitions, unexpected black boxes, empty designs and hidden
-  memories as unresolved rather than accepting a parser exit alone.
+  memories as unresolved rather than accepting a parser exit alone. Confirm
+  the intended top is retained; flag unconnected clocks, optimized-away logic
+  and implausible resource ratios with source and report evidence.
 - [ ] **P0C-03** Compare each selected legacy and neutral stage's final source
   bytes/order, include paths, defines, parameters, libraries, frontend options,
   target assets, command and outcome. Record exact equality, reviewed intended
@@ -212,10 +219,15 @@ linked evidence. Unknown source closure remains unsupported for that stage.
   reached tool stage, `measured`/`partial`/`failed`/`unsupported` status,
   metric values/units, validity reasons, tool versions, stdout/stderr and
   artifact hashes. Preserve the raw backend report beside normalized values.
+  Include design boundary, target, corner, clock and constraint coverage,
+  activity source, memory-model fidelity, frontend and mapping provenance;
+  leave unknown dimensions null or absent.
 - [ ] **P1C-02** Reject empty, nonfinite or placeholder measurements and a
   claimed timing value without bound clock and implementation evidence.
   Preserve legitimate synthesis-only utilization as `partial` with timing
-  unavailable; a zero exit code cannot change this classification.
+  unavailable; a zero exit code cannot change this classification. Use focused
+  missing, malformed, truncated and contradictory report controls; distinguish
+  an explicit measured zero from an absent field.
 - [ ] **P1C-03** Classify failures from the exact stage log and command,
   including missing sources, frontend errors, target/physical failures,
   resources and environment. Publish a bounded repair proposal with its owning
@@ -231,7 +243,9 @@ linked evidence. Unknown source closure remains unsupported for that stage.
 - [ ] **P1D-02** Preserve selected `python main.py` and RV-Bench invocations
   through compatibility adapters. Compare neutral and legacy final sources,
   argv, environment, reports and outcome on pinned jobs; record every reviewed
-  difference before switching a production route.
+  difference before switching a production route. Maintain a per-frontend and
+  target parity table covering snapshot read failures, timeouts,
+  synthesis-only fallback and Vivado source ordering.
 - [ ] **P1D-03** Verify pure contracts and fail-closed inputs with focused
   checks, then run only the selected real-tool comparisons needed to establish
   CLI/MCP parity and scratch isolation. Document the commands and raw receipts
@@ -276,7 +290,8 @@ input to adapt and verify against the current Perf and neutral job contract.
 - [ ] **P2A-03** Bind the synthesis clock port to checked source evidence and
   confirm the SDC targets that port and its stated period. Preserve an
   unbound or absent clock as a classified area-only/unsupported timing result;
-  `CLK_PORT=clk` alone cannot qualify timing.
+  `CLK_PORT=clk` alone cannot qualify timing. Record platform utilization,
+  placement density, corner and timing margins as measurement assumptions.
 
 ### 2B. Execute and qualify ordinary synthesis
 
@@ -286,7 +301,10 @@ input to adapt and verify against the current Perf and neutral job contract.
 - [ ] **P2B-02** Normalize area, timing and power independently with units,
   backend stage and validity. Reject empty, placeholder, nonfinite, zero-area
   or unbound-clock claims; preserve a reached synthesis stage and its partial
-  report when placement or routing fails.
+  report when placement or routing fails. Keep standard-cell, sequential-cell,
+  macro and physical footprint area distinct, including filler/tap overhead
+  where reported. Power requires stated voltage, corner and vectorless
+  assumptions or pinned VCD/SAIF activity; otherwise mark it unavailable.
 - [ ] **P2B-03** Compare the selected existing CLI/RV-Bench job with the
   neutral CLI and MCP job at final source order, options, command and measured
   outcome. Record intentional drift and keep legacy commands usable until the
@@ -305,7 +323,9 @@ input to adapt and verify against the current Perf and neutral job contract.
 - [ ] **P2C-03** Run the macro job and use a memdiag equivalent to compare
   expected and instantiated macro types/counts, remaining memory cells and
   black boxes. An explicit macro request with missing views or binding returns
-  `unsupported`, not a successful no-macro measurement.
+  `unsupported`, not a successful no-macro measurement. Check that the top and
+  intended memory organization survive synthesis rather than inferring
+  correctness from nonzero area or macro count alone.
 - [ ] **P2C-04** Record read latency, write-mask and other functional
   deviations of the chosen model in the result. The existing FakeRAM
   full-word-write substitution for byte-enabled writes qualifies an area
@@ -347,7 +367,9 @@ loadable bitstream.
   selected frontend, timing objective, constraints and execution limits.
   Inspect tool availability and supported backend/part combinations; report
   unsupported targets before synthesis. Do not apply board pin requirements
-  to the standalone core top.
+  to the standalone core top. Separate advertised, installed, build-capable,
+  metrics-capable, bitstream-capable and board-tested support. Identify
+  out-of-context clocks and any name-inferred period as assumptions.
 - [ ] **P3A-03** Inspect memory image paths and hashes, primitive models,
   latch policy, VHDL conversion/library requirements and target constraints.
   Reject missing or changed assets and incompatible options before launch;
@@ -358,15 +380,21 @@ loadable bitstream.
 - [ ] **P3B-01** Make `inspect_fpga_metrics` and `plan_fpga_metrics` return the
   source and target evidence plus exact planned argv without synthesis.
   Execute through the shared isolated runner, recording actual frontend,
-  fallback reason, tool versions, argv, limits and raw logs.
+  fallback reason, tool versions, argv, limits and raw logs. Record every
+  attempted parser and mapping engine, its version, failure stage and selected
+  fallback; do not silently mix `abc9` and classic `abc` results.
 - [ ] **P3B-02** Execute one selected Verilog/SystemVerilog and one selected
   VHDL core metrics job. Compare each neutral final source order, options,
   command, reports and outcome with its legacy route; record exact equality,
-  reviewed drift or unavailable historical evidence separately.
+  reviewed drift or unavailable historical evidence separately. Include
+  selected snapshot frontend options, fallback behavior and Vivado source
+  ordering in the comparison.
 - [ ] **P3B-03** Exercise one job reaching placement and one bounded job that
   synthesizes but cannot provide valid implementation timing. Record the last
   reached synthesis, place and route stages separately; retain synthesis
   utilization as `partial` where valid and never report an unbuilt bitstream.
+  Record out-of-context and unconstrained-path flags and clock, generated
+  clock, input/output and asynchronous-group coverage for timing claims.
 
 ### 3C. Normalize metrics and diagnose failures
 
@@ -374,7 +402,10 @@ loadable bitstream.
   values with units, source stage, tool stage and validity reason. Check LUT,
   register and memory accounting against the selected backend's report;
   reject empty, nonfinite or placeholder values and timing without a bound
-  clock and implementation evidence.
+  clock and implementation evidence. Report achieved Fmax and requested clock
+  target separately, with a timing-objective outcome; keep Fmax out of
+  resource-utilization rows and guard zero denominators. Missing WNS or power
+  remains unavailable, and unsupported resource cells are identified.
 - [ ] **P3C-02** Classify missing assets, frontend/parser incompatibility,
   latch rejection, synthesis failure, no-fit, timing failure, timeout and
   resource exhaustion without conflating a partial metric with success.
