@@ -1,0 +1,651 @@
+{
+  "archive_sha256": "665f635d3e0b72bee985cfb7159a842bb02c61e65f1866b5f1915e990c8695a3",
+  "base_document_sha256": "3658ab380d86e935a047fe4a0dba1974374fa17671326c9fd6637f1aac3ca792",
+  "kind": "phase0-unpublished-neutral-candidate",
+  "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src",
+  "stages": {
+    "asic": {
+      "archived": {
+        "job.log": {
+          "member": "results/picorv32/synth-asic/backend=openroad/technology=asap7/job.log",
+          "sha256": "925a953ebbea281a36cf056c543aab5ec19ff71e3990641d5f78095caf9eefd7"
+        },
+        "run.json": {
+          "member": "results/picorv32/synth-asic/backend=openroad/technology=asap7/run.json",
+          "sha256": "47c27186c9cf9f6697e22875d089eb5e4ed64e0a07b96566adddb4af6f8ea3df"
+        }
+      },
+      "candidate_core_digest": "8e8601d633c8053392ee0fe74575856fc6b25c2c7254bb8e74d88169dc1e7b2a",
+      "candidate_status": "unpublished_candidate_requires_frontend_review",
+      "effective_job": {
+        "config_key": "picorv32",
+        "consumer": "perf",
+        "core_digest": "8e8601d633c8053392ee0fe74575856fc6b25c2c7254bb8e74d88169dc1e7b2a",
+        "design": {
+          "bindings": {},
+          "family": null,
+          "generator_inputs": {},
+          "selected_names_order": [],
+          "selected_values": {},
+          "top_module": "picorv32",
+          "verilog_params": {},
+          "vhdl_generics": {}
+        },
+        "execution": {},
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "include_dirs": [],
+        "kind": "effective-job",
+        "provenance": {
+          "config_key": {
+            "evidence_ref": null,
+            "origin": "core.config_key",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "core_digest": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "8e8601d633c8053392ee0fe74575856fc6b25c2c7254bb8e74d88169dc1e7b2a"
+          },
+          "design.generator_inputs": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.verilog_params": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.vhdl_generics": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "frontend": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "yosys"
+          },
+          "frontend_version": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "0.69+274"
+          },
+          "include_dirs": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "rtl_files": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": [
+              "picorv32.v"
+            ]
+          },
+          "source_list_digest": {
+            "evidence_ref": null,
+            "origin": "resolver",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061"
+          },
+          "source_revision": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "87c89acc18994c8cf9a2311e871818e87d304568"
+          },
+          "stage": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "asic"
+          },
+          "tool_options.defines": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "tool_options.flags": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "top": {
+            "evidence_ref": null,
+            "origin": "core.elaboration",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "vhdl_libraries": {
+            "evidence_ref": null,
+            "origin": "core.source_sets.vhdl",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          }
+        },
+        "resolver_version": "neutral-v1",
+        "rtl_files": [
+          "picorv32.v"
+        ],
+        "schema_version": "1.0.0",
+        "source_list_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "stage": "asic",
+        "tool_options": {
+          "defines": [],
+          "flags": []
+        },
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      },
+      "historical_equality": "unavailable",
+      "original_core_digest": "631dc6a819138b76eb4a5224975b57e9ae0fc7aef6cfec06d9b6f017bb14a1e2",
+      "proposed_patch": {
+        "exclude": [],
+        "include": []
+      },
+      "source_snapshot": {
+        "authored_sources": [],
+        "base_digest": "8e8601d633c8053392ee0fe74575856fc6b25c2c7254bb8e74d88169dc1e7b2a",
+        "compile_outcome": "not_run",
+        "effective_job_digest": "c5a61d2e1aa305177b0ae670f2b7a61a7b7e88cef48af0d4be4f5649117bdb5b",
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "generated_files": [],
+        "include_closure": "unverified",
+        "include_dirs": [],
+        "kind": "perf-source-snapshot",
+        "ordered_rtl": [
+          {
+            "path": "picorv32.v",
+            "resolved_path": "picorv32.v",
+            "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+            "size": 94657
+          }
+        ],
+        "schema_version": "1.0.0",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src",
+        "stage": "asic",
+        "stage_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "target_assets": [],
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      }
+    },
+    "fpga_hardware": {
+      "archived": {
+        "job.log": {
+          "member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=hardware/job.log",
+          "sha256": "bf71a4beb76d8cc66c0cfb2e5cddffee82418029c43572b1eff58e9404385344"
+        },
+        "run.json": {
+          "member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=hardware/run.json",
+          "sha256": "8c0ac6c6d6bb5d63ca2c12f2246630fa57ba71a6120fe121bd6b99c31e14943e"
+        }
+      },
+      "candidate_core_digest": "8e54c8ee7f490992e7baf1ed0f623a9f8a7cdfc8a5440dda960bbd81f589be0e",
+      "candidate_status": "unpublished_candidate_requires_frontend_review",
+      "effective_job": {
+        "config_key": "picorv32",
+        "consumer": "perf",
+        "core_digest": "8e54c8ee7f490992e7baf1ed0f623a9f8a7cdfc8a5440dda960bbd81f589be0e",
+        "design": {
+          "bindings": {},
+          "family": null,
+          "generator_inputs": {},
+          "selected_names_order": [],
+          "selected_values": {},
+          "top_module": "picorv32",
+          "verilog_params": {},
+          "vhdl_generics": {}
+        },
+        "execution": {},
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "include_dirs": [],
+        "kind": "effective-job",
+        "provenance": {
+          "config_key": {
+            "evidence_ref": null,
+            "origin": "core.config_key",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "core_digest": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "8e54c8ee7f490992e7baf1ed0f623a9f8a7cdfc8a5440dda960bbd81f589be0e"
+          },
+          "design.generator_inputs": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.verilog_params": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.vhdl_generics": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "frontend": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "yosys"
+          },
+          "frontend_version": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "0.69+274"
+          },
+          "include_dirs": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "rtl_files": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": [
+              "picorv32.v"
+            ]
+          },
+          "source_list_digest": {
+            "evidence_ref": null,
+            "origin": "resolver",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061"
+          },
+          "source_revision": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "87c89acc18994c8cf9a2311e871818e87d304568"
+          },
+          "stage": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "fpga_hardware"
+          },
+          "tool_options.defines": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "tool_options.flags": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "top": {
+            "evidence_ref": null,
+            "origin": "core.elaboration",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "vhdl_libraries": {
+            "evidence_ref": null,
+            "origin": "core.source_sets.vhdl",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          }
+        },
+        "resolver_version": "neutral-v1",
+        "rtl_files": [
+          "picorv32.v"
+        ],
+        "schema_version": "1.0.0",
+        "source_list_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "stage": "fpga_hardware",
+        "tool_options": {
+          "defines": [],
+          "flags": []
+        },
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      },
+      "historical_equality": "unavailable",
+      "original_core_digest": "631dc6a819138b76eb4a5224975b57e9ae0fc7aef6cfec06d9b6f017bb14a1e2",
+      "proposed_patch": {
+        "exclude": [],
+        "include": []
+      },
+      "source_snapshot": {
+        "authored_sources": [],
+        "base_digest": "8e54c8ee7f490992e7baf1ed0f623a9f8a7cdfc8a5440dda960bbd81f589be0e",
+        "compile_outcome": "not_run",
+        "effective_job_digest": "07eea3a0f60c8344c0c55d359d0a818ae80a51c9f54486497fab0d29164f06db",
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "generated_files": [],
+        "include_closure": "unverified",
+        "include_dirs": [],
+        "kind": "perf-source-snapshot",
+        "ordered_rtl": [
+          {
+            "path": "picorv32.v",
+            "resolved_path": "picorv32.v",
+            "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+            "size": 94657
+          }
+        ],
+        "schema_version": "1.0.0",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src",
+        "stage": "fpga_hardware",
+        "stage_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "target_assets": [],
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      }
+    },
+    "fpga_metrics": {
+      "archived": {
+        "job.log": {
+          "member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=metrics/job.log",
+          "sha256": "99c1f18bc3c674b5ca5de9d9472b5e45b5f938597c4219830ff9904eb69aee07"
+        },
+        "run.json": {
+          "member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=metrics/run.json",
+          "sha256": "2a7e7e034676162cb54f08a1d9d2c92193495f03248b7790d12c1d8a2300ecac"
+        }
+      },
+      "candidate_core_digest": "ea25fe0a0e980a49715492ec663466424b745b65992c8c58ffd751a55eb1b230",
+      "candidate_status": "unpublished_candidate_requires_frontend_review",
+      "effective_job": {
+        "config_key": "picorv32",
+        "consumer": "perf",
+        "core_digest": "ea25fe0a0e980a49715492ec663466424b745b65992c8c58ffd751a55eb1b230",
+        "design": {
+          "bindings": {},
+          "family": null,
+          "generator_inputs": {},
+          "selected_names_order": [],
+          "selected_values": {},
+          "top_module": "picorv32",
+          "verilog_params": {},
+          "vhdl_generics": {}
+        },
+        "execution": {},
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "include_dirs": [],
+        "kind": "effective-job",
+        "provenance": {
+          "config_key": {
+            "evidence_ref": null,
+            "origin": "core.config_key",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "core_digest": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "ea25fe0a0e980a49715492ec663466424b745b65992c8c58ffd751a55eb1b230"
+          },
+          "design.generator_inputs": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.verilog_params": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "design.vhdl_generics": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          },
+          "frontend": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "yosys"
+          },
+          "frontend_version": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "0.69+274"
+          },
+          "include_dirs": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "rtl_files": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": [
+              "picorv32.v"
+            ]
+          },
+          "source_list_digest": {
+            "evidence_ref": null,
+            "origin": "resolver",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061"
+          },
+          "source_revision": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "87c89acc18994c8cf9a2311e871818e87d304568"
+          },
+          "stage": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "fpga_metrics"
+          },
+          "tool_options.defines": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "tool_options.flags": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": []
+          },
+          "top": {
+            "evidence_ref": null,
+            "origin": "core.elaboration",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": "picorv32"
+          },
+          "vhdl_libraries": {
+            "evidence_ref": null,
+            "origin": "core.source_sets.vhdl",
+            "resolver_version": "neutral-v1",
+            "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+            "status": "declared",
+            "value": {}
+          }
+        },
+        "resolver_version": "neutral-v1",
+        "rtl_files": [
+          "picorv32.v"
+        ],
+        "schema_version": "1.0.0",
+        "source_list_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "stage": "fpga_metrics",
+        "tool_options": {
+          "defines": [],
+          "flags": []
+        },
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      },
+      "historical_equality": "unavailable",
+      "original_core_digest": "631dc6a819138b76eb4a5224975b57e9ae0fc7aef6cfec06d9b6f017bb14a1e2",
+      "proposed_patch": {
+        "exclude": [],
+        "include": []
+      },
+      "source_snapshot": {
+        "authored_sources": [],
+        "base_digest": "ea25fe0a0e980a49715492ec663466424b745b65992c8c58ffd751a55eb1b230",
+        "compile_outcome": "not_run",
+        "effective_job_digest": "8e61d378540cc5be1d8b748f5ed9e6378a484785699017daad58818c18b5a9bd",
+        "frontend": "yosys",
+        "frontend_version": "0.69+274",
+        "generated_files": [],
+        "include_closure": "unverified",
+        "include_dirs": [],
+        "kind": "perf-source-snapshot",
+        "ordered_rtl": [
+          {
+            "path": "picorv32.v",
+            "resolved_path": "picorv32.v",
+            "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+            "size": 94657
+          }
+        ],
+        "schema_version": "1.0.0",
+        "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+        "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src",
+        "stage": "fpga_metrics",
+        "stage_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+        "target_assets": [],
+        "top": "picorv32",
+        "vhdl_libraries": {}
+      }
+    }
+  }
+}
