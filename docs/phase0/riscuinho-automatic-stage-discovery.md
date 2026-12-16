@@ -37,8 +37,9 @@ hierarchy. The [new neutral candidate](artifacts/riscuinho_discovered_neutral_ca
 retains the ten-file Discover base for compatibility and proposes two ASIC
 exclusions and four FPGA metrics exclusions. Discover's v1.1 schema and the
 shared contracts resolver accepted both exact stage selections. The proposal
-is pinned to this source revision, top and define pair; it has not been
-published automatically.
+is pinned to this source revision, top and define pair. A later
+[publication review](riscuinho-source-publication-review.md) accepted the two
+stage selections and published the candidate's exact bytes in Discover.
 
 Both minimal lists passed independent `hierarchy -check; proc; check -assert`
 frontends with zero structural problems; their [ASIC](artifacts/riscuinho_discovered_asic_frontend_argv.json)

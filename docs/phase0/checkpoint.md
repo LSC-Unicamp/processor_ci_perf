@@ -45,6 +45,8 @@ representatives retain their separately recorded source/preparation risks.
 The RISCuinho image and `internal_rst` frontend issues were corrected in the
 [separate differential qualification](riscuinho-differential-qualification.md),
 then an [automatic graph pass](riscuinho-automatic-stage-discovery.md) found
-the actual selected module-provider deltas. Its discovered neutral candidate
-remains unpublished, and its ASIC timing route and
-functional CPU behavior remain unqualified.
+the actual selected module-provider deltas. A [source review](riscuinho-source-publication-review.md)
+published those two stage selections in Discover. Its ASIC timing route and
+functional CPU behavior remain unqualified. [Further probes](other-differential-core-probes.md)
+found a source graph for `riscv_fpga` with an unresolved output-driver gate,
+and an e603 technology parser boundary; neither is published.

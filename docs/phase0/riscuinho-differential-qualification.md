@@ -53,7 +53,9 @@ contracts to the same ten-file ASIC and nine-file FPGA selections. Its
 jobs retain the respective empty and `SIMULATION` define sets. The image and
 `SYNTH_MEMORY_MAX_BITS` are target preparation inputs, outside the core RTL
 list. These two source lists are qualified for the pinned frontends; the
-candidate has not been published to Discover.
+draft was not published to Discover. The later source-graph review published
+a revised candidate with smaller stage selections; see the
+[publication review](riscuinho-source-publication-review.md).
 
 The ASIC stop kept this extra differential source experiment bounded once the
 source graph and mapped netlist were proven. CTS reported 19,732 clock sinks

@@ -1,0 +1,38 @@
+{
+  "kind": "perf-stage-delta-followup",
+  "core": "riscv_fpga",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "patch_sha256": "f3e1db998ed1fa40d0c97f93c40a6bd9ac06e7b2311bfcf4e8748cdb252e646e",
+  "input_receipt": "riscv_fpga_discovery_inputs.json",
+  "graph_receipt": "riscv_fpga_discovery_result.json",
+  "rom_asset": {
+    "kind": "structural_placeholder_only",
+    "recipe": "1024 lines of 00000000 followed by newline",
+    "sha256": "ddb214ee5e790f797fd84456e23db9cbff3dca8e37df59dc7ad8eb3eb409364b",
+    "reason": "the pinned checkout has no rom.txt; the ASIC branch calls $readmemh(\"rom.txt\")"
+  },
+  "asic": {
+    "selected_count": 9,
+    "yosys_check_assert_exit": 0,
+    "zero_problems": true
+  },
+  "fpga_metrics": {
+    "defines": [
+      "PROCESSOR_CI"
+    ],
+    "selected_count": 3,
+    "selected_check_assert_exit": 1,
+    "original_nine_file_check_assert_exit": 1,
+    "same_eight_undriven_outputs": [
+      "Warning: Wire riscv.\\ioport_0 is used but has no driver.",
+      "Warning: Wire riscv.\\ioport_1 is used but has no driver.",
+      "Warning: Wire riscv.\\ioport_2 is used but has no driver.",
+      "Warning: Wire riscv.\\ioport_3 is used but has no driver.",
+      "Warning: Wire riscv.\\speaker_m is used but has no driver.",
+      "Warning: Wire riscv.\\speaker_p is used but has no driver.",
+      "Warning: Wire riscv.\\spi_clk is used but has no driver.",
+      "Warning: Wire riscv.\\spi_mosi is used but has no driver."
+    ]
+  },
+  "disposition": "source graph demonstrated; no neutral publication or final metrics qualification"
+}
