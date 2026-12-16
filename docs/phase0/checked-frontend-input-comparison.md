@@ -45,8 +45,12 @@ Both frontends opened the same four header bytes:
 | `src/MemoryMap.vh` | `79f9bfaa27c787ca09ffa5554d33651b6195c2605ee8f326f6abb708f4e62e99` |
 | `src/config.vh` | `2c1c02fb48b813212ca2165297cd0c5439611cc9776b4b069547539d91c22951` |
 
-This is an executable comparison of checked frontend inputs. It does not
-prove that every downstream ORFS or hardware command used the same argv.
+This is an executable comparison of checked frontend inputs. The later
+[final-input verification](riscuinho-final-compile-input-comparison.md)
+checks the retained ASIC ORFS config, filelist, mapped outputs, source-backed
+Slang command construction and replay against the FPGA generated script and
+execution log. It also records which part of the historical ORFS argv was
+not printed by that run.
 The eight ASIC sources match the ordered files in the saved
 [`ASIC synthesis receipt`](artifacts/riscuinho_discovered_asic_synth_receipt.json),
 and the six FPGA sources match the saved

@@ -1,0 +1,156 @@
+{
+  "kind": "perf-final-compile-input-comparison",
+  "top": "RISCuin",
+  "asic": {
+    "source_files": [
+      "src/BranchControlUnit.v",
+      "src/DataBusControl.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/ProgramCountControlUnit.v",
+      "src/ProgramMemory.v",
+      "src/RegisterBank.v",
+      "src/RISCuin.v"
+    ],
+    "consumed_headers": [
+      "src/BranchControlUnit_OpCodes.vh",
+      "src/IntegerBasicALU_OpCodes.vh",
+      "src/MemoryMap.vh",
+      "src/config.vh"
+    ],
+    "source_sha256": {
+      "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+      "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+      "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+      "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+      "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+      "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+      "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+      "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+    },
+    "header_sha256": {
+      "src/BranchControlUnit_OpCodes.vh": "831bc3e82d8f707655eab3becd81a9b6e75292039f73be6932e64d284c21207c",
+      "src/MemoryMap.vh": "79f9bfaa27c787ca09ffa5554d33651b6195c2605ee8f326f6abb708f4e62e99",
+      "src/IntegerBasicALU_OpCodes.vh": "338a410f4974eac7f350fd860e6ad73fc8157c4eef8c27d3be8eadb865b049f1",
+      "src/config.vh": "2c1c02fb48b813212ca2165297cd0c5439611cc9776b4b069547539d91c22951"
+    },
+    "orfs_filelist_sha256": "a365830f8fb95b527f87fb8d9b8330f82ed83322c18793656a236b0e17e3a810",
+    "orfs_config_sha256": "b6be3e57f2192616d5af72cad9677bd27d02d10fa60bd05ee45c8f166183ff61",
+    "orfs_make_exports": {
+      "CLKGATE_MAP_FILE": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+      "VERILOG_INCLUDE_DIRS": "/work/prepared/src",
+      "SCRIPTS_DIR": "/rv-bench/toolchain/openroad-flow-scripts/flow/scripts",
+      "SYNTH_SLANG_ARGS": "-F /work/prepared/src/rtl.f",
+      "SYNTH_HDL_FRONTEND": "slang",
+      "VERILOG_FILES_FILE": "/work/prepared/src/rtl.f",
+      "VERILOG_FILES": "",
+      "DESIGN_NAME": "RISCuin"
+    },
+    "orfs_synth_preamble_sha256": "91c1fe0d1be79ffe9ede698c74c933c8ce4c488a2b4c8dbcca2b7bbae19f83ee",
+    "orfs_synth_canonicalize_sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
+    "orfs_clockgate_sha256": "e65a51575b36be6d1ddc330a0df9805ec5737dd987d4e2227fa058018cca00ad",
+    "orfs_clockgate_source": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+    "saved_make_argv": [
+      "make",
+      "-j1",
+      "--file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
+      "DESIGN_CONFIG=openroad.mk",
+      "check-yosys",
+      "check-openroad",
+      "synth"
+    ],
+    "orfs_read_slang_args_reconstructed": [
+      "-D",
+      "SYNTHESIS",
+      "--keep-hierarchy",
+      "--compat=vcs",
+      "--ignore-assertions",
+      "--top",
+      "RISCuin",
+      "-I/work/prepared/src",
+      "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+      "-F",
+      "/work/prepared/src/rtl.f"
+    ],
+    "read_slang_replay_stdout_sha256": "c653aa3f7f6d9334561249833d354f3cd0dbe98fe017ef09538329eec8fd20c5",
+    "original_canonicalize_log_sha256": "2320040beb6487254b5c564f785b2b3a0e20973cf14128f2637ebd9dd7c2a2c0",
+    "mapped_verilog_sha256": "e9d0fe5c95893e1e24dfdb80c315bb0aff6d4603c02f809c015f586aa5f7d404",
+    "mapped_odb_sha256": "37bf4bc12a7b6d68c7551eb8677cdb6e780ebf0bfa0532522a509e817c2495fd"
+  },
+  "fpga_metrics": {
+    "source_files": [
+      "src/BranchControlUnit.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/ProgramCountControlUnit.v",
+      "src/RegisterBank.v",
+      "src/RISCuin.v"
+    ],
+    "source_sha256": {
+      "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+      "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+      "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+      "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+      "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+      "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+    },
+    "consumed_headers": [
+      "src/BranchControlUnit_OpCodes.vh",
+      "src/IntegerBasicALU_OpCodes.vh",
+      "src/config.vh",
+      "src/MemoryMap.vh"
+    ],
+    "header_sha256": {
+      "src/BranchControlUnit_OpCodes.vh": "831bc3e82d8f707655eab3becd81a9b6e75292039f73be6932e64d284c21207c",
+      "src/IntegerBasicALU_OpCodes.vh": "338a410f4974eac7f350fd860e6ad73fc8157c4eef8c27d3be8eadb865b049f1",
+      "src/config.vh": "2c1c02fb48b813212ca2165297cd0c5439611cc9776b4b069547539d91c22951",
+      "src/MemoryMap.vh": "79f9bfaa27c787ca09ffa5554d33651b6195c2605ee8f326f6abb708f4e62e99"
+    },
+    "final_script_sha256": "5d4a38179d883bb7a46c527b993a01cded122007fb2cb71c2b8f871d7b6c2751",
+    "final_log_sha256": "ecfa7e4edf5cf1d301ad942287ee9585dd6568c483dd0908dde44106befdf851",
+    "effective_parser": "read_verilog_sv"
+  },
+  "comparison": {
+    "top": "RISCuin",
+    "common_sources": [
+      "src/BranchControlUnit.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/ProgramCountControlUnit.v",
+      "src/RISCuin.v",
+      "src/RegisterBank.v"
+    ],
+    "asic_only_sources": [
+      "src/DataBusControl.v",
+      "src/ProgramMemory.v"
+    ],
+    "fpga_only_sources": [],
+    "common_headers": [
+      "src/BranchControlUnit_OpCodes.vh",
+      "src/IntegerBasicALU_OpCodes.vh",
+      "src/MemoryMap.vh",
+      "src/config.vh"
+    ],
+    "asic_only_headers": [],
+    "fpga_only_headers": [],
+    "stage_frontends": {
+      "asic": "slang",
+      "fpga_metrics": "yosys"
+    },
+    "stage_defines": {
+      "asic": [],
+      "fpga_metrics": [
+        "SIMULATION"
+      ]
+    },
+    "stage_include_dirs": {
+      "asic": [
+        "src"
+      ],
+      "fpga_metrics": [
+        "src"
+      ]
+    }
+  },
+  "orfs_command_status": "source-reconstructed-and-replayed; original Tcl argv not logged"
+}
