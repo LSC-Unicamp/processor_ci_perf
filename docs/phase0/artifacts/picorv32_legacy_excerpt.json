@@ -1,0 +1,162 @@
+{
+  "archive_path": "/home/gabcro/Code/Processor_CI/results.zip",
+  "archive_sha256": "665f635d3e0b72bee985cfb7159a842bb02c61e65f1866b5f1915e990c8695a3",
+  "jobs": {
+    "asic": {
+      "config_sha256": "c8690e584721565f03e697c2c55d98565b0b82b5b4fd98ce19018eb65368abe4",
+      "deviations": [
+        "checkout inputs differ from edition manifest",
+        "checkout has uncommitted changes",
+        "pinned submodules are missing or mismatched",
+        "processor lock differs from curated configuration inputs",
+        "release selection is missing or invalid",
+        "toolchain python has no verified project Python environment",
+        "toolchain make uses an external installation",
+        "toolchain time uses an external installation",
+        "toolchain yosys unavailable",
+        "toolchain openroad unavailable",
+        "toolchain ghdl unavailable",
+        "tool input orfs_makefile has no verified installation receipt",
+        "tool input orfs_makefile is missing",
+        "tool input orfs_receipt is missing",
+        "tool input orfs_scripts is missing",
+        "tool input orfs_settings is missing",
+        "tool input orfs_util is missing",
+        "tool input ortools_libraries has no verified installation receipt",
+        "tool input ortools_libraries is missing",
+        "tool input ortools_receipt is missing",
+        "tool input pdk is missing",
+        "tool input pdk_common is missing"
+      ],
+      "input_identity": "791138fbc23889112ca0ec90e1788c043bf46a86ceee2b0a1b799f5b3243a984",
+      "invocation": "uv run rv-bench synth-asic --config picorv32 --backend openroad --technology asap7 --timeout 1800 --memory-limit 24576 --threads 4",
+      "job_log_member": "results/picorv32/synth-asic/backend=openroad/technology=asap7/job.log",
+      "job_log_sha256": "925a953ebbea281a36cf056c543aab5ec19ff71e3990641d5f78095caf9eefd7",
+      "message": "",
+      "perf_command": "backend openroad: /eda/RV-Bench/.venv/bin/python /eda/RV-Bench/tools/perf/main.py --flow asic --technology asap7 --top picorv32 --reports --report-path /eda/RV-Bench/results/picorv32/synth-asic/backend=openroad/technology=asap7/reports --filelist /eda/RV-Bench/work/picorv32/synth-asic/scratch/synth-asic_picorv32_backend-openroad_technology-asap7-cbfc8e88/rtl.f",
+      "provenance_complete": false,
+      "receipt_member": "results/picorv32/synth-asic/backend=openroad/technology=asap7/run.json",
+      "receipt_sha256": "47c27186c9cf9f6697e22875d089eb5e4ed64e0a07b96566adddb4af6f8ea3df",
+      "return_code": 0,
+      "source_commit": "87c89acc18994c8cf9a2311e871818e87d304568",
+      "source_file_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "success": true,
+      "tool_inputs": {
+        "constraint": {
+          "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634"
+        },
+        "orfs_makefile": {
+          "missing": true
+        },
+        "orfs_receipt": {
+          "missing": true
+        },
+        "orfs_scripts": {
+          "missing": true
+        },
+        "orfs_settings": {
+          "missing": true
+        },
+        "orfs_util": {
+          "missing": true
+        },
+        "ortools_libraries": {
+          "missing": true
+        },
+        "ortools_receipt": {
+          "missing": true
+        },
+        "pdk": {
+          "missing": true
+        },
+        "pdk_common": {
+          "missing": true
+        },
+        "perf_source": {
+          "tree_sha256": "29c929dc32647778c98a80a95e3f6a9d11ceee829cdbf4a803cce583fc7ae528"
+        }
+      }
+    },
+    "hardware": {
+      "config_sha256": "c8690e584721565f03e697c2c55d98565b0b82b5b4fd98ce19018eb65368abe4",
+      "deviations": [
+        "checkout inputs differ from edition manifest",
+        "checkout has uncommitted changes",
+        "pinned submodules are missing or mismatched",
+        "processor lock differs from curated configuration inputs",
+        "release selection is missing or invalid",
+        "toolchain python has no verified project Python environment",
+        "toolchain synlig uses an external installation",
+        "toolchain yosys uses an external installation",
+        "toolchain nextpnr-ecp5 uses an external installation",
+        "toolchain ecppack uses an external installation",
+        "toolchain ghdl uses an external installation"
+      ],
+      "input_identity": "e6e8d8053ce2b61093df3e0c3983422f8feb5cf8e8128fb789c0e8e703ca684e",
+      "invocation": "uv run rv-bench synth-fpga --config picorv32 --backend yosys --technology colorlight_i9 --variant hardware --timeout 900 --memory-limit 16384",
+      "job_log_member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=hardware/job.log",
+      "job_log_sha256": "bf71a4beb76d8cc66c0cfb2e5cddffee82418029c43572b1eff58e9404385344",
+      "message": "",
+      "perf_command": "backend yosys, variant hardware: /eda/RV-Bench/.venv/bin/python /eda/RV-Bench/tools/perf/main.py --flow fpga --technology colorlight_i9 --top fpga_top --reports --report-path /eda/RV-Bench/results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=hardware/reports --files /eda/RV-Bench/work/picorv32/src/picorv32.v /eda/RV-Bench/overlay/picorv32/wrappers/picorv32.sv /eda/RV-Bench/tools/controller/modules/uart.sv /eda/RV-Bench/tools/controller/modules/UART/rtl/uart_rx.v /eda/RV-Bench/tools/controller/modules/UART/rtl/uart_tx.v /eda/RV-Bench/tools/controller/rtl/fifo.sv /eda/RV-Bench/tools/controller/rtl/reset.sv /eda/RV-Bench/tools/controller/rtl/clk_divider.sv /eda/RV-Bench/tools/controller/rtl/memory.sv /eda/RV-Bench/tools/controller/rtl/interpreter.sv /eda/RV-Bench/tools/controller/rtl/controller.sv /eda/RV-Bench/tools/controller/rtl/timer.sv /eda/RV-Bench/overlay/_shared/wrappers/fpga_top.sv /eda/RV-Bench/overlay/_shared/wrappers/axi4_to_wishbone.sv /eda/RV-Bench/overlay/_shared/wrappers/axi4lite_to_wishbone.sv /eda/RV-Bench/overlay/_shared/wrappers/ahblite_to_wishbone.sv --include-dirs . --fpga-frontend=yosys",
+      "provenance_complete": false,
+      "receipt_member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=hardware/run.json",
+      "receipt_sha256": "8c0ac6c6d6bb5d63ca2c12f2246630fa57ba71a6120fe121bd6b99c31e14943e",
+      "return_code": 0,
+      "source_commit": "87c89acc18994c8cf9a2311e871818e87d304568",
+      "source_file_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "success": true,
+      "tool_inputs": {
+        "board_constraint": {
+          "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35"
+        },
+        "controller": {
+          "tree_sha256": "8d13698545abf18426362b5257492baa52f476eeb5164c977879c9bb2787a6a2"
+        },
+        "perf_source": {
+          "tree_sha256": "29c929dc32647778c98a80a95e3f6a9d11ceee829cdbf4a803cce583fc7ae528"
+        },
+        "shared_wrappers": {
+          "tree_sha256": "35ceb141341dcaf78ec1feb2db47ffb29b0485b71f368827cefc6f8a8f3849dc"
+        }
+      }
+    },
+    "metrics": {
+      "config_sha256": "c8690e584721565f03e697c2c55d98565b0b82b5b4fd98ce19018eb65368abe4",
+      "deviations": [
+        "checkout inputs differ from edition manifest",
+        "checkout has uncommitted changes",
+        "pinned submodules are missing or mismatched",
+        "processor lock differs from curated configuration inputs",
+        "release selection is missing or invalid",
+        "toolchain python has no verified project Python environment",
+        "toolchain synlig uses an external installation",
+        "toolchain yosys uses an external installation",
+        "toolchain nextpnr-ecp5 uses an external installation",
+        "toolchain ecppack uses an external installation",
+        "toolchain ghdl uses an external installation"
+      ],
+      "input_identity": "0d0910351077b3131becbfa3c103e60c789e1302cfddd2f98678e2c396b971a7",
+      "invocation": "uv run rv-bench synth-fpga --config picorv32 --backend yosys --technology colorlight_i9 --variant metrics --timeout 600 --memory-limit 16384",
+      "job_log_member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=metrics/job.log",
+      "job_log_sha256": "99c1f18bc3c674b5ca5de9d9472b5e45b5f938597c4219830ff9904eb69aee07",
+      "message": "",
+      "perf_command": "backend yosys, variant metrics: /eda/RV-Bench/.venv/bin/python /eda/RV-Bench/tools/perf/main.py --flow fpga --technology colorlight_i9 --top picorv32 --reports --report-path /eda/RV-Bench/results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=metrics/reports --no-bitstream --files /eda/RV-Bench/work/picorv32/src/picorv32.v",
+      "provenance_complete": false,
+      "receipt_member": "results/picorv32/synth-fpga/backend=yosys/technology=colorlight_i9/variant=metrics/run.json",
+      "receipt_sha256": "2a7e7e034676162cb54f08a1d9d2c92193495f03248b7790d12c1d8a2300ecac",
+      "return_code": 0,
+      "source_commit": "87c89acc18994c8cf9a2311e871818e87d304568",
+      "source_file_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "success": true,
+      "tool_inputs": {
+        "board_constraint": {
+          "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35"
+        },
+        "perf_source": {
+          "tree_sha256": "29c929dc32647778c98a80a95e3f6a9d11ceee829cdbf4a803cce583fc7ae528"
+        }
+      }
+    }
+  },
+  "source_commit": "87c89acc18994c8cf9a2311e871818e87d304568"
+}
