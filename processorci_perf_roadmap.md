@@ -31,8 +31,9 @@ be marked `[x]` only with a linked source review, receipt, or focused test that
 shows its stated outcome. An unavailable tool, ambiguous source, failed run,
 or unsupported profile stays unchecked unless that check explicitly asks for
 an honest unsupported result. Phase closure requires every check in that phase
-to be marked. Phase 3 and Phase 4 are still roadmap proposals; their checks
-are outside this freeze.
+to be marked. Phase 3 and Phase 4 were subsequently frozen in the
+[version 2 extension](docs/phase3-4-freeze-amendment-v2.md); the original
+version 1 wording and denominator remain in Git history.
 
 Implementation may be split across workers, but a reviewer integrates changes
 and records evidence against the existing IDs. No worker may add a new check,
@@ -325,52 +326,152 @@ metrics; failed binding and unbound clock cases retain their limitations.
 
 ## FPGA core metrics and MCP — Phase 3 (`PERF-02`)
 
-The metrics path uses the core's resolved top and `fpga_metrics` source stage.
-`inspect_fpga_metrics` exposes board/part, backend, selected frontend,
-frontend flags, defines, memory images, latch policy, constraints, and source
-order before synthesis. `plan_fpga_metrics` and `run_fpga_metrics` use the
-shared operations and produce utilization and timing reports without a
-bitstream. An FPGA target is selected for the measurement; its board pin
-requirements are not silently applied to the standalone core top.
+Frozen in version 2 on 2026-12-16: **12 checks**. The metrics path measures
+the resolved core top using the `fpga_metrics` source stage and an explicit
+FPGA target. It does not assemble a board-level `fpga_top` or publish a
+loadable bitstream.
 
-The result identifies synthesis, placement, and routing separately. A design
-that synthesizes but does not fit or meet timing may provide usable synthesis
-utilization with timing marked unavailable. Parser fallback and frontend
-selection are recorded as actual executed choices. Diagnostic proposals can
-address source selection, images, frontend compatibility, and constraints;
-a failed fit or timing objective remains a reported design result until a
-reviewed target or design change is made.
+### 3A. Inspect source and measurement target
 
-**Exit:** Selected Verilog/SystemVerilog and VHDL jobs reproduce their legacy
-effective inputs or record reviewed differences. One placed measurement and
-one synthesis-only partial outcome carry truthful metrics and stage status.
-No metrics result can be consumed as a hardware bitstream.
+- [ ] **P3A-01** Consume the accepted Phase 0 `fpga_metrics` receipt and
+  Phase 1 effective job. Verify the exact core top, ordered source hashes,
+  libraries, defines, parameters and frontend flags before planning; reject
+  an unreviewed source delta or a substituted Wrapper/Controller asset.
+- [ ] **P3A-02** Resolve a versioned FPGA target profile with part, backend,
+  selected frontend, timing objective, constraints and execution limits.
+  Inspect tool availability and supported backend/part combinations; report
+  unsupported targets before synthesis. Do not apply board pin requirements
+  to the standalone core top.
+- [ ] **P3A-03** Inspect memory image paths and hashes, primitive models,
+  latch policy, VHDL conversion/library requirements and target constraints.
+  Reject missing or changed assets and incompatible options before launch;
+  report each image or model's source and owner.
+
+### 3B. Execute selected metrics jobs
+
+- [ ] **P3B-01** Make `inspect_fpga_metrics` and `plan_fpga_metrics` return the
+  source and target evidence plus exact planned argv without synthesis.
+  Execute through the shared isolated runner, recording actual frontend,
+  fallback reason, tool versions, argv, limits and raw logs.
+- [ ] **P3B-02** Execute one selected Verilog/SystemVerilog and one selected
+  VHDL core metrics job. Compare each neutral final source order, options,
+  command, reports and outcome with its legacy route; record exact equality,
+  reviewed drift or unavailable historical evidence separately.
+- [ ] **P3B-03** Exercise one job reaching placement and one bounded job that
+  synthesizes but cannot provide valid implementation timing. Record the last
+  reached synthesis, place and route stages separately; retain synthesis
+  utilization as `partial` where valid and never report an unbuilt bitstream.
+
+### 3C. Normalize metrics and diagnose failures
+
+- [ ] **P3C-01** Parse raw backend reports into typed utilization and timing
+  values with units, source stage, tool stage and validity reason. Check LUT,
+  register and memory accounting against the selected backend's report;
+  reject empty, nonfinite or placeholder values and timing without a bound
+  clock and implementation evidence.
+- [ ] **P3C-02** Classify missing assets, frontend/parser incompatibility,
+  latch rejection, synthesis failure, no-fit, timing failure, timeout and
+  resource exhaustion without conflating a partial metric with success.
+  Retain the first failing stage and raw diagnostic in the job receipt.
+- [ ] **P3C-03** Produce bounded repair proposals for source selection,
+  images/models, frontend compatibility and constraints. Name the responsible
+  source or target owner, preserve the original receipt and replay only a
+  reviewed change in disposable scratch; a failed fit or timing objective
+  remains a design result until a reviewed target or design change is made.
+
+### 3D. Qualify the metrics MCP route
+
+- [ ] **P3D-01** Expose metrics-specific inspect, plan, start, status, result,
+  classify, propose and replay entry points through the shared MCP service.
+  Use the same runner and typed result as the CLI; reject a metrics result
+  passed to hardware artifact selection.
+- [ ] **P3D-02** Compare selected CLI and MCP plans, final argv, receipt
+  digests, stage results and normalized reports. Preserve existing `python
+  main.py` and RV-Bench commands during migration; record intentional
+  interface differences rather than silently changing their behavior.
+- [ ] **P3D-03** Independently review the selected placed and synthesis-only
+  partial receipts, their legacy comparisons and a fail-closed changed-source
+  or changed-target control. Confirm neither result exposes a loadable
+  bitstream or claims board qualification.
+
+**Phase 3 closure:** All 12 checks from P3A-01 through P3D-03 are marked
+with linked evidence. At least one placed and one truthful synthesis-only
+partial measurement are qualified; neither can be consumed as hardware.
 
 ## FPGA hardware and MCP — Phase 4 (`PERF-03`)
 
-The hardware path starts from `fpga_hardware` core sources plus a qualified
-Wrapper integration report, pinned Controller files, selected board profile,
-constraints, and memory images. `inspect_fpga_hardware` shows the full
-`fpga_top` graph and checks clock/reset, protocol, single/dual memory roles,
-controller connections, pins, and loader support. A missing or incorrect
-wrapper is referred to Wrapper repair; a board or image issue stays with the
-hardware job. `plan_fpga_hardware` and `build_fpga_hardware` compile the exact
-source and asset set and publish a bitstream hash with the successful build ID.
+Frozen in version 2 on 2026-12-16: **12 checks**. The hardware path builds
+the board-level `fpga_top` from the `fpga_hardware` core stage, qualified
+Wrapper and Controller inputs, and an explicit board target. Physical board
+qualification requires access to the pinned board and communication tools;
+an unavailable board leaves the board check and Phase 4 open.
 
-The board phase consumes that explicit build ID and hash. Extend RV-Bench's
-existing `run-fpga` orchestration and MCP entry point to select the exact
-successful hardware artifact, retain its board lock and volatile-only loader,
-and run the chosen ProcessorCI Tests workload. Replace newest-file-by-mtime
-selection with identity-checked artifact lookup. `--no-load` remains an
-explicit diagnostic mode and cannot claim that the selected bitstream was
-programmed during that run. Board, serial, Controller, and test outcomes remain
-separate from synthesis success.
+### 4A. Qualify the integration graph and board target
 
-**Exit:** A selected hardware job yields a source-bound bitstream and a board
-test receipt naming that hash. Wrong variant, stale artifact, missing board
-profile, unsafe loader, bad Wrapper binding, and zero-test reports fail
-closed. Physical board qualification is recorded as unavailable on hosts
-without the pinned board and communication tools.
+- [ ] **P4A-01** Consume the accepted `fpga_hardware` source receipt, neutral
+  effective job and qualified Wrapper integration report. Pin Controller
+  sources, generated assets and their hashes separately from core stage
+  sources; reject a missing or mismatched integration report.
+- [ ] **P4A-02** Inspect the elaborated `fpga_top` graph under actual defines
+  and parameters. Verify clock/reset, bus protocol, single/dual request roles,
+  Controller-to-Wrapper connections, memory images and every board-facing
+  port; route a bad Wrapper binding to Wrapper repair rather than masking it
+  with a board constraint.
+- [ ] **P4A-03** Resolve the exact board/part, backend, clocks, pin constraints,
+  loader protocol, communication tools and execution limits from a versioned
+  target profile. Reject missing, changed or unsafe assets and unsupported
+  backend/board combinations before a hardware build.
+
+### 4B. Build and identify the hardware artifact
+
+- [ ] **P4B-01** Make `inspect_fpga_hardware` and `plan_fpga_hardware` return
+  the full source/asset graph, target checks and final planned commands without
+  synthesis. Run `build_fpga_hardware` through the shared isolated runner and
+  preserve the existing CLI route.
+- [ ] **P4B-02** Execute one selected hardware build through its required
+  synthesis, place, route and bitstream stages. Capture actual frontend and
+  fallback, tool versions, argv, raw reports and stage status; a failed or
+  partial build must not publish a loadable artifact.
+- [ ] **P4B-03** Publish the successful bitstream with its content hash,
+  build ID, effective-job and target digests, source/asset hashes and board
+  identity. Compare selected neutral and legacy final inputs/commands/outcome,
+  recording reviewed differences or unavailable historical evidence.
+
+### 4C. Hand off to the board and run the workload
+
+- [ ] **P4C-01** Extend RV-Bench `run-fpga` and the MCP board entry point to
+  select a successful artifact by explicit build ID and matching bitstream
+  hash. Remove newest-file-by-mtime selection for the qualified route; reject
+  stale, wrong-board, wrong-variant and hash-mismatched artifacts.
+- [ ] **P4C-02** On the pinned physical board, acquire the board lock, use
+  only its qualified volatile loader, verify the programmed build identity,
+  and retain serial/Controller diagnostics. Keep `--no-load` as an explicit
+  diagnostic receipt that cannot claim programming or board qualification.
+- [ ] **P4C-03** Run a selected nonempty ProcessorCI Tests workload after
+  loading that artifact. Record test selection, counts, results, serial logs,
+  board identity and bitstream hash in a typed board receipt; distinguish
+  build, programming, Controller, communication and test failures.
+
+### 4D. Qualify the hardware MCP route and release boundary
+
+- [ ] **P4D-01** Expose hardware-specific inspect, plan, start, status,
+  result, classify, propose and bounded replay through the shared MCP service.
+  Compare selected CLI and MCP plans, final commands, artifact identity and
+  board receipt; the MCP adapter must not duplicate build or loader logic.
+- [ ] **P4D-02** Classify missing board/tools, bad Wrapper binding, unsafe
+  loader, wrong artifact, build-stage failure, board/programming failure and
+  zero-test outcome with stable codes. Proposed fixes name the owner and
+  failing digest; replay preserves original and revised receipts and cannot
+  silently replace source, target or hardware identity.
+- [ ] **P4D-03** Independently review the selected build and physical board
+  receipts plus fail-closed wrong-variant, stale-artifact, missing-board,
+  unsafe-loader, bad-binding and zero-test controls. Confirm the board receipt
+  names the built hash and that metrics-only results cannot enter this path.
+
+**Phase 4 closure:** All 12 checks from P4A-01 through P4D-03 are marked
+with linked evidence, including a real selected board run against the exact
+bitstream. On hosts without that board, record `unsupported` and leave the
+physical-board checks and Phase 4 open.
 
 ## MCP interface and release rules
 
