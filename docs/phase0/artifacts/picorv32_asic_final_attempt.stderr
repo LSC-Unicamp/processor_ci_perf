@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/tmp/perf-p0-asic-followup/main.py", line 302, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/perf-p0-asic-followup/main.py", line 286, in main
+    run_asic_flow(
+    ~~~~~~~~~~~~~^
+        args.technology,
+        ^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+        top_params=args.top_params,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/perf-p0-asic-followup/core/asic.py", line 250, in run_asic_flow
+    flow.run()
+    ~~~~~~~~^^
+  File "/tmp/perf-p0-asic-followup/core/__init__.py", line 144, in run
+    self.run_tool()
+    ~~~~~~~~~~~~~^^
+  File "/tmp/perf-p0-asic-followup/core/asic.py", line 90, in run_tool
+    raise EnvironmentError(
+        'OpenRoad toolchain path is not set or does not exist.'
+    )
+OSError: OpenRoad toolchain path is not set or does not exist.
