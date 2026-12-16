@@ -1,0 +1,23 @@
+	Command being timed: "/home/gabcro/.pyenv/versions/3.13.2/bin/python /home/gabcro/Code/Processor_CI/processor_ci_perf/main.py --flow fpga --technology colorlight_i9 --top picorv32 --reports --report-path /home/gabcro/.cache/processorci-perf/p0-guarded-metrics/reports --no-bitstream --fpga-frontend yosys --nextpnr-timeout 60 --files /home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v"
+	User time (seconds): 4.82
+	System time (seconds): 0.14
+	Percent of CPU this job got: 103%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.81
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 246172
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 101
+	Minor (reclaiming a frame) page faults: 50430
+	Voluntary context switches: 1001
+	Involuntary context switches: 128
+	Swaps: 0
+	File system inputs: 350216
+	File system outputs: 18944
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -162,11 +162,11 @@ The proposal disposition is fixed by this table:
   provenance and hash, include/exclude/order rationale, target and derived
   artifact hashes, final frontend argv, compile outcome and comparison result.
   An unresolved stage retains its failing log and cannot claim closure.
-- [ ] **P0D-02** Independently review the selected stage proposals, then
+- [x] **P0D-02** Independently review the selected stage proposals, then
   publish accepted deltas into a new version of the single neutral config.
   Preserve the prior published input and attach its digest; do not edit it in
   place or silently promote a target-specific source as a generic delta.
-- [ ] **P0D-03** Verify the receipt rejects changed source bytes, an altered
+- [x] **P0D-03** Verify the receipt rejects changed source bytes, an altered
   stage membership/order or an unpinned target asset before a final job runs.
   One focused negative per distinct boundary is sufficient; preserve the
   selected legacy command while a stage remains unresolved.
