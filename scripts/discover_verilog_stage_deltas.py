@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from core.checked_job_source_pools import build_discovery_spec_from_checked_jobs
+from core.frontend_input_capture import capture_frontend_inputs, compare_compile_inputs
 from core.verilog_source_discovery import (
     SourceDiscoveryError, derive_stage_file_deltas, discover_verilog_sources,
     verify_candidate_hashes,
@@ -91,12 +92,23 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
     return result
 
 
-def discover_checked_jobs(bundle: dict, *, source_root: Path, yosys: Path) -> dict:
-    """Use verified effective jobs for stage pools, then discover file deltas."""
+def discover_checked_jobs(bundle: dict, *, source_root: Path, yosys: Path,
+                          slang: Path = Path("/opt/oss-cad-suite/bin/slang")) -> dict:
+    """Discover fixed-top deltas and verify each stage's frontend inputs."""
     spec, pins = build_discovery_spec_from_checked_jobs(
         bundle, source_root=source_root,
     )
     result = discover(spec, source_root=source_root, yosys=yosys)
+    receipts = {}
+    for stage in result["stages"]:
+        job = bundle["stages"][stage]["effective_job"]
+        receipts[stage] = capture_frontend_inputs(
+            source_root=source_root, job=job,
+            selected_files=result["stages"][stage]["selected_files"],
+            yosys=yosys, slang=slang,
+        )
+    result["checked_frontend_inputs"] = receipts
+    result["asic_fpga_compile_input_comparison"] = compare_compile_inputs(receipts)
     result["input_kind"] = "checked-effective-jobs"
     result["checked_job_pins"] = pins
     return result
@@ -108,10 +120,13 @@ if __name__ == "__main__":
     parser.add_argument("source_root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--yosys", type=Path, default=Path("/opt/oss-cad-suite/bin/yosys"))
+    parser.add_argument("--slang", type=Path, default=Path("/opt/oss-cad-suite/bin/slang"))
     parser.add_argument("--checked-jobs", action="store_true",
                         help="derive file pools and defines from saved effective jobs")
     args = parser.parse_args()
     run = discover_checked_jobs if args.checked_jobs else discover
-    result = run(json.loads(args.inputs.read_text(encoding="utf-8")),
-                 source_root=args.source_root, yosys=args.yosys)
+    options = {"source_root": args.source_root, "yosys": args.yosys}
+    if args.checked_jobs:
+        options["slang"] = args.slang
+    result = run(json.loads(args.inputs.read_text(encoding="utf-8")), **options)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

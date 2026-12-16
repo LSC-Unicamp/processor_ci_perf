@@ -26,7 +26,8 @@ change the top. It rejects VHDL inputs, nonempty Verilog parameters,
 generator selections, frontend flags, and execution settings that this Yosys
 graph path cannot replay. Saved target and generated assets are rechecked by
 the snapshot verifier but stay outside the core source pool. The graph result
-remains a candidate requiring final frontend comparison and review.
+remains a candidate. The checked-job route now compiles selected files with
+the job's named frontend and captures the inputs that frontend opened.
 
 A fresh pinned RISCuinho preparation and the two saved
 [`asic`](artifacts/riscuinho_asic_effective_job.json) and
@@ -43,6 +44,7 @@ The focused checked-job test covers stage-specific include directories, a
 same-module replacement, changed source bytes after snapshot capture,
 different core tops, and an unsupported frontend flag. The directly
 implicated source-discovery and snapshot suites passed. The snapshots still
-mark textual include closure `unverified`; deriving candidate pools from jobs
-does not certify included headers or infer a new source absent from every
-checked pool. The frozen Phase 0 checks were not changed.
+mark textual include closure `unverified`; the separate
+[frontend input receipt](checked-frontend-input-comparison.md) now pins
+headers consumed by the checked frontend. This does not infer a new source
+absent from every checked pool. The frozen Phase 0 checks were not changed.
