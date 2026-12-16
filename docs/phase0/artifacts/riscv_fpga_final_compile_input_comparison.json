@@ -1,0 +1,208 @@
+{
+  "kind": "perf-riscv-fpga-final-compile-input-comparison",
+  "top": "riscv",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "asic": {
+    "source_files": [
+      "src/spi.v",
+      "src/peripherals.v",
+      "src/rom.v",
+      "src/ram.v",
+      "src/memory_bus.v",
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v",
+      "src/uart.v"
+    ],
+    "source_sha256": {
+      "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+      "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+      "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+      "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+      "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+      "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+      "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+      "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+      "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+    },
+    "consumed_headers": [],
+    "rom_sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86",
+    "bounded_yosys_command": "read_verilog -sv -Isrc src/spi.v src/peripherals.v src/rom.v src/ram.v src/memory_bus.v src/ciscv.v src/eeprom.v src/mandelbrot.v src/uart.v; synth -top riscv -noabc; check -assert; stat",
+    "saved_log_sha256": "ddadbad3b28befcd7070690b32daecb0e07a67656c8729545aa13918349ca108",
+    "profile": "bounded-Yosys-synthesis; ORFS checked separately"
+  },
+  "fpga_metrics": {
+    "source_files": [
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v"
+    ],
+    "source_sha256": {
+      "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+      "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+      "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+    },
+    "consumed_headers": [],
+    "defines": [
+      "PROCESSOR_CI"
+    ],
+    "final_script_sha256": "664a71301066be8215d0c9d61810186a339dadc950836f5c828d6aa1fbbad335",
+    "final_log_sha256": "bf4722812cd67fc8c08e96c43d1c4dc50edbd3e3a1d621a1fc45a200339a68f6",
+    "effective_parser": "read_verilog_sv"
+  },
+  "comparison": {
+    "top": "riscv",
+    "common_sources": [
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v"
+    ],
+    "asic_only_sources": [
+      "src/memory_bus.v",
+      "src/peripherals.v",
+      "src/ram.v",
+      "src/rom.v",
+      "src/spi.v",
+      "src/uart.v"
+    ],
+    "fpga_only_sources": [],
+    "common_headers": [],
+    "asic_only_headers": [],
+    "fpga_only_headers": [],
+    "stage_frontends": {
+      "asic": "yosys",
+      "fpga_metrics": "yosys"
+    },
+    "stage_defines": {
+      "asic": [],
+      "fpga_metrics": [
+        "PROCESSOR_CI"
+      ]
+    },
+    "stage_include_dirs": {
+      "asic": [
+        "src"
+      ],
+      "fpga_metrics": [
+        "src"
+      ]
+    }
+  },
+  "publication_status": "unpublished; FPGA metric drift and target constraints remain",
+  "orfs_attempt": {
+    "status": "failed during Slang elaboration; no mapped ASIC output",
+    "source_files": [
+      "src/spi.v",
+      "src/peripherals.v",
+      "src/rom.v",
+      "src/ram.v",
+      "src/memory_bus.v",
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v",
+      "src/uart.v"
+    ],
+    "consumed_core_headers": [],
+    "rom_sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86",
+    "filelist_sha256": "e6eb8da6d61366647ea9683e54fc32286868255baeaf6b6729709d797704f7cc",
+    "config_sha256": "aa2188a41139eeb80e79b6d5fc92f7cc61ea1858000468083afb4e6d1eb5dcba",
+    "canonicalize_log_sha256": "3ab3db003a21c4ae9b6ffed91c54ab3c43b25b975c5f6ad0ccdf8835cd58309d",
+    "first_error": "mandelbrot.v:66: ERROR: blocking assignment to variable 'state' is not supported after previous non-blocking assignment",
+    "note": "ORFS adds SYNTHESIS and an asap7 clock-gate target source; this attempt does not qualify final ASIC synthesis",
+    "command_evidence": {
+      "image": "rv-bench:cf84007",
+      "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+      "clockgate_sha256": "e65a51575b36be6d1ddc330a0df9805ec5737dd987d4e2227fa058018cca00ad",
+      "make_exports": {
+        "CLKGATE_MAP_FILE": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+        "VERILOG_INCLUDE_DIRS": "/work/prepared/src",
+        "SCRIPTS_DIR": "/rv-bench/toolchain/openroad-flow-scripts/flow/scripts",
+        "SYNTH_SLANG_ARGS": "-F /work/prepared/src/rtl.f",
+        "SYNTH_HDL_FRONTEND": "slang",
+        "VERILOG_FILES_FILE": "/work/prepared/src/rtl.f",
+        "SYNTH_MEMORY_MAX_BITS": "65536",
+        "VERILOG_FILES": "",
+        "DESIGN_NAME": "riscv"
+      },
+      "synth_preamble_sha256": "91c1fe0d1be79ffe9ede698c74c933c8ce4c488a2b4c8dbcca2b7bbae19f83ee",
+      "synth_canonicalize_sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
+      "read_slang_args_reconstructed": [
+        "-D",
+        "SYNTHESIS",
+        "--keep-hierarchy",
+        "--compat=vcs",
+        "--ignore-assertions",
+        "--top",
+        "riscv",
+        "-I/work/prepared/src",
+        "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+        "-F",
+        "/work/prepared/src/rtl.f"
+      ]
+    }
+  },
+  "private_correction": {
+    "kind": "unpublished-private-source-correction",
+    "correction": "src/mandelbrot.v:66 state = STATE_LAST; -> state <= STATE_LAST;",
+    "original_source_sha256": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+    "corrected_source_sha256": "f0940ce5fb7cff830fd71c4703fcc84003ac920a544e442e11090f7c978059c0",
+    "top": "riscv",
+    "asic_sources": [
+      "src/spi.v",
+      "src/peripherals.v",
+      "src/rom.v",
+      "src/ram.v",
+      "src/memory_bus.v",
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v",
+      "src/uart.v"
+    ],
+    "fpga_metrics_sources": [
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v"
+    ],
+    "rom_sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86",
+    "orfs_filelist_sha256": "e6eb8da6d61366647ea9683e54fc32286868255baeaf6b6729709d797704f7cc",
+    "orfs_canonicalize_log_sha256": "038193498ac355be77622801d8e6f3ef0dd03e9d7c9e390de0ae6583e08b53f7",
+    "orfs_synth_check_sha256": "29272e7bf1aefdc4115690b66d3446134f13dd5f3143143316e82c8e1981c567",
+    "orfs_mapped_verilog_sha256": "f5568efe8d280b7c6de2546862a80c294d2ba8edb49f398a905195ef4c81ba40",
+    "orfs_mapped_odb_sha256": "7aa36a1bf2b2c10d6d4fcd524a3481aac7dc8bbd93741768d1a50543320d9060",
+    "fpga_final_script_sha256": "cc76fd8442e34dead327d1c6e8f7d25f68c7858f59d237b97b63d4deb42115bb",
+    "fpga_synthesis_log_sha256": "202eb550a06904154b173513c89191ac5a041f88a4f4141ab0ec19a6e5f93751",
+    "fpga_report_sha256": "f92fd50c8107a5317bb8da422833a387560e611d78ff9c8feba49971d0364e4c",
+    "status": "both final synthesis inputs and runs verified; correction not published",
+    "orfs_command_evidence": {
+      "image": "rv-bench:cf84007",
+      "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+      "clockgate_sha256": "e65a51575b36be6d1ddc330a0df9805ec5737dd987d4e2227fa058018cca00ad",
+      "make_exports": {
+        "CLKGATE_MAP_FILE": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+        "VERILOG_INCLUDE_DIRS": "/work/prepared/src",
+        "SCRIPTS_DIR": "/rv-bench/toolchain/openroad-flow-scripts/flow/scripts",
+        "SYNTH_SLANG_ARGS": "-F /work/prepared/src/rtl.f",
+        "SYNTH_HDL_FRONTEND": "slang",
+        "VERILOG_FILES_FILE": "/work/prepared/src/rtl.f",
+        "SYNTH_MEMORY_MAX_BITS": "65536",
+        "VERILOG_FILES": "",
+        "DESIGN_NAME": "riscv"
+      },
+      "synth_preamble_sha256": "91c1fe0d1be79ffe9ede698c74c933c8ce4c488a2b4c8dbcca2b7bbae19f83ee",
+      "synth_canonicalize_sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
+      "read_slang_args_reconstructed": [
+        "-D",
+        "SYNTHESIS",
+        "--keep-hierarchy",
+        "--compat=vcs",
+        "--ignore-assertions",
+        "--top",
+        "riscv",
+        "-I/work/prepared/src",
+        "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/yoSys/cells_clkgate_R.v",
+        "-F",
+        "/work/prepared/src/rtl.f"
+      ]
+    }
+  }
+}
