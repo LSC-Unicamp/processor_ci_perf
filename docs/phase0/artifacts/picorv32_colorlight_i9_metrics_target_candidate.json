@@ -1,0 +1,22 @@
+{
+  "kind": "phase0-unpublished-fpga-metrics-target-candidate",
+  "stage": "fpga_metrics",
+  "board": "colorlight_i9",
+  "backend": "yosys",
+  "core_top": "picorv32",
+  "constraint": {
+    "path": "constraints/colorlight_i9.lpf",
+    "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35"
+  },
+  "frontend": "Yosys read_verilog_sv",
+  "frontend_version": "0.69+274",
+  "placement": "nextpnr-ecp5 out-of-context",
+  "placement_version": "nextpnr-0.11.1-59-g837d0eed",
+  "mapping": "abc9",
+  "top_parameters": {},
+  "defines": [],
+  "include_dirs": [],
+  "bitstream": false,
+  "nextpnr_timeout_seconds": 60,
+  "status": "unpublished_current_candidate"
+}

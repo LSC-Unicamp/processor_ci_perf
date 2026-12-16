@@ -1,0 +1,134 @@
+{
+  "kind": "phase0-current-pico-metrics-final-job-receipt",
+  "candidate_status": "unpublished_no_delta_neutral_candidate",
+  "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "effective_job": {
+    "stage": "fpga_metrics",
+    "top": "picorv32",
+    "rtl_files": [
+      "picorv32.v"
+    ],
+    "source_list_digest": "926396509a098cdf094173e9921137da78cd8dc239085d784dbc26fcb1a60061",
+    "tool_options": {
+      "defines": [],
+      "flags": []
+    },
+    "include_dirs": []
+  },
+  "argv": [
+    "python",
+    "/tmp/perf-p0-pico-metrics-final/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "picorv32",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--no-bitstream",
+    "--fpga-frontend",
+    "yosys",
+    "--nextpnr-timeout",
+    "60",
+    "--files",
+    "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v"
+  ],
+  "outer_argv": [
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/tmp/perf-p0-metrics-final-run/job.time",
+    "timeout",
+    "180"
+  ],
+  "environment": {
+    "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin"
+  },
+  "cwd": "/tmp/perf-p0-metrics-final-run",
+  "hashes": {
+    "source": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "legacy_config_current": "5d1ebde8a445dccafb619c42a8c10780b9bbcf96d79c13728da13091216d50d1",
+    "neutral_candidate": "3658ab380d86e935a047fe4a0dba1974374fa17671326c9fd6637f1aac3ca792",
+    "neutral_effective_job_receipts": "c13b1b6847d45f8210c93b7457faaea80ff9164b9130fa75ad0deb397864821d",
+    "metrics_target_candidate": "43b099891f0f39c9cbfb9ee5957c65d7e633f736a86e53573ce927a19d4eeb8e",
+    "constraint": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35",
+    "perf_main": "ff532451f7619e7d057f94518c38b5a1c7e4dc2ca0e7111dc98ec69b5126e73e",
+    "perf_fpga": "45aafa864bed306a5ac02c0114f9865ef42928a1dabb2b01793ad6148bfecdbb",
+    "selected_yosys_template": "0d7ce2492334bc99b278fa7bf1e90a188c10d1ac125eaaeee5c4c97cb0b90c29",
+    "board_defines_generator": "c80c15ade8af2db404aa759f6ad11acc6a6ed0ef05133a28397440cb2f32a7b5",
+    "yosys_launcher": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+    "nextpnr_launcher": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+    "picorv32_metrics_final_yosys.tcl": "c7fda5ecce4a32608eb59ef4b9e5e5bae82d5906d9c6f3f46081551865d528e8",
+    "picorv32_metrics_final_pnr_report.json": "b79cd6a745b54eb2c4bf527394ed3dc4b729db68c20568170b8645bcad41513a",
+    "picorv32_metrics_final_flow.json": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad",
+    "picorv32_metrics_final_defines.vh.gz": "8cbefdd15f1f74a645916706a1ba0a9bf6159111656c6e148d73d0a92278bfe5",
+    "picorv32_metrics_final_report.csv.gz": "eaabbd7da78a1621bb26f709f7fd1f5f29e11f43dda129ab4e5d68b3dbbcf0f0",
+    "picorv32_metrics_final.time": "661104a9e50d947c08a5aa361243f2b2bf0a3859c740d0ffd31b0934b8a6f9aa",
+    "picorv32_metrics_final_pnr.json.gz": "1006d33a683e68c662c2a850325f6d1953e863a3a994c51fc008c0c681aa2884",
+    "picorv32_metrics_final_synth.json.gz": "d8929dda3238a6139e1d2fbf846c074f9060ffbc30a9ab7d0d86ad36b65ea56b",
+    "picorv32_metrics_final_synthesis.log.gz": "5556911d1b3206168ca5d1e43638077fd3ce5bf17b37845ba88d35d82a89c420",
+    "picorv32_metrics_final_stderr.log.gz": "6e0f12b3fcd46ab696d53c064921128f72be79b695aad03279af4cd10e02f291",
+    "picorv32_metrics_final_stdout.log.gz": "98754f0615e4dc0f55af2d460ed1078c5f2655b267dac00e1ad66084b2583de2"
+  },
+  "outcome": {
+    "exit_code": 0,
+    "frontend_attempts": [
+      {
+        "parser": "read_verilog_sv",
+        "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+        "mapping": "abc9",
+        "script": "yosys_project.tcl",
+        "return_code": 0,
+        "read_completed": true
+      }
+    ],
+    "selected_frontend": {
+      "parser": "read_verilog_sv",
+      "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "mapping": "abc9",
+      "script": "yosys_project.tcl"
+    },
+    "top_retained": true,
+    "top_cell_types": {
+      "TRELLIS_FF": 573,
+      "PFUMX": 141,
+      "LUT4": 1240,
+      "L6MUX21": 2,
+      "CCU2C": 175,
+      "TRELLIS_DPR16X4": 32
+    },
+    "unexpected_blackboxes": [],
+    "clock": "clk",
+    "clock_constraint_mhz": 25,
+    "fmax_mhz": 101.55377197265625,
+    "trellis_comb": 1826,
+    "trellis_ff": 573,
+    "trellis_ramw": 32,
+    "bram": 0
+  },
+  "historical": {
+    "archived_frontend": "Synlig/Surelog then Yosys",
+    "archived_config_sha256": "c8690e584721565f03e697c2c55d98565b0b82b5b4fd98ce19018eb65368abe4",
+    "archived_luts": 1852,
+    "archived_ffs": 574,
+    "archived_bram": 0,
+    "archived_fmax_mhz": 109.44511413574219,
+    "equality": "unavailable; frontend, tool versions, config bytes and execution differ"
+  },
+  "resource_preflight": {
+    "mem_available_kib": 12664296,
+    "tmp_free_kib": 4452288,
+    "thresholds": {
+      "mem_available_kib": 12582912,
+      "tmp_free_kib": 4194304
+    },
+    "passed": true
+  },
+  "runtime_python": {
+    "path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python",
+    "version": "3.13.2",
+    "sha256": "a34ec3acf4780419842ea74b2655698cab4c7870575c112f96379c48616531c9"
+  }
+}
