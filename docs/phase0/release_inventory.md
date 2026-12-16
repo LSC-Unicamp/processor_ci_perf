@@ -24,6 +24,12 @@ explicit VHDL library entries. All 202 lists are nonempty. This is an
 inventory of declarations, not a proof that the paths resolve in prepared
 source trees or elaborate for synthesis.
 
+The JSON's `unresolved_entries` gives exact selected keys by input boundary:
+27 differing simulation lists, 2 metrics exclusions, 3 metrics define sets,
+2 memory-image maps, 50 generated or authored-source inputs, 6 VHDL-library
+cases and 17 synthesis frontend-option cases. These groups overlap. Every
+selected config still needs stage-specific source closure before synthesis.
+
 | Field or relationship | Selected configs | Interpretation |
 | --- | ---: | --- |
 | `sim_files` present | 40 | 27 differ from `files`, 13 are equal; 162 omit the field. Six present lists are empty. |
@@ -51,8 +57,8 @@ compile, a final source graph or a promise to run every listed stage.
 | `picorv32` `5d1ebde8a445dccafb619c42a8c10780b9bbcf96d79c13728da13091216d50d1` | ASIC, FPGA metrics, hardware | One-file Verilog, single request path, explicit `synth_hardware_frontend=yosys`; hardware still needs Wrapper/Controller and target assets. |
 | `ibex` `4bd90ca5fcb2b824fa41ce89616d113f8dcf261daa4e0c873edca06c55b12216` | ASIC, FPGA metrics, hardware | 58-file SV list, eight-file `sim_files`, dual request path and parameter family. Discover publishes a neutral v1 base at source revision `19592a1fc7ba7e85427906cd4d86b8356b91a45d`, but no ASIC/FPGA stage delta or executed Perf final-job receipt. |
 | `neorv32` `ad10a5c0ee6c4495931137c37816c0008f761fe711fd376cab870f9f68bafc87` | ASIC, FPGA metrics | 20 VHDL files and `work_library=neorv32`; library and generic bindings need actual frontend evidence. |
-| `NOEL-V` `69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8` | Source graph first | 108 files with explicit per-file VHDL library entries; multi-library ordering and binding remain to be checked before a real job. |
-| `VexRiscv` `0b93b78d9e513a3dc690a4b1ab4616cf1e240725966b4d42f13a3f72b9c05ce6` | Generated-source graph | One listed generated RTL output, 11 authored `source_files`, a `pre_script`, and nonempty selected parameters. Output existence/hash and reproducible preparation are unresolved. |
+| `NOEL-V` `69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8` | ASIC, FPGA metrics (source graph first) | 108 files with explicit per-file VHDL library entries; multi-library ordering and binding remain to be checked before a real job. |
+| `VexRiscv` `0b93b78d9e513a3dc690a4b1ab4616cf1e240725966b4d42f13a3f72b9c05ce6` | ASIC, FPGA metrics (generated-source graph first) | One listed generated RTL output, 11 authored `source_files`, a `pre_script`, and nonempty selected parameters. Output existence/hash and reproducible preparation are unresolved. |
 | `RISCuinho` `ba07b6317c5f4a4754468b7e5590960bdafeb36f8d199f4d2e2c7d48940672c3` | FPGA metrics | The metrics route declares both an exclusion and define. Verify their actual source and frontend effect before a neutral stage delta. |
 | `Aquila` `5cfef5d34d1811590973eb966f33e1f5f099b7c6578d31c13fa822cc2dae959e` | FPGA metrics, hardware | Declares `uartboot.mem` at `hw/ip_repo/aquila/hdl/mem/uartboot.mem`; target-side image staging and hash must be checked. |
 

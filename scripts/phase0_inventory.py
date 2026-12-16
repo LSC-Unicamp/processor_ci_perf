@@ -70,6 +70,15 @@ def inventory(repo: Path, revision: str, selection_path: str) -> dict:
     sim_relationship: Counter[str] = Counter()
     two_memory: Counter[str] = Counter()
     file_entry_types: Counter[str] = Counter()
+    unresolved: dict[str, list[str]] = {
+        "different_sim_files": [],
+        "metrics_exclusion": [],
+        "metrics_defines": [],
+        "memory_images": [],
+        "generated_or_authored_sources": [],
+        "vhdl_libraries": [],
+        "synthesis_frontend_options": [],
+    }
     for key in keys:
         config_path = f"config/cores/{key}.json"
         config_bytes = git_blob(repo, revision, config_path)
@@ -97,6 +106,25 @@ def inventory(repo: Path, revision: str, selection_path: str) -> dict:
             sim_relationship["equal"] += 1
         else:
             sim_relationship["different"] += 1
+            unresolved["different_sim_files"].append(key)
+        if config.get("synth_fpga_metrics_exclude_files"):
+            unresolved["metrics_exclusion"].append(key)
+        if config.get("synth_fpga_metrics_defines"):
+            unresolved["metrics_defines"].append(key)
+        if config.get("synth_memory_images"):
+            unresolved["memory_images"].append(key)
+        if config.get("pre_script") or config.get("source_files"):
+            unresolved["generated_or_authored_sources"].append(key)
+        if config.get("work_library") or any(
+            isinstance(entry, dict) and entry.get("library") for entry in config["files"]
+        ):
+            unresolved["vhdl_libraries"].append(key)
+        if any(config.get(field) for field in (
+            "synth_slang_args", "synth_fpga_slang_args", "synth_fpga_latches",
+            "synth_fpga_slang_multi_unit", "synth_fpga_slang_top_interface_ports",
+            "synth_hardware_frontend",
+        )):
+            unresolved["synthesis_frontend_options"].append(key)
         if "two_memory" not in config:
             two_memory["absent"] += 1
         elif config["two_memory"] is True:
@@ -132,6 +160,7 @@ def inventory(repo: Path, revision: str, selection_path: str) -> dict:
         "sim_files_relationship": dict(sorted(sim_relationship.items())),
         "two_memory_values": dict(sorted(two_memory.items())),
         "file_entry_types": dict(sorted(file_entry_types.items())),
+        "unresolved_entries": unresolved,
         "configs": rows,
     }
 
