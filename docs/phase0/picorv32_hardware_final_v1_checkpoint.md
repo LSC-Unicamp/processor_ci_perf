@@ -1,0 +1,9 @@
+# PicoRV32 Colorlight final hardware job: pinned negative
+
+The selected unpublished neutral job and Colorlight i9 target profile v1 produced a complete Yosys, nextpnr-ecp5, and ecppack run. The CLI returned zero and emitted a 283,588-byte bitstream. **Design preservation failed:** the mapped synthesis log contains 33 undriven wires: all 32 bits of `ptop.u_Controller.ClkDivider.divider` and `ResetBootSystem.start`. The top-level `rst` was not connected to the reset system. The bitstream is evidence of tool completion, not qualified hardware behavior.
+
+The run used RV-Bench `8654c00038fc3c4c58154484ad6742557cd1b0b7`, Controller `9fbfb4b`, and target profile v1 digest `983decb2597e93b329696a4d90e8e942c54b71b5ccbbc3ea8fb4d1d7680f34f4`. The front-end projection and post-run recheck matched 16 ordered input hashes, the generated header, and board constraint. The same launch script passed its 12 GiB MemAvailable and 4 GiB `/tmp` preflight with 12,617,576 KiB and 4,438,172 KiB respectively. Wall time was 29.96 s; peak process RSS was 479,320 KiB. The selected flow used `read_verilog_sv` and ABC9; no fallback occurred.
+
+The placed design retained `fpga_top` and mapped to ECP5 cells; nextpnr reported 8,491 TRELLIS_COMB, 1,286 TRELLIS_FF, and 548 TRELLIS_RAMW. Those resources and a timing report do not repair the undriven reset or divider. Historical final-job equality is unavailable because no matched archive of final-job inputs and output bytes was available.
+
+[Machine-readable receipt](artifacts/picorv32_hardware_final_receipt.json) records exact argv, source order and hashes, preflight, flow, warnings, resource report, and SHA-256 for every retained raw artifact. The compressed raw synthesis, stdout, stderr, mapped JSON, config and bitstream are next to it. This receipt is immutable evidence for the pre-fix sources; any corrected job needs a new versioned target profile and separate result.

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "requested_frontend": "yosys",
+  "selected": {
+    "parser": "read_verilog_sv",
+    "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+    "mapping": "abc9",
+    "script": "yosys_project.tcl"
+  },
+  "attempts": [
+    {
+      "parser": "read_verilog_sv",
+      "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "mapping": "abc9",
+      "script": "yosys_project.tcl",
+      "return_code": 0,
+      "read_completed": true
+    }
+  ]
+}

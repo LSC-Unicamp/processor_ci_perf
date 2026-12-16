@@ -1,0 +1,7 @@
+{
+  "mem_available_kib": 12617576,
+  "tmp_free_kib": 4438172,
+  "required_mem_available_kib": 12582912,
+  "required_tmp_free_kib": 4194304,
+  "passed": true
+}
