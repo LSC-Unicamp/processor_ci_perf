@@ -1,0 +1,21 @@
+=== 0 gaisler lib/gaisler/arith/arith.vhd rc=0 ===
+=== 1 gaisler lib/gaisler/noelv/pkg/noelv_cfg.vhd rc=0 ===
+=== 2 grlib lib/grlib/modgen/leaves.vhd rc=0 ===
+=== 3 grlib lib/grlib/modgen/multlib.vhd rc=0 ===
+=== 4 grlib lib/grlib/riscv/riscv.vhd rc=0 ===
+=== 5 grlib lib/grlib/sparc/sparc.vhd rc=0 ===
+=== 6 grlib lib/grlib/stdlib/config_types.vhd rc=0 ===
+=== 7 grlib lib/grlib/stdlib/config.vhd rc=0 ===
+=== 8 grlib lib/grlib/stdlib/stdio.vhd rc=1 ===
+/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdio.vhd:52:14:error: redeclaration of procedure "HRead" defined at line 39:14
+   procedure HRead(
+             ^
+/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdio.vhd:57:14:error: redeclaration of procedure "HRead" defined at line 44:14
+   procedure HRead(
+             ^
+/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdio.vhd:67:14:error: redeclaration of procedure "HWrite" defined at line 61:14
+   procedure HWrite(
+             ^
+/home/gabcro/Code/Processor_CI/RV-Bench/work/NOEL-V/src/lib/grlib/stdlib/stdio.vhd:82:14:error: package "stdio" was not analysed
+package body StdIO is
+             ^
