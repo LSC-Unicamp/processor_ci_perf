@@ -1,0 +1,90 @@
+{
+  "artifacts": {
+    "picorv32_asic_image_cts_final.rpt": {
+      "bytes": 51198,
+      "sha256": "cdd97f110d5057911276fe08630183d45b99bc975816c2298b4b9d7f5876f2c3"
+    },
+    "picorv32_asic_image_mapped.v.gz": {
+      "bytes": 182118,
+      "sha256": "0fe6c731817ca79d6214f870a36e91cc086f2625eba7bb0c109ab4e6c2cd5dd9"
+    },
+    "picorv32_asic_image_openroad.mk": {
+      "bytes": 567,
+      "sha256": "b04f371ed0da6a029c8250df0b31669cd7ed73236961b257f257d4b632ddaf2c"
+    },
+    "picorv32_asic_image_rtl.f": {
+      "bytes": 19,
+      "sha256": "f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff"
+    },
+    "picorv32_asic_image_stderr.log": {
+      "bytes": 226,
+      "sha256": "95a2a8795dee059b0091da43e7402a0a66ff5409aabe8acd824ade63a7530eee"
+    },
+    "picorv32_asic_image_stdout.log.gz": {
+      "bytes": 42633,
+      "sha256": "f79d2f8b4b16fe588fd841713d655b8af361b4b037b0fc488d7399834601dafc"
+    },
+    "picorv32_asic_image_synth_check.txt": {
+      "bytes": 118,
+      "sha256": "969e25d2051039d5e66eaf2dbc03f3f0bdbab99abf0af325ac2638b0e291296d"
+    },
+    "picorv32_asic_image_synth_stat.txt.gz": {
+      "bytes": 947,
+      "sha256": "c57711fdc132c4ec673c58a076424c4e70cfb0367d561878c78e19c5de9243b4"
+    }
+  },
+  "container_image": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e2c",
+  "container_limits": {
+    "cpus": 2,
+    "memory": "8g",
+    "num_cores": 1,
+    "timeout_seconds": 600
+  },
+  "core_source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "core_source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+  "orfs_asap7_tree_sha256": "569eb47b9eca2889b24fccd9f61beb5a3ef0b38e4500c491f37066f4020fde7a",
+  "orfs_asset_sha256": "83ba43e54f16c4f07e736766782f6a37455a6e5655a1bdd951d00ecf00458193",
+  "pdk_tree_verification": "passed via rv_bench.builtin_tools.synthesis.provisioning",
+  "perf_argv": [
+    "python",
+    "/perf/main.py",
+    "--flow",
+    "asic",
+    "--technology",
+    "asap7",
+    "--top",
+    "picorv32",
+    "--reports",
+    "--report-path",
+    "/work/reports",
+    "--filelist",
+    "/work/rtl.f"
+  ],
+  "perf_source_hashes": {
+    "constraints/openroad.sdc": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
+    "core/asic.py": "cd0c7d32aa1153faae10c36871ba7d3e5b256251f6f76e365f7b8ea4c257a8a1",
+    "main.py": "ff532451f7619e7d057f94518c38b5a1c7e4dc2ca0e7111dc98ec69b5126e73e",
+    "templates/openroad.j2": "8892e4c607506f723b85fa502177055f8119888d7108560d581eca5b160d0574"
+  },
+  "preflight": {
+    "mem_available_kib": 13245056,
+    "required_mem_available_kib": 12582912,
+    "required_tmp_free_kib": 4194304,
+    "tmp_free_kib": 4404876
+  },
+  "result": {
+    "cts": "passed",
+    "detailed_route": "operator_stopped_at_20_percent_with_container_memory_near_8g_cap",
+    "final_perf_report": "not_produced",
+    "floorplan": "passed",
+    "mapped_cells": 12055,
+    "mapped_flip_flops": 1597,
+    "outer_exit_code": 143,
+    "placement": "passed",
+    "synth_area": 1529.52948,
+    "synthesis": "passed",
+    "yosys_check_problems": 0
+  },
+  "scope": "PicoRV32 current Perf ASIC run using locked RV-Bench image; synthesis succeeded, detailed routing interrupted",
+  "toolchain_lock_sha256": "abb745b7ca0b4d13da4c2dd1391aef9a8576b6072b01aecb8514dbabf05e0b2f"
+}
