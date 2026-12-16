@@ -35,6 +35,8 @@ source trees or elaborate for synthesis.
 | `pre_script` / `source_files` | 44 / 50 | Preparation recipes and authored generator inputs; generated output hashes remain uncaptured here. |
 | `parameters` / `work_library` | 28 / 6 | Includes empty parameter maps and single-library VHDL entries. |
 | `synth_fpga_latches` / `synth_fpga_slang_args` | 6 / 4 | Target or frontend-sensitive inputs for later inspection. |
+| `synth_slang_args` | 7 | ASIC frontend options require final argv comparison. |
+| `synth_fpga_slang_multi_unit` / `synth_fpga_slang_top_interface_ports` | 1 / 2 | FPGA compilation-unit and top-interface options require frontend review. |
 | `synth_hardware_frontend` | 1 | picorv32 explicitly requests `yosys` in this legacy config. |
 | `two_memory` true / false / absent | 133 / 50 / 19 | Legacy declaration only; hardware request roles require checked source and Wrapper evidence. |
 

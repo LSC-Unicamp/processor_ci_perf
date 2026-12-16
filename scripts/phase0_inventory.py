@@ -33,6 +33,9 @@ FIELDS = (
     "synth_fpga_latches",
     "synth_hardware_frontend",
     "synth_fpga_slang_args",
+    "synth_fpga_slang_multi_unit",
+    "synth_fpga_slang_top_interface_ports",
+    "synth_slang_args",
     "work_library",
     "two_memory",
 )

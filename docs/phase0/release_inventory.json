@@ -671,6 +671,7 @@
         "files",
         "include_dirs",
         "parameters",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -686,6 +687,7 @@
         "files",
         "include_dirs",
         "parameters",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -701,6 +703,7 @@
         "files",
         "include_dirs",
         "parameters",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -1041,6 +1044,7 @@
       "present_fields": [
         "files",
         "include_dirs",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -1385,6 +1389,7 @@
         "files",
         "include_dirs",
         "synth_fpga_latches",
+        "synth_fpga_slang_top_interface_ports",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -1535,6 +1540,7 @@
       "present_fields": [
         "files",
         "include_dirs",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -1594,6 +1600,7 @@
       "present_fields": [
         "files",
         "include_dirs",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -2283,6 +2290,7 @@
       "present_fields": [
         "files",
         "include_dirs",
+        "synth_slang_args",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -2619,6 +2627,7 @@
         "files",
         "include_dirs",
         "synth_fpga_latches",
+        "synth_fpga_slang_multi_unit",
         "two_memory"
       ],
       "sim_files_count": null,
@@ -2967,6 +2976,7 @@
         "sim_files",
         "include_dirs",
         "defines",
+        "synth_fpga_slang_top_interface_ports",
         "two_memory"
       ],
       "sim_files_count": 20,
@@ -3000,8 +3010,11 @@
     "synth_fpga_metrics_defines": 3,
     "synth_fpga_metrics_exclude_files": 2,
     "synth_fpga_slang_args": 4,
+    "synth_fpga_slang_multi_unit": 1,
+    "synth_fpga_slang_top_interface_ports": 2,
     "synth_hardware_frontend": 1,
     "synth_memory_images": 2,
+    "synth_slang_args": 7,
     "two_memory": 133,
     "work_library": 6
   },
@@ -3017,8 +3030,11 @@
     "synth_fpga_metrics_defines": 3,
     "synth_fpga_metrics_exclude_files": 2,
     "synth_fpga_slang_args": 4,
+    "synth_fpga_slang_multi_unit": 1,
+    "synth_fpga_slang_top_interface_ports": 2,
     "synth_hardware_frontend": 1,
     "synth_memory_images": 2,
+    "synth_slang_args": 7,
     "two_memory": 183,
     "work_library": 6
   },
