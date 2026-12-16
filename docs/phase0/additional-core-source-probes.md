@@ -11,6 +11,10 @@ frontend outcome and consumed-header hashes.
 | KianV `kianv_harris_mc_edition` | 28/29 | Yosys and Slang pass | Seven headers are common; Slang additionally opens `design_func.vh`. Header closure is frontend specific. |
 | TinyRV `tinyriscv` | 12/16 | Slang passes; Yosys rejects 32 `check -assert` problems | Source reachability alone cannot qualify a Yosys synthesis frontend. |
 
+The [TinyRV source review](tinyriscv-yosys-failure.md) resolves those 32
+warnings to one undriven 32-bit CLINT read-address port; an isolated tie-off
+diagnostic clears the check without changing the pinned core.
+
 Each run uses its config's exact file order, include directories, defines and
 fixed top. KianV uses the authored `NUM_ENTRIES_ITLB=64` and
 `NUM_ENTRIES_DTLB=64` defines. The excluded files are listed in the machine

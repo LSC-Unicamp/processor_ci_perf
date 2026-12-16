@@ -1,0 +1,22 @@
+{
+  "kind": "tinyriscv-yosys-undriven-review",
+  "source_revision": "7cb8c8aa0676a27bacb574a80ac20a3c4508c939",
+  "config_sha256": "6bdb86f684c83bd1d436f2cf8d52b433dfdd5433ae5286f39cae0b64a151c097",
+  "top": "tinyriscv",
+  "clint_sha256": "29fc1c210676ea1a3cab348d2ccfdcdb2ffda329bac2910f2d0ce2836b44ac21",
+  "original_yosys": {
+    "exit_code": 1,
+    "stdout_sha256": "9ebcaf49fe2b1b16f393bd2eaeac0e4e3b380e1d3d1bfed7ad6c262bb0e1be55",
+    "stderr_sha256": "a091ce507ea1546da2dd52cd81fd1e784278df0240538e43fa0599cdc0c09ee8",
+    "warning_count": 32,
+    "signal": "clint.raddr_o[31:0]",
+    "first_warning": "Warning: Wire clint.\\raddr_o [31] is used but has no driver.",
+    "last_warning": "Warning: Wire clint.\\raddr_o [0] is used but has no driver."
+  },
+  "isolated_zero_tieoff_diagnostic": {
+    "source_edit": "change raddr_o to output wire; assign raddr_o = `ZeroWord",
+    "clint_sha256": "2569c6bdc3e35a571a99cb26cb19dcb0bf2ad1a3dab5c05e9295c186a3a16d97",
+    "yosys_outcome": "passed",
+    "stdout_sha256": "06552af9bc241851a11b45c1b0f8f31f0817becf518c7f5d52c2330035eaaf29"
+  }
+}

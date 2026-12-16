@@ -1,0 +1,708 @@
+{
+  "kind": "perf-fixed-top-source-probe-cohort-a",
+  "cases": {
+    "AUK-V-Aethia": {
+      "config_sha256": "ef590fa36a578f3ccb7107b9d9e9450e6227191e2b27b920d6154e191ebe8235",
+      "source_folder": "AUK-V-Aethia",
+      "source_revision": "3d54f827367b11d6d53fa45d998af3fdb5a11341",
+      "top": "aukv",
+      "defines": [],
+      "include_dirs": [
+        "rtl/core"
+      ],
+      "candidate_files": [
+        "rtl/core/aukv_fetch.v",
+        "rtl/core/aukv_alu.v",
+        "rtl/core/aukv_execute.v",
+        "rtl/core/aukv_gpr_regfilie.v",
+        "rtl/core/aukv_mem.v",
+        "rtl/core/aukv_csr_regfile.v",
+        "rtl/core/aukv_decode.v",
+        "rtl/core/aukv.v"
+      ],
+      "candidate_sha256": {
+        "rtl/core/aukv_fetch.v": "a14b0c436b93a31e91b735323f08553e59596821cc632a97a7ceee8afb4fccb6",
+        "rtl/core/aukv_alu.v": "3db4e6f220cf15d80e68fb1e2e122c1721aed256e843e4082ddde3528fe8d388",
+        "rtl/core/aukv_execute.v": "8482f4b1ffa64ee74d60bed603c5ddf3f8e59b3416619cd0d85ae2f109106b37",
+        "rtl/core/aukv_gpr_regfilie.v": "e1f8750f3fedf78135e3e2c93c20b0dc334420bcf74565b1ef0080226e64967c",
+        "rtl/core/aukv_mem.v": "820760ae9f617baff8c619e595aa6c293c0d6732243b02d85361970b812bbb10",
+        "rtl/core/aukv_csr_regfile.v": "6a4c30998cb6a0560b070b681e77e8e4fdb915dd4c5cf75b3dde2bd6a43db9c1",
+        "rtl/core/aukv_decode.v": "fd156414f63310a9d39be17010f2eb95fb25184fdf365a81cb30a3f17326c151",
+        "rtl/core/aukv.v": "5964ed4b258650712344a6dd04930d748075615aab7da005813fe73b46acb4ea"
+      },
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "rtl/core/aukv_fetch.v",
+          "rtl/core/aukv_alu.v",
+          "rtl/core/aukv_execute.v",
+          "rtl/core/aukv_gpr_regfilie.v",
+          "rtl/core/aukv_mem.v",
+          "rtl/core/aukv_csr_regfile.v",
+          "rtl/core/aukv_decode.v",
+          "rtl/core/aukv.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "883d64190d7c0bd254f03bde2dd9f8fcf2fff2fc7e606c5f5d42aaeb591b854a",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "e186e6169f24e176006bc8ec3c31ae268e55fb5b9a96e7fd2930471861a5d688",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "reason": "SourceDiscoveryError: final frontend failed: slang 1: _instr_valid' used before its declaration\nassign ex_dafe_zone = ex0_br_en & ex0_instr_valid & (~ma0_stall);\n                                  ^~~~~~~~~~~~~~~\nrtl/core/aukv.v:320:40: note: declared here\n                        .o_instr_valid(ex0_instr_valid),\n                                       ^\n"
+        }
+      }
+    },
+    "AdamRiscv": {
+      "config_sha256": "c0068b50502673622113ef3816c5d3adbf45e61a5f25ec3aec2c3eb86392b084",
+      "source_folder": "AdamRiscv",
+      "source_revision": "8bcbb59e043389c3679ed03fade410bc8ef75e3d",
+      "top": "adam_riscv",
+      "defines": [],
+      "include_dirs": [
+        "libs/REG_ARRAY/SRAM",
+        "module/CORE/RTL_V1_2"
+      ],
+      "candidate_files": [
+        "module/CORE/RTL_V1_2/adam_riscv.v",
+        "module/CORE/RTL_V1_2/alu.v",
+        "module/CORE/RTL_V1_2/alu_control.v",
+        "module/CORE/RTL_V1_2/ctrl.v",
+        "module/CORE/RTL_V1_2/data_memory.v",
+        "module/CORE/RTL_V1_2/forwarding.v",
+        "module/CORE/RTL_V1_2/hazard_detection.v",
+        "module/CORE/RTL_V1_2/imm_gen.v",
+        "module/CORE/RTL_V1_2/inst_memory.v",
+        "module/CORE/RTL_V1_2/pc.v",
+        "module/CORE/RTL_V1_2/reg_ex_mem.v",
+        "module/CORE/RTL_V1_2/reg_id_ex.v",
+        "module/CORE/RTL_V1_2/reg_if_id.v",
+        "module/CORE/RTL_V1_2/reg_mem_wb.v",
+        "module/CORE/RTL_V1_2/regs.v",
+        "module/CORE/RTL_V1_2/stage_ex.v",
+        "module/CORE/RTL_V1_2/stage_id.v",
+        "module/CORE/RTL_V1_2/stage_if.v",
+        "module/CORE/RTL_V1_2/stage_mem.v",
+        "module/CORE/RTL_V1_2/stage_wb.v",
+        "module/CORE/RTL_V1_2/syn_rst.v",
+        "libs/REG_ARRAY/SRAM/ram_bfm.v"
+      ],
+      "candidate_sha256": {
+        "module/CORE/RTL_V1_2/adam_riscv.v": "a7f154cc14a34f84788a3f6ca2e63d429790aa8966132df4e359736169e77baa",
+        "module/CORE/RTL_V1_2/alu.v": "abd73f16678904a43bf57e1db995378e61af6cf0d40aeb35b0bc1ab17ccedc57",
+        "module/CORE/RTL_V1_2/alu_control.v": "a080a7b5666a078f1a40b2f9617f9ae5de1c5f7e67ee1ad0fdf7fa248d7ba694",
+        "module/CORE/RTL_V1_2/ctrl.v": "76696762cbb44f2bf99d495e59a8cc111273ef2c2992d26cc5107bc135697bed",
+        "module/CORE/RTL_V1_2/data_memory.v": "e3041ec23952d8cc20083bccc69a6dc4b93007656d290ff75e7c48c1929826a9",
+        "module/CORE/RTL_V1_2/forwarding.v": "5f225a0331fe1f423e0724c0f6c3d2b49e65fa3f83aacd6196e438b2b16a7df7",
+        "module/CORE/RTL_V1_2/hazard_detection.v": "4caa4aef79cfc179820a45ec50bf545d4a03bae901a5118325682beaeef56732",
+        "module/CORE/RTL_V1_2/imm_gen.v": "c1463e1408faa4ac833c9ab444af01c5459a93f0c0047db61d92a769f9150068",
+        "module/CORE/RTL_V1_2/inst_memory.v": "0e3ec63257699ecfb473fb6d121709315cd1a7ddb73bb84c3173e7261da6ca45",
+        "module/CORE/RTL_V1_2/pc.v": "d14d73ce7f201a3d057328edb34bb7aa17e61c85e061b5508c69aa0bb3734495",
+        "module/CORE/RTL_V1_2/reg_ex_mem.v": "4198d352fd637c96d07559eb69319cd80f62a69ed43e695abb41dd4773a527bb",
+        "module/CORE/RTL_V1_2/reg_id_ex.v": "a4e1ce9eb9bafa751c3a255299708fc18245fa471fd1e38943af79e08f6b8f0e",
+        "module/CORE/RTL_V1_2/reg_if_id.v": "48de8ca98b88610c49215c7fa1b80fb75423c9b35cf9baf3270d48233b15a686",
+        "module/CORE/RTL_V1_2/reg_mem_wb.v": "46a6bb17a1e7ed03e1d96971d8d4ad474236d756395373160a00d2167988a0d3",
+        "module/CORE/RTL_V1_2/regs.v": "27fad3c2a9e84d94158bad4d7c080bb5b6a5ac50aa710283462762de3b298dc4",
+        "module/CORE/RTL_V1_2/stage_ex.v": "3e32f0e000e179a6f36e9a0a5d1a362f54f3296775c3a8307f9bb99a6a889945",
+        "module/CORE/RTL_V1_2/stage_id.v": "6419b55696c3335823f59b4b7b386f41fa04a9f15a4179c0d5a80b98f4c2e27f",
+        "module/CORE/RTL_V1_2/stage_if.v": "94bca1083791a94d5ac29ee88c34ad0a6ff6a8c129388deed16181c6b4f22342",
+        "module/CORE/RTL_V1_2/stage_mem.v": "f5012e02f6b16cedc803391a3afbab652d77488885a61952d30ae176e71eb0fe",
+        "module/CORE/RTL_V1_2/stage_wb.v": "c7110e429de7cb19f1b880c15d0b39c742af727ac6a6af11f197621f23e0df07",
+        "module/CORE/RTL_V1_2/syn_rst.v": "475d67c8f7d06e634b6a42b78a8fef4fb3fde8cef73d85d2bb43853bedbf37f6",
+        "libs/REG_ARRAY/SRAM/ram_bfm.v": "bb2f85be9400fb761fd82c010cbe859183f9d5f33cc618281ea08d2468f2592e"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): ERROR: Multiple edge sensitive events found for this signal!"
+      }
+    },
+    "Anfield": {
+      "config_sha256": "cde8146452de29b9df6703963cd657021eb8c0b383f0551b8eea9635df5005d5",
+      "source_folder": "Anfield",
+      "source_revision": "81fd184e0c68f2f40647567e6f1b2a8ff2c72a7d",
+      "top": "Balotelli",
+      "defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ],
+      "include_dirs": [
+        ".",
+        "vsrc/Anfield",
+        "vsrc/Anfield/Balotelli",
+        "vsrc/Anfield/Balotelli/ALU/Adder",
+        "vsrc/Anfield/Balotelli/ALU/Div",
+        "vsrc/Anfield/Balotelli/ALU/Mul",
+        "vsrc/Anfield/Balotelli/Cache",
+        "vsrc/Anfield/Balotelli/Controler",
+        "vsrc/Anfield/Balotelli/Interface",
+        "vsrc/Anfield/Balotelli/Pipeline",
+        "vsrc/Anfield/Balotelli/Privileged",
+        "vsrc/Anfield/Balotelli/ShareCell",
+        "vsrc/Anfield/Balotelli/Template",
+        "vsrc/Anfield/BusMatrix/DataBusMatix",
+        "vsrc/Anfield/BusMatrix/InstBusMatrix",
+        "vsrc/Anfield/Interface",
+        "vsrc/Anfield/Peripherals/Memory",
+        "vsrc/Anfield/Peripherals/Timer",
+        "vsrc/Anfield/Peripherals/Vga"
+      ],
+      "candidate_files": [
+        "vsrc/Anfield/Balotelli/Balotelli.v",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CLA.v",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CasAdder3_2.v",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CasAdder4_2.v",
+        "vsrc/Anfield/Balotelli/ALU/Div/Div.v",
+        "vsrc/Anfield/Balotelli/ALU/Div/DivCore.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_FinL.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_FivL.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_ForL.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_SecL.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_ThiL.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/GenPP.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/Mul.v",
+        "vsrc/Anfield/Balotelli/ALU/Mul/MulPreProcessing.v",
+        "vsrc/Anfield/Balotelli/Cache/DCache.v",
+        "vsrc/Anfield/Balotelli/Cache/ICache.v",
+        "vsrc/Anfield/Balotelli/Controler/Ctrl.v",
+        "vsrc/Anfield/Balotelli/Controler/Fwu.v",
+        "vsrc/Anfield/Balotelli/Interface/AxiLiteMasterInterface.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Ex.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Ex2Mem.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Id.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Id2Ex.v",
+        "vsrc/Anfield/Balotelli/Pipeline/If2Id.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Ifu.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Mem.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Mem2Wb.v",
+        "vsrc/Anfield/Balotelli/Pipeline/Pc.v",
+        "vsrc/Anfield/Balotelli/Pipeline/PrePc.v",
+        "vsrc/Anfield/Balotelli/Pipeline/RegFile.v",
+        "vsrc/Anfield/Balotelli/Privileged/Clint.v",
+        "vsrc/Anfield/Balotelli/Privileged/CrsRegFile.v",
+        "vsrc/Anfield/Balotelli/Privileged/Plic.v",
+        "vsrc/Anfield/Balotelli/ShareCell/DualPortRam.v",
+        "vsrc/Anfield/Balotelli/ShareCell/OneDeepthFIFO.v",
+        "vsrc/Anfield/Balotelli/ShareCell/SycnFIFO.v",
+        "vsrc/Anfield/Balotelli/Template/MuxKeyInternal.v",
+        "vsrc/Anfield/Balotelli/Template/MuxKeyWithDefault.v",
+        "vsrc/Anfield/Balotelli/Template/Reg.v",
+        "vsrc/Anfield/Balotelli/Template/RegClintClear.v",
+        "vsrc/Anfield/Balotelli/Template/RegWithEnClearData.v",
+        "vsrc/Anfield/Balotelli/Template/RegWithEnHoldData.v"
+      ],
+      "candidate_sha256": {
+        "vsrc/Anfield/Balotelli/Balotelli.v": "9d3cd2294a91fad3e11e86ab50c91f86c1551aeb21bd137e2d268e7206118008",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CLA.v": "66fe12cee9767969c555da164f30dc413006dfa4b2af5f3ce30e50ffaffd8def",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CasAdder3_2.v": "fafe44d1eca361e60b6f57669c3a70f92f10f374f2a67d45d0dcf9b52f5cc5aa",
+        "vsrc/Anfield/Balotelli/ALU/Adder/CasAdder4_2.v": "17c0800999cf925b3598d7b16763f2e8de8ee0e3b85caa59144b04204f102f96",
+        "vsrc/Anfield/Balotelli/ALU/Div/Div.v": "d61b2f74310251bc1f798c74a7ffc7e0334aacf5c0e9791a72194bf450ecbb26",
+        "vsrc/Anfield/Balotelli/ALU/Div/DivCore.v": "5d229d239945821e9eb71421de28f1b111240b0bf5e4a3860f35283bf1dcbd8b",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP.v": "af231aad9dbe81f3d8fcf015f78ebb2791ff11f2567f69c87d091c88903a2316",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_FinL.v": "51e5ab751495292f7b1314e26125fd602cf34228245e5194d94db9f39be1b351",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_FivL.v": "cb7763fc784491f4dd4dcce229ffc17d559e8fe4ed340b9b04e1090b02cc96b0",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_ForL.v": "a91b576168234656e1dbe0a1b4c75292040015d2c9c5ef7e666fe252239882df",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_SecL.v": "3eb5c288e5c97e601168fa2adeee1253c1ee497397dad09ac8dfa349da9b0669",
+        "vsrc/Anfield/Balotelli/ALU/Mul/AddPP_ThiL.v": "6bc2c965e920896f4bc091aac61fb3192dc639600630b4d603bbdd9a5d4a896f",
+        "vsrc/Anfield/Balotelli/ALU/Mul/GenPP.v": "3d9010b831a4e83af4fb3ba0ee1b82cf7818cc07c903f99bfdd2a278ebc349f3",
+        "vsrc/Anfield/Balotelli/ALU/Mul/Mul.v": "11d421083a4b5499e93f21984c6513a601c00f5e087ad8042b40d9ab43854fdc",
+        "vsrc/Anfield/Balotelli/ALU/Mul/MulPreProcessing.v": "83a4df333e724d6c1a5beb09b808cfb6e10a04696a6b4519e0f96f0ba000fdb1",
+        "vsrc/Anfield/Balotelli/Cache/DCache.v": "ff48f2fac19b4b9273c5e8d84d8aa51679d0aac6ac2e6057095a8512a268acb4",
+        "vsrc/Anfield/Balotelli/Cache/ICache.v": "ea5bb883de04db915b906057f468332a56a5d2d9e7ed189629494f84dd59408d",
+        "vsrc/Anfield/Balotelli/Controler/Ctrl.v": "79fc6145d8f0aaa38d0d4c0fce1187e6dbf0be82ab63ffe9b6ca35e71a5476bc",
+        "vsrc/Anfield/Balotelli/Controler/Fwu.v": "c3e1cf1fc1d7800f5d5e1c72beb22c9f536397438efdab012b0ad772ef645455",
+        "vsrc/Anfield/Balotelli/Interface/AxiLiteMasterInterface.v": "9546ebce9708d490c34d81bb4d226df5b53a16918bf73e4af5e8a88d60c717b8",
+        "vsrc/Anfield/Balotelli/Pipeline/Ex.v": "1ed50a6e1da0853b489fe688a6f3cd2690f3af4678ced1d0e9391bf31e2e2000",
+        "vsrc/Anfield/Balotelli/Pipeline/Ex2Mem.v": "a3673daf2ddbb732c7738b59b27d293cdf80131befe7645d34085837f5065855",
+        "vsrc/Anfield/Balotelli/Pipeline/Id.v": "ec18fd0ef6fbbbbdd3bc9623c0048fcdc5054e93c69f02d12ccd6156dadc92c6",
+        "vsrc/Anfield/Balotelli/Pipeline/Id2Ex.v": "f264882d6fa3ca851a4ed9261389a862167257fd735f1380027204a9436eb294",
+        "vsrc/Anfield/Balotelli/Pipeline/If2Id.v": "2f5c715b663c10104e4e0f478900c068a5c40ba750dc80a2154a0f99c73b7b99",
+        "vsrc/Anfield/Balotelli/Pipeline/Ifu.v": "9ffe13eb2656b570a768620867da5378f2149af89f2e7bcf310eb4c858b8f4ac",
+        "vsrc/Anfield/Balotelli/Pipeline/Mem.v": "d2e7fa672e749c4dd11a5d04f0f8b95371260604dd99306685d85c032b44262f",
+        "vsrc/Anfield/Balotelli/Pipeline/Mem2Wb.v": "86fa4ace75c27ca0b229642bd68cfe310a516dfd6801f13f9f95f8d373bae17d",
+        "vsrc/Anfield/Balotelli/Pipeline/Pc.v": "caf741fa62568cd1cbd3c1e4058959b7d6893011c1923ab86b87adb79381ca3d",
+        "vsrc/Anfield/Balotelli/Pipeline/PrePc.v": "c9f3df0d9d1a4bfc245b4201de23d4c73217b18ed448db0bc1f1105892917a14",
+        "vsrc/Anfield/Balotelli/Pipeline/RegFile.v": "9d266e86b0ae315fb89cf4a9a1e5d906e55b884008a64c710e50ade92bb68833",
+        "vsrc/Anfield/Balotelli/Privileged/Clint.v": "ddfe69c272ee639495b75eb14f721e5455928efa02af03cd6d0c1697294eaaa9",
+        "vsrc/Anfield/Balotelli/Privileged/CrsRegFile.v": "86be92e479693e2c9094f649d08f7a4cda3bf9c6602cc51f4f97dbcf5895e7b0",
+        "vsrc/Anfield/Balotelli/Privileged/Plic.v": "432b4512f5ab4f9d4873d39e836e0982d954772edec9f4e4419b03582d360e72",
+        "vsrc/Anfield/Balotelli/ShareCell/DualPortRam.v": "24a413fff2c199901431749885441d7dac6dafde0fe420a84b354f955cf0e1e8",
+        "vsrc/Anfield/Balotelli/ShareCell/OneDeepthFIFO.v": "5fe56a6c7ec34362bb990a3ef20fbe262cd82e4c10839ce6746c0ca63a34c58c",
+        "vsrc/Anfield/Balotelli/ShareCell/SycnFIFO.v": "0f113ed5e6cf4407550684655cd6fa6e8316820f04258f81ffece59425ea5259",
+        "vsrc/Anfield/Balotelli/Template/MuxKeyInternal.v": "120855b4729515604b410e35478d4be1c2ef9885fbb935e2866192be992e31a0",
+        "vsrc/Anfield/Balotelli/Template/MuxKeyWithDefault.v": "b686b10f9ac85d05af5f22afd4825277407777ea512496f9ccef4b5c60de8cca",
+        "vsrc/Anfield/Balotelli/Template/Reg.v": "22ad0193cbbcb442afb55097d0170ea743f8c2102062df8ab98f977941ea5ec5",
+        "vsrc/Anfield/Balotelli/Template/RegClintClear.v": "abe5b2db17647bbe82fbf2a4efcef7871e47d4f8239b341a13b51d2b708996f3",
+        "vsrc/Anfield/Balotelli/Template/RegWithEnClearData.v": "2cd0d1c20b072a96894dacff32fcedcc69f0b447a6958773866b8a8a5788f797",
+        "vsrc/Anfield/Balotelli/Template/RegWithEnHoldData.v": "26a606632d3b2f030c05ce9b4672f1e2e54683308e90500c6a2d12804438c179"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/Anfield/vsrc/Anfield/Balotelli/Pipeline/Ex.v:476: ERROR: syntax error, unexpected TOK_ID, expecting ')' or ','"
+      }
+    },
+    "Baby-Risco-5": {
+      "config_sha256": "baaaeee8dbfe15c2b372ef047b28f8a1ad423a6c012fa7edb9c5a3fff9cdc4e0",
+      "source_folder": "Baby-Risco-5",
+      "source_revision": "d1528b789bbc314b9b6410f4d142c16c1653387d",
+      "top": "Core",
+      "defines": [],
+      "include_dirs": [
+        "src/core"
+      ],
+      "candidate_files": [
+        "src/core/alu_control.v",
+        "src/core/control_unit.v",
+        "src/core/immediate_generator.v",
+        "src/core/alu.v",
+        "src/core/registers.v",
+        "src/core/core.v"
+      ],
+      "candidate_sha256": {
+        "src/core/alu_control.v": "cfcecbb7e56633eaad90444bc8cd4240b6a8e242895d1a111525223f5a496605",
+        "src/core/control_unit.v": "fb088f706e23f6f45ed32284bdc210b5dc92b4705a807eb9aa77abe077372f7b",
+        "src/core/immediate_generator.v": "78fb90a3ede63a5c8e76ae2c791ca3eea25983753f1b47dbdf5a8ca359ba7c86",
+        "src/core/alu.v": "82cd6022d6ec98510abae017422af88b2961b39e4d0a6ba09b0a5d4511fb6a42",
+        "src/core/registers.v": "870480d0773b31dc4cd2385b11ac7c6a5f9a3f2ac874e390a6bb65f8912ba067",
+        "src/core/core.v": "9cdd77dd1430253c447268153f23d7ad783c96e13389e6a40014d465fee46713"
+      },
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "src/core/alu_control.v",
+          "src/core/control_unit.v",
+          "src/core/immediate_generator.v",
+          "src/core/alu.v",
+          "src/core/registers.v",
+          "src/core/core.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "baa807c286e5eb571cdfe2023c42bd38343e4820386dfcb51f0987489cf59dfd",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "bc1a1aaf294c156b72d1bb40a4af156e235f17eae9f16e17ca093f10c4b39437",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "reason": "SourceDiscoveryError: final frontend failed: slang 1:  to a net within a procedural context\n        3'b100: byte_enable  = 4'b1100; // Lower half\n                ^~~~~~~~~~~\nsrc/core/core.v:58:18: error: cannot assign to a net within a procedural context\n        default: byte_enable = 4'b1111; // Default to full word write\n                 ^~~~~~~~~~~\n"
+        }
+      }
+    },
+    "Evensgn_RISC-V-CPU": {
+      "config_sha256": "bbef6cd497ea6807a89f48e1056cb00f43c5959c4181b1597677a7310ba9711f",
+      "source_folder": "Evensgn_RISC-V-CPU",
+      "source_revision": "bdd2d7c9e6a8954d6eae98a0b73f4c52ce2d2bbb",
+      "top": "riscv_cpu",
+      "defines": [],
+      "include_dirs": [
+        "src/cpu"
+      ],
+      "candidate_files": [
+        "src/cpu/stage_ex.v",
+        "src/cpu/reg_mem_wb.v",
+        "src/cpu/stage_mem.v",
+        "src/cpu/reg_pc.v",
+        "src/cpu/cache.v",
+        "src/cpu/regfile.v",
+        "src/cpu/stage_if.v",
+        "src/cpu/stage_id.v",
+        "src/cpu/ctrl.v",
+        "src/cpu/reg_if_id.v",
+        "src/cpu/reg_id_ex.v",
+        "src/cpu/reg_ex_mem.v",
+        "src/cpu/riscv_cpu.v"
+      ],
+      "candidate_sha256": {
+        "src/cpu/stage_ex.v": "2799cced2ee5186fdfee953e3b0231b88830f3a4f7b148d95385058fbebbee28",
+        "src/cpu/reg_mem_wb.v": "e31698a5090036e944c9b55cadd849d8197d62acafe32a841b3d9f80b0808805",
+        "src/cpu/stage_mem.v": "f0230783a76f7d031e2015b2498216387e52a3fe0eb31ec88e6b4001792266d4",
+        "src/cpu/reg_pc.v": "8d0ec675ab41ef96b10521ba9f4d01134bd7df0a4021c115d320f5400d83a840",
+        "src/cpu/cache.v": "2a65f9f4880fbc81db961b7cd890a4a738ed7d1277525e55d1466d5636bab3a1",
+        "src/cpu/regfile.v": "528bb463a66c75d3ce4c7eb5cb6c7ce256d943bd637a047431db9a3981a74858",
+        "src/cpu/stage_if.v": "b5f483c818bfce52d0c9a9ee7e645aef56bbe12ba9be8b413951461f713d6db5",
+        "src/cpu/stage_id.v": "295993ed8263348c9b320855aa1e561c14698d32a6c738bb6f0f3b99dc9f5388",
+        "src/cpu/ctrl.v": "45c47624b3936fc4a21c4ca3298e55dd37c32de405a1e115ab248740853ca345",
+        "src/cpu/reg_if_id.v": "007d6eb8ac91bc60866e5f4318ec731623d177119d72b1e5bd5fff78624beda3",
+        "src/cpu/reg_id_ex.v": "c3b9f77d2a8ef199eb12fc8ce0418810c1755feaabc4d8ddbc4a6a63884fe854",
+        "src/cpu/reg_ex_mem.v": "a9eef5ffc23aabaea10353a2e3e95d2e660f6479c5511cf72a0671e2c17076f5",
+        "src/cpu/riscv_cpu.v": "3b902616616265509443d316315c7e6b232b747a9f6a0974cf803e83ff5b10b7"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: module provider outside candidates: $paramod$5ebef979e02f0d0c9f8e29660fc1191aa37a8cd5\\simple_ram"
+      }
+    },
+    "Fahad-Habib_RISC-V-Single-Cycle-Processor": {
+      "config_sha256": "504cca9f65d732ff7e928fbd87bc4e7aadbb23660b5b3c77ca644798d471b6e8",
+      "source_folder": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+      "source_revision": "91cfa5634c079463241401e3be38c703513e9066",
+      "top": "Processor",
+      "defines": [
+        "PROCESSOR_CI"
+      ],
+      "include_dirs": [],
+      "candidate_files": [
+        "DataMemory.sv",
+        "Add4.sv",
+        "PC.sv",
+        "Mux2.sv",
+        "WriteBack.sv",
+        "Controller.sv",
+        "ALU.sv",
+        "BranchCondition.sv",
+        "ImmediateGenerator.sv",
+        "RegisterFile.sv",
+        "Processor.sv"
+      ],
+      "candidate_sha256": {
+        "DataMemory.sv": "18795016a37a0bc940bcbd25734f502031bf3020cd13fe6771d958aca49a0078",
+        "Add4.sv": "f84f2838da48eeeaf318df5618d33e5f6781d484a02704c440db6c7ee8ada35e",
+        "PC.sv": "3d415faa6a92f77c6e655e7a8dca7a8ecdfe354d51bf1ad51cba639a4e0aed09",
+        "Mux2.sv": "309c9ad7f850ec3e433e5fad673b6e2da50f2998873015de65c68314fabd5ac6",
+        "WriteBack.sv": "b34558d3008669dfaff4abaf0cac5906c0a47c8483719ac2e07a2eac8c3bee0e",
+        "Controller.sv": "0ff744efae9cb36129b2085dc9e86ca2755f966edc63ea205338a278d8555ed4",
+        "ALU.sv": "639f99771d8484e94ae9b553825f0d0d7ed6b45887ab3c2a89f192914a526545",
+        "BranchCondition.sv": "a39276a4a6680594ed4c1d957001dee8c3892dde7c6386295c5e86b18d6b80ba",
+        "ImmediateGenerator.sv": "4dca3807584277a79e01db6e771b0431c7c75cfc43a2bdc666bee0ee26b6b7a9",
+        "RegisterFile.sv": "9a5a1ccce17ad49b8f99a353145be2999ca3a044999557d7907c9e712b73546e",
+        "Processor.sv": "c0e2f7c75fed9552c4a9a12a16159b9b14bd25fe9c75387036a0df9595e3c8f2"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): ERROR: Module `\\InstructionMemory' referenced in module `\\Processor' in cell `\\im' is not part of the design."
+      }
+    },
+    "Fede997_RISCV-PROCESSOR": {
+      "config_sha256": "fe0622b50a966f4cea03163e61a1985746d9ae95c5d939c07a3357639498848b",
+      "source_folder": "Fede997_RISCV-PROCESSOR",
+      "source_revision": "4a27436dc7b35ceb8c6b7b73bc162a883cafd784",
+      "top": "core",
+      "defines": [],
+      "include_dirs": [],
+      "candidate_files": [
+        "cpuRISCV-cpu_test.v"
+      ],
+      "candidate_sha256": {
+        "cpuRISCV-cpu_test.v": "b36f31eaa46024358ae30cee467883a3cb7dbb6e5935548c5bc5465673aff2ba"
+      },
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "cpuRISCV-cpu_test.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "ada306cf53b3fff0417cf0c8b54d63db1d5de98d20fb6a7f9eb5c484b1408aa4",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "reason": "SourceDiscoveryError: final frontend failed: yosys 1: cpuRISCV-cpu_test.v:3: ERROR:System task `$stop' executed.\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "211ec4a8d5958efdb98e5551ace0c3ec5d79bd5841ffaa11f8c5f93abc7cf374",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      }
+    },
+    "Grande-Risco-5": {
+      "config_sha256": "beef3b83dae625318915b9ff43b936732416875a6bcdec5107bf4c81ce6ca949",
+      "source_folder": "Grande-Risco-5",
+      "source_revision": "81a6084117741fd99558be7c4d5be4d24692194d",
+      "top": "Core",
+      "defines": [],
+      "include_dirs": [
+        "rtl/core"
+      ],
+      "candidate_files": [
+        "rtl/core/grande_risco5_types.sv",
+        "rtl/core/core.sv",
+        "rtl/core/registers.sv",
+        "rtl/core/csr_unit.sv",
+        "rtl/core/immediate_generator.sv",
+        "rtl/core/mdu.sv",
+        "rtl/core/invalid_ir_check.sv",
+        "rtl/core/ir_decomp.sv",
+        "rtl/core/forwarding_unit.sv",
+        "rtl/core/mux.sv",
+        "rtl/core/alu.sv",
+        "rtl/core/branch_prediction.sv",
+        "rtl/core/alu_control.sv",
+        "rtl/core/EXMEM.sv",
+        "rtl/core/IDEX.sv",
+        "rtl/core/IFID.sv",
+        "rtl/core/MEMWB.sv"
+      ],
+      "candidate_sha256": {
+        "rtl/core/grande_risco5_types.sv": "633ea73e16345bd32b3f0afa822169b1b92268b39ea14ec266c3d83b85caa7c9",
+        "rtl/core/core.sv": "671f75ef2d688b68dc63c84c193fbddb9ad33f26d2ba0c02a709dd0546d79a81",
+        "rtl/core/registers.sv": "db903a2027b2f07f5005e18227998f047b461e2618c558ff4a43b849447f9829",
+        "rtl/core/csr_unit.sv": "1ee74741ef7c67e15e08a5f77547a606a1a15ae08724d4a246ec1a94be1b6465",
+        "rtl/core/immediate_generator.sv": "81c606f73d14637819664eb3122fc52cf064ef0f340da400c0457cf6a13d9a82",
+        "rtl/core/mdu.sv": "bef0c269cdb37c79c5f4c820139d7d6df4f85490438302bdc0450f90bdb8d05d",
+        "rtl/core/invalid_ir_check.sv": "3368104a7d4a1760d538b2ca5936f8f95ec6e549dfde2fce87cae72c845e04b3",
+        "rtl/core/ir_decomp.sv": "384ff0daad68c07d2889679cc2362bf429f0e65bcafb1c719b05200c3903691e",
+        "rtl/core/forwarding_unit.sv": "31d9ef7226bf1d6b54fec71a664b699549b66a287f3a8a3ea76217b0b0c37fd5",
+        "rtl/core/mux.sv": "16a0f048140f096048641f690feb3915beedcb91ed7f2885ba74e29db57bde87",
+        "rtl/core/alu.sv": "84b0ab4af75750f9be3a41091b1821abac7873482de8dd36910ac349e9dd25fa",
+        "rtl/core/branch_prediction.sv": "8e044f2fe5daaaf81ae7d40f19478a38644ed6d8ff7ced618b0d8dba1a346227",
+        "rtl/core/alu_control.sv": "8ff1cde293eb30f7e25b3e3e98c5142a2d9ec5275f8f0922f8e5c207d1a4034a",
+        "rtl/core/EXMEM.sv": "c3052c3bca46dd33cef1bb371262e62322f0fea42193ef1a869fe6432a08e38e",
+        "rtl/core/IDEX.sv": "3b5e530c85d675391fa4e1a9f7b66be69f65d52148d41633ea3ff75cac95da94",
+        "rtl/core/IFID.sv": "72c379536f6ddbde8be17ca90d6925a963855a58e2bd50f6b7934d36c542ba0f",
+        "rtl/core/MEMWB.sv": "4ab8725028ca423a5000b1c43f5339b28959bc96fe4629a468a1e8cdb5c45d9f"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/Grande-Risco-5/rtl/core/core.sv:45: ERROR: syntax error, unexpected TOK_IMPORT"
+      }
+    },
+    "Minimax": {
+      "config_sha256": "428f445a7b4642b81456be6d024eb10dc64d8c97a79f7571f0d4af77b95c0549",
+      "source_folder": "Minimax",
+      "source_revision": "9d443f5fe5c9147bff1a86ee8758fb82cfb2d78c",
+      "top": "minimax",
+      "defines": [],
+      "include_dirs": [],
+      "candidate_files": [
+        "rtl/minimax.v"
+      ],
+      "candidate_sha256": {
+        "rtl/minimax.v": "00ac7c836f3122730d1bf261ca02d4b09e135d1143814824a23eb0c4cbd46a1a"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/Minimax/rtl/minimax.v:369: ERROR: syntax error, unexpected OP_SHL"
+      }
+    },
+    "NF5": {
+      "config_sha256": "303d5bc160a906c9f76b268e355a8f8a6784204d2b125032b9c9bf79caa7f629",
+      "source_folder": "NF5",
+      "source_revision": "d38d19de8cd7c27edff05fd9298e482ddae2366f",
+      "top": "Core",
+      "defines": [],
+      "include_dirs": [
+        "iverilog-project"
+      ],
+      "candidate_files": [
+        "src/common/Define.v",
+        "src/common/Mux.v",
+        "src/common/PipeStage.v",
+        "src/common/PipeStage2.v",
+        "src/common/PipeStage3.v",
+        "src/common/RegFile.v",
+        "src/control/Csr.v",
+        "src/control/Ctrl.v",
+        "src/decode/Decode.v",
+        "src/decode/DecodeHazard.v",
+        "src/execute/EX.v",
+        "src/execute/adder32.v",
+        "src/execute/alu_ic_dispatcher.v",
+        "src/execute/alu_m_dispatcher.v",
+        "src/execute/arithmetic.v",
+        "src/execute/comparator.v",
+        "src/execute/divider.v",
+        "src/execute/ex_out.v",
+        "src/execute/logicm.v",
+        "src/execute/multiplier.v",
+        "src/execute/mux_aluinput.v",
+        "src/execute/rv32ic_warp.v",
+        "src/execute/rv32m_warp.v",
+        "src/execute/shift.v",
+        "src/fetch/Fetch.v",
+        "src/memAccess/Dcache.v",
+        "src/memAccess/Mem.v",
+        "src/top/Core.v",
+        "src/writeBack/Wb.v"
+      ],
+      "candidate_sha256": {
+        "src/common/Define.v": "4cf053e61f67f540688efa940a2db8779998ba42f2e51e4b0b33c68f1d62c2ad",
+        "src/common/Mux.v": "b0197cce40cff9d0acfc59eb4cae8432ff7c084dd3c3a2316262c533a150d24d",
+        "src/common/PipeStage.v": "e5cdec16e6a4ef64f05142423942c7caca31336fd299a7834aa68cb8a4f3153e",
+        "src/common/PipeStage2.v": "88c11a00169791f62b2716407ce4de25664c2f147edafb7e31c50a4903ed9ae6",
+        "src/common/PipeStage3.v": "86941be2a858da0781f27a68c2e675d8cf869de74243f2a763af10e7262e95a3",
+        "src/common/RegFile.v": "5b3a354cb698e47b8e0c58802243e9311874179669d0866b7be9652c47835ae5",
+        "src/control/Csr.v": "27787138c0e8a301e768ac397667d4078c05120fc943c55651cbf2e846daac19",
+        "src/control/Ctrl.v": "c7113363eb63695c525551f47dee1961e25b6c97d9b76d0dcf008118018d9e75",
+        "src/decode/Decode.v": "f00c79a84f0c95891f16bbaf40388148e45083be137b5c2cd78a99c95b46d979",
+        "src/decode/DecodeHazard.v": "a6a7a333023b33118314332a474e22b24ab801072a5d4668db151787420e513f",
+        "src/execute/EX.v": "e40cbcd31b19a555c8a8d8166f58b6aca7b857a01dd5567fbe909f2f315e4aaa",
+        "src/execute/adder32.v": "42892b12453c1eb8a15ab0257f4defb9e3113b83d22b7ed0d8d7bae2e2c8119f",
+        "src/execute/alu_ic_dispatcher.v": "ee236231fb8b3d7eaa037d30868098cfcb371ba39ef02a7abda8981d27897b36",
+        "src/execute/alu_m_dispatcher.v": "8b567b067ed95c15e90ee22bb47c1d208cf76ecddf8f9077f70210effa50d43e",
+        "src/execute/arithmetic.v": "de6494ed305910cb66d92e0132afc57c3f1be2557379c26cffba2ac8030032c4",
+        "src/execute/comparator.v": "0e9aa105e09ed938cc3058c27c172cadcb3238573bd303627a1afc512ccaa73e",
+        "src/execute/divider.v": "989df5e9aefeaf6915c35d8898fcba15d40f80e1c81eb0f0a9ab4f519698f85f",
+        "src/execute/ex_out.v": "413399a31b97ffe70986804a39721688ffc0327fbf74f77037bfe13207625cae",
+        "src/execute/logicm.v": "7b2a2efaa08b79fa1875d145c046c5e28c6e9dfe599c568e65e675d3dac97c8a",
+        "src/execute/multiplier.v": "4f725ee8bdd182abb62eef87ce3061c7451418bae314456eea980a81775c39c1",
+        "src/execute/mux_aluinput.v": "39341848ebdfc7f120dd2a33d5c6a06e3bbfda7d6336a6293c39b7294a178238",
+        "src/execute/rv32ic_warp.v": "ee2cc086a892b8d978102c6257fe973d8d8574bdfabfdf643d9e6353ba053435",
+        "src/execute/rv32m_warp.v": "d2246955a4988cb9b0f2295a77fee93289e283fbbae8a42f9530f2701d13a500",
+        "src/execute/shift.v": "8735d47d9f8d26c616e86df45f48d7f0f523d4aa5a53a36b2bb04ef75ba45b7d",
+        "src/fetch/Fetch.v": "48ef1517af0e9a3d0a85bc26cc327d0f294e003e408764becbcf4c5b0727662f",
+        "src/memAccess/Dcache.v": "dff41dac222607ca70f66499db4a08b5c9771c0d112d27f3e18bff714d507c51",
+        "src/memAccess/Mem.v": "1c5c3d588b2ff94b07e78a0c834cb3724624ae64ff182106ed1a1ce970eb63c0",
+        "src/top/Core.v": "ca8502145856b61fee02aaecf8fc67568b6de47c0f0b9afa11acc0ce71ec4594",
+        "src/writeBack/Wb.v": "6486740bd397bb2f84f07ee8b2581cd41ccc8c0697d11226132f2d5605a1a4b1"
+      },
+      "graph": {
+        "outcome": "rejected",
+        "reason": "SourceDiscoveryError: hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/NF5/src/memAccess/Dcache.v:76: ERROR:loop variable \\i exceeds unroll limit 4000"
+      }
+    },
+    "Pequeno-Risco-5": {
+      "config_sha256": "9801beeee053c4103cd3fc068933859025f7c6f197d0747639b33b3856f22b1c",
+      "source_folder": "Pequeno-Risco-5",
+      "source_revision": "27b7a9561618504e1465d2707973e8efaf507f6e",
+      "top": "Core",
+      "defines": [],
+      "include_dirs": [
+        "src"
+      ],
+      "candidate_files": [
+        "src/registers.v",
+        "src/immediate_generator.v",
+        "src/alu_control.v",
+        "src/pc.v",
+        "src/instruction_memory.v",
+        "src/mux.v",
+        "src/data_memory.v",
+        "src/control_unit.v",
+        "src/alu.v",
+        "src/core.v"
+      ],
+      "candidate_sha256": {
+        "src/registers.v": "e62b7f4fc36059317069d0871886554117d37d2a3bb2c5d63a2bf6bfd5141e01",
+        "src/immediate_generator.v": "db62dde1f18abe9b87abaf4319fe94c15bc2cf7cf22db17300b49e9e690def7a",
+        "src/alu_control.v": "bdf81c3014fff78c608e2c69f06731fa3dfbde06e7a52a9ef8e53da8f23e403f",
+        "src/pc.v": "78b1666cfe0bb131c2ab6cff1981c5798c27b4796c60cedfebfd1191626fb391",
+        "src/instruction_memory.v": "c43530e84858e47bae8e9c464860997f99210a864596e3d445ecd5c5da430910",
+        "src/mux.v": "b5cb5eee5f913ce21b87b43b922929bdbae7c095f21e3fb04391467406292b5d",
+        "src/data_memory.v": "d4faae90f67fbb58e54e09abeb238ec45cd4ef81f429d30e22a94948d1731922",
+        "src/control_unit.v": "24531abb7aee1fc124cd61498d9bf8afa580a6491ab6b6dd683e68fa8e89a609",
+        "src/alu.v": "d6c1422cc1817071059b375bbe8512b998dcadf3fa37479ad7563226ce4a4779",
+        "src/core.v": "27dc709c8e092e8997cca88469fbbf42a62e2f06e8dfbe2c947775ac5eabde62"
+      },
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "src/registers.v",
+          "src/immediate_generator.v",
+          "src/alu_control.v",
+          "src/pc.v",
+          "src/instruction_memory.v",
+          "src/mux.v",
+          "src/data_memory.v",
+          "src/control_unit.v",
+          "src/alu.v",
+          "src/core.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "cf745433a27d058c0ffe2014d2c866b42f6cf1ae64afd7e4fed07c91ee48d2aa",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "4203a027c8d8487cab6f49cda96696d4c15aea6ff8dd54aa76a7926363299bf4",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "eb8b586dc77d9aaf76a970528dca2f8d51fc8aaeaa3083df9229ccc50af0dd5d",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      }
+    },
+    "PipyV": {
+      "config_sha256": "c803a898cf7847cb41bd8a4e53b335d487e04687a97252d7c74c8232fa5fa483",
+      "source_folder": "PipyV",
+      "source_revision": "86310b8edb70fa7bc78afa9a5007b8530a51261b",
+      "top": "cpu",
+      "defines": [],
+      "include_dirs": [
+        "src"
+      ],
+      "candidate_files": [
+        "src/cpu.v",
+        "src/if.v",
+        "src/if_id.v",
+        "src/id.v",
+        "src/id_ex.v",
+        "src/ex.v",
+        "src/ex_mem.v",
+        "src/mem.v",
+        "src/mem_wb.v",
+        "src/mem_ctrl.v",
+        "src/pc_reg.v",
+        "src/predictor.v",
+        "src/regfiles.v",
+        "src/stall.v"
+      ],
+      "candidate_sha256": {
+        "src/cpu.v": "bc27d7b6d26ac37559e8d72f964ec8822e4ed690156e3dbae416b26d818d9977",
+        "src/if.v": "b3cc75f45c1bcd29ff759f239d37d5408ff181cbfc8fed6ec4fa021907a7da0f",
+        "src/if_id.v": "b219fda5bef6a9ac1604267453c1c08ea72496b4ba6cd949e14d70ef7454149a",
+        "src/id.v": "9e9f3937fa1ca37b3dc0b012edf3a3c285814ced55dec085aea88022dc8656bb",
+        "src/id_ex.v": "5d011a690d681ce7ec2c1ab4e07cbd4b4a726eeca37daca191d980a5f71e9b30",
+        "src/ex.v": "7902f11917972774dd4df948b9b1195e4b124e0e5340ad575cdd1d16f7bdffa5",
+        "src/ex_mem.v": "98d6a328663411e387bd87ea780c35a1ac750510d9094e849fbcb7c7738ad12b",
+        "src/mem.v": "2a63be0e3a22a6de36d1e936b607937958dbf968ddd0f14a3d2cd22fe31a0373",
+        "src/mem_wb.v": "2228d5a61f943a0656e365cdd8c4f01ff576f4c9f9a513e1c7aab0266c93ec92",
+        "src/mem_ctrl.v": "f31cb92f26f33a29971caef603bdfe5c2a8a7484a2ea695fba75c6fcc7a3ac3c",
+        "src/pc_reg.v": "8d8bf5171dbca781f0f71117e72e0b759b8e1d6782539d8e433eda30d09fe4f4",
+        "src/predictor.v": "a32065592683e0bdee6da82ccee6f046cf228475bc285c555fcee2a5f1588369",
+        "src/regfiles.v": "e6fc84b1f4472e6ac4f6edc4e7b6216d0feb3c43258dfcd699f5bb200e114235",
+        "src/stall.v": "df23a791bff368af14830de2dfd2660d9f2f8f735f155cfe49936056c6f240c1"
+      },
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "src/cpu.v",
+          "src/if.v",
+          "src/if_id.v",
+          "src/id.v",
+          "src/id_ex.v",
+          "src/ex.v",
+          "src/ex_mem.v",
+          "src/mem.v",
+          "src/mem_wb.v",
+          "src/mem_ctrl.v",
+          "src/pc_reg.v",
+          "src/predictor.v",
+          "src/regfiles.v",
+          "src/stall.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "a832ae44435ce1788a963692e4e81ed0640a2aa90278938b6bdba88daccb80b7",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "reason": "SourceDiscoveryError: final frontend failed: yosys 1: ERROR: Found 32 problems in 'check -assert'.\n"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "reason": "SourceDiscoveryError: final frontend failed: slang 1: u_mem_a,\n               ^~~~~~~\nsrc/mem_ctrl.v:31:17: error: expected a declaration name\nreg[1:0]        type;\n                ^\nsrc/mem_ctrl.v:32:4: error: dimension requires a constant range\nreg[`MemBus]    ram_addr;\n   ^~~~~~~~~\nfatal error: too many errors emitted, stopping now [--error-limit=]\n"
+        }
+      }
+    }
+  }
+}

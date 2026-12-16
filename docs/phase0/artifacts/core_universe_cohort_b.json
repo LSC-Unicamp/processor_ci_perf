@@ -1,0 +1,1089 @@
+{
+  "kind": "perf-fixed-top-core-cohort-b",
+  "tool_versions": {
+    "yosys": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "slang": "slang version 12.1.0+42710c788"
+  },
+  "cases": {
+    "RISC-V_Angelo": {
+      "config_sha256": "11f941973eb4f970e8d7571476fab3023dd0dece715ebe9bb1301e12e7b2e78c",
+      "source_revision": "b0ab05501abcb2a1bc882702d196dcbd1385be03",
+      "source_root_name": "RISC-V_Angelo",
+      "top": "rv32i_core",
+      "candidate_files": [
+        "rtl/rv32i_core.v",
+        "rtl/rv32i_alu.v",
+        "rtl/rv32i_basereg.v",
+        "rtl/rv32i_csr.v",
+        "rtl/rv32i_decoder.v",
+        "rtl/rv32i_fetch.v",
+        "rtl/rv32i_forwarding.v",
+        "rtl/rv32i_memoryaccess.v",
+        "rtl/rv32i_writeback.v"
+      ],
+      "candidate_sha256": {
+        "rtl/rv32i_core.v": "680d4587c2cd87d56479ec287dfa775c58b9390cd6bf96937cace7a3ed7a1c8a",
+        "rtl/rv32i_alu.v": "1878180fd583ca2eea813c1d40fd289c907c2d55fa7b7552103e0d054f621ffb",
+        "rtl/rv32i_basereg.v": "1effa6e9703bdc9ba1d40378b15b6025dd41d36b1fdef88e3a1d7ca109e092eb",
+        "rtl/rv32i_csr.v": "e851b3d984ee921aac0f0c5cc0715c898c593e88e54e0e78c2da79cc6769c3e6",
+        "rtl/rv32i_decoder.v": "2e38c4a5f3e6daad234f5786760a7d79341ce69271e909acaf4e6be0649e5949",
+        "rtl/rv32i_fetch.v": "62ae2eb3348df152ec7dcf0e4fb3e7405cb8c758b1e6547477596af642256430",
+        "rtl/rv32i_forwarding.v": "3be411527e32035c990d1ac133b3f3b01e02aba4e83cb92c6a538dccb97acc88",
+        "rtl/rv32i_memoryaccess.v": "dba90be0f6cdbe9bbc52f13649da0d51127c34a53669bff5aa5b2051e5756948",
+        "rtl/rv32i_writeback.v": "0e0d1e6c3fe1e7cc209fb6ec86c6fce3630618839e45ed0b246f748ca5c61089"
+      },
+      "defines": [],
+      "include_dirs": [
+        "rtl"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "rtl/rv32i_core.v",
+          "rtl/rv32i_alu.v",
+          "rtl/rv32i_basereg.v",
+          "rtl/rv32i_csr.v",
+          "rtl/rv32i_decoder.v",
+          "rtl/rv32i_fetch.v",
+          "rtl/rv32i_forwarding.v",
+          "rtl/rv32i_memoryaccess.v",
+          "rtl/rv32i_writeback.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "c05a07afc6cfb30f7f60cf3c5d46269c7030f34a4b21428ae36d9f951894cfc4",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "rtl/rv32i_header.vh": "01d1abe17970b5c3037f2d95c323e7c5b37239977000e08194b1c6a4837c8631"
+          },
+          "stdout_sha256": "b3a11565dc27fbdf4f365fa9797c93340670e9b1694627c3a0965efe11a7fda7",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "rtl/rv32i_header.vh": "01d1abe17970b5c3037f2d95c323e7c5b37239977000e08194b1c6a4837c8631"
+          },
+          "stdout_sha256": "ba6051f78fe9c0acc1bbc55aa8e4de3692308222c1b76a0e01669a6ad4089b97",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 12018036,
+        "tmp_free_bytes": 4166873088
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.17
+    },
+    "RISCVPipelinedProcessor": {
+      "config_sha256": "d2130fab67dc58fbb85c2176dc2a3625306b79a83503d96f1eabf88d70bd6356",
+      "source_revision": "19f2d165ebc325b386088c20e5f9d248d734633e",
+      "source_root_name": "RISCVPipelinedProcessor",
+      "top": "cpu",
+      "candidate_files": [
+        "pkg/rv32i_mux_types.sv",
+        "pkg/rv32i_types.sv",
+        "hdl/cpu/cpu.sv",
+        "hdl/cpu/pc_reg.sv",
+        "hdl/cpu/alu.sv",
+        "hdl/cpu/bht.sv",
+        "hdl/cpu/btb.sv",
+        "hdl/cpu/cmp.sv",
+        "hdl/cpu/control_rom.sv",
+        "hdl/cpu/ex_mem_reg.sv",
+        "hdl/cpu/forward_control_unit.sv",
+        "hdl/cpu/ghr.sv",
+        "hdl/cpu/id_ex_reg.sv",
+        "hdl/cpu/if_id_reg.sv",
+        "hdl/cpu/immediate_gen.sv",
+        "hdl/cpu/mask_gen.sv",
+        "hdl/cpu/mem_wb_reg.sv",
+        "hdl/cpu/perf_counter.sv",
+        "hdl/cpu/pht.sv",
+        "hdl/cpu/regfile.sv",
+        "hdl/cpu/stall_control_unit.sv",
+        "hdl/cpu/btb_array.sv"
+      ],
+      "candidate_sha256": {
+        "pkg/rv32i_mux_types.sv": "2d3cf8593c8c5a2cfdeadf6a260d1ad1abeaf1402f569b6cd4215a539afb5d61",
+        "pkg/rv32i_types.sv": "ebb60cdffd2c99ef0ce8afa918e189b8ec78c2f371a9a32ff61b1a441c0ebd37",
+        "hdl/cpu/cpu.sv": "e8de9227aa7f589c183b8623de31af2a74b6f6e115dd6857998a057492496415",
+        "hdl/cpu/pc_reg.sv": "6fdde7cee98ffea7a694618585d08ef68cf3c179309707287bfca22badf5a619",
+        "hdl/cpu/alu.sv": "c10f4376ea6405e6cd640d994c3ae464a99ac8e1f362d40cbe8b2a25ab52baa9",
+        "hdl/cpu/bht.sv": "3a7cc6792140a49b4d69411c5d13e4a59cc0865bbda2198a7dd0e79627b9389c",
+        "hdl/cpu/btb.sv": "bc7f1456524e7cb51df97254759fa58431fd65de1d02672ea6c4a39a04d39757",
+        "hdl/cpu/cmp.sv": "ee8a79ffdcba506ac72bc8a35ad8c8e3ab23466ef1a7dd2e9b423ad65b06ae86",
+        "hdl/cpu/control_rom.sv": "3390b6f31570db474113f913d845270e708131133d9455522c27e0921f249144",
+        "hdl/cpu/ex_mem_reg.sv": "ae23faca037144287bc9fb59d1caccc4f2ea369481dfb826c72cfce02fa8dfc2",
+        "hdl/cpu/forward_control_unit.sv": "7ae1130c629cf4c48cbd63b8ed09275bde63fe74f49427e75bd0e58718089bb5",
+        "hdl/cpu/ghr.sv": "27492cd1932df79fb3a3f356d1879090b688934d812c5845235232c6b58d2199",
+        "hdl/cpu/id_ex_reg.sv": "9718f7358b0ba3ca6a8fc5adc6c49b34434fffd7458e19aeb51805b3da8a7f30",
+        "hdl/cpu/if_id_reg.sv": "b5b80eb34c910c1aaa97d3009bd1303d036620cd3e5bb71492b767011bf01cbe",
+        "hdl/cpu/immediate_gen.sv": "d5acaecc57ee1f2f5924f1534da7e41d04bfdde90b1d93a64cd28e2e55e513aa",
+        "hdl/cpu/mask_gen.sv": "72cd0d8b0e065ab2a28d60fb48b3f6b476253c875663e4199715f18850a35648",
+        "hdl/cpu/mem_wb_reg.sv": "ccd1cec2f36a32960e477240a18082d253cdf016d207c1d4680dcf72065cf92a",
+        "hdl/cpu/perf_counter.sv": "b873feacd6aabde00a4d6615341bd984fa423e6f56f72b617ee7ea1c97798db3",
+        "hdl/cpu/pht.sv": "687c9c72b1ae0bfc35e7cb19f502ecaab2f447d6f2544cedbe24c473527c1edb",
+        "hdl/cpu/regfile.sv": "2e7e80144bf244656114728b8c1184480cf8300c52f5518a2acac44f331d90a0",
+        "hdl/cpu/stall_control_unit.sv": "8d0c8a4388c87a0aea11d14b77e9dfd91493a87294cc0d2728f25d0ae463ce8c",
+        "hdl/cpu/btb_array.sv": "ec752b88c53d05abf6fb5fc8aa6fb11742c0c06d7c3e127de53509269ba3f3a0"
+      },
+      "defines": [],
+      "include_dirs": [
+        "hdl/cpu",
+        "pkg"
+      ],
+      "graph": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/RISCVPipelinedProcessor/pkg/rv32i_types.sv:5: ERROR: syntax error, unexpected TOK_IMPORT"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: pkg/rv32i_types.sv:5: ERROR: syntax error, unexpected TOK_IMPORT\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "full_candidate",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "dc8ffad6a775b3658bc3858b253970ea1637b73186ab3eed48a50563dfa98f76",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11993596,
+        "tmp_free_bytes": 4166868992
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.07
+    },
+    "RISCV_Single_Cycle": {
+      "config_sha256": "ed2f3b3dc2cbe996c1eab7138a7f20f3777979ae5f1432d47b1aa081b3cd725a",
+      "source_revision": "04006fbd9e7f535f2103ea30b06c72c84c6a31c8",
+      "source_root_name": "RISCV_Single_Cycle",
+      "top": "cpu",
+      "candidate_files": [
+        "cpu/cpu.v",
+        "ENTREGA/datapath/datapath.v",
+        "Control_Unit/Control_Unit.v",
+        "ENTREGA/adder/adder.v",
+        "ENTREGA/instruction_memory/instruction_memory.v",
+        "ENTREGA/register_file/register_file.v",
+        "ENTREGA/program_counter/program_counter.v",
+        "ENTREGA/data_memory/data_memory.v",
+        "Control_Unit/ALU_decoder/ALU_decoder.v",
+        "ENTREGA/extend/extend.v",
+        "ALU/ALU.v",
+        "ENTREGA/Mux2x1/Mux2x1.v",
+        "Control_Unit/Main_decoder/Main_decoder.v"
+      ],
+      "candidate_sha256": {
+        "cpu/cpu.v": "503f144e164b4b909a27b94df017fc17fdf79d06275e54923b3572b604707d08",
+        "ENTREGA/datapath/datapath.v": "ab6af1693fe715c0948fddfda09fa27607991fcb71ab775e32e073fa1afcc613",
+        "Control_Unit/Control_Unit.v": "553be01d2da2d2971e08ffb89ad335e148638cf3701bd70f1f606b6b80a41578",
+        "ENTREGA/adder/adder.v": "d2d987d42c6a8b66d6938800589f353d902992414fee8ddcbe2ab7a0f244d601",
+        "ENTREGA/instruction_memory/instruction_memory.v": "93fd887e41811cc5b1918fe6cbedf1637b66b15312ef6f2b779c9c6f8cb42fc9",
+        "ENTREGA/register_file/register_file.v": "a1595ae9bc000cb7909b8f3b675a034d906d72c7a5ddd3a2c3ae1d8736ea45d5",
+        "ENTREGA/program_counter/program_counter.v": "567146de9e67327e2409378930e4994a68824f45f381f0b7a5d6d596ad0f5a18",
+        "ENTREGA/data_memory/data_memory.v": "e57712bf338744b8e102fd6ee87d3434bb2a9fd638d0cb770a1476b98bc72d3f",
+        "Control_Unit/ALU_decoder/ALU_decoder.v": "fed08d2103d5d71dfd6cf12745545477570e00972801376ec5b78b2577fdd11a",
+        "ENTREGA/extend/extend.v": "42a2a9727b55f89aee5a3ff01849024add4318be1099f5dc8ba981e25e0ccbf5",
+        "ALU/ALU.v": "ff214f489d2743c963feb1c8efed6886156258eefdab58f6755e8a28822a2065",
+        "ENTREGA/Mux2x1/Mux2x1.v": "6ed6deae4bdfa77595ea2e02b6d2205e2363a042aabc47668ed0b3302e4f4835",
+        "Control_Unit/Main_decoder/Main_decoder.v": "552a80ec7f7dfd21821875ea6016f5c4346a2a55c34403f4d58c04f9980ce000"
+      },
+      "defines": [],
+      "include_dirs": [
+        "ENTREGA/datapath",
+        "ENTREGA/adder",
+        "ENTREGA/instruction_memory",
+        "ENTREGA/register_file",
+        "ENTREGA/Mux2x1",
+        "ALU",
+        "ENTREGA/program_counter",
+        "ENTREGA/extend",
+        "Control_Unit/Main_decoder",
+        "Control_Unit/ALU_decoder",
+        "cpu",
+        "Control_Unit",
+        "ENTREGA/data_memory"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "cpu/cpu.v",
+          "ENTREGA/datapath/datapath.v",
+          "Control_Unit/Control_Unit.v",
+          "ENTREGA/adder/adder.v",
+          "ENTREGA/instruction_memory/instruction_memory.v",
+          "ENTREGA/register_file/register_file.v",
+          "ENTREGA/program_counter/program_counter.v",
+          "ENTREGA/data_memory/data_memory.v",
+          "Control_Unit/ALU_decoder/ALU_decoder.v",
+          "ENTREGA/extend/extend.v",
+          "ALU/ALU.v",
+          "ENTREGA/Mux2x1/Mux2x1.v",
+          "Control_Unit/Main_decoder/Main_decoder.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "68c6335a9f9d01b28b648cc5864a8bcaef275c2a1c928ebf098d0212244d9783",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "8e62a8663cf17aa11bf88f68c7cfcccb184ecd0cfb878824686ce6b9e2281909",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "f0a1bfecb1c5bec5d777d49cda445d6947201d1e5df6f6e723b0273daa341ff0",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11990660,
+        "tmp_free_bytes": 4166864896
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.11
+    },
+    "RS5": {
+      "config_sha256": "a4d5bda026d545931339c4b33fa092c1951558b8c8ddb9835d7f51187bd12efe",
+      "source_revision": "b2351f0e8377318f62b6298bfe55740d451cb055",
+      "source_root_name": "RS5",
+      "top": "RS5",
+      "candidate_files": [
+        "RingBuffer/rtl/RingBuffer.sv",
+        "rtl/aes_unit.sv",
+        "rtl/amo.sv",
+        "rtl/CSRBank.sv",
+        "rtl/decode.sv",
+        "rtl/decompresser.sv",
+        "rtl/div.sv",
+        "rtl/execute.sv",
+        "rtl/fetch.sv",
+        "rtl/lrsc.sv",
+        "rtl/mmu.sv",
+        "rtl/mulNbits.sv",
+        "rtl/mul.sv",
+        "rtl/plic.sv",
+        "rtl/regbank.sv",
+        "rtl/retire.sv",
+        "rtl/rtc.sv",
+        "rtl/vectorUnit.sv",
+        "rtl/RS5.sv"
+      ],
+      "candidate_sha256": {
+        "RingBuffer/rtl/RingBuffer.sv": "8b78a387514d12255e569549f091ea6cdc56f7a9bcf94cd023f1ea0e0cadd651",
+        "rtl/aes_unit.sv": "f636a3b29276175708dacef2e58919f4ef78cc85b724c6257349bb9ab6824a23",
+        "rtl/amo.sv": "d4a42cdf0c727c70ba3a185def52492253363b92cfba81b7bcf2229901a64dba",
+        "rtl/CSRBank.sv": "b1e08f3184c19211a23cf7aa724138f7bc5408532057776cf0fad18488f922e0",
+        "rtl/decode.sv": "62cb9fc970bdb6a3de0c1b04f3d711d8e5950a327501f985a6224c5950cfc6ee",
+        "rtl/decompresser.sv": "9acbc30515c62665e32b80dccb80ffc545c6e1588255fe2c95ba580550e311c5",
+        "rtl/div.sv": "c5670ae903c9495837be0673adadeb0fb0e61931e757e22eb1a7a431dd8a0afd",
+        "rtl/execute.sv": "e7dfbbed2e011535d41155324b3d98e8d5cf0e8602f00ed15cfbdd5147b3797d",
+        "rtl/fetch.sv": "d4c027fc741bfe88d6eada862d34396b503ce84342431b6c3d22684bfe3f78b8",
+        "rtl/lrsc.sv": "6654b85fa59181453fe435040e78a9cadfb2abcd2cb87ec41bef2d7f662257f7",
+        "rtl/mmu.sv": "5979545ebad360cc61e405fe14334598ce65aaa2ab1745b44f0aea6568ce858d",
+        "rtl/mulNbits.sv": "c241b0566ff8c35857c996598ade2a8235697672214e4ab5b0f0180d0d3e6935",
+        "rtl/mul.sv": "853af6fc7ee928edc6f780ec99b4044ff15d5ee8beb46d64e608c7c2e7061878",
+        "rtl/plic.sv": "8f40c6ac68a65afc690a2ec8c916d987bef41e52316d0615593cd96eb7e7a2af",
+        "rtl/regbank.sv": "70e14277774d1342858e171fe82b0c6aa304d443ddb9686efb5629f2246d43b6",
+        "rtl/retire.sv": "950ebd8b7e12e3e6decbe1a9fd3592b96abd390d1dbae0161bac93e69c35b52a",
+        "rtl/rtc.sv": "3af2fc61fffa9f7008478380d7d3b2803f5689ef062e3d7c8bcb95fb19624ff6",
+        "rtl/vectorUnit.sv": "7c326c1db32a57fc25ee3e89f515cdb704d8dbde6e8ca444325b45fc7b55beb4",
+        "rtl/RS5.sv": "57f6b38f7df061a1cfb1e858f0a2ea3772867b5a7048f07a78ff8084884f7c3e"
+      },
+      "defines": [],
+      "include_dirs": [
+        "rtl",
+        "RingBuffer/rtl"
+      ],
+      "graph": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/RS5/rtl/aes_unit.sv:22: ERROR: syntax error, unexpected TOK_IMPORT, expecting '#' or '(' or ';'"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: rtl/aes_unit.sv:22: ERROR: syntax error, unexpected TOK_IMPORT, expecting '#' or '(' or ';'\n"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: slang 1: v:26:9: note: previous definition here\npackage RS5_pkg;\n        ^\nin file included from rtl/regbank.sv:24:\nrtl/RS5_pkg.sv:26:9: error: duplicate definition of 'RS5_pkg' [-Wduplicate-definition]\npackage RS5_pkg;\n        ^\nrtl/RS5_pkg.sv:26:9: note: previous definition here\npackage RS5_pkg;\n        ^\n"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11982276,
+        "tmp_free_bytes": 4166860800
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.07
+    },
+    "RV12": {
+      "config_sha256": "0d49ab5fb64ad6fb4c3c86d3e75f7aad06498ccde24ce0cd7589304f3d65494f",
+      "source_revision": "526bd14da6f6eb0bf04460d5d50519f61bcbc84a",
+      "source_root_name": "RV12",
+      "top": "riscv_core",
+      "candidate_files": [
+        "rtl/verilog/pkg/riscv_rv12_pkg.sv",
+        "rtl/verilog/pkg/riscv_state_20240411_pkg.sv",
+        "rtl/verilog/pkg/riscv_opcodes_pkg.sv",
+        "rtl/verilog/pkg/biu_constants_pkg.sv",
+        "rtl/verilog/pkg/riscv_du_pkg.sv",
+        "rtl/verilog/core/riscv_wb.sv",
+        "rtl/verilog/core/ex/riscv_lsu.sv",
+        "rtl/verilog/core/ex/riscv_alu.sv",
+        "rtl/verilog/core/riscv_id.sv",
+        "rtl/verilog/core/riscv_state_20240411.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3xs.sv",
+        "rtl/verilog/core/riscv_rf.sv",
+        "rtl/verilog/core/riscv_rsb.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_generic.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1rw_easic_n3x.sv",
+        "rtl/verilog/core/riscv_mem.sv",
+        "rtl/verilog/core/riscv_du.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_lattice.sv",
+        "rtl/verilog/core/ex/riscv_bu.sv",
+        "rtl/verilog/core/riscv_dwb.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1rw_generic.sv",
+        "rtl/verilog/core/riscv_parcel_queue.sv",
+        "rtl/verilog/core/riscv_if.sv",
+        "rtl/verilog/core/riscv_pd.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3x.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w.sv",
+        "rtl/verilog/core/riscv_bp.sv",
+        "rtl/verilog/core/ex/riscv_mul.sv",
+        "rtl/verilog/core/ex/riscv_div.sv",
+        "rtl/verilog/core/riscv_ex.sv",
+        "submodules/memory/rtl/verilog/rl_queue.sv",
+        "submodules/memory/rtl/verilog/rl_ram_1rw.sv",
+        "rtl/verilog/core/riscv_core.sv"
+      ],
+      "candidate_sha256": {
+        "rtl/verilog/pkg/riscv_rv12_pkg.sv": "8a2b6fde77c81c42a1402890e10e73e8b0fd26e0cffbfd12ea103274f8775941",
+        "rtl/verilog/pkg/riscv_state_20240411_pkg.sv": "8fe31f360385033251855d2dc26e026e21a50fc6056dc4675b6d25beaf752771",
+        "rtl/verilog/pkg/riscv_opcodes_pkg.sv": "6134b4fff17cbcd0223af80e675fa891604bf9ade368eba731f6a78a8732bc5b",
+        "rtl/verilog/pkg/biu_constants_pkg.sv": "b48d1bea2f756017f8460f90dbeb44e2501a0c54da4011cd80d3961119a0e448",
+        "rtl/verilog/pkg/riscv_du_pkg.sv": "2e242003331920f068b443028cd097756513b637b2a06a4804a5f69928d43f76",
+        "rtl/verilog/core/riscv_wb.sv": "6cf2726e5470d9083af9b742014b1ba5bd8a78624817cfefea1b4f5ac0842a68",
+        "rtl/verilog/core/ex/riscv_lsu.sv": "9b259a88f6e93c1bedbeb094dd5e02f58f4b1976b235461d3edd6340bba0b5c2",
+        "rtl/verilog/core/ex/riscv_alu.sv": "a258210d853a0da2ba9088704d7c9ff56d08720c967d93c86a406ae22938d4f4",
+        "rtl/verilog/core/riscv_id.sv": "3ba86112da2959e736016d7c9aa903e8293e161015b17852f174cea992b61ceb",
+        "rtl/verilog/core/riscv_state_20240411.sv": "809c4b4300695f390fbaafcd56339fe4ed1290e96e7671fe7a320dfe9890333b",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3xs.sv": "fed5c3789f906b94c40562f4fe0b1f6995ca19492657d4365c6ebef76c9917b1",
+        "rtl/verilog/core/riscv_rf.sv": "6c9b4f5a8a88037fed398629cd68eb6170c3bf1d0f8993b1ec65afb5f383899a",
+        "rtl/verilog/core/riscv_rsb.sv": "757da9a8aea29a9cc1ce638b83eb3bc79ac8829f3b6d3269ec2ee567181a14cd",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_generic.sv": "4b31bb5b6635ad201e497bab721ee4ec20c0c869a721ead23ab954a9426bc2a5",
+        "submodules/memory/rtl/verilog/rl_ram_1rw_easic_n3x.sv": "b1f154f1a46cb3083bf38d4121ca46aa3a991860c244dcf70fafc8ba067968ec",
+        "rtl/verilog/core/riscv_mem.sv": "e708e4c446dffeb661f1e98474686a2e5fd41235b76c322b3ab1f5326fb3e549",
+        "rtl/verilog/core/riscv_du.sv": "9732c8d37e9c8190ddd87041e182300ae7ad340b7f8b89525f87337b922a248c",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_lattice.sv": "3f6973fa705883347dfdd892de1470de9906c1d15d29f0bcef7907990eb765cf",
+        "rtl/verilog/core/ex/riscv_bu.sv": "2ff421c4b440e1b1a7390075a6a47abf0bb495f715f99f434942ff2661e5e59c",
+        "rtl/verilog/core/riscv_dwb.sv": "53699fb062c589778c62f3d2a45e794a533bcc02caa9588cdae077b911576530",
+        "submodules/memory/rtl/verilog/rl_ram_1rw_generic.sv": "72b8adf06852eb4fa2add1749a862ca6e8bec5feb34ceafb4ad1d7862cf3b984",
+        "rtl/verilog/core/riscv_parcel_queue.sv": "0b543275203a8d27154fecefbc602801672b4bbedd3d59c73cbfa8930ec2930d",
+        "rtl/verilog/core/riscv_if.sv": "b99a40c03b8eb356cc2143ed87e8ddf6652c034df8c58573d769dd4654d0ad6b",
+        "rtl/verilog/core/riscv_pd.sv": "c444eb5519013764a23f914dd78e7374704fa644bd64be0746f531496f9e193b",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3x.sv": "ca8e59110e906351405022b41c446b7cf9fee09185c9915ac5df73ffcad67fa8",
+        "submodules/memory/rtl/verilog/rl_ram_1r1w.sv": "1c30854998e2668981d67ad3cf922eb887646f1912f7bb1b483812bbf734ae76",
+        "rtl/verilog/core/riscv_bp.sv": "aa991aefd8533298ac026c7a65c2071d319e06bd9eda18b50ac066409e277467",
+        "rtl/verilog/core/ex/riscv_mul.sv": "6dc5c18cd5069f7720e052a479c2acc6959d23776325a50ede7dfb2821308a27",
+        "rtl/verilog/core/ex/riscv_div.sv": "0cfce8a2bcf4fc3cf3d818c90e58d76e564045249a5e3ec3a8998b74acc815b6",
+        "rtl/verilog/core/riscv_ex.sv": "186e565e6d1a08362d575a7194824a0b2c17e98becf7c2b534009963925caf27",
+        "submodules/memory/rtl/verilog/rl_queue.sv": "c9fb84df1aa7a2ac5e447fe00098c1c9c7bc6f4ce95570586ec632d5ceeeb04c",
+        "submodules/memory/rtl/verilog/rl_ram_1rw.sv": "0a9af3e48bc137c17510fd1c76f6b4487b69a3642787d289f108722d4fe2b582",
+        "rtl/verilog/core/riscv_core.sv": "80d15611e99d886e34ad8b2e623174b15435677f47699c0d8cebf3e3f2256247"
+      },
+      "defines": [],
+      "include_dirs": [
+        "rtl/verilog/pkg",
+        "rtl/verilog/core",
+        "rtl/verilog/core/ex",
+        "submodules/memory/rtl/verilog"
+      ],
+      "graph": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/RV12/rtl/verilog/pkg/riscv_state_20240411_pkg.sv:444: ERROR: syntax error, unexpected ')', expecting OP_CAST"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: rtl/verilog/pkg/riscv_state_20240411_pkg.sv:444: ERROR: syntax error, unexpected ')', expecting OP_CAST\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "full_candidate",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "9c99725e492a4e98a01d9fbcbb98bb6086b6e8e8c69735e7c23d2d87949960ef",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11979672,
+        "tmp_free_bytes": 4166856704
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.09
+    },
+    "RV32IC-CPU": {
+      "config_sha256": "9411c1526618ac8643b1581d9b17e4f647804e8b257b6a8d2a1ae497bdd60aba",
+      "source_revision": "39e1a0feb10108be15045ac6ecf0bda6b8a0b5b2",
+      "source_root_name": "RV32IC-CPU",
+      "top": "RISCV_TOP",
+      "candidate_files": [
+        "RTL/Global/values.v",
+        "RTL/memAddressSelectUnit.v",
+        "RTL/Control/BranchUnit.v",
+        "RTL/Others/SignExtend.v",
+        "RTL/Others/Mux4_1.v",
+        "RTL/decompression.v",
+        "RTL/Others/Mux2_1.v",
+        "RTL/Other Units/ClkDiv.v",
+        "RTL/ClkInverter.v",
+        "RTL/Memory/Memory.v",
+        "RTL/ALU/Full_Adder.v",
+        "RTL/Control/ControlUnit.v",
+        "RTL/Others/Decoder5_32.v",
+        "RTL/Interrupt_Detector.v",
+        "RTL/Other Units/ImmGen.v",
+        "RTL/RegSrcUnit.v",
+        "RTL/Adder.v",
+        "RTL/Registers/FlipFlop.v",
+        "RTL/InterruptAddressGenerator.v",
+        "RTL/CSRRegFile.v",
+        "RTL/ALU/RippleAdder.v",
+        "RTL/ALU/ALU.v",
+        "RTL/PIC.v",
+        "RTL/Other Units/ForwardUnit.v",
+        "RTL/Control/ALUControl.v",
+        "RTL/Registers/RegWLoad.v",
+        "RTL/Registers/RegFile.v",
+        "RTL/RISCV.v",
+        "RTL/TMRGenerator.v",
+        "RTL/Others/ShiftLeft1.v",
+        "RTL/ALU/AdderSub.v",
+        "RTL/RISCV_TOP.v",
+        "RTL/Others/SSDDriver.v",
+        "RTL/Registers/regfileModel.v"
+      ],
+      "candidate_sha256": {
+        "RTL/Global/values.v": "f522c3c75c0ae8c4d57952061248b859b3e85c13d90d87974fa890ee5ad69ec2",
+        "RTL/memAddressSelectUnit.v": "18ffbeaed5a092c02b08a35905643302c39aa551c5663986cdabc6b3fcac861a",
+        "RTL/Control/BranchUnit.v": "c04e5f48c938a322ff88d6515394787eab76eaab1012e4f819eb1d724592a4de",
+        "RTL/Others/SignExtend.v": "4f2ab86d8a483677eea0bd025ebd45ef9d9941e99f1c61ac7a5bd1c91ba9cf4b",
+        "RTL/Others/Mux4_1.v": "85b122f33fdb20472a243cc3492fe7c148366402991656bfa75b4f5fa3663d38",
+        "RTL/decompression.v": "ad37d7c8c2f0e8f7fedc89823f8c5f8ab8d3a01686480c02df52f9d6f7efad32",
+        "RTL/Others/Mux2_1.v": "7b3108f749cfaf99780e4e1a9db4da7809247cde2da3d3fc62ffa6246ba36a1f",
+        "RTL/Other Units/ClkDiv.v": "ad42cec12bc2cc9ec9e95fa96b0d01f747fe45d68875a756834ec6a7ba565cb3",
+        "RTL/ClkInverter.v": "53048d4d8d9a9cfe2e1fd599c8bd4b0e698443cc8268e50d0bb7e674cb3a8a6d",
+        "RTL/Memory/Memory.v": "d0071b043925b8216d25a6aa004a6b461768e70776c2b663ac5841d1a4978adf",
+        "RTL/ALU/Full_Adder.v": "75900df40b42aa869046bc5e2cceb35c7703e57d4471aa24a4b02142f946481f",
+        "RTL/Control/ControlUnit.v": "8a18e7ddee39ac1173dff2cb983adc1f967d0dff23e92c2b537878543ae0ff3b",
+        "RTL/Others/Decoder5_32.v": "a7175c2c26e1da808b4c6e94582a856614d11157ccffde061c97578d8a4de19d",
+        "RTL/Interrupt_Detector.v": "9c1ef88961c4a0f3c40cc049996b503da1155e904f77a577d7c940ba245027b4",
+        "RTL/Other Units/ImmGen.v": "8ec51f53fde511c69920d9d3759fd4ca65010882e6e97caba35ddc81c7e0cd68",
+        "RTL/RegSrcUnit.v": "5fcfff783c64344e65dba2b0e64583677baa564eba4f247205be24f39b588909",
+        "RTL/Adder.v": "b3080831391c8613e78933244c2c684ca3dbbd6fb73449dbcee8e848dfa57078",
+        "RTL/Registers/FlipFlop.v": "2d8357bc9a3fdc3881a2e031919312a46c0a758814bc9c7c2b77cfe2b05120ac",
+        "RTL/InterruptAddressGenerator.v": "640f80c54ef650e2cf0a6aa84dd0bb9e62ef3d2edc192c19dda5693a21fc7bce",
+        "RTL/CSRRegFile.v": "c98f50bd853b0c5f8ac3667260700a451a5e1896e3f7d89956dedd2a7e3efcf7",
+        "RTL/ALU/RippleAdder.v": "970d33b2abb31cdb075388fcd851d304d8d4dd75e7562d6f972423dae25bbc90",
+        "RTL/ALU/ALU.v": "5f56d9b10b7e211aabaf850278f760d0937947f5bb4e5d69f2975cacf1474d3d",
+        "RTL/PIC.v": "a71bf8b4aa3098964396e4a93348bd57c1d6a0c55b1bde789925b593fbb5291e",
+        "RTL/Other Units/ForwardUnit.v": "ecd5593db1f395b16fd1cd4d3a819252e6fedb986d157d66a0f6114e861df7bc",
+        "RTL/Control/ALUControl.v": "bdf92b6687a78918509dbc71b687093b87524fe39d32e4fcf2fa51d14c0952bb",
+        "RTL/Registers/RegWLoad.v": "3ddb727ead8b1d635651d86ab7b5eaf46f78caea49a1ed899d39af89f1fb0799",
+        "RTL/Registers/RegFile.v": "ec10661dcc9f9faff8c7e245168508928dc30a9d4bc272d8731280d84282e92e",
+        "RTL/RISCV.v": "67e40a4e93e789ece3ad4becf7763ae148685afc480095588a8796f3e69c1df6",
+        "RTL/TMRGenerator.v": "a6084acf9e2e9fdeb1026275ba5c5784831437c50d1727fb6b9bc6d437e4e590",
+        "RTL/Others/ShiftLeft1.v": "cf6098e3dd799b5477db396d361816dd70f8c9b516db3a3acb2ef9a599bc582d",
+        "RTL/ALU/AdderSub.v": "343415847248322027ef99a9c9083e70b3b508d0de334729d03fab787cd41d25",
+        "RTL/RISCV_TOP.v": "6985c93c583c849d765a0c98fd639ee78cbca121d03bdb9433a37f19dc657bc5",
+        "RTL/Others/SSDDriver.v": "3eb11f6d6f0c431ff43fe76e19f64aba22cce866c16bb289f75c4b32bc54760d",
+        "RTL/Registers/regfileModel.v": "e7fd72646e2ad9bfcac3bd52b99e7d856e0fd5d779efb1bb718622b7cacab63f"
+      },
+      "defines": [],
+      "include_dirs": [
+        "RTL/Control",
+        "RTL/Global",
+        "RTL/Registers",
+        "RTL/ALU",
+        "RTL/Other Units",
+        "RTL/Memory",
+        "RTL/Others",
+        "RTL"
+      ],
+      "graph": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "unsafe source path: RTL/Other Units/ClkDiv.v"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "unsafe frontend input: RTL/Other Units/ClkDiv.v"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "unsafe frontend input: RTL/Other Units/ClkDiv.v"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11987144,
+        "tmp_free_bytes": 4157227008
+      },
+      "post_hash_check": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "unsafe source path: RTL/Other Units/ClkDiv.v"
+      },
+      "elapsed_seconds": 0.0
+    },
+    "Ridecore": {
+      "config_sha256": "9690af30c95f7e9bafe8c0a8d14b1576b8436bd5196d8e8e42b9d1cf833b4372",
+      "source_revision": "200c6a663e01cb2231004bb2543e7ce8b1c92cca",
+      "source_root_name": "Ridecore",
+      "top": "pipeline",
+      "candidate_files": [
+        "src/fpga/alloc_issue_ino.v",
+        "src/fpga/alu.v",
+        "src/fpga/arf.v",
+        "src/fpga/brimm_gen.v",
+        "src/fpga/btb.v",
+        "src/fpga/decoder.v",
+        "src/fpga/dmem.v",
+        "src/fpga/dualport_ram.v",
+        "src/fpga/exunit_alu.v",
+        "src/fpga/exunit_branch.v",
+        "src/fpga/exunit_ldst.v",
+        "src/fpga/exunit_mul.v",
+        "src/fpga/gshare.v",
+        "src/fpga/imem.v",
+        "src/fpga/imem_outa.v",
+        "src/fpga/imm_gen.v",
+        "src/fpga/mpft.v",
+        "src/fpga/multiplier.v",
+        "src/fpga/pipeline_if.v",
+        "src/fpga/pipeline.v",
+        "src/fpga/prioenc.v",
+        "src/fpga/ram_sync_nolatch.v",
+        "src/fpga/ram_sync.v",
+        "src/fpga/reorderbuf.v",
+        "src/fpga/rrf_freelistmanager.v",
+        "src/fpga/rrf.v",
+        "src/fpga/rs_alu.v",
+        "src/fpga/rs_branch.v",
+        "src/fpga/rs_ldst.v",
+        "src/fpga/rs_mul.v",
+        "src/fpga/rs_reqgen.v",
+        "src/fpga/src_manager.v",
+        "src/fpga/srcopr_manager.v",
+        "src/fpga/srcsel.v",
+        "src/fpga/tag_generator.v",
+        "src/fpga/oldest_finder.v",
+        "src/fpga/storebuf.v",
+        "src/fpga/search_be.v",
+        "src/fpga/topsim.v"
+      ],
+      "candidate_sha256": {
+        "src/fpga/alloc_issue_ino.v": "19869df75d1d9613ad2f89135859529369dec595f58700b76ea2ea0b8eec1f5d",
+        "src/fpga/alu.v": "ed4a1ae33e08b0525aeaba5dbb81bbcfc8cee0c230dbfb6e931d18a1c6e96521",
+        "src/fpga/arf.v": "5bfb013e8cd62a32a01b0d7102609b56797f521093b371faf1d63422217bb9c1",
+        "src/fpga/brimm_gen.v": "6f38c03afc50cd255d5068fec961b68dcb3f4ef3ca9ee7b94b9edb70fff55b9a",
+        "src/fpga/btb.v": "cff5dfabe222b37136f2dbf8ee22f4059425391b37750774fab7e3329e675ec3",
+        "src/fpga/decoder.v": "f2d03b600833e48b13044d3681e383195186cf1e5214f2379dd95788bb5765a8",
+        "src/fpga/dmem.v": "0450dd624802cdeaa065ad0ecdfaa395e22b28df24ac43b588dd1a62dfe0d4cd",
+        "src/fpga/dualport_ram.v": "e04aa9c9592fd03e90f864e2d00baf427d940fe3f1ea9850c33fafd242ee0b04",
+        "src/fpga/exunit_alu.v": "5a7d6224ea7367b2873d7266b2273388b19522ad84577c4c3bd33dd93567b551",
+        "src/fpga/exunit_branch.v": "5e2e874e101335445cd9b8b019b0f112d84725a9fa3008cc9d4f6c09bf30136c",
+        "src/fpga/exunit_ldst.v": "51b8bc0be2ce7ebe2ac9e4cb9e6a7627829445418f6e9f947132bcb1154826bf",
+        "src/fpga/exunit_mul.v": "c13362777e857e983bb8fc97ddacf9a4e746aa96e94ea4a9dc918585ca93d5c5",
+        "src/fpga/gshare.v": "9e3334e89a3698a8406c5f6114cab2608cbdd4bec70ff1e287e8814c1d727285",
+        "src/fpga/imem.v": "736e1d6e4eb95244552ed7aa86919fac6153c4d80ed7e9ad9fb14cf2423f0de6",
+        "src/fpga/imem_outa.v": "9db55232504f9796addc269a7b922c5edf1d9cc255f28fdd72a25e227d6fd1f7",
+        "src/fpga/imm_gen.v": "07b18188abec2954a2ff2498c049ea57bac9644606cf4ba4712a9775f06db6cb",
+        "src/fpga/mpft.v": "0dbaab972df736cdfa28de19af3d9f0dca84e1070e722565fc3504e3f536378c",
+        "src/fpga/multiplier.v": "03f32efc516432ad0c2b91baaec04d0a5dd309d3fbc79105b784b070e0793c4e",
+        "src/fpga/pipeline_if.v": "83432f8d734ff952eb03c9f97cd7d36dd472956eb29261cc68c6f51017485169",
+        "src/fpga/pipeline.v": "94c06a9e9669780fc261b8b3cea04abd15929caf1af87ef77b4b4d633540bcb2",
+        "src/fpga/prioenc.v": "da4b9f745fac502d8519f388bb9a552336e151881c76290acbba3a5d36d03615",
+        "src/fpga/ram_sync_nolatch.v": "304f359b4407e9f297f94ae96c2417cfe2bdf502553d4c0e50c5a1980917f5e7",
+        "src/fpga/ram_sync.v": "894fafbf56f05b03f6060f64cd77f303ba88987c334722ad30baa947058f2172",
+        "src/fpga/reorderbuf.v": "18452a4fc2e4476168df61550321f66eee59d1a51edbcb2a830227d09cb8aa4d",
+        "src/fpga/rrf_freelistmanager.v": "2787ab6eab0614dd469d32065918343a84ecf3eec3c16cee1924e9ac422e681b",
+        "src/fpga/rrf.v": "cd29d7f5e73061f823db6b3cbc7be94e997e845970625c62cd74d355f5efdf3f",
+        "src/fpga/rs_alu.v": "33ffa903bbf3b6b829a16aed4a84aa45a6e7ba5309e5ae956a415346589302b7",
+        "src/fpga/rs_branch.v": "69e486233cae4a26d4b751778bb992a3b6c8b1580d01f78faa84a42b4e3bc5a5",
+        "src/fpga/rs_ldst.v": "4b02cf040148f801bbb9d63b84de5752b05706c3b7afa382047f99058a38085e",
+        "src/fpga/rs_mul.v": "ed923d29eead6cf7528e5dde1043b4409a096fce21c8c5560bf5bb8879e89040",
+        "src/fpga/rs_reqgen.v": "56dca6f3b0d35f0a8708d98273670c91f4ac712a36b3dc2be12de56508aad39a",
+        "src/fpga/src_manager.v": "799cdf84c8ed3e5de02d2b5b800799bf01292c6fbff3c61ef9e3b309a98c8cf2",
+        "src/fpga/srcopr_manager.v": "b1693fdb83dd3afbcf73c3da6a91aaa036f16fb5e208f6968f1b85abb95e744a",
+        "src/fpga/srcsel.v": "7a84f4b49eaa9c86a9f1e95ff5d010f7c0cb7489fc457d326301af288e9ede22",
+        "src/fpga/tag_generator.v": "1cbcebb8e2f403f67c41dffcfcb1d3103f2357330f63901464f80700ff87ba3b",
+        "src/fpga/oldest_finder.v": "6be7050334d06d4b197338785b74b57507276b37641fef0692b365fb78b001d6",
+        "src/fpga/storebuf.v": "fdcab3917d9493a1c941ee2ab7eaf745f1c63c01f81d55e5e2ec76dfcab4151a",
+        "src/fpga/search_be.v": "8febb5e0f37562285385535f320187c4d25018732ef544ffc2226adfe03e73f0",
+        "src/fpga/topsim.v": "f21e461ffe4ac205c760b4c7c8a45ce54c3cc9319bb02ec3812f7fd23579d9e2"
+      },
+      "defines": [],
+      "include_dirs": [
+        "src/fpga"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "src/fpga/alloc_issue_ino.v",
+          "src/fpga/alu.v",
+          "src/fpga/arf.v",
+          "src/fpga/brimm_gen.v",
+          "src/fpga/btb.v",
+          "src/fpga/decoder.v",
+          "src/fpga/dualport_ram.v",
+          "src/fpga/exunit_alu.v",
+          "src/fpga/exunit_branch.v",
+          "src/fpga/exunit_ldst.v",
+          "src/fpga/exunit_mul.v",
+          "src/fpga/gshare.v",
+          "src/fpga/imm_gen.v",
+          "src/fpga/mpft.v",
+          "src/fpga/multiplier.v",
+          "src/fpga/pipeline_if.v",
+          "src/fpga/pipeline.v",
+          "src/fpga/prioenc.v",
+          "src/fpga/ram_sync_nolatch.v",
+          "src/fpga/ram_sync.v",
+          "src/fpga/reorderbuf.v",
+          "src/fpga/rrf_freelistmanager.v",
+          "src/fpga/rrf.v",
+          "src/fpga/rs_alu.v",
+          "src/fpga/rs_branch.v",
+          "src/fpga/rs_ldst.v",
+          "src/fpga/rs_mul.v",
+          "src/fpga/rs_reqgen.v",
+          "src/fpga/src_manager.v",
+          "src/fpga/srcopr_manager.v",
+          "src/fpga/srcsel.v",
+          "src/fpga/tag_generator.v",
+          "src/fpga/oldest_finder.v",
+          "src/fpga/storebuf.v",
+          "src/fpga/search_be.v"
+        ],
+        "unreachable_files": [
+          "src/fpga/dmem.v",
+          "src/fpga/imem.v",
+          "src/fpga/imem_outa.v",
+          "src/fpga/topsim.v"
+        ],
+        "stdout_sha256": "fed21e1b0e6eb255fa114d675dbfdbd74d7d09e3208bb0cf5697ff3bcbcd4c02",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: ERROR: Found 32 problems in 'check -assert'.\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "src/fpga/constants.vh": "3f09834882b991a726518e9e0b7b8f3864162d3e858b3277438abb7694ccab1c",
+            "src/fpga/alu_ops.vh": "918e4b4482280c1b9453d7bf9c01ffc50d7ceb164595816de9aa0b32d3ef9f2c",
+            "src/fpga/rv32_opcodes.vh": "201d15d4d5848ec602d0996e69a033ab6ea1e1b13668778d7c299a9f0c1edde6"
+          },
+          "stdout_sha256": "445a77cf70155f892ef91bd23a49b80aecfde4a583d277668e850246324d6269",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11996140,
+        "tmp_free_bytes": 4157218816
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 1.49
+    },
+    "Risco-5": {
+      "config_sha256": "77a226677f845e8a65fc50018cfb5dcd1152ad30c2d8ba30d2ab4d986ed07753",
+      "source_revision": "12a570c7124f5f78f2c9513248f8e6bd85137068",
+      "source_root_name": "Risco-5",
+      "top": "Core",
+      "candidate_files": [
+        "src/core/immediate_generator.v",
+        "src/core/mux.v",
+        "src/core/alu_control.v",
+        "src/core/mdu.v",
+        "src/core/pc.v",
+        "src/core/csr_unit.v",
+        "src/core/alu.v",
+        "src/core/control_unit.v",
+        "src/core/registers.v",
+        "src/core/core.v"
+      ],
+      "candidate_sha256": {
+        "src/core/immediate_generator.v": "50babd4b56acf83c9882abbe8aa0e9d6086af616ea1b761b0e8431851cec5f17",
+        "src/core/mux.v": "1745125df73178b250f6211f6861e7647b0944fb521cf6a7dad25744a42c85d5",
+        "src/core/alu_control.v": "0a3aa87b56f53d3e3d88b51ca7ec74e12d129737542b414ddf0cffce2e30bbf0",
+        "src/core/mdu.v": "8a17a2906ea5b2f55a72d77956bfaee69bfd2eb3a0145f618fabb122bbb84760",
+        "src/core/pc.v": "c747180ac323aa12888148c6a323bf7d9cb2c985ae8702354fccf42c721987ac",
+        "src/core/csr_unit.v": "6d2a2d07ab96644a6d9860ef00fd21650a49f05f1db84fc7828e1ba22a3d151c",
+        "src/core/alu.v": "07fccbd4a2f42ca54f8941e340451b4172b561fb652d3fc126a3cb30e029590e",
+        "src/core/control_unit.v": "3dfaf72f866986f66ce2b755888c56e9c6001aeb458b3745718196191271d8aa",
+        "src/core/registers.v": "e4f77424262e190851a90811e6e1e7f9ffec891df7fa5d27a7ddd5cae6a885de",
+        "src/core/core.v": "7063a0f525ddd7964013584560e55834ae5e8bc05b0d01d46e17f0f3d55fa891"
+      },
+      "defines": [],
+      "include_dirs": [
+        "src/core"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "src/core/immediate_generator.v",
+          "src/core/mux.v",
+          "src/core/alu_control.v",
+          "src/core/mdu.v",
+          "src/core/pc.v",
+          "src/core/csr_unit.v",
+          "src/core/alu.v",
+          "src/core/control_unit.v",
+          "src/core/registers.v",
+          "src/core/core.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "f5bf3914666941559ec37aef94176114a97d123a67a1f0ab5bb146b2628a2ee4",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: ERROR: Found 128 problems in 'check -assert'.\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "src/core/config.vh": "4b0a48fc767c260a233a7aa8ad1a7009ebf7f14d86b4d4be851c66260ee002ba"
+          },
+          "stdout_sha256": "5763525a86aa9e15df0ecba3f2779395585f0bb8f091d16dcb581f379d664d6c",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11843724,
+        "tmp_free_bytes": 4166832128
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.13
+    },
+    "RudolV": {
+      "config_sha256": "12bb0cadfe1a4c1e5227ecc09af800776241bb10bb7311a94d3cf42206a7b5e9",
+      "source_revision": "a0817dc11c2964279b28472a8e4344e6211c569a",
+      "source_root_name": "RudolV",
+      "top": "Pipeline",
+      "candidate_files": [
+        "pipeline.v",
+        "src/csr.v",
+        "src/memory.v",
+        "src/regset.v"
+      ],
+      "candidate_sha256": {
+        "pipeline.v": "1e93d4b8531a8fdc36a17748830c59e906562fbc55099452495cdc39626ebcd6",
+        "src/csr.v": "3f0922eae8094c573af809a2779a7be6dafef3c668898ccbde76199dc5349ae0",
+        "src/memory.v": "c6ee4aa5214a053881210f599032688f1375d1e4175843986b962f661062246f",
+        "src/regset.v": "fb0181592d0737c8463a354da77321cc962cc85d507eeb19819a9542607c388e"
+      },
+      "defines": [],
+      "include_dirs": [
+        "src"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "pipeline.v"
+        ],
+        "unreachable_files": [
+          "src/csr.v",
+          "src/memory.v",
+          "src/regset.v"
+        ],
+        "stdout_sha256": "c5ae8874febc7bc60eb7bbd0cc98ea20a4e84c71748743ddf913ac0a9840696f",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {},
+          "stdout_sha256": "7afd77f77e957e5069d01563e75f4372eb9de88cf21dda6c8c0a976b17f85c9b",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: slang 1: ardAM);\n                                              ^~~~~~~~~\npipeline.v:1297:27: note: declared here\n    wire [WORD_WIDTH-1:0] WrDataE_d = (e_B[0] ? vShift4[32:1] : vShift4[31:0]) | vShiftAlternative;\n                          ^\nfatal error: too many errors emitted, stopping now [--error-limit=]\n"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11842636,
+        "tmp_free_bytes": 4166832128
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.22
+    },
+    "SparrowRV": {
+      "config_sha256": "593fe9b54bc5ca5cc4b5d22382eeb7b89b99b84eb19c044651ad208a773899ee",
+      "source_revision": "2b74868f0e0f5ec80b7b6dbcf1d502c0e8b5dff0",
+      "source_root_name": "SparrowRV",
+      "top": "core",
+      "candidate_files": [
+        "rtl/core/idex.v",
+        "rtl/core/dpram.v",
+        "rtl/core/iram.v",
+        "rtl/core/csr.v",
+        "rtl/core/div.v",
+        "rtl/defines.v",
+        "rtl/core/regs.v",
+        "rtl/core/sctr.v",
+        "rtl/core/trap.v",
+        "rtl/core/rstc.v",
+        "rtl/core/core.v"
+      ],
+      "candidate_sha256": {
+        "rtl/core/idex.v": "7cd3634611a10ec03d3d7c4c95058366ec4a425aafb028ffd5de8b367faf12f5",
+        "rtl/core/dpram.v": "5a5204c1e2d133ac20505fb756bdf978c68fdf4dc50156afa9d80e74d4404567",
+        "rtl/core/iram.v": "8db8236e42edb94ed7ed092dfad120f9a316be04f09324223692b2a44b84c385",
+        "rtl/core/csr.v": "f38eb6005186da89a62b2d0788431ea7f0b4027718afbb984f2bc2c0dfe71423",
+        "rtl/core/div.v": "1de9bec323d5912f640497fd5d25db1bc95b5fa7558cc04cebb03e59f9e5cc0b",
+        "rtl/defines.v": "583d07927603f5d31bfa5f0e1d4da3e85b53a631b9b62efd5c16565225a534f1",
+        "rtl/core/regs.v": "41d75ffcd98cffecc130c64619ae8bc502df2bc597568cafa4d889da009558b7",
+        "rtl/core/sctr.v": "647799a04947c3541ad56c3f4dece1a742f2c331f261613d0b898531a848f5a3",
+        "rtl/core/trap.v": "410aaaa243acd2276f11fc7dd0a69c2b771ac15026afa438db08d85656cc2b42",
+        "rtl/core/rstc.v": "6ee48a7ece297ca47e309f6ae53cb605b8728d53d306977efaeddc5a0ddf29e9",
+        "rtl/core/core.v": "8676d4a2544fe56c3b9b319827169eb83d30c168e21da9b2ee53ac43fd706bd5"
+      },
+      "defines": [],
+      "include_dirs": [
+        "rtl",
+        "rtl/core"
+      ],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "rtl/core/idex.v",
+          "rtl/core/dpram.v",
+          "rtl/core/iram.v",
+          "rtl/core/csr.v",
+          "rtl/core/div.v",
+          "rtl/core/regs.v",
+          "rtl/core/sctr.v",
+          "rtl/core/trap.v",
+          "rtl/core/core.v"
+        ],
+        "unreachable_files": [
+          "rtl/defines.v",
+          "rtl/core/rstc.v"
+        ],
+        "stdout_sha256": "7e90adc10fb20ea0dc35e6a1c7ffeda1eae47eb1785828bdac1363dad0b8bdc2",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "rtl/defines.v": "583d07927603f5d31bfa5f0e1d4da3e85b53a631b9b62efd5c16565225a534f1",
+            "rtl/config.v": "83038850c41494a5716bf00f3df802b59b658659de0160aa68844e44ac7a02c5"
+          },
+          "stdout_sha256": "e01829768da6d93b10e133ae1ccb0fe4b6357d82b91f7f78f5b2f429c0b9fc21",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "rtl/defines.v": "583d07927603f5d31bfa5f0e1d4da3e85b53a631b9b62efd5c16565225a534f1",
+            "rtl/config.v": "83038850c41494a5716bf00f3df802b59b658659de0160aa68844e44ac7a02c5"
+          },
+          "stdout_sha256": "211ec4a8d5958efdb98e5551ace0c3ec5d79bd5841ffaa11f8c5f93abc7cf374",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11832428,
+        "tmp_free_bytes": 4166688768
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.27
+    },
+    "SprintRV": {
+      "config_sha256": "96597e96ae1e0d2167a168e31fcad7d3f61ed75b0591982725395c543f109faa",
+      "source_revision": "518ad91f2fbaf7106b4f46903d58bf87e78bf6c8",
+      "source_root_name": "SprintRV",
+      "top": "core_top",
+      "candidate_files": [
+        "rtl/core/ifu/ifu.v",
+        "rtl/core/ifu/if_id.v",
+        "rtl/core/ifu/bp.v",
+        "rtl/core/dec/id.v",
+        "rtl/core/dec/id_ex.v",
+        "rtl/core/exu/ex.v",
+        "rtl/core/exu/ex_mem.v",
+        "rtl/core/exu/div.v",
+        "rtl/core/lsu/mem.v",
+        "rtl/core/lsu/mem_wb.v",
+        "rtl/core/wb/csr.v",
+        "rtl/core/wb/gpr.v",
+        "rtl/core/ctrl/ctrl.v",
+        "rtl/core/core_top.v"
+      ],
+      "candidate_sha256": {
+        "rtl/core/ifu/ifu.v": "ec09f845bf356b7906db90e651447c6ef67a939310acf347905f407d45324e13",
+        "rtl/core/ifu/if_id.v": "1b6ca403e5c223e23d72513ff7f5976cf06c659c036a6992d15712436588942e",
+        "rtl/core/ifu/bp.v": "6268368270f3db71fbdeb2f16f5720e805ceabee3d15e1c648a6cf35620ea84b",
+        "rtl/core/dec/id.v": "1756189ea2c54b3512fb68647740c98e8c54bd738b5681b9d47900404f17d02d",
+        "rtl/core/dec/id_ex.v": "bc8095b0bcba325ff74663f1735dd616e47d75ecdd32f02f4442e3134d09acbb",
+        "rtl/core/exu/ex.v": "cf4d1c0840ee568c9526d8bee1992e025a4eda2633507119487fe5a18ec5d6d2",
+        "rtl/core/exu/ex_mem.v": "7174b66ac62f5480957b1ac1b50ef425a312fde53cb4289439d51d4059940c92",
+        "rtl/core/exu/div.v": "6979357329938420f80c090afcb89c7a186cbfa55d80f147d65a665f5f3059e8",
+        "rtl/core/lsu/mem.v": "c205ce31aa1c5e38f4f30bdc321f05f4e1517a4b1fbc46bac8e5b352f23a7877",
+        "rtl/core/lsu/mem_wb.v": "6d65e853b3f43dcecf80e948daea115fa9a2e100a03faf5a4f0ca1eae5f68032",
+        "rtl/core/wb/csr.v": "dea7272192e0d0f2482edd287434f0b950c0d9928536d1243522e0477164d6db",
+        "rtl/core/wb/gpr.v": "dadd91f3678d2d44b4572eef678dd95128973ddfc68e0687adc6d32c112418c6",
+        "rtl/core/ctrl/ctrl.v": "5b43996221b742fe681faac3d0703f478553fa7dbab143d7107216c0a09f23c0",
+        "rtl/core/core_top.v": "fa81ff14bebd71a9f906fb0554026e782d290b43e0f61f0aee40208f6506c852"
+      },
+      "defines": [],
+      "include_dirs": [
+        "rtl/core",
+        "rtl/core/include"
+      ],
+      "graph": {
+        "outcome": "rejected",
+        "error_type": "SourceDiscoveryError",
+        "reason": "hierarchy failed (1): /home/gabcro/Code/Processor_CI/RV-Bench/cores/SprintRV/rtl/core/ifu/if_id.v:16: ERROR: syntax error, unexpected TOK_INPUT, expecting ')' or ',' or '='"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: yosys 1: rtl/core/ifu/if_id.v:16: ERROR: syntax error, unexpected TOK_INPUT, expecting ')' or ',' or '='\n"
+        },
+        "slang": {
+          "outcome": "rejected",
+          "error_type": "SourceDiscoveryError",
+          "reason": "final frontend failed: slang 1:                   ^\nrtl/core/core_top.v:176:14: error: port 'branch_redirect_i' does not exist in 'ifu'\n            .branch_redirect_i(ex_branch_redirect_o),\n             ^\nrtl/core/core_top.v:212:16: error: port 'inst_i' does not exist in 'if_id'\n              .inst_i(rom_data_i),\n               ^\n"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11848320,
+        "tmp_free_bytes": 4166819840
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.07
+    },
+    "Stardusten_riscv": {
+      "config_sha256": "528fd7f053cf3865b492624e3d0a53163075597d4f0f81698ad93bc29ddeb36d",
+      "source_revision": "b2c2582497f6c46e7d2c4b6fb0e3832385c0569d",
+      "source_root_name": "Stardusten_riscv",
+      "top": "riscv",
+      "candidate_files": [
+        "ex_mem.v",
+        "br_pred.v",
+        "id_ex.v",
+        "if_id.v",
+        "id.v",
+        "mem_wb.v",
+        "stall_ctl.v",
+        "regfile.v",
+        "ex.v",
+        "mem.v",
+        "pc.v",
+        "riscv.v"
+      ],
+      "candidate_sha256": {
+        "ex_mem.v": "263c0d8b997bcb3b4defea2def5e3360f14d1c6876aec29604d490fedad2b73d",
+        "br_pred.v": "2586ecee27cd1a387e4a68f12c1e87cbc92fcb36285c9d17c16ebc4b1eef028d",
+        "id_ex.v": "a46ecbf4f97a249bf4982bf4e0a938ba2a32c6d386af8e4c7501776a855d68ec",
+        "if_id.v": "2022dfc4908579364dc53180ea5d6d4540cf2966c382f6fbb79809d2acebd081",
+        "id.v": "b972b61e26b57b2e5f19cf228676e47289a5c8111eeafa4a9c8fb15ba134edaa",
+        "mem_wb.v": "e06206bac4c40a4cb2e9d7173c07efb5f1cef45bf02050e91dc2b50edfdb127f",
+        "stall_ctl.v": "04489b2ac42c111762bbdcd09b8eeba26629b4125383350ea5f4a9d569d1a902",
+        "regfile.v": "7006ebcd91a0ee45f5a4e62483e08f1a5580278ff1e4714c86cd3bc7f51a7a93",
+        "ex.v": "868e11b8b0e0419fbff46507d191d452e6a6fbf4d31a0f574acce7c742500c1f",
+        "mem.v": "39c7b128ad47fb5f9a9520f39940f408365376fd8844b1364817d447ce4407c8",
+        "pc.v": "0886affaac8503f00529d0531a6aae13783194eebd19bbc4fdc9dd418036849b",
+        "riscv.v": "ed6478075c719c087caa50e16b654e3cdfa9c91eb60abf19a85fcd021486ffb1"
+      },
+      "defines": [],
+      "include_dirs": [],
+      "graph": {
+        "outcome": "passed",
+        "selected_files": [
+          "ex_mem.v",
+          "br_pred.v",
+          "id_ex.v",
+          "if_id.v",
+          "id.v",
+          "mem_wb.v",
+          "stall_ctl.v",
+          "regfile.v",
+          "ex.v",
+          "mem.v",
+          "pc.v",
+          "riscv.v"
+        ],
+        "unreachable_files": [],
+        "stdout_sha256": "4c44b259ad17742a120df00ab274f1ed727c9f90edc38f3f525d3f3eb6119163",
+        "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+      },
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "define.vh": "6dbe179ea038ba557aac09133a024d8376582d3a3a75728f062bfbd0cbf5093c"
+          },
+          "stdout_sha256": "0765f06832e526ea22282e44077a64bee75a8d0e43d2b359dd95f65721bbc8b2",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "scope": "graph_selected",
+          "consumed_header_sha256": {
+            "define.vh": "6dbe179ea038ba557aac09133a024d8376582d3a3a75728f062bfbd0cbf5093c"
+          },
+          "stdout_sha256": "55ff5ed406de76691faf14ce8e2103c8746213eb21fef2c89a809adcd7a10a2c",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      },
+      "preflight": {
+        "mem_available_kib": 11809016,
+        "tmp_free_bytes": 4166815744
+      },
+      "post_hash_check": "passed",
+      "elapsed_seconds": 0.17
+    }
+  }
+}
