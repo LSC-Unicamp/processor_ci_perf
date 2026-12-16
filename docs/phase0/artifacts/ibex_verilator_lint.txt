@@ -1,0 +1,39 @@
+%Warning-UNOPTFLAT: rtl/ibex_id_stage.sv:220:16: Signal unoptimizable: Circular combinational logic: 'ibex_top.u_ibex_core.id_stage_i.instr_executing_spec'
+  220 |   logic        instr_executing_spec;
+      |                ^~~~~~~~~~~~~~~~~~~~
+                    ... For warning description see https://verilator.org/warn/UNOPTFLAT?v=5.054
+                    ... Use "/* verilator lint_off UNOPTFLAT */" and lint_on around source to disable this message.
+                    rtl/ibex_id_stage.sv:220:16:      Example path: ibex_top.u_ibex_core.id_stage_i.instr_executing_spec
+                    rtl/ibex_id_stage.sv:781:3:      Example path: ALWAYS
+                    rtl/ibex_id_stage.sv:269:16:      Example path: ibex_top.u_ibex_core.id_stage_i.stall_alu
+                    rtl/ibex_controller.sv:861:16:      Example path: ASSIGNW
+                    rtl/ibex_controller.sv:135:9:      Example path: ibex_top.u_ibex_core.id_stage_i.controller_i.stall
+                    rtl/ibex_controller.sv:453:3:      Example path: ALWAYS
+                    rtl/ibex_controller.sv:136:9:      Example path: ibex_top.u_ibex_core.id_stage_i.controller_i.halt_if
+                    rtl/ibex_controller.sv:864:33:      Example path: ASSIGNW
+                    rtl/ibex_controller.sv:864:33:      Example path: __Vdfg_Regularize_10073
+                    rtl/ibex_controller.sv:453:3:      Example path: ALWAYS
+%Warning-UNOPTFLAT: rtl/ibex_controller.sv:864:33: Signal unoptimizable: Circular combinational logic: '__Vdfg_Regularize_10073'
+  864 |   assign id_in_ready_o = ~stall & ~halt_if & ~retain_id;
+      |                                 ^
+                    rtl/ibex_controller.sv:864:33:      Example path: __Vdfg_Regularize_10073
+                    rtl/ibex_controller.sv:453:3:      Example path: ALWAYS
+                    rtl/ibex_controller.sv:136:9:      Example path: ibex_top.u_ibex_core.id_stage_i.controller_i.halt_if
+                    rtl/ibex_controller.sv:864:33:      Example path: ASSIGNW
+                    rtl/ibex_controller.sv:864:33:      Example path: __Vdfg_Regularize_10073
+%Warning-UNOPTFLAT: rtl/ibex_id_stage.sv:177:37: Signal unoptimizable: Circular combinational logic: 'ibex_top.u_ibex_core.id_stage_i.en_wb_o'
+  177 |   output  logic                     en_wb_o,
+      |                                     ^~~~~~~
+                    rtl/ibex_id_stage.sv:177:37:      Example path: ibex_top.u_ibex_core.id_stage_i.en_wb_o
+                    rtl/ibex_id_stage.sv:655:34:      Example path: ASSIGNW
+                    rtl/ibex_id_stage.sv:99:37:      Example path: ibex_top.u_ibex_core.id_stage_i.csr_op_en_o
+                    rtl/ibex_controller.sv:234:22:      Example path: ASSIGNW
+                    rtl/ibex_controller.sv:140:9:      Example path: ibex_top.u_ibex_core.id_stage_i.controller_i.special_req
+                    rtl/ibex_controller.sv:453:3:      Example path: ALWAYS
+                    rtl/ibex_controller.sv:136:9:      Example path: ibex_top.u_ibex_core.id_stage_i.controller_i.halt_if
+                    rtl/ibex_controller.sv:864:33:      Example path: ASSIGNW
+                    rtl/ibex_controller.sv:864:33:      Example path: __Vdfg_Regularize_10073
+                    rtl/ibex_controller.sv:453:3:      Example path: ALWAYS
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 24.190 MB sources in 60 modules, into 1.306 MB in 4 C++ files needing 0.000 MB
+- Verilator: Walltime 0.216 s (elab=0.060, cvt=0.085, bld=0.000); cpu 0.214 s on 1 threads; allocated 57.270 MB
