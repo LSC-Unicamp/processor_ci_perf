@@ -1,5 +1,8 @@
 # RISCuinho differential ASIC/FPGA source boundary
 
+This is the preserved first failure. The subsequent source fixes and selected
+stage results are recorded in the [qualification follow-up](riscuinho-differential-qualification.md).
+
 The selected Phase 0 closure uses PicoRV32, whose three core stage lists are
 identical. It has **not** qualified a core with different ASIC and FPGA source
 selections. RISCuinho is a concrete differential candidate in the pinned

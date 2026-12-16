@@ -1,0 +1,31 @@
+{
+  "image": "rv-bench:cf84007",
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "command": [
+    "bash",
+    "-c",
+    "timeout 3600 /usr/bin/time -v -o /work/time.txt python /perf/main.py --flow asic --technology asap7 --top RISCuin --reports --report-path /work/reports --filelist /work/prepared/src/rtl.f --include-dirs /work/prepared/src"
+  ],
+  "working_dir": "/work/prepared/src",
+  "environment": [
+    "HOME=/work/home",
+    "NUM_CORES=1",
+    "SYNTH_MEMORY_MAX_BITS=18432",
+    "XDG_CACHE_HOME=/work/cache"
+  ],
+  "memory_limit_bytes": 30064771072,
+  "memory_swap_limit_bytes": 64424509440,
+  "nano_cpus": 2000000000,
+  "mounts": [
+    {
+      "source": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+      "destination": "/perf",
+      "mode": ""
+    },
+    {
+      "source": "/home/gabcro/.cache/processorci-perf/p0-riscuinho-asic-v3",
+      "destination": "/work",
+      "mode": ""
+    }
+  ]
+}

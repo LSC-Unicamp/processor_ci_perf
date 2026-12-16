@@ -1,0 +1,190 @@
+{
+  "kind": "effective-job",
+  "schema_version": "1.0.0",
+  "resolver_version": "neutral-v1",
+  "consumer": "perf",
+  "config_key": "RISCuinho",
+  "core_digest": "75bd1a45963a4db27c6a384a1d5d5e828426ce7bd56a45679a57cb76de14f808",
+  "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+  "stage": "fpga_metrics",
+  "frontend": "yosys",
+  "frontend_version": "0.71+211",
+  "rtl_files": [
+    "src/BranchControlUnit.v",
+    "src/DataBusControl.v",
+    "src/InstructionDecoderCSO.v",
+    "src/InstructionDecoderRV32I.v",
+    "src/IntegerBasicALU.v",
+    "src/IVerilogInstructionTable.v",
+    "src/ProgramCountControlUnit.v",
+    "src/RegisterBank.v",
+    "src/RISCuin.v"
+  ],
+  "source_list_digest": "33c5120db40e3fd0b3ac44c124538301d67994e5c062ba1575727a53903cbce3",
+  "include_dirs": [
+    "src"
+  ],
+  "vhdl_libraries": {},
+  "top": "RISCuin",
+  "design": {
+    "family": null,
+    "selected_values": {},
+    "selected_names_order": [],
+    "bindings": {},
+    "verilog_params": {},
+    "vhdl_generics": {},
+    "generator_inputs": {},
+    "top_module": "RISCuin"
+  },
+  "execution": {},
+  "provenance": {
+    "config_key": {
+      "value": "RISCuinho",
+      "origin": "core.config_key",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "core_digest": {
+      "value": "75bd1a45963a4db27c6a384a1d5d5e828426ce7bd56a45679a57cb76de14f808",
+      "origin": "core",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "source_revision": {
+      "value": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "origin": "core",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "stage": {
+      "value": "fpga_metrics",
+      "origin": "request",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "frontend": {
+      "value": "yosys",
+      "origin": "request",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "frontend_version": {
+      "value": "0.71+211",
+      "origin": "request",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "rtl_files": {
+      "value": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "origin": "core.source_sets",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "include_dirs": {
+      "value": [
+        "src"
+      ],
+      "origin": "core.source_sets",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "vhdl_libraries": {
+      "value": {},
+      "origin": "core.source_sets.vhdl",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "tool_options.defines": {
+      "value": [
+        "SIMULATION"
+      ],
+      "origin": "core.tool_options.fpga_metrics.defines",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "tool_options.flags": {
+      "value": [],
+      "origin": "default",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "source_list_digest": {
+      "value": "33c5120db40e3fd0b3ac44c124538301d67994e5c062ba1575727a53903cbce3",
+      "origin": "resolver",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "top": {
+      "value": "RISCuin",
+      "origin": "core.elaboration",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "design.verilog_params": {
+      "value": {},
+      "origin": "empty_selection",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "design.vhdl_generics": {
+      "value": {},
+      "origin": "empty_selection",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    },
+    "design.generator_inputs": {
+      "value": {},
+      "origin": "empty_selection",
+      "status": "declared",
+      "evidence_ref": null,
+      "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+      "resolver_version": "neutral-v1"
+    }
+  },
+  "tool_options": {
+    "defines": [
+      "SIMULATION"
+    ],
+    "flags": []
+  }
+}

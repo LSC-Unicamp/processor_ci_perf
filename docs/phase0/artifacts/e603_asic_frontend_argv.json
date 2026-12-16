@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+    "-Q",
+    "-T",
+    "-p",
+    "read_verilog -sv -I/tmp/perf-e603-stage/design/core -I/tmp/perf-e603-stage/design/tech -I/tmp/perf-e603-stage/design/soc /tmp/perf-e603-stage/design/tech/e603_hand_mux_bit.v /tmp/perf-e603-stage/design/tech/e603_gnrl_tech_ram.v /tmp/perf-e603-stage/design/tech/e603_gnrl_tech_sync.v /tmp/perf-e603-stage/design/tech/e603_gnrl_tech_clkgate.v /tmp/perf-e603-stage/design/core/e603_core_wrapper.v /tmp/perf-e603-stage/syn/techlib/library/std_lvt/verilog/std_lvt.v /tmp/perf-e603-stage/design/core/e603_core_rams.v /tmp/perf-e603-stage/design/soc/e603_soc_misc.v; hierarchy -check -top e603_core_rams; proc; check; stat"
+  ],
+  "cwd": "/tmp/perf-e603-stage",
+  "files": [
+    "/tmp/perf-e603-stage/design/tech/e603_hand_mux_bit.v",
+    "/tmp/perf-e603-stage/design/tech/e603_gnrl_tech_ram.v",
+    "/tmp/perf-e603-stage/design/tech/e603_gnrl_tech_sync.v",
+    "/tmp/perf-e603-stage/design/tech/e603_gnrl_tech_clkgate.v",
+    "/tmp/perf-e603-stage/design/core/e603_core_wrapper.v",
+    "/tmp/perf-e603-stage/syn/techlib/library/std_lvt/verilog/std_lvt.v",
+    "/tmp/perf-e603-stage/design/core/e603_core_rams.v",
+    "/tmp/perf-e603-stage/design/soc/e603_soc_misc.v"
+  ]
+}

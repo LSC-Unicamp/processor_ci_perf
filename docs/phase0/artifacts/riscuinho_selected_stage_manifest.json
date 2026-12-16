@@ -1,0 +1,62 @@
+{
+  "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+  "config_sha256": "ba07b6317c5f4a4754468b7e5590960bdafeb36f8d199f4d2e2c7d48940672c3",
+  "patch_sha256": "9367176813345ebb526e619dbdf2d828898bd995133bf41242cce1e957b820b7",
+  "program_image": {
+    "source": "memory/prog_32.addi.hex",
+    "sha256": "c7ff45e21f28070996a627bb82b56897291866d1cdc32a1b419a46544cf99875",
+    "staged": [
+      "memory/prog_32.hex",
+      "src/memory/prog_32.hex"
+    ]
+  },
+  "top": "RISCuin",
+  "asic_container_filelist": "src/rtl.f",
+  "asic_container_mount": "/work/prepared",
+  "asic_container_filelist_sha256": "b94009ab4633ded1ec50de8f455b54208d5395418e6d9c91298632d847f45fa2",
+  "stages": {
+    "asic": {
+      "files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/ProgramMemory.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "defines": []
+    },
+    "fpga_metrics": {
+      "files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "defines": [
+        "SIMULATION"
+      ]
+    }
+  },
+  "file_sha256": {
+    "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+    "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+    "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+    "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+    "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+    "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+    "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+    "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+    "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+    "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+  }
+}
