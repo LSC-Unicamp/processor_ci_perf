@@ -1,0 +1,143 @@
+{
+  "kind": "perf-verilog-stage-delta-discovery",
+  "input_sha256": "d69b9b1fc0d8fd60efb4832930295b87f933e0025ccd94d65189fc18792f0aec",
+  "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+  "prepared_patch_sha256": "9367176813345ebb526e619dbdf2d828898bd995133bf41242cce1e957b820b7",
+  "stages": {
+    "asic": {
+      "top": "RISCuin",
+      "defines": [],
+      "candidate_files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/ProgramMemory.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "candidate_sha256": {
+        "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+        "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+        "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+        "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+        "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+        "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+        "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+        "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+        "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+        "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+      },
+      "selected_files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/ProgramCountControlUnit.v",
+        "src/ProgramMemory.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "unreachable_files": [
+        "src/InstructionDecoderCSO.v",
+        "src/IVerilogInstructionTable.v"
+      ],
+      "module_providers": {
+        "$paramod\\IntegerBasicALU\\DATA_WIDTH=s32'00000000000000000000000000100000": "src/IntegerBasicALU.v",
+        "$paramod\\ProgramCountControlUnit\\INSTR_ADDR_WIDTH=s32'00000000000000000000000000000101": "src/ProgramCountControlUnit.v",
+        "$paramod\\ProgramMemory\\INSTR_ADDR_WIDTH=s32'00000000000000000000000000000101": "src/ProgramMemory.v",
+        "BranchControlUnit": "src/BranchControlUnit.v",
+        "DataBusControl": "src/DataBusControl.v",
+        "InstructionDecoderRV32I": "src/InstructionDecoderRV32I.v",
+        "RISCuin": "src/RISCuin.v",
+        "RegisterBank": "src/RegisterBank.v"
+      },
+      "yosys_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "yosys_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read_verilog -defer -sv -I/tmp/perf-riscuinho-replay-v5/src /tmp/perf-riscuinho-replay-v5/src/BranchControlUnit.v /tmp/perf-riscuinho-replay-v5/src/DataBusControl.v /tmp/perf-riscuinho-replay-v5/src/InstructionDecoderCSO.v /tmp/perf-riscuinho-replay-v5/src/InstructionDecoderRV32I.v /tmp/perf-riscuinho-replay-v5/src/IntegerBasicALU.v /tmp/perf-riscuinho-replay-v5/src/IVerilogInstructionTable.v /tmp/perf-riscuinho-replay-v5/src/ProgramCountControlUnit.v /tmp/perf-riscuinho-replay-v5/src/ProgramMemory.v /tmp/perf-riscuinho-replay-v5/src/RegisterBank.v /tmp/perf-riscuinho-replay-v5/src/RISCuin.v; hierarchy -check -top RISCuin; proc; write_json /tmp/perf-verilog-discovery-6b0eyonf/hierarchy.json"
+      ],
+      "stdout_sha256": "b606b93ce60a6a0f0b427d8c65407978e70daaf5a76d32efb6168a09b02401d3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fpga_metrics": {
+      "top": "RISCuin",
+      "defines": [
+        "SIMULATION"
+      ],
+      "candidate_files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/ProgramMemory.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "candidate_sha256": {
+        "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+        "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+        "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+        "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+        "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+        "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+        "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+        "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+        "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+        "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+      },
+      "selected_files": [
+        "src/BranchControlUnit.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/ProgramCountControlUnit.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+      ],
+      "unreachable_files": [
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramMemory.v"
+      ],
+      "module_providers": {
+        "$paramod\\IntegerBasicALU\\DATA_WIDTH=s32'00000000000000000000000000100000": "src/IntegerBasicALU.v",
+        "$paramod\\ProgramCountControlUnit\\INSTR_ADDR_WIDTH=s32'00000000000000000000000000000101": "src/ProgramCountControlUnit.v",
+        "BranchControlUnit": "src/BranchControlUnit.v",
+        "InstructionDecoderRV32I": "src/InstructionDecoderRV32I.v",
+        "RISCuin": "src/RISCuin.v",
+        "RegisterBank": "src/RegisterBank.v"
+      },
+      "yosys_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "yosys_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read_verilog -defer -sv -I/tmp/perf-riscuinho-replay-v5/src -DSIMULATION /tmp/perf-riscuinho-replay-v5/src/BranchControlUnit.v /tmp/perf-riscuinho-replay-v5/src/DataBusControl.v /tmp/perf-riscuinho-replay-v5/src/InstructionDecoderCSO.v /tmp/perf-riscuinho-replay-v5/src/InstructionDecoderRV32I.v /tmp/perf-riscuinho-replay-v5/src/IntegerBasicALU.v /tmp/perf-riscuinho-replay-v5/src/IVerilogInstructionTable.v /tmp/perf-riscuinho-replay-v5/src/ProgramCountControlUnit.v /tmp/perf-riscuinho-replay-v5/src/ProgramMemory.v /tmp/perf-riscuinho-replay-v5/src/RegisterBank.v /tmp/perf-riscuinho-replay-v5/src/RISCuin.v; hierarchy -check -top RISCuin; proc; write_json /tmp/perf-verilog-discovery-qcdw4cja/hierarchy.json"
+      ],
+      "stdout_sha256": "4c8205b2dd721f0fdb4e219f181eb688ddf9f5e00631079d6ab5a9d7145a5bf8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "common_unreachable": [
+    "src/InstructionDecoderCSO.v",
+    "src/IVerilogInstructionTable.v"
+  ],
+  "asic_only": [
+    "src/DataBusControl.v",
+    "src/ProgramMemory.v"
+  ],
+  "fpga_metrics_only": []
+}

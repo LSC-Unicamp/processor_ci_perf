@@ -1,0 +1,136 @@
+{
+  "asic": {
+    "stage": "asic",
+    "patch": {
+      "include": [],
+      "exclude": [
+        "src/InstructionDecoderCSO.v",
+        "src/IVerilogInstructionTable.v"
+      ]
+    },
+    "input_hashes": {
+      "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+      "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+      "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+      "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+      "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+      "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+      "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+      "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+      "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+      "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+    },
+    "classifications": {
+      "src/InstructionDecoderCSO.v": "stage_exclusion",
+      "src/IVerilogInstructionTable.v": "stage_exclusion"
+    },
+    "change_evidence": {
+      "src/InstructionDecoderCSO.v": {
+        "role": "stage_exclusion",
+        "reason": "No module from this file is reachable from RISCuin under either selected mode.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+        "replaces": null,
+        "library": null
+      },
+      "src/IVerilogInstructionTable.v": {
+        "role": "stage_exclusion",
+        "reason": "No module from this file is reachable from RISCuin under either selected mode.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+        "replaces": null,
+        "library": null
+      }
+    },
+    "final_core_files": [
+      "src/BranchControlUnit.v",
+      "src/DataBusControl.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/ProgramCountControlUnit.v",
+      "src/ProgramMemory.v",
+      "src/RegisterBank.v",
+      "src/RISCuin.v"
+    ],
+    "status": "candidate_requires_graph_and_frontend_review"
+  },
+  "fpga_metrics": {
+    "stage": "fpga_metrics",
+    "patch": {
+      "include": [],
+      "exclude": [
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramMemory.v"
+      ]
+    },
+    "input_hashes": {
+      "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+      "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+      "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+      "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+      "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+      "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+      "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+      "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+      "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+      "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+    },
+    "classifications": {
+      "src/DataBusControl.v": "stage_exclusion",
+      "src/InstructionDecoderCSO.v": "stage_exclusion",
+      "src/IVerilogInstructionTable.v": "stage_exclusion",
+      "src/ProgramMemory.v": "stage_exclusion"
+    },
+    "change_evidence": {
+      "src/DataBusControl.v": {
+        "role": "stage_exclusion",
+        "reason": "SIMULATION selects the external program/data bus, leaving this memory module unreachable.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+        "replaces": null,
+        "library": null
+      },
+      "src/InstructionDecoderCSO.v": {
+        "role": "stage_exclusion",
+        "reason": "No module from this file is reachable from RISCuin under either selected mode.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+        "replaces": null,
+        "library": null
+      },
+      "src/IVerilogInstructionTable.v": {
+        "role": "stage_exclusion",
+        "reason": "No module from this file is reachable from RISCuin under either selected mode.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+        "replaces": null,
+        "library": null
+      },
+      "src/ProgramMemory.v": {
+        "role": "stage_exclusion",
+        "reason": "SIMULATION selects the external program/data bus, leaving this memory module unreachable.",
+        "dependency": "Yosys -defer hierarchy -check module-provider graph",
+        "evidence_ref": "docs/phase0/artifacts/riscuinho_discovered_module_closures.json",
+        "sha256": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+        "replaces": null,
+        "library": null
+      }
+    },
+    "final_core_files": [
+      "src/BranchControlUnit.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/ProgramCountControlUnit.v",
+      "src/RegisterBank.v",
+      "src/RISCuin.v"
+    ],
+    "status": "candidate_requires_graph_and_frontend_review"
+  }
+}

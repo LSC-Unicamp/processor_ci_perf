@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/opt/oss-cad-suite/bin/yosys",
+    "-Q",
+    "-T",
+    "-p",
+    "read_verilog -sv -I/tmp/perf-riscuinho-replay-v5/src /tmp/perf-riscuinho-replay-v5/src/BranchControlUnit.v /tmp/perf-riscuinho-replay-v5/src/DataBusControl.v /tmp/perf-riscuinho-replay-v5/src/InstructionDecoderRV32I.v /tmp/perf-riscuinho-replay-v5/src/IntegerBasicALU.v /tmp/perf-riscuinho-replay-v5/src/ProgramCountControlUnit.v /tmp/perf-riscuinho-replay-v5/src/ProgramMemory.v /tmp/perf-riscuinho-replay-v5/src/RegisterBank.v /tmp/perf-riscuinho-replay-v5/src/RISCuin.v; hierarchy -check -top RISCuin; proc; check -assert; stat"
+  ],
+  "cwd": "/tmp/perf-riscuinho-replay-v5/src",
+  "selected_files": [
+    "src/BranchControlUnit.v",
+    "src/DataBusControl.v",
+    "src/InstructionDecoderRV32I.v",
+    "src/IntegerBasicALU.v",
+    "src/ProgramCountControlUnit.v",
+    "src/ProgramMemory.v",
+    "src/RegisterBank.v",
+    "src/RISCuin.v"
+  ]
+}

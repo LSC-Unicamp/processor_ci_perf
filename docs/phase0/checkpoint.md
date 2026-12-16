@@ -3,9 +3,11 @@
 The [frozen roadmap](../../processorci_perf_roadmap.md) has 12 Phase 0 checks.
 All 12 checks are Done **for the selected PicoRV32 profile**. The original
 [RISCuinho diagnostic](riscuinho-differential-stage-boundary.md) failed both
-frontend gates; the later [RISCuinho follow-up](riscuinho-differential-qualification.md)
-qualifies its different ASIC and FPGA source lists on pinned frontends and a
-completed FPGA metrics job, while a completed ASIC route remains unproved.
+frontend gates; the later [declared-list follow-up](riscuinho-differential-qualification.md)
+qualifies its configured lists. An [independent source graph](riscuinho-automatic-stage-discovery.md)
+then discovered smaller eight-file ASIC and six-file FPGA metrics lists and
+qualified their frontends, ASIC synthesis, and FPGA final job. A completed
+RISCuinho ASIC route remains unproved.
 The evidence below updates
 the Pico checks' disposition without changing the frozen check text, IDs, or
 denominator. The source-selection qualification is scoped to PicoRV32; timing
@@ -41,6 +43,8 @@ hardware result qualifies structural synthesis for one pinned Colorlight
 profile and does not claim functional board reset behavior. Other inventory
 representatives retain their separately recorded source/preparation risks.
 The RISCuinho image and `internal_rst` frontend issues were corrected in the
-[separate differential qualification](riscuinho-differential-qualification.md).
-Its neutral candidate remains unpublished, and its ASIC timing route and
+[separate differential qualification](riscuinho-differential-qualification.md),
+then an [automatic graph pass](riscuinho-automatic-stage-discovery.md) found
+the actual selected module-provider deltas. Its discovered neutral candidate
+remains unpublished, and its ASIC timing route and
 functional CPU behavior remain unqualified.

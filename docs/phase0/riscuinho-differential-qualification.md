@@ -1,5 +1,10 @@
 # RISCuinho ASIC and FPGA metrics source qualification
 
+This record checked lists taken from the flat config. The later
+[automatic graph discovery](riscuinho-automatic-stage-discovery.md) found a
+smaller eight-file ASIC and six-file FPGA metrics closure and independently
+qualified both selections.
+
 The earlier [diagnostic](riscuinho-differential-stage-boundary.md) stopped on
 an absent program image and an undriven `internal_rst`. This follow-up uses
 RV-Bench source revision `02ec99a8aae9d645face41c4d4e27f8529bf6f80`,

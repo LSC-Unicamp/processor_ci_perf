@@ -1,0 +1,62 @@
+{
+  "stage": "asic",
+  "source_selection": "discovered eight-file module-provider closure",
+  "ordered_files": [
+    "src/BranchControlUnit.v",
+    "src/DataBusControl.v",
+    "src/InstructionDecoderRV32I.v",
+    "src/IntegerBasicALU.v",
+    "src/ProgramCountControlUnit.v",
+    "src/ProgramMemory.v",
+    "src/RegisterBank.v",
+    "src/RISCuin.v"
+  ],
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "cwd": "/work/prepared/src",
+  "bind_mounts": [
+    "scratch:/work",
+    "processor_ci_perf:/perf:ro"
+  ],
+  "environment": {
+    "NUM_CORES": "1",
+    "CLK_PORT": "clk",
+    "SYNTH_MEMORY_MAX_BITS": "18432"
+  },
+  "make_argv": [
+    "make",
+    "-j1",
+    "--file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
+    "DESIGN_CONFIG=openroad.mk",
+    "check-yosys",
+    "check-openroad",
+    "synth"
+  ],
+  "attempts": [
+    {
+      "result": "failed before synthesis",
+      "reason": "missing /perf mount"
+    },
+    {
+      "result": "mapped Yosys completed; ODB step failed",
+      "reason": "CLK_PORT absent"
+    },
+    {
+      "result": "passed synthesis and ODB",
+      "exit_code": 0
+    }
+  ],
+  "reports": {
+    "synth_check_sha256": "57102e90cde0df16597eb7694c4f9c460a4797f1dc5109a46a55ca2571100f50",
+    "mapped_verilog_sha256": "e9d0fe5c95893e1e24dfdb80c315bb0aff6d4603c02f809c015f586aa5f7d404",
+    "mapped_odb_sha256": "37bf4bc12a7b6d68c7551eb8677cdb6e780ebf0bfa0532522a509e817c2495fd",
+    "declared_ten_file_verilog_sha256": "e9d0fe5c95893e1e24dfdb80c315bb0aff6d4603c02f809c015f586aa5f7d404",
+    "declared_ten_file_odb_sha256": "37bf4bc12a7b6d68c7551eb8677cdb6e780ebf0bfa0532522a509e817c2495fd"
+  },
+  "time_record": {
+    "last_attempt_elapsed": "0:02.88",
+    "last_attempt_peak_rss_kib": 500812
+  },
+  "container_image": "rv-bench:cf84007",
+  "program_image_sha256": "c7ff45e21f28070996a627bb82b56897291866d1cdc32a1b419a46544cf99875",
+  "rtl_filelist_sha256": "a365830f8fb95b527f87fb8d9b8330f82ed83322c18793656a236b0e17e3a810"
+}
