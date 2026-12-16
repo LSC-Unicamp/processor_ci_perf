@@ -1,0 +1,439 @@
+{
+  "kind": "perf-fpga-hardware-final-job-corrected",
+  "schema_version": "1.0.0",
+  "rv_bench_revision": "28c952785eb2a98d0bbd4bfca1e2750dcc234f5c",
+  "controller_revision": "f4c90c4e49a83a77e4ed4d8ca05a079afdecbd8e",
+  "profile": "profiles/fpga_hardware/picorv32_colorlight_i9_v2.json",
+  "profile_digest": "e2161c5f4fe6bf24b98dab95ba6424286cee0fee310b82d4c658d526219d5a01",
+  "effective_job_digest": "07eea3a0f60c8344c0c55d359d0a818ae80a51c9f54486497fab0d29164f06db",
+  "ordered_input_count": 16,
+  "ordered_inputs": [
+    {
+      "role": "core",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v",
+      "relative_path": "picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "bytes": 94657
+    },
+    {
+      "role": "wrapper",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/picorv32/wrappers/picorv32.sv",
+      "relative_path": "overlay/picorv32/wrappers/picorv32.sv",
+      "sha256": "094d95ed676e5989dc1d28146ecb569b14baedd1f392e6d957bb40bcf7ff0d58",
+      "bytes": 5457
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/uart.sv",
+      "relative_path": "tools/controller/modules/uart.sv",
+      "sha256": "68d5bcd8d926b1d3bf24f7ca19aa2aa2669899928c0af179faf203c368645f39",
+      "bytes": 7747
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_rx.v",
+      "relative_path": "tools/controller/modules/UART/rtl/uart_rx.v",
+      "sha256": "0295dbde45729965fe0101b6be5299898d901ebe0d4d65a35952a49a2311b85e",
+      "bytes": 5718
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_tx.v",
+      "relative_path": "tools/controller/modules/UART/rtl/uart_tx.v",
+      "sha256": "89801628609fd73cbb6e3eab0fe0e229c31545cfa66f5e361668f6e4ccc1162e",
+      "bytes": 5268
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/fifo.sv",
+      "relative_path": "tools/controller/rtl/fifo.sv",
+      "sha256": "f6419e6980b96dc0be22ab5f77fb6b04ff04f82fa6469a04f5c626d517ddad9d",
+      "bytes": 1378
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/reset.sv",
+      "relative_path": "tools/controller/rtl/reset.sv",
+      "sha256": "83618269fa0c1524163f0ff1e82058b9631c11a54487548ebef078cbd9be4161",
+      "bytes": 1507
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/clk_divider.sv",
+      "relative_path": "tools/controller/rtl/clk_divider.sv",
+      "sha256": "80692e0860abb62fd8b82b3995df9e62aac2033952272e8bf23646fc78e0f695",
+      "bytes": 1736
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/memory.sv",
+      "relative_path": "tools/controller/rtl/memory.sv",
+      "sha256": "04864fefd3d2a33876aedde5ff5217bff1af8510f821c96e6bb6051a48d35397",
+      "bytes": 3434
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/interpreter.sv",
+      "relative_path": "tools/controller/rtl/interpreter.sv",
+      "sha256": "c35fc2d5e8cf4dbf9f08dbf7631ec640ef6740501b9761398d0ab11372729d21",
+      "bytes": 20598
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/controller.sv",
+      "relative_path": "tools/controller/rtl/controller.sv",
+      "sha256": "6e11e1206a1a97da739f084f5bb83f1ae751fdb9582cce850eaf84aff0f94463",
+      "bytes": 15519
+    },
+    {
+      "role": "controller",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/timer.sv",
+      "relative_path": "tools/controller/rtl/timer.sv",
+      "sha256": "6f40841689a532ebdce406d7ac4d60cf6eee2329148e8e0e3ab94c3c96cef5e6",
+      "bytes": 466
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/fpga_top.sv",
+      "relative_path": "overlay/_shared/wrappers/fpga_top.sv",
+      "sha256": "ce516241191fcec01d45715e5a76ec4a629185ecde96002587e7ea340a50c919",
+      "bytes": 1859
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "relative_path": "overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "sha256": "2e8fc7718daee99fd3345074a195fd2fff2576834de33d0deb77bb25f41d5759",
+      "bytes": 4705
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "relative_path": "overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "sha256": "0e890b1a3fa3211b8075834c4b85b132c8d59c4d680b7f471f31131ffff5522b",
+      "bytes": 3900
+    },
+    {
+      "role": "shared_wrapper",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/ahblite_to_wishbone.sv",
+      "relative_path": "overlay/_shared/wrappers/ahblite_to_wishbone.sv",
+      "sha256": "1ed625a66972a185f62b0150b4fbcce1cab4a44918f085580683e59a965e039d",
+      "bytes": 5167
+    }
+  ],
+  "constraint": {
+    "path": "/tmp/perf-p0-hardware-final/constraints/colorlight_i9.lpf",
+    "relative_path": "constraints/colorlight_i9.lpf",
+    "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35",
+    "bytes": 1281
+  },
+  "generated_header": {
+    "path": "/tmp/perf-p0-hardware-final-job-v2/processor_ci_defines.vh",
+    "relative_path": "processor_ci_defines.vh",
+    "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d",
+    "bytes": 288
+  },
+  "argv": {
+    "argv": [
+      "/home/gabcro/.pyenv/versions/3.13.2/bin/python",
+      "/tmp/perf-p0-hardware-final/main.py",
+      "--flow",
+      "fpga",
+      "--technology",
+      "colorlight_i9",
+      "--top",
+      "fpga_top",
+      "--reports",
+      "--report-path",
+      "reports",
+      "--fpga-frontend",
+      "yosys",
+      "--files",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/picorv32/wrappers/picorv32.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/uart.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_rx.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_tx.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/fifo.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/reset.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/clk_divider.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/memory.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/interpreter.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/controller.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/timer.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/fpga_top.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/ahblite_to_wishbone.sv"
+    ],
+    "outer_argv": [
+      "/usr/bin/time",
+      "-v",
+      "-o",
+      "/tmp/perf-p0-hardware-final-job-v2/job.time",
+      "timeout",
+      "240",
+      "/home/gabcro/.pyenv/versions/3.13.2/bin/python",
+      "/tmp/perf-p0-hardware-final/main.py",
+      "--flow",
+      "fpga",
+      "--technology",
+      "colorlight_i9",
+      "--top",
+      "fpga_top",
+      "--reports",
+      "--report-path",
+      "reports",
+      "--fpga-frontend",
+      "yosys",
+      "--files",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/work/picorv32/src/picorv32.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/picorv32/wrappers/picorv32.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/uart.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_rx.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/modules/UART/rtl/uart_tx.v",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/fifo.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/reset.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/clk_divider.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/memory.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/interpreter.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/controller.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/tools/controller/rtl/timer.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/fpga_top.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "/home/gabcro/Code/Processor_CI/RV-Bench/overlay/_shared/wrappers/ahblite_to_wishbone.sv"
+    ],
+    "cwd": "/tmp/perf-p0-hardware-final-job-v2",
+    "environment": {
+      "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin",
+      "PYTHONPATH": "/tmp/perf-p0-hardware-final:/home/gabcro/Code/Processor_CI/processor_ci_configuration_contracts/src"
+    },
+    "profile_digest": "e2161c5f4fe6bf24b98dab95ba6424286cee0fee310b82d4c658d526219d5a01",
+    "effective_job_digest": "07eea3a0f60c8344c0c55d359d0a818ae80a51c9f54486497fab0d29164f06db"
+  },
+  "preflight": {
+    "mem_available_kib": 12683336,
+    "tmp_free_kib": 4420236,
+    "required_mem_available_kib": 12582912,
+    "required_tmp_free_kib": 4194304,
+    "passed": true
+  },
+  "process_exit_code": 0,
+  "bitstream_produced": true,
+  "bitstream_sha256": "4a3a6a69adb9b8a2232967eb361d8edb9ffec5478276a5d2a33eabf2e6a5ccb0",
+  "bitstream_bytes": 286809,
+  "mapped_undriven_wire_count": 0,
+  "mapped_top_rst_bits": [
+    3
+  ],
+  "mapped_reset_start_bits": [
+    3
+  ],
+  "structural_preservation": "passed_for_pinned_profile",
+  "functional_reset_behavior": "unqualified",
+  "functional_reset_limit": "ResetBootSystem asserts rst_o only after start falls; connectivity alone does not prove board reset behavior during startup or traffic.",
+  "selected_flow": {
+    "schema_version": 1,
+    "requested_frontend": "yosys",
+    "selected": {
+      "parser": "read_verilog_sv",
+      "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "mapping": "abc9",
+      "script": "yosys_project.tcl"
+    },
+    "attempts": [
+      {
+        "parser": "read_verilog_sv",
+        "executable": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+        "mapping": "abc9",
+        "script": "yosys_project.tcl",
+        "return_code": 0,
+        "read_completed": true
+      }
+    ]
+  },
+  "fmax": {
+    "$glbnet$clk$TRELLIS_IO_IN": {
+      "achieved": 69.30967712402344,
+      "constraint": 25
+    },
+    "$glbnet$ptop.u_Controller.Interpreter.core_clk_enable_LUT4_B_D_LUT4_D_Z": {
+      "achieved": 59.683677673339844,
+      "constraint": 12
+    }
+  },
+  "utilization": {
+    "ALU54B": {
+      "available": 36,
+      "used": 0
+    },
+    "CLKDIVF": {
+      "available": 4,
+      "used": 0
+    },
+    "DCCA": {
+      "available": 56,
+      "used": 2
+    },
+    "DCSC": {
+      "available": 2,
+      "used": 0
+    },
+    "DCUA": {
+      "available": 2,
+      "used": 0
+    },
+    "DDRDLL": {
+      "available": 4,
+      "used": 0
+    },
+    "DLLDELD": {
+      "available": 8,
+      "used": 0
+    },
+    "DP16KD": {
+      "available": 108,
+      "used": 0
+    },
+    "DQSBUFM": {
+      "available": 10,
+      "used": 0
+    },
+    "DTR": {
+      "available": 1,
+      "used": 0
+    },
+    "ECLKBRIDGECS": {
+      "available": 2,
+      "used": 0
+    },
+    "ECLKSYNCB": {
+      "available": 10,
+      "used": 0
+    },
+    "EHXPLLL": {
+      "available": 4,
+      "used": 0
+    },
+    "EXTREFB": {
+      "available": 2,
+      "used": 0
+    },
+    "GSR": {
+      "available": 1,
+      "used": 0
+    },
+    "IOLOGIC": {
+      "available": 160,
+      "used": 0
+    },
+    "JTAGG": {
+      "available": 1,
+      "used": 0
+    },
+    "MULT18X18D": {
+      "available": 72,
+      "used": 0
+    },
+    "OSCG": {
+      "available": 1,
+      "used": 0
+    },
+    "PCSCLKDIV": {
+      "available": 2,
+      "used": 0
+    },
+    "SEDGA": {
+      "available": 1,
+      "used": 0
+    },
+    "SIOLOGIC": {
+      "available": 85,
+      "used": 0
+    },
+    "TRELLIS_COMB": {
+      "available": 43848,
+      "used": 8606
+    },
+    "TRELLIS_ECLKBUF": {
+      "available": 8,
+      "used": 0
+    },
+    "TRELLIS_FF": {
+      "available": 43848,
+      "used": 1296
+    },
+    "TRELLIS_IO": {
+      "available": 245,
+      "used": 10
+    },
+    "TRELLIS_RAMW": {
+      "available": 5481,
+      "used": 548
+    },
+    "USRMCLK": {
+      "available": 1,
+      "used": 0
+    }
+  },
+  "historic_final_job_equality": "unavailable",
+  "artifacts": {
+    "picorv32_hardware_final_v2_argv.json": {
+      "sha256": "4e61f89b9ccbfa3c5b6cb2514dafef22d84a47b2dfb45e4b6857771ac540dda7",
+      "bytes": 3915
+    },
+    "picorv32_hardware_final_v2_bit.gz": {
+      "sha256": "cf65c08e68ef2867f6f7b52d9b8e3d1885dd0c88c4c10ab402c9471a09f31f9f",
+      "bytes": 177648
+    },
+    "picorv32_hardware_final_v2_config.gz": {
+      "sha256": "adfabb4aa94581c62610bdcf4cd91e7f9fd23cee867cbf33950d5e7e60c70292",
+      "bytes": 285069
+    },
+    "picorv32_hardware_final_v2_flow.json": {
+      "sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad",
+      "bytes": 545
+    },
+    "picorv32_hardware_final_v2_pnr_report.json": {
+      "sha256": "0158ac2d29843df40e4dd4caac7f6e579c6e93b9a94d2a5d81e68844307b55d6",
+      "bytes": 45392
+    },
+    "picorv32_hardware_final_v2_preflight.json": {
+      "sha256": "4f70a07f952be2a82f4f7e1b4bd635da2775772f6555228d4f5e0d0c22178f24",
+      "bytes": 159
+    },
+    "picorv32_hardware_final_v2_projection.json": {
+      "sha256": "65de202f441783e83012ff6d83b9daa0dab81cc4e7c28c9c54b80511f620788f",
+      "bytes": 7363
+    },
+    "picorv32_hardware_final_v2_report.csv": {
+      "sha256": "d7ea31c915b3499243dbad32f9b0c838c1ae7085a45a9f41a802a52ff8b4a50d",
+      "bytes": 581
+    },
+    "picorv32_hardware_final_v2_stderr.log.gz": {
+      "sha256": "ff436159f506dec564d7d365bf0af841c7ca86bac4b45690560186d0e65134c3",
+      "bytes": 6494
+    },
+    "picorv32_hardware_final_v2_stdout.log.gz": {
+      "sha256": "0e6ca7d54fa652b9e4e95f317af4a8abf4ef7bfbbd0d9c395d6f21f7f6a2e27f",
+      "bytes": 56865
+    },
+    "picorv32_hardware_final_v2_synth.json.gz": {
+      "sha256": "18ea1ced0aae7907571b320fb95e35bb3e91d91950ca1c0b12e0d3384d19b809",
+      "bytes": 301021
+    },
+    "picorv32_hardware_final_v2_synthesis.log.gz": {
+      "sha256": "7c18ccd92806141a4187a6019c3d1d17576f7f80ead73181686fc74bc43d7f9c",
+      "bytes": 55874
+    },
+    "picorv32_hardware_final_v2_time": {
+      "sha256": "60c6e7f48126479995c6c97ee71aecfc9f27eaf5069bea9ff22c8a04845b210d",
+      "bytes": 2172
+    },
+    "picorv32_hardware_final_v2_yosys.tcl": {
+      "sha256": "294e2926fcda0faba05608e81b0994b1baa600f497cbf28af0edd1f03cce0824",
+      "bytes": 3251
+    }
+  }
+}

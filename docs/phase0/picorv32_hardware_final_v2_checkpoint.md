@@ -1,0 +1,9 @@
+# PicoRV32 Colorlight final hardware job: corrected source
+
+A second, separately pinned full Perf CLI job used the corrected RV-Bench `28c9527` and Controller `f4c90c4` through the versioned Colorlight target profile v2. The preflight passed in the same launcher at 12,683,336 KiB MemAvailable and 4,420,236 KiB free `/tmp`, above the 12 GiB/4 GiB thresholds. The one job completed Yosys, nextpnr-ecp5, and ecppack, returned zero, and emitted a 286,809-byte bitstream. Wall time was 30.77 s and peak process RSS 476,112 KiB.
+
+The mapped Yosys log has **zero undriven wire warnings**. The only Yosys warning concerns an experimental output feature. In the mapped `fpga_top` netlist, input `rst` and `ResetBootSystem.start` are the same bit, so the reset input is structurally connected. The previously undriven ClkDivider input is now driven in the selected pulse-mode branch. The mapped design uses 8,606 TRELLIS_COMB, 1,296 TRELLIS_FF, 548 TRELLIS_RAMW, and 10 TRELLIS_IO cells. Nextpnr achieved 69.31 MHz on the 25 MHz input-clock constraint and 59.68 MHz on the 12 MHz internal clock constraint.
+
+This establishes structural preservation and a complete bitstream for this pinned profile. **Reset behavior remains unqualified:** `ResetBootSystem` asserts its output after `start` falls, and synthesis cannot show whether board startup and reset during traffic meet the intended contract. Board execution and historical final-job equality were not measured. The prior v1 failure remains intact in its own checkpoint.
+
+[Machine-readable v2 receipt](artifacts/picorv32_hardware_final_v2_receipt.json) pins exact argv, source order/hashes, target/header/constraint, preflight, tool output, mapped reset identity, resource/timing report, bitstream hash and all retained raw artifact hashes. This is a new result, not a replacement for v1.
