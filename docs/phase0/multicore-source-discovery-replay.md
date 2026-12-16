@@ -35,3 +35,8 @@ model, same-module source variants, and byte-level include capture. It does
 not establish general correctness for arbitrary Verilog, VHDL, all backend
 parsers, or unreviewed candidate pools. Publication still requires a passing
 checked frontend for every target stage and review of its effective job.
+
+The later [e603 model-assisted replay](e603-model-assisted-source-delta.md)
+resolves the Yosys parser boundary for graph selection while checking the
+unchanged ASIC library with Slang. [Three further cores](additional-core-source-probes.md)
+exercise larger source pools and frontend-specific header closure.

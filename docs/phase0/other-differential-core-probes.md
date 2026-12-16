@@ -45,3 +45,7 @@ that the authored metrics exclusion is wrong. No e603 delta is published.
 The RISCuinho publication is limited to its separately reviewed modes. These
 probes show why candidate assets and incompatible technology sources must be
 handled explicitly before general automatic stage publication.
+
+The later [model-assisted e603 replay](e603-model-assisted-source-delta.md)
+separates Yosys graph selection from compilation of the unchanged ASIC
+technology library and records an eight-versus-six candidate delta.

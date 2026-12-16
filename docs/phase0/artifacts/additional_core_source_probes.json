@@ -1,0 +1,263 @@
+{
+  "kind": "perf-additional-fixed-top-core-probes",
+  "cases": {
+    "Hazard3": {
+      "source_revision": "5b3a34f6955e50e03bdcb964201c91462f7078c3",
+      "config_sha256": "512d1b3c8a142eb26e4d000f8814a4b154ea7e555a5a44b153e114dd3b800a85",
+      "top": "hazard3_core",
+      "defines": [],
+      "include_dirs": [
+        "hdl/arith",
+        "hdl"
+      ],
+      "candidate_sha256": {
+        "hdl/hazard3_frontend.v": "a1c63b595743c20ab6165bdfcc2eee985ad2e3f069d7aee8a244a47d4e55c524",
+        "hdl/arith/hazard3_mul_fast.v": "3ee0eca1db78071d08d4bedaf5b25d6bd193bc761d3a5a0afd70515ccea5a9bb",
+        "hdl/hazard3_pmp.v": "5ecd50932873f25c8d5c192bbb04da475508701188649e50a1511a9d3c191ec3",
+        "hdl/arith/hazard3_muldiv_seq.v": "5e9cd9f939aede0fc1e767436df603b18fddebd57cbcee2831b0d5bf74e380d6",
+        "hdl/arith/hazard3_onehot_priority.v": "355d6516cb8da6b4da69d227a0d609121fb0dfc6d04582c00d7b4286108f1084",
+        "hdl/arith/hazard3_onehot_encode.v": "be599236007909aa47da934129af2ce0cc27fd195f2f4dbbb0eb3a2e31c752d6",
+        "hdl/hazard3_power_ctrl.v": "4bacfc8cb45d0e82058b7c035a65dc7d0b833e4bae1e2f0764db89501f66b744",
+        "hdl/hazard3_triggers.v": "cc034af5a55e12f0015be33a64337f8723c8b899af9afeda65e85411194d3174",
+        "hdl/hazard3_instr_decompress.v": "6b9e35d93e72f7caf9c4d73eceb331f0c7a4ec672f0e1325c629e440eca21319",
+        "hdl/hazard3_decode.v": "76c7c6f842824aabe6c1ddac2a046092c3cda2505e19c261953b438ba0491ca8",
+        "hdl/arith/hazard3_onehot_priority_dynamic.v": "52bb7595980d83540a9d3f72bc24ed7a564ba3fa7b01715b2add94636afd80b5",
+        "hdl/hazard3_irq_ctrl.v": "bab40d33b371faafa518e2c43d2b92dd07f813d353234cd999d4d80324db6bc4",
+        "hdl/hazard3_csr.v": "95e1c2b994f20dbb2d72e1d348b64a383212559e5c8cca55baaf424dfa43516d",
+        "hdl/hazard3_regfile_1w2r.v": "b34eb529ce5d486a9b8e8b91a6da448200d2838375dc0f07ae33ace38809c038",
+        "hdl/arith/hazard3_priority_encode.v": "40e97539f9b74111d5169d80417e1f286d3f088fb668513fdc7e03ae09a30fc7",
+        "hdl/arith/hazard3_branchcmp.v": "8bd4a431d0d1d4fabb4ab7c7b7a85c05698477e083412abb0d45e2f36bf2411b",
+        "hdl/arith/hazard3_shift_barrel.v": "60e9275389fe4f9e5df333bd7d3744a7161a9023ccacef106122e0e2e8f65a14",
+        "hdl/arith/hazard3_alu.v": "41ce9cc63b0e70841656b62b4179103d29cc4e91d5507e80e7d69b4d43e6177f",
+        "hdl/hazard3_core.v": "3e4f16ef9f339391da606d951cd5f3f91c23e7b4d281b32bdebb66ba18a5766f",
+        "hdl/hazard3_cpu_1port.v": "31697f3730326f4e679fc64887ae0034a10fb620129463d584bfbf23252c34f5",
+        "hdl/hazard3_cpu_2port.v": "a3074ca551a99b60291f351c019f7eb4f75880b7d3eaebede2d4a6b873c140d1"
+      },
+      "selected_files": [
+        "hdl/hazard3_frontend.v",
+        "hdl/arith/hazard3_muldiv_seq.v",
+        "hdl/arith/hazard3_onehot_priority.v",
+        "hdl/arith/hazard3_onehot_encode.v",
+        "hdl/hazard3_power_ctrl.v",
+        "hdl/hazard3_instr_decompress.v",
+        "hdl/hazard3_decode.v",
+        "hdl/hazard3_csr.v",
+        "hdl/hazard3_regfile_1w2r.v",
+        "hdl/arith/hazard3_priority_encode.v",
+        "hdl/arith/hazard3_branchcmp.v",
+        "hdl/arith/hazard3_shift_barrel.v",
+        "hdl/arith/hazard3_alu.v",
+        "hdl/hazard3_core.v"
+      ],
+      "unreachable_files": [
+        "hdl/arith/hazard3_mul_fast.v",
+        "hdl/hazard3_pmp.v",
+        "hdl/hazard3_triggers.v",
+        "hdl/arith/hazard3_onehot_priority_dynamic.v",
+        "hdl/hazard3_irq_ctrl.v",
+        "hdl/hazard3_cpu_1port.v",
+        "hdl/hazard3_cpu_2port.v"
+      ],
+      "graph_stdout_sha256": "85ab4498b3f8a5c3f95fc957bde125a645216cd3e956e0a73564ae6aac46e11a",
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "consumed_header_sha256": {
+            "hdl/hazard3_config.vh": "97fe2ce66d7575c0e298946a046a2a38417dccbbbff438689fde08253c0ec593",
+            "hdl/rv_opcodes.vh": "9274adcd08b245fa5c8db615c6e1d7188d408973ca0374478702a58d076ce1ae",
+            "hdl/hazard3_width_const.vh": "f5e473a0fa29b880736b395b5f5b3985ff435a80dddeeb4c07976996f57b73a4",
+            "hdl/hazard3_ops.vh": "d08330fcecc9c4a3bc398206f87a9dccafa4340253811f7163a384133263222f",
+            "hdl/hazard3_csr_addr.vh": "2a534cd55887da990657538bed7d4ca4d25390fc69fd5a167c21dfac4ea72153",
+            "hdl/hazard3_config_inst.vh": "2a828e076587b4358b4ffd9b6741a01fb4ffd4729b0708e5b523e3b66146b3d4"
+          },
+          "stdout_sha256": "f3246373306be0be1923c12983ee897bcd9774f843c7ef39b9e63f8cf1d0fb45",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "consumed_header_sha256": {
+            "hdl/hazard3_config.vh": "97fe2ce66d7575c0e298946a046a2a38417dccbbbff438689fde08253c0ec593",
+            "hdl/rv_opcodes.vh": "9274adcd08b245fa5c8db615c6e1d7188d408973ca0374478702a58d076ce1ae",
+            "hdl/hazard3_config_inst.vh": "2a828e076587b4358b4ffd9b6741a01fb4ffd4729b0708e5b523e3b66146b3d4",
+            "hdl/hazard3_width_const.vh": "f5e473a0fa29b880736b395b5f5b3985ff435a80dddeeb4c07976996f57b73a4",
+            "hdl/hazard3_ops.vh": "d08330fcecc9c4a3bc398206f87a9dccafa4340253811f7163a384133263222f",
+            "hdl/hazard3_csr_addr.vh": "2a534cd55887da990657538bed7d4ca4d25390fc69fd5a167c21dfac4ea72153"
+          },
+          "stdout_sha256": "8f22de526b0604d58dadd7baab0bcdffd4ef93545c23764054691e2a5d9b8c54",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      }
+    },
+    "KianV": {
+      "source_revision": "da994e6c25b0667d6579922f4bab8d800d19e944",
+      "config_sha256": "40afaf62422a2f744429c63c4cf83537f1a2b57a2b30cdd9f7d712ada5010309",
+      "top": "kianv_harris_mc_edition",
+      "defines": [
+        "NUM_ENTRIES_ITLB=64",
+        "NUM_ENTRIES_DTLB=64"
+      ],
+      "include_dirs": [
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition"
+      ],
+      "candidate_sha256": {
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/alu.v": "158ce67983d80ed00dda98142c5de5f037a2b1f69c2dd1b9531bb18afbd801a8",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/alu_decoder.v": "d3f5fe6e42e5c9760c76b4ba105793610c96cc79e7744aba8e232a1858771765",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/associative_cache.v": "200f3822ff62ff9e276d81436c1645d67456d6a4d3f99d68650539b5ea0883c5",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/control_unit.v": "077d20b8c841e26cd63a6e94ce81dde5ceee62168696fd7c7d1da515402e92e5",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_decoder.v": "b76de380defc11012af42f29a8442e55cfc454608c81a875553ea0a5fa7732b2",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_exception_handler.v": "979fb80bd4196dfc461eb0fb18a3f30ad7a74033395af3c814ec0d006e46605d",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_unit.v": "fe0d38dac352e0b38c7f79740572445a5aa18c69143d0e5c3599f9260c1d113e",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/datapath_unit.v": "e598d3f475979967007b8e35fb66aea4dbe0b88638a2b1ae029681ae43e0c646",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/design_elements.v": "cfa17ba72e6e362c6283c0aeb5eb78a81c3e1278402ab79d637853b9e8e2b23e",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/design_elements_fpgacpu_ca.v": "363820e6a0f2f70c1d2b6797b5182be25702e3d4ff4069a76f5ebce2026688fc",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/divider.v": "1cea5eee3cc2c25e453901fb0d4114fc762f023a1c6dff4fb23ea867fc7307ea",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/divider_decoder.v": "b6f1eaeb32a2f4efbba57b332abb44fb57de2bb35ae9194f7da17734eda0774d",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/extend.v": "d0c924b074c6de464cd33201d3da17ced5277c61369bd0e5e3d9c641ccd712e7",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/interrupt_controller.v": "e6e1d96cf38f4d17912a2fd4d244b727038e51ecc10569c4abe7bb37f58ed4e9",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/kianv_harris_mc_edition.v": "744c61be3dbe8dfc4fdda8cfb0b8ecba8af917f6d120955b02f3ef611524eb98",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/load_alignment.v": "a973aa3393e3c797ddea16f5d664748814837744f409d526c0426cee1da68e89",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/load_decoder.v": "b10d337e2b60ceef962348f3434bb8e785a4b3a40141e62c2599c253f718af6a",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/main_fsm.v": "4ae07b6e24dfd6ae5f56630d89f0977f5f572e2d7094ebb69c61ecc8101c01f1",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier.v": "39117b323da816098ea8ef6c25d48a67a58dd77b8552772d1fb261dd49156efb",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier_decoder.v": "e9deb77f2c65b85ba24f9df258953ca901f36eb4281e7728dd762d7a9b6c1334",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier_extension_decoder.v": "51fa4606e397c453bac4d0635b82c7fb02a17e4cd9d66a8575092871ad1d2efb",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/register_file.v": "cd61a6ed273b65fddd94e6ecb73700d87f5092f72e2a8150135ef6fb9c7e9855",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/store_alignment.v": "e0c0d486d7f1681823a5e79e87f847f91854a28b32e35dc634c23a1b51f01850",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/store_decoder.v": "16ae608e8f45fa9cb10bec6d1c64d67dde3cc193ce25fd5e9551bc45a75f5a91",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32.v": "78ebec43bcffdcf4b93791e4ea63565773afd6e1b1a1c7f1f4981eab67e46cc9",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_table_walk.v": "18ad4bb234d25db6dea8487a4bbc232213c8b0302882124d9963a7790184f4b9",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_translate_data_to_physical.v": "1d95abf11b12197c355436da493bb4c3565edd12d7cf361cfcfebfd17670063a",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_translate_instruction_to_physical.v": "109521560c2ae1d284e05dd9c9a71d7f9cb93ea944c8c52aec25c78267667897",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/tag_ram.v": "20e37dedf787b38675c645420e07e0f6dcd80625160e9ae3d7bb527de113e3c1"
+      },
+      "selected_files": [
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/alu.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/alu_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/associative_cache.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/control_unit.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_exception_handler.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_unit.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/datapath_unit.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/design_elements.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/divider.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/divider_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/extend.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/interrupt_controller.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/kianv_harris_mc_edition.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/load_alignment.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/load_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/main_fsm.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/multiplier_extension_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/register_file.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/store_alignment.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/store_decoder.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_table_walk.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_translate_data_to_physical.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32_translate_instruction_to_physical.v",
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/tag_ram.v"
+      ],
+      "unreachable_files": [
+        "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/design_elements_fpgacpu_ca.v"
+      ],
+      "graph_stdout_sha256": "a281354b76025b1a0d8a10920abc326675a3cd528c557b8b7a0f17c12467b999",
+      "frontends": {
+        "yosys": {
+          "outcome": "passed",
+          "consumed_header_sha256": {
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/riscv_defines.vh": "980eee993187082c758fda14d0bf69d9c83af42a604a774967016f1caf04ceef",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_utilities.vh": "e6a322b8d84fedd5c6b2fe9f79c52c497c3eaf6fe944e767a29001f1fecba735",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/riscv_priv_csr_status.vh": "0cd3b041a75c06a082d4d0e956f7f932664c5b877532c82b59fc9c24e766be5d",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/mcause.vh": "c97610a36f9e8fe0abf5918124bb02e6c6c6a1fa47cde086dcbd413da0bf41cf",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/misa.vh": "a4bf15ee9fabc5ec58ab95b7bd04af4754000e2f51c10819d574772d99dfcca8",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/rv32_amo_opcodes.vh": "902be274aa87126ece919197c489fdce910b65ee7b8afcd08e5449f564b8005c",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32.vh": "cdbd192043aac69c939390359c05933ae315535528cc563a929712214e63bf1d"
+          },
+          "stdout_sha256": "8acce2143fe7de72beadca66a262910de25b6dec78f5500995b577a44830bcb5",
+          "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+        },
+        "slang": {
+          "outcome": "passed",
+          "consumed_header_sha256": {
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/riscv_defines.vh": "980eee993187082c758fda14d0bf69d9c83af42a604a774967016f1caf04ceef",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/csr_utilities.vh": "e6a322b8d84fedd5c6b2fe9f79c52c497c3eaf6fe944e767a29001f1fecba735",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/riscv_priv_csr_status.vh": "0cd3b041a75c06a082d4d0e956f7f932664c5b877532c82b59fc9c24e766be5d",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/mcause.vh": "c97610a36f9e8fe0abf5918124bb02e6c6c6a1fa47cde086dcbd413da0bf41cf",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/misa.vh": "a4bf15ee9fabc5ec58ab95b7bd04af4754000e2f51c10819d574772d99dfcca8",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/rv32_amo_opcodes.vh": "902be274aa87126ece919197c489fdce910b65ee7b8afcd08e5449f564b8005c",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/sv32.vh": "cdbd192043aac69c939390359c05933ae315535528cc563a929712214e63bf1d",
+            "linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/design_func.vh": "a2f3a500d6d89b2c62a587eb8dc1b457086c4278c4652243b9343455c11f3d6b"
+          },
+          "stdout_sha256": "4677096e7123437423ef0637e1a38eef1a60556af8e90a803ff7e8259018aac6",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      }
+    },
+    "tinyriscv": {
+      "source_revision": "7cb8c8aa0676a27bacb574a80ac20a3c4508c939",
+      "config_sha256": "6bdb86f684c83bd1d436f2cf8d52b433dfdd5433ae5286f39cae0b64a151c097",
+      "top": "tinyriscv",
+      "defines": [],
+      "include_dirs": [
+        "rtl/core",
+        "rtl/utils"
+      ],
+      "candidate_sha256": {
+        "rtl/core/csr_reg.v": "95304ada40b5af6072d3f80b2d6f59467981af63cc08b50fb4868c01dfb3a58b",
+        "rtl/core/regs.v": "ad210d93acab9bd4d7eb15edb1d5b3de2440a49b53843efa795096bd1f892574",
+        "rtl/core/ex.v": "5f1590f10eed88b47ad398be8893d8405264f759007c6f3ee5d6564b9e6772b6",
+        "rtl/core/clint.v": "29fc1c210676ea1a3cab348d2ccfdcdb2ffda329bac2910f2d0ce2836b44ac21",
+        "rtl/core/id.v": "0dfb4fa2d37431c51e559e67fefd667104966263c878459b95f6fbc27df93dad",
+        "rtl/core/ctrl.v": "b251436e1370db58640ec7f1364c488d95db3405c5a6d0cabe90f6aadea071ca",
+        "rtl/core/pc_reg.v": "e4a511d4ccf0d257f256e6ce103544f8dc1ab2f57362caea7798c2644f6e2970",
+        "rtl/utils/gen_dff.v": "45ad966da07620af28376469b7f5d41c6bc07637575dd2de2f7e0394767d3763",
+        "rtl/core/id_ex.v": "5bb75bf363c1d78b818e237d9f50bf3c3cb8fdb85b5cb9ef2d3527d7077874f1",
+        "rtl/core/div.v": "975d1462994529a6ce8b430208e1615e1c00ac147ee2c8beefe7e86c9bd1760c",
+        "rtl/core/if_id.v": "b78f7e8f3998136c03a40265c354cece3426cbffdb01b0fdeff2ea8bacfda273",
+        "rtl/core/tinyriscv.v": "ca9e8e0ea27f82a7a4026c5660596afa2a5b6ade28b1f347a82cd374ae37ff44",
+        "rtl/utils/gen_buf.v": "954b75877b5c6d807f213d3dd2a46586d21663c419e59d72c123fb18e8384249",
+        "rtl/core/rib.v": "db73b3a7de7a624c19d95bea21a3cb2d4f1dd659f6d4cd8840dd57dee52558dd",
+        "rtl/utils/full_handshake_rx.v": "c5716da0d8f2c696bac3e0926775211a6e9fb58763728bf2cb7007117d47460c",
+        "rtl/utils/full_handshake_tx.v": "824b60787e0e7c418a148945c1a493b7cde47ad1cedc217b4efe5839775de3ab"
+      },
+      "selected_files": [
+        "rtl/core/csr_reg.v",
+        "rtl/core/regs.v",
+        "rtl/core/ex.v",
+        "rtl/core/clint.v",
+        "rtl/core/id.v",
+        "rtl/core/ctrl.v",
+        "rtl/core/pc_reg.v",
+        "rtl/utils/gen_dff.v",
+        "rtl/core/id_ex.v",
+        "rtl/core/div.v",
+        "rtl/core/if_id.v",
+        "rtl/core/tinyriscv.v"
+      ],
+      "unreachable_files": [
+        "rtl/utils/gen_buf.v",
+        "rtl/core/rib.v",
+        "rtl/utils/full_handshake_rx.v",
+        "rtl/utils/full_handshake_tx.v"
+      ],
+      "graph_stdout_sha256": "d0772e7c101ef6c8bdab4ff5756bcb10be430a79a7b958b9b998437eea506cc6",
+      "frontends": {
+        "yosys": {
+          "outcome": "rejected",
+          "reason": "final frontend failed: yosys 1: ERROR: Found 32 problems in 'check -assert'.\n"
+        },
+        "slang": {
+          "outcome": "passed",
+          "consumed_header_sha256": {
+            "rtl/core/defines.v": "bec91dc8796ef2d7475fb813a426b6c71efe3c2caeb8fdc9905a1a9101994266"
+          },
+          "stdout_sha256": "a1c0fd82946a1799e04aed5f3f95f37829a1eaa60f9cd4462d4fe3c18c5f0744",
+          "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b"
+        }
+      }
+    }
+  }
+}

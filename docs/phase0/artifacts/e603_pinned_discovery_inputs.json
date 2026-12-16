@@ -1,5 +1,6 @@
 {
   "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "rvbench_config_sha256": "c9e70b6632c675b7543211b4c01cdf096f2ae030646d3d23e125c6b79192d05f",
   "prepared_patch_sha256": "003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0",
   "top": "e603_core_rams",
   "candidate_files": [
@@ -27,6 +28,14 @@
     "design/tech",
     "design/soc"
   ],
+  "consumed_header_sha256": {
+    "design/core/global.v": "39dc2658d350ab8293953b819346339cac640f377b4bfa3bec30ed5b9828d2f9"
+  },
+  "asic_graph_model": {
+    "source": "syn/techlib/library/std_lvt/verilog/std_lvt.v",
+    "file": "e603_std_lvt_discovery_model.v",
+    "sha256": "2cc399f68ed129336ef6d73f0e81a8f36a300e260748005bcb2050ee966dbf9b"
+  },
   "stages": {
     "asic": {
       "defines": []
@@ -34,6 +43,15 @@
     "fpga_metrics": {
       "defines": [
         "FPGA_SOURCE"
+      ],
+      "candidate_files": [
+        "design/tech/e603_hand_mux_bit.v",
+        "design/tech/e603_gnrl_tech_ram.v",
+        "design/tech/e603_gnrl_tech_sync.v",
+        "design/tech/e603_gnrl_tech_clkgate.v",
+        "design/core/e603_core_wrapper.v",
+        "design/core/e603_core_rams.v",
+        "design/soc/e603_soc_misc.v"
       ]
     }
   }
