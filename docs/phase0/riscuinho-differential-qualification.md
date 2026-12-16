@@ -37,7 +37,7 @@ reports pre-existing branch port width warnings.
 
 | Stage | Checked selection and outcome |
 | --- | --- |
-| ASIC/asap7 | Ten ordered RTL files, including `src/ProgramMemory.v`, with no stage define. [Yosys frontend](artifacts/riscuinho_asic_final_frontend_argv.json) exited 0 and reported zero `check -assert` problems. The ORFS Slang synthesis consumed the staged image and produced a mapped `RISCuin` netlist with [zero structural problems](artifacts/riscuinho_asic_synth_check.txt) and [17,311.53 reported cell area](artifacts/riscuinho_asic_synth_stat.txt.gz). The selected job set `SYNTH_MEMORY_MAX_BITS=18432`, matching the three inferred memories' total; the default 4,096-bit limit had rejected this design. [Synthesis metrics](artifacts/riscuinho_asic_synth_metrics.json) are saved. Floorplan/timing repair was still running when this source-list qualification was recorded; no completed route, timing, power or ASIC signoff is claimed. |
+| ASIC/asap7 | Ten ordered RTL files, including `src/ProgramMemory.v`, with no stage define. [Yosys frontend](artifacts/riscuinho_asic_final_frontend_argv.json) exited 0 and reported zero `check -assert` problems. The ORFS Slang synthesis consumed the staged image and produced a mapped `RISCuin` netlist with [zero structural problems](artifacts/riscuinho_asic_synth_check.txt) and [17,311.53 reported cell area](artifacts/riscuinho_asic_synth_stat.txt.gz). The selected job set `SYNTH_MEMORY_MAX_BITS=18432`, matching the three inferred memories' total; the default 4,096-bit limit had rejected this design. [Synthesis metrics](artifacts/riscuinho_asic_synth_metrics.json) are saved. The physical job completed floorplan and placement, then was deliberately stopped during CTS timing repair with exit 143. Its [partial stdout](artifacts/riscuinho_asic_partial_stdout.log.gz), [stderr](artifacts/riscuinho_asic_partial_stderr.log.gz), and [placement metrics](artifacts/riscuinho_asic_detailed_place_metrics.json) preserve that boundary. No completed route, timing, power or ASIC signoff is claimed. |
 | FPGA metrics/Colorlight i9 | Nine ordered RTL files, excluding `src/ProgramMemory.v`, with `SIMULATION`. [Yosys frontend](artifacts/riscuinho_fpga_final_frontend_argv.json) exited 0 with zero structural problems. The fresh [Perf final argv](artifacts/riscuinho_fpga_metrics_final_argv.json) exited 0 in 5.40 s at 257,460 KiB peak process RSS. Its [flow record](artifacts/riscuinho_fpga_metrics_final_flow.json) selected Yosys `read_verilog_sv` plus ABC9 on the first attempt; the [report](artifacts/riscuinho_fpga_metrics_final_report.csv.gz) has 2,472 TRELLIS_COMB, 12 TRELLIS_FF and 32 TRELLIS_RAMW. This is a metrics target, not a bitstream or board-level behavior test. |
 
 The [unpublished neutral candidate](artifacts/riscuinho_unpublished_neutral_candidate.json)
@@ -49,6 +49,14 @@ jobs retain the respective empty and `SIMULATION` define sets. The image and
 `SYNTH_MEMORY_MAX_BITS` are target preparation inputs, outside the core RTL
 list. These two source lists are qualified for the pinned frontends; the
 candidate has not been published to Discover.
+
+The ASIC stop kept this extra differential source experiment bounded once the
+source graph and mapped netlist were proven. CTS reported 19,732 clock sinks
+and 18,452 setup-violating endpoints while repairing the inferred memory
+flops. This describes the selected 10-unit target and unoptimized memory
+implementation; it is not evidence that the source list is wrong or that a
+later route cannot complete. The terminated process produced no GNU Time
+record, so no final ASIC elapsed time or peak process RSS is asserted.
 
 As a second differential candidate, e603_hbird was checked at source revision
 `b246aaa5343b195c0e73ab0776871a3a60b29e0d`, flat config SHA-256

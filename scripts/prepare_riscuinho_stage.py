@@ -35,6 +35,8 @@ def prepare(bench: Path, destination: Path) -> dict:
     bench = bench.resolve(strict=True)
     destination = destination.resolve()
     source = bench / "cores/RISCuinho"
+    if destination == source or destination.is_relative_to(source):
+        raise ValueError("destination must be outside the source checkout")
     config = bench / "config/cores/RISCuinho.json"
     patch = bench / "overlay/_repos/RISCuinho/patches/RISCuinho.patch"
     image = source / "memory/prog_32.addi.hex"
