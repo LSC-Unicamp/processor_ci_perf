@@ -49,7 +49,11 @@ the actual selected module-provider deltas. A [source review](riscuinho-source-p
 published those two stage selections in Discover. Its ASIC timing route and
 functional CPU behavior remain unqualified. [Further probes](other-differential-core-probes.md)
 found a source graph for `riscv_fpga` with an unresolved output-driver gate,
-and an e603 technology parser boundary; neither is published.
+and an e603 technology parser boundary; neither was published at that point.
+The later [e603 library-provenance rerun](e603-technology-library-provenance.md)
+uses the original library with a checked ASIC filelist and confirms its
+eight-versus-six fixed-top source delta. This remains a reviewed candidate,
+not a Discover publication.
 The later [riscv_fpga follow-up](riscv-fpga-source-delta-qualification.md)
 fixed its output drivers and supplied an assembled ROM image; its differing
 FPGA reports and mismatched board constraints still prevent publication.

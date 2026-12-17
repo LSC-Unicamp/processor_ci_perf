@@ -75,12 +75,16 @@ def build_discovery_spec_from_checked_jobs(
         profile = entry.get("frontend_profile", {})
         if (not isinstance(profile, dict)
                 or set(profile) - {"graph_frontend", "language_standard",
-                                   "single_unit", "frontend_single_unit"}
+                                   "single_unit", "frontend_single_unit",
+                                   "required_library_files"}
                 or profile.get("graph_frontend", "yosys") not in {"yosys", "slang"}
                 or profile.get("language_standard", "1800-2017") not in {
                     "1364-2005", "1800-2017", "1800-2023"}
                 or type(profile.get("single_unit", False)) is not bool
-                or type(profile.get("frontend_single_unit", False)) is not bool):
+                or type(profile.get("frontend_single_unit", False)) is not bool
+                or not isinstance(profile.get("required_library_files", []), list)
+                or any(not isinstance(name, str) for name in
+                       profile.get("required_library_files", []))):
             raise SourceDiscoveryError(f"invalid checked frontend profile: {stage}")
         job = entry["effective_job"]
         snapshot = entry["source_snapshot"]

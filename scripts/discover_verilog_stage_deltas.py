@@ -41,7 +41,8 @@ def discover(spec: dict, *, source_root: Path, yosys: Path,
         mode = stages[stage]
         if (not isinstance(mode, dict) or set(mode) - {
                 "defines", "candidate_files", "include_dirs", "graph_frontend",
-                "language_standard", "single_unit", "frontend_single_unit"}
+                "language_standard", "single_unit", "frontend_single_unit",
+                "required_library_files"}
                 or not isinstance(mode.get("defines"), list)
                 or any(not isinstance(value, str) for value in mode["defines"])):
             raise SourceDiscoveryError(f"invalid stage mode: {stage}")
@@ -65,6 +66,7 @@ def discover(spec: dict, *, source_root: Path, yosys: Path,
             graph_frontend=mode.get("graph_frontend", "yosys"),
             language_standard=mode.get("language_standard", "1800-2017"),
             single_unit=mode.get("single_unit", False),
+            required_library_files=mode.get("required_library_files", []),
         )
         if receipt["candidate_sha256"] != {
             name: spec["candidate_sha256"][name] for name in eligible

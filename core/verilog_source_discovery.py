@@ -22,6 +22,9 @@ _DEFINE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_.+\-]+)?$")
 _SRC = re.compile(r"^(.*?):[0-9]+\.[0-9]+-[0-9]+\.[0-9]+$")
 _FILE_PUSH = re.compile(r'^`file_push "([^"]+)"$')
 _SLANG_SRC = re.compile(r"^(.*?):[0-9]+\.[0-9]+$")
+_RTLIL_MODULE = re.compile(r"((?:^attribute [^\n]+\n)+)^module [^\n]+", re.M)
+_RTLIL_SRC = re.compile(r'^attribute \\src "([^"]+)"$', re.M)
+_RTLIL_HDLNAME = re.compile(r'^attribute \\hdlname "([^"]+)"$', re.M)
 _STANDARDS = {"1364-2005", "1800-2017", "1800-2023"}
 
 
@@ -31,6 +34,23 @@ class SourceDiscoveryError(ValueError):
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _rtlil_module_sources(text: str, *, root: Path, top: str) -> dict[str, Path]:
+    """Read retained module provenance without lowering source processes."""
+    sources: dict[str, Path] = {}
+    for block in _RTLIL_MODULE.findall(text):
+        src = _RTLIL_SRC.search(block)
+        hdlname = _RTLIL_HDLNAME.search(block)
+        if src is None or hdlname is None or hdlname.group(1) in sources:
+            raise SourceDiscoveryError("ambiguous RTLIL module provenance")
+        match = _SRC.fullmatch(src.group(1))
+        if match is None:
+            raise SourceDiscoveryError("ambiguous RTLIL source location")
+        sources[hdlname.group(1)] = (root / match.group(1)).resolve(strict=True)
+    if top not in sources:
+        raise SourceDiscoveryError(f"top not retained: {top}")
+    return sources
 
 
 def yosys_path_arguments(*, temporary_root: Path, sources: Sequence[Path],
@@ -97,7 +117,8 @@ def verify_candidate_hashes(*, source_root: Path, candidate_files: Sequence[str]
 def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
                  includes: list[Path], defines: Sequence[str], top: str,
                  slang: Path, yosys: Path, language_standard: str,
-                 single_unit: bool, timeout_seconds: int) -> dict:
+                 single_unit: bool, required_library_files: Sequence[str],
+                 timeout_seconds: int) -> dict:
     """Select elaborated Slang inputs; retain full pool for single-unit jobs.
 
     Slang forbids --depfile-trim with --single-unit. In that mode excluding any
@@ -139,11 +160,16 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
             selected = [name for name in paths.values() if name in used]
         if not selected:
             raise SourceDiscoveryError("Slang selected no source files")
+        trimmed_files = list(selected)
+        selected_set = set(selected) | set(required_library_files)
+        selected = [name for name in paths.values() if name in selected_set]
         # The keep-hierarchy plugin can provide replacement hints when it
         # succeeds. Standalone Slang's trimmed dependency list remains the
         # authority for selected files; plugin failures cannot erase it.
         providers: dict[str, str] = {}
         provider_complete = False
+        provider_basis = None
+        provider_evidence_sha256 = None
         output = Path(temp) / "hierarchy.json"
         script = " ".join(["read_slang", "--keep-hierarchy",
                            "--std", language_standard,
@@ -173,7 +199,72 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
                 parsed[module] = paths[path]
             else:
                 providers = parsed
-                provider_complete = True
+                provider_complete = (not required_library_files
+                                     and set(parsed.values()) == set(selected))
+                provider_basis = "yosys_slang_keep_hierarchy"
+                provider_evidence_sha256 = _digest(output)
+        if not provider_complete and not required_library_files:
+            # The Yosys Slang plugin can fail on otherwise valid standalone
+            # Slang input. Its compiled AST still records definition origins.
+            # Keep the dependency trim as the source-selection authority.
+            ast = Path(temp) / "compiled_ast.json"
+            ast_argv = [str(tool), "--std", language_standard,
+                        *(["--single-unit"] if single_unit else []),
+                        "--top", top, "--ast-json", str(ast),
+                        "--ast-json-source-info",
+                        *(f"-I{path}" for path in includes),
+                        *(f"-D{value}" for value in defines),
+                        *(str(path) for path in paths)]
+            try:
+                ast_run = subprocess.run(ast_argv, cwd=root, capture_output=True,
+                                         timeout=timeout_seconds)
+            except subprocess.TimeoutExpired:
+                ast_run = None
+            if ast_run is not None and ast_run.returncode == 0 and ast.is_file():
+                tree = json.loads(ast.read_text(encoding="utf-8"))
+                definitions = tree.get("definitions")
+                design = tree.get("design")
+                if isinstance(definitions, list) and isinstance(design, dict):
+                    parsed = {}
+                    covered: set[str] = set()
+                    ambiguous = False
+                    for record in definitions:
+                        if not isinstance(record, dict) or record.get("kind") != "Definition":
+                            ambiguous = True
+                            break
+                        name, source = record.get("name"), record.get("source_file")
+                        if not isinstance(name, str) or not isinstance(source, str):
+                            ambiguous = True
+                            break
+                        path = (root / source).resolve()
+                        if path not in paths:
+                            continue
+                        filename = paths[path]
+                        if filename not in selected:
+                            continue
+                        if name in parsed and parsed[name] != filename:
+                            ambiguous = True
+                            break
+                        parsed[name] = filename
+                        covered.add(filename)
+                    units = design.get("members")
+                    if isinstance(units, list):
+                        for unit in units:
+                            if not isinstance(unit, dict) or unit.get("kind") != "CompilationUnit":
+                                continue
+                            for record in unit.get("members", []):
+                                if not isinstance(record, dict) or record.get("kind") != "Package":
+                                    continue
+                                source = record.get("source_file")
+                                if isinstance(source, str):
+                                    path = (root / source).resolve()
+                                    if path in paths and paths[path] in selected:
+                                        covered.add(paths[path])
+                    if not ambiguous and top in parsed and covered == set(selected):
+                        providers = parsed
+                        provider_complete = True
+                        provider_basis = "standalone_slang_compiled_ast"
+                        provider_evidence_sha256 = _digest(ast)
     if any(_digest(root / name) != digest for name, digest in hashes.items()):
         raise SourceDiscoveryError("candidate source bytes changed during discovery")
     return {
@@ -182,8 +273,17 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
         "unreachable_files": [name for name in paths.values() if name not in selected],
         "module_providers": providers,
         "provider_mapping_complete": provider_complete,
+        "provider_mapping_basis": provider_basis,
+        "provider_mapping_evidence_sha256": provider_evidence_sha256,
         "selection_precision": ("conservative_full_pool" if single_unit
+                                else "trimmed_plus_required_library"
+                                if required_library_files
                                 else "trimmed_module_dependencies"),
+        "dependency_trimmed_files": trimmed_files,
+        "required_library_provenance": {
+            name: {"sha256": hashes[name], "basis": "caller_required_pinned_candidate"}
+            for name in required_library_files
+        },
         "graph_frontend": "slang", "language_standard": language_standard,
         "single_unit": single_unit,
         "slang_version": version_run.stdout.decode('utf-8', errors='replace').strip(),
@@ -200,6 +300,7 @@ def discover_verilog_sources(
     yosys: Path, timeout_seconds: int = 120,
     graph_frontend: str = "yosys", slang: Path | None = None,
     language_standard: str = "1800-2017", single_unit: bool = False,
+    required_library_files: Sequence[str] = (),
 ) -> dict:
     """Return the active module-provider subset in candidate order.
 
@@ -221,7 +322,12 @@ def discover_verilog_sources(
             or language_standard not in _STANDARDS
             or type(single_unit) is not bool
             or (graph_frontend == "slang" and slang is None)
-            or (graph_frontend == "yosys" and single_unit)):
+            or (graph_frontend == "yosys" and single_unit)
+            or (graph_frontend == "yosys" and required_library_files)
+            or not isinstance(required_library_files, (list, tuple))
+            or any(not isinstance(name, str) or name not in candidate_files
+                   for name in required_library_files)
+            or len(required_library_files) != len(set(required_library_files))):
         raise SourceDiscoveryError("invalid graph frontend profile")
 
     paths, hashes = _checked_sources(root, candidate_files)
@@ -242,6 +348,7 @@ def discover_verilog_sources(
             root=root, paths=paths, hashes=hashes, includes=includes,
             defines=defines, top=top, slang=slang, yosys=tool,
             language_standard=language_standard, single_unit=single_unit,
+            required_library_files=required_library_files,
             timeout_seconds=timeout_seconds,
         )
 
@@ -269,18 +376,32 @@ def discover_verilog_sources(
                                  timeout=timeout_seconds)
         except subprocess.TimeoutExpired as exc:
             raise SourceDiscoveryError("hierarchy timed out") from exc
+        lowering_error = None
         if run.returncode != 0 or not output.is_file():
-            raise SourceDiscoveryError(
-                f"hierarchy failed ({run.returncode}): {run.stderr.strip()[-400:]}"
-            )
-        modules = json.loads(output.read_text(encoding="utf-8"))["modules"]
-        module_sources: dict[str, Path] = {}
-        for module, record in modules.items():
-            source = record.get("attributes", {}).get("src")
-            match = _SRC.fullmatch(source) if isinstance(source, str) else None
-            if match is None:
-                raise SourceDiscoveryError(f"module source is ambiguous: {module}")
-            module_sources[module] = (root / match.group(1)).resolve(strict=True)
+            lowering_error = run.stderr.strip()[-400:]
+            rtlil = Path(temp) / "hierarchy.il"
+            script = script.replace(
+                f"; proc; write_json {output}", f"; write_rtlil {rtlil}")
+            argv = [str(tool), "-Q", "-T", "-p", script]
+            try:
+                run = subprocess.run(argv, cwd=root, capture_output=True,
+                                     text=True, timeout=timeout_seconds)
+            except subprocess.TimeoutExpired as exc:
+                raise SourceDiscoveryError("RTLIL hierarchy timed out") from exc
+            if run.returncode or not rtlil.is_file():
+                raise SourceDiscoveryError(
+                    f"hierarchy failed ({run.returncode}): {run.stderr.strip()[-400:]}")
+            module_sources = _rtlil_module_sources(
+                rtlil.read_text(encoding="utf-8"), root=root, top=top)
+        else:
+            modules = json.loads(output.read_text(encoding="utf-8"))["modules"]
+            module_sources: dict[str, Path] = {}
+            for module, record in modules.items():
+                source = record.get("attributes", {}).get("src")
+                match = _SRC.fullmatch(source) if isinstance(source, str) else None
+                if match is None:
+                    raise SourceDiscoveryError(f"module source is ambiguous: {module}")
+                module_sources[module] = (root / match.group(1)).resolve(strict=True)
         outside = set(module_sources.values()) - set(paths)
         included_by: dict[Path, set[Path]] = {}
         include_hashes: dict[Path, str] = {}
@@ -314,7 +435,7 @@ def discover_verilog_sources(
                     stack.pop()
             if stack or any(before[path] != _digest(path) for path in outside):
                 raise SourceDiscoveryError("include provider changed during discovery")
-    if top not in modules:
+    if top not in module_sources:
         raise SourceDiscoveryError(f"top not retained: {top}")
     if any(_digest(root / name) != digest for name, digest in hashes.items()):
         raise SourceDiscoveryError("candidate source bytes changed during discovery")
@@ -337,7 +458,10 @@ def discover_verilog_sources(
         "unreachable_files": [name for name in candidate_files if name not in selected],
         "module_providers": providers, "yosys_version": version,
         "provider_mapping_complete": True,
-        "selection_precision": "hierarchy_module_providers",
+        "selection_precision": ("rtlil_hierarchy_processes_unlowered"
+                                if lowering_error is not None
+                                else "hierarchy_module_providers"),
+        "json_lowering_error": lowering_error,
         "graph_frontend": "yosys", "language_standard": language_standard,
         "single_unit": False,
         "module_provider_includes": provider_includes,
@@ -439,6 +563,8 @@ def derive_stage_file_deltas(
                 receipt.get("provider_mapping_complete") is False
                 for receipt in stages.values()),
             "requires_selection_review": any(
-                receipt.get("selection_precision") == "conservative_full_pool"
+                receipt.get("selection_precision") in {
+                    "conservative_full_pool", "trimmed_plus_required_library",
+                    "rtlil_hierarchy_processes_unlowered"}
                 for receipt in stages.values()),
             "stages": result}

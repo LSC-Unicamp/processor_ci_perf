@@ -40,3 +40,8 @@ These reruns resolve the identified algorithm entry points and expose the next
 source or tool boundaries without weakening the structural oracle. A graph
 pass or Slang frontend pass does not establish ASIC or FPGA stage success.
 The frozen Phase 0 checklist is unchanged.
+
+The later [parser-gap rerun](remaining-discovery-algorithm-gaps.md) recovers
+AdamRiscv's source graph without process lowering and RV12's definition
+origins through standalone Slang. RS5 and NF5 still retain their full
+single-unit candidate pools.

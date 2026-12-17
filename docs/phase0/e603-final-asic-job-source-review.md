@@ -47,3 +47,7 @@ A [pinned corrected synthesis job](e603-corrected-asic-synthesis.md) subsequentl
 raised the memory threshold, selected `core_clk_aon`, and completed mapped
 ORFS synthesis with zero Yosys check problems. The original failed receipt
 above remains unchanged.
+
+The later [technology-library provenance rerun](e603-technology-library-provenance.md)
+retains the original `std_lvt.v` when standalone Slang's dependency trim omits
+it, while keeping the checked final job as the authority for its membership.

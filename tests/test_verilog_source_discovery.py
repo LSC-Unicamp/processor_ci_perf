@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import hashlib
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -147,3 +148,79 @@ def test_slang_graph_selects_package_and_rejects_unused_source(tmp_path: Path) -
     assert receipt["selected_files"] == ["types.sv", "top.sv"]
     assert receipt["unreachable_files"] == ["unused.sv"]
     assert receipt["selection_precision"] == "trimmed_module_dependencies"
+
+
+def test_slang_graph_retains_explicit_pinned_library(tmp_path: Path) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    slang = Path(shutil.which("slang") or "/opt/oss-cad-suite/bin/slang")
+    if not yosys.is_file() or not slang.is_file():
+        pytest.skip("Slang graph tools are not installed")
+    (tmp_path / "top.sv").write_text("module top; endmodule\n")
+    (tmp_path / "cells.sv").write_text("module cell_model; endmodule\n")
+    files = ["top.sv", "cells.sv"]
+    result = discover_verilog_sources(
+        source_root=tmp_path, candidate_files=files, include_dirs=[],
+        defines=[], top="top", yosys=yosys, slang=slang,
+        graph_frontend="slang", required_library_files=["cells.sv"],
+    )
+    assert result["dependency_trimmed_files"] == ["top.sv"]
+    assert result["selected_files"] == files
+    assert result["selection_precision"] == "trimmed_plus_required_library"
+    assert result["provider_mapping_complete"] is False
+    assert result["required_library_provenance"]["cells.sv"]["sha256"] == hashlib.sha256(
+        (tmp_path / "cells.sv").read_bytes()).hexdigest()
+    with pytest.raises(SourceDiscoveryError, match="invalid graph frontend profile"):
+        discover_verilog_sources(
+            source_root=tmp_path, candidate_files=files, include_dirs=[],
+            defines=[], top="top", yosys=yosys, slang=slang,
+            graph_frontend="slang", required_library_files=["unknown.sv"],
+        )
+
+
+def test_hierarchy_source_selection_survives_process_lowering_error(tmp_path: Path) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    if not yosys.is_file():
+        pytest.skip("Yosys is not installed")
+    (tmp_path / "top.v").write_text(
+        "module top(input clk, rstn, flush, output reg q); "
+        "always @(posedge clk or negedge rstn) "
+        "if (!rstn || flush) q <= 0; else q <= 1; endmodule\n")
+    result = discover_verilog_sources(
+        source_root=tmp_path, candidate_files=["top.v"],
+        include_dirs=[], defines=[], top="top", yosys=yosys,
+    )
+    assert result["selected_files"] == ["top.v"]
+    assert result["selection_precision"] == "rtlil_hierarchy_processes_unlowered"
+    assert "Multiple edge sensitive events" in result["json_lowering_error"]
+
+
+def test_slang_ast_maps_providers_when_yosys_plugin_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    slang = Path(shutil.which("slang") or "/opt/oss-cad-suite/bin/slang")
+    if not yosys.is_file() or not slang.is_file():
+        pytest.skip("Slang graph tools are not installed")
+    (tmp_path / "types.sv").write_text("package types; parameter int W = 4; endpackage\n")
+    (tmp_path / "helper.sv").write_text("module helper; endmodule\n")
+    (tmp_path / "top.sv").write_text(
+        "module top; import types::*; logic [W-1:0] data; helper h(); endmodule\n")
+    (tmp_path / "unused.sv").write_text("module unused; endmodule\n")
+    original_run = subprocess.run
+
+    def without_plugin(argv, **kwargs):
+        if argv[0] == str(yosys) and "-p" in argv:
+            return subprocess.CompletedProcess(argv, 1, b"", b"plugin unavailable")
+        return original_run(argv, **kwargs)
+
+    monkeypatch.setattr("core.verilog_source_discovery.subprocess.run", without_plugin)
+    receipt = discover_verilog_sources(
+        source_root=tmp_path,
+        candidate_files=["types.sv", "helper.sv", "top.sv", "unused.sv"],
+        include_dirs=[], defines=[], top="top", yosys=yosys, slang=slang,
+        graph_frontend="slang",
+    )
+    assert receipt["selected_files"] == ["types.sv", "helper.sv", "top.sv"]
+    assert receipt["module_providers"] == {"helper": "helper.sv", "top": "top.sv"}
+    assert receipt["provider_mapping_complete"] is True
+    assert receipt["provider_mapping_basis"] == "standalone_slang_compiled_ast"
