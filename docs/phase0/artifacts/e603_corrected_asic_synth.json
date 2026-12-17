@@ -1,0 +1,132 @@
+{
+  "kind": "e603-corrected-asic-synthesis",
+  "outcome": "synthesis_passed",
+  "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "prepared_patch_sha256": "003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0",
+  "top": "e603_core_rams",
+  "source_files": [
+    "design/tech/e603_hand_mux_bit.v",
+    "design/tech/e603_gnrl_tech_ram.v",
+    "design/tech/e603_gnrl_tech_sync.v",
+    "design/tech/e603_gnrl_tech_clkgate.v",
+    "design/core/e603_core_wrapper.v",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v",
+    "design/core/e603_core_rams.v",
+    "design/soc/e603_soc_misc.v"
+  ],
+  "source_sha256": {
+    "design/tech/e603_hand_mux_bit.v": "e6a49b1897b37cd46da5e0bffd51a0f863d04adf38bcc1b7bafe94c03fc3cb48",
+    "design/tech/e603_gnrl_tech_ram.v": "caa317be9119fed54560aca485ffbbc7c57e09cda4ac07507aa136050b82eb29",
+    "design/tech/e603_gnrl_tech_sync.v": "ede499c7dbac699f08a5407e29d11977407d59d2c80097afc0f3162c2c2f34e1",
+    "design/tech/e603_gnrl_tech_clkgate.v": "c9f7d68cb5b4b0324983afc1db00b032d0c01338e7ab4ed897f4bca299a8af2b",
+    "design/core/e603_core_wrapper.v": "69a5ccc3034b07d6124bb6988dad7ddd8209e43a8dd97c112972e0610b96cf9e",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v": "efc129d7d85dbc7985bdf55aca6303a9688137a37aba2101b5ab6c2d4b9d1d1e",
+    "design/core/e603_core_rams.v": "f9d784f21dedd00afad3b77ac087d4b618cae9b280c6e5b50dfc13cd907361f8",
+    "design/soc/e603_soc_misc.v": "4b76c0d48cc24add539fa6e296d1b978106e6c15bb453eba530935b6c2a022bb"
+  },
+  "original_technology_sha256": "efc129d7d85dbc7985bdf55aca6303a9688137a37aba2101b5ab6c2d4b9d1d1e",
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "command": [
+    "timeout",
+    "900",
+    "docker",
+    "run",
+    "--rm",
+    "--memory=20g",
+    "--memory-swap=40g",
+    "-e",
+    "NUM_CORES=1",
+    "-e",
+    "CLK_PORT=core_clk_aon",
+    "-v",
+    "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe:/work",
+    "-v",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf:/perf:ro",
+    "-w",
+    "/work/prepared/src",
+    "rv-bench:cf84007",
+    "make",
+    "-j1",
+    "--file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
+    "DESIGN_CONFIG=openroad.mk",
+    "check-yosys",
+    "check-openroad",
+    "synth"
+  ],
+  "changed_from_default_job": [
+    "SYNTH_MEMORY_MAX_BITS=1048576 in openroad.mk",
+    "CLK_PORT=core_clk_aon in environment"
+  ],
+  "unchanged_filelist_sha256": "83dab3608e57968c7beb386e1dbf14bd62266cf3d0252b26295680ca988daede",
+  "prelaunch_memavailable_gib": 12.3,
+  "prelaunch_cache_free_gib": 96.53,
+  "timeout_seconds": 900,
+  "container_memory_cap_gib": 20,
+  "elapsed_seconds": 545.82,
+  "outer_exit_code": 0,
+  "yosys_check_problems": 0,
+  "clock_sdc_port": "core_clk_aon",
+  "openroad_synth_peak_rss_kib": 9191316,
+  "files": {
+    "rtl_filelist": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/rtl.f",
+      "bytes": 390,
+      "sha256": "83dab3608e57968c7beb386e1dbf14bd62266cf3d0252b26295680ca988daede"
+    },
+    "openroad_config": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/openroad.mk",
+      "bytes": 749,
+      "sha256": "32162f22f672dd95b9c77f9cb24f879c175601f04581a55aaa6b11adfb4593ea"
+    },
+    "synth_stdout": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/synth.stdout",
+      "bytes": 6418331,
+      "sha256": "5c2cf583bc7c48dfa6c1269308a9ea5cbc27812b763d4aa547ed25bbe0523dd1"
+    },
+    "synth_stderr": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/synth.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "synth_time": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/synth.time",
+      "bytes": 42,
+      "sha256": "bc480b30031f3d42cb89e373137526748976bbcd9d9dc65e0be5ece8c44ed0bf"
+    },
+    "canonicalize_log": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/logs/asap7/e603_core_rams/base/1_1_yosys_canonicalize.log",
+      "bytes": 2969,
+      "sha256": "ed59e2cc6e86b59522b131e3cbf5f2c9c5d5d9dfa4fe9785569bc701db6673c1"
+    },
+    "yosys_log": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/logs/asap7/e603_core_rams/base/1_2_yosys.log",
+      "bytes": 6412802,
+      "sha256": "ffdea2fa242917ad5e7813f8f62adc0cbbf23f7d2c39f7d8ed6f929be31b9a68"
+    },
+    "synth_check": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/reports/asap7/e603_core_rams/base/synth_check.txt",
+      "bytes": 69667,
+      "sha256": "2bab9a0bfe2bbe26d28043343d397d1944d985af3834825270c7b5e68a883525"
+    },
+    "mapped_verilog": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/results/asap7/e603_core_rams/base/1_2_yosys.v",
+      "bytes": 456782237,
+      "sha256": "b5fb1649cd6e83fd602bdf0aab0bfcd4d6e8c121faa90ee9208867bf5a8592e1"
+    },
+    "mapped_odb": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/results/asap7/e603_core_rams/base/1_synth.odb",
+      "bytes": 1946594557,
+      "sha256": "b8ab6acf9827217e0eeb82a42735c4a18417d5d6a39596fb7593d05088b20032"
+    },
+    "mapped_sdc": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/results/asap7/e603_core_rams/base/1_synth.sdc",
+      "bytes": 814,
+      "sha256": "bc0e82f81a7e9a157e9345b3852af4dddd8c8997a8a5c880d36a6369d91315d6"
+    }
+  },
+  "limits": [
+    "No floorplan/place/CTS/route run in this step",
+    "Memory threshold and clock port differ from default job",
+    "No physical ASIC qualification or technology-cell functional parity"
+  ]
+}

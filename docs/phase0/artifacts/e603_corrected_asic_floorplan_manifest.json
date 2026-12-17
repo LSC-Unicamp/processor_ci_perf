@@ -1,0 +1,22 @@
+{
+  "kind": "e603-corrected-asic-floorplan-raw-artifacts",
+  "archive_sha256": "8e2b4c22bdce76707a6426dd59e7829c2cbdb393eaab15fc07776a60456c76c2",
+  "files": {
+    "2_1_floorplan.tmp.log": {
+      "sha256": "eb653107c946208542ad1a9cdf9fe510f410c0733a5648aa019afefae260ea1a",
+      "bytes": 20382
+    },
+    "floorplan.stderr": {
+      "sha256": "684137d2fbedcdcaae9a1f5803b32ea3ded6876ef22bebb67d00c027eaf93208",
+      "bytes": 240
+    },
+    "floorplan.stdout": {
+      "sha256": "9a7e8525153712f72f220f3b5d2ac6880a8373a4b8685f8edf090008abec4717",
+      "bytes": 20211
+    },
+    "floorplan.time": {
+      "sha256": "24eaf1cfca904e5fc89d2c566ee394062ba842558553273188eb13bb3acbebfe",
+      "bytes": 84
+    }
+  }
+}

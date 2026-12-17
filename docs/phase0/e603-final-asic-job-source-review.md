@@ -42,3 +42,8 @@ The config also defaults to `CLK_PORT=clk`, while this top exposes
 `core_clk_aon`; that may affect later timing work. This check qualifies the
 source-list boundary, not successful ASIC synthesis, mapping, timing or
 physical routing. The frozen Phase 0 checklist is unchanged.
+
+A [pinned corrected synthesis job](e603-corrected-asic-synthesis.md) subsequently
+raised the memory threshold, selected `core_clk_aon`, and completed mapped
+ORFS synthesis with zero Yosys check problems. The original failed receipt
+above remains unchanged.

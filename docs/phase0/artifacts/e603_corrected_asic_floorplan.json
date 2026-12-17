@@ -1,0 +1,87 @@
+{
+  "kind": "e603-corrected-asic-floorplan-check",
+  "outcome": "timed_out_during_setup_repair",
+  "preflight_memavailable_gib": 16.59,
+  "preflight_cache_free_gib": 94.2,
+  "image": "rv-bench:cf84007",
+  "unchanged_source_filelist_sha256": "83dab3608e57968c7beb386e1dbf14bd62266cf3d0252b26295680ca988daede",
+  "unchanged_openroad_config_sha256": "32162f22f672dd95b9c77f9cb24f879c175601f04581a55aaa6b11adfb4593ea",
+  "command": [
+    "timeout",
+    "300",
+    "docker",
+    "run",
+    "--rm",
+    "--memory=20g",
+    "--memory-swap=40g",
+    "-e",
+    "NUM_CORES=1",
+    "-e",
+    "CLK_PORT=core_clk_aon",
+    "-v",
+    "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe:/work",
+    "-v",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf:/perf:ro",
+    "-w",
+    "/work/prepared/src",
+    "rv-bench:cf84007",
+    "make",
+    "-j1",
+    "--file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
+    "DESIGN_CONFIG=openroad.mk",
+    "floorplan"
+  ],
+  "timeout_seconds": 300,
+  "container_memory_cap_gib": 20,
+  "outer_exit_code": 124,
+  "outer_elapsed_seconds": 344.74,
+  "observed_openroad_rss_kib": 13755132,
+  "clock_sdc_created_on": "core_clk_aon",
+  "floorplan_read_sdc": true,
+  "unclocked_register_latch_pins_warning": 213,
+  "unconstrained_endpoints_warning": 840,
+  "floorplan_odb_present": false,
+  "first_boundary": "setup repair_timing still active at 300-second timeout; container stopped manually after timeout did not immediately stop Docker child",
+  "files": {
+    "stdout": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/floorplan.stdout",
+      "bytes": 20211,
+      "sha256": "9a7e8525153712f72f220f3b5d2ac6880a8373a4b8685f8edf090008abec4717"
+    },
+    "stderr": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/floorplan.stderr",
+      "bytes": 240,
+      "sha256": "684137d2fbedcdcaae9a1f5803b32ea3ded6876ef22bebb67d00c027eaf93208"
+    },
+    "time": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/floorplan.time",
+      "bytes": 84,
+      "sha256": "24eaf1cfca904e5fc89d2c566ee394062ba842558553273188eb13bb3acbebfe"
+    },
+    "openroad_tmp_log": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/logs/asap7/e603_core_rams/base/2_1_floorplan.tmp.log",
+      "bytes": 20382,
+      "sha256": "eb653107c946208542ad1a9cdf9fe510f410c0733a5648aa019afefae260ea1a"
+    },
+    "synth_sdc": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/results/asap7/e603_core_rams/base/1_synth.sdc",
+      "bytes": 814,
+      "sha256": "bc0e82f81a7e9a157e9345b3852af4dddd8c8997a8a5c880d36a6369d91315d6"
+    },
+    "openroad_config": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/openroad.mk",
+      "bytes": 749,
+      "sha256": "32162f22f672dd95b9c77f9cb24f879c175601f04581a55aaa6b11adfb4593ea"
+    },
+    "rtl_filelist": {
+      "path": "/home/gabcro/.cache/processorci-perf/p0-e603-asic-corrected-probe/prepared/src/rtl.f",
+      "bytes": 390,
+      "sha256": "83dab3608e57968c7beb386e1dbf14bd62266cf3d0252b26295680ca988daede"
+    }
+  },
+  "limits": [
+    "Clock SDC and read evidence do not qualify timing closure",
+    "No completed floorplan or downstream place/CTS/route",
+    "No further stage executed"
+  ]
+}
