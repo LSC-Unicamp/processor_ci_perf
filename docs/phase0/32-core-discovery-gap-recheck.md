@@ -43,5 +43,6 @@ The frozen Phase 0 checklist is unchanged.
 
 The later [parser-gap rerun](remaining-discovery-algorithm-gaps.md) recovers
 AdamRiscv's source graph without process lowering and RV12's definition
-origins through standalone Slang. RS5 and NF5 still retain their full
-single-unit candidate pools.
+origins through standalone Slang. Bounded single-unit AST comparison also
+produces reviewed RS5 and NF5 source-list candidates while retaining consumed
+headers separately.

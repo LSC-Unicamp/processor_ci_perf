@@ -56,13 +56,17 @@
         "libs/REG_ARRAY/SRAM/ram_bfm.v"
       ],
       "unreachable_files": [],
+      "consumed_header_sha256": {},
       "provider_count": 22,
       "provider_mapping_complete": true,
+      "provider_mapping_basis": null,
+      "provider_mapping_evidence_sha256": null,
       "selection_precision": "rtlil_hierarchy_processes_unlowered",
       "graph_frontend": "yosys",
       "single_unit": false,
       "graph_tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
-      "json_lowering_error": "ERROR: Multiple edge sensitive events found for this signal!"
+      "json_lowering_error": "ERROR: Multiple edge sensitive events found for this signal!",
+      "selected_frontend": null
     },
     "NF5": {
       "cohort_receipt_sha256": "28f4f7840f25dc3247a30abc798648c6e26960e8d4e9dbee4be25060d20b59fd",
@@ -102,10 +106,8 @@
         "src/writeBack/Wb.v": "6486740bd397bb2f84f07ee8b2581cd41ccc8c0697d11226132f2d5605a1a4b1"
       },
       "selected_files": [
-        "src/common/Define.v",
         "src/common/Mux.v",
         "src/common/PipeStage.v",
-        "src/common/PipeStage2.v",
         "src/common/PipeStage3.v",
         "src/common/RegFile.v",
         "src/control/Csr.v",
@@ -132,14 +134,60 @@
         "src/top/Core.v",
         "src/writeBack/Wb.v"
       ],
-      "unreachable_files": [],
-      "provider_count": 0,
-      "provider_mapping_complete": false,
-      "selection_precision": "conservative_full_pool",
+      "unreachable_files": [
+        "src/common/Define.v",
+        "src/common/PipeStage2.v"
+      ],
+      "consumed_header_sha256": {
+        "src/common/Define.v": "4cf053e61f67f540688efa940a2db8779998ba42f2e51e4b0b33c68f1d62c2ad"
+      },
+      "provider_count": 36,
+      "provider_mapping_complete": true,
+      "provider_mapping_basis": "standalone_slang_compiled_ast",
+      "provider_mapping_evidence_sha256": "9365ac9419d40cf605cf3b0453c7a8a568e3411d2cd74123d558924932bb7928",
+      "selection_precision": "single_unit_ast_equivalent_subset",
       "graph_frontend": "slang",
       "single_unit": true,
       "graph_tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
-      "json_lowering_error": null
+      "json_lowering_error": null,
+      "selected_frontend": {
+        "exit_code": 0,
+        "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
+        "selected_files": [
+          "src/common/Mux.v",
+          "src/common/PipeStage.v",
+          "src/common/PipeStage3.v",
+          "src/common/RegFile.v",
+          "src/control/Csr.v",
+          "src/control/Ctrl.v",
+          "src/decode/Decode.v",
+          "src/decode/DecodeHazard.v",
+          "src/execute/EX.v",
+          "src/execute/adder32.v",
+          "src/execute/alu_ic_dispatcher.v",
+          "src/execute/alu_m_dispatcher.v",
+          "src/execute/arithmetic.v",
+          "src/execute/comparator.v",
+          "src/execute/divider.v",
+          "src/execute/ex_out.v",
+          "src/execute/logicm.v",
+          "src/execute/multiplier.v",
+          "src/execute/mux_aluinput.v",
+          "src/execute/rv32ic_warp.v",
+          "src/execute/rv32m_warp.v",
+          "src/execute/shift.v",
+          "src/fetch/Fetch.v",
+          "src/memAccess/Dcache.v",
+          "src/memAccess/Mem.v",
+          "src/top/Core.v",
+          "src/writeBack/Wb.v"
+        ],
+        "consumed_header_sha256": {
+          "src/common/Define.v": "4cf053e61f67f540688efa940a2db8779998ba42f2e51e4b0b33c68f1d62c2ad"
+        },
+        "stdout_sha256": "eb8b586dc77d9aaf76a970528dca2f8d51fc8aaeaa3083df9229ccc50af0dd5d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     },
     "RS5": {
       "cohort_receipt_sha256": "7dad9f85d10d4d7c978a5468f851b93efb13a90477370c047ee1bc1342bff2d9",
@@ -170,33 +218,62 @@
       },
       "selected_files": [
         "RingBuffer/rtl/RingBuffer.sv",
-        "rtl/aes_unit.sv",
         "rtl/amo.sv",
         "rtl/CSRBank.sv",
         "rtl/decode.sv",
-        "rtl/decompresser.sv",
         "rtl/div.sv",
         "rtl/execute.sv",
         "rtl/fetch.sv",
         "rtl/lrsc.sv",
-        "rtl/mmu.sv",
-        "rtl/mulNbits.sv",
         "rtl/mul.sv",
-        "rtl/plic.sv",
         "rtl/regbank.sv",
         "rtl/retire.sv",
-        "rtl/rtc.sv",
-        "rtl/vectorUnit.sv",
         "rtl/RS5.sv"
       ],
-      "unreachable_files": [],
-      "provider_count": 19,
+      "unreachable_files": [
+        "rtl/aes_unit.sv",
+        "rtl/decompresser.sv",
+        "rtl/mmu.sv",
+        "rtl/mulNbits.sv",
+        "rtl/plic.sv",
+        "rtl/rtc.sv",
+        "rtl/vectorUnit.sv"
+      ],
+      "consumed_header_sha256": {
+        "rtl/RS5_pkg.sv": "caa1f339c50c2b2c4791ff063e856ec95f7b3ea6d6fd1d59048ec07a578bb119"
+      },
+      "provider_count": 12,
       "provider_mapping_complete": true,
-      "selection_precision": "conservative_full_pool",
+      "provider_mapping_basis": "yosys_slang_keep_hierarchy",
+      "provider_mapping_evidence_sha256": "a3252e281b061860bdf7b674caf4db0f832e1d9c8d4d5daddc2dc6a55de42803",
+      "selection_precision": "single_unit_ast_equivalent_subset",
       "graph_frontend": "slang",
       "single_unit": true,
       "graph_tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
-      "json_lowering_error": null
+      "json_lowering_error": null,
+      "selected_frontend": {
+        "exit_code": 0,
+        "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
+        "selected_files": [
+          "RingBuffer/rtl/RingBuffer.sv",
+          "rtl/amo.sv",
+          "rtl/CSRBank.sv",
+          "rtl/decode.sv",
+          "rtl/div.sv",
+          "rtl/execute.sv",
+          "rtl/fetch.sv",
+          "rtl/lrsc.sv",
+          "rtl/mul.sv",
+          "rtl/regbank.sv",
+          "rtl/retire.sv",
+          "rtl/RS5.sv"
+        ],
+        "consumed_header_sha256": {
+          "rtl/RS5_pkg.sv": "caa1f339c50c2b2c4791ff063e856ec95f7b3ea6d6fd1d59048ec07a578bb119"
+        },
+        "stdout_sha256": "21a04c687bcae6691aeba64c7bf6ae6a64e6ea313054672f3d130379da4546f9",
+        "stderr_sha256": "e5dd910db91adea40c9cc6208f77c831ac4b5bed8f4e783f1db76b57b6c0e307"
+      }
     },
     "RV12": {
       "cohort_receipt_sha256": "7dad9f85d10d4d7c978a5468f851b93efb13a90477370c047ee1bc1342bff2d9",
@@ -276,13 +353,54 @@
         "submodules/memory/rtl/verilog/rl_queue.sv",
         "submodules/memory/rtl/verilog/rl_ram_1rw.sv"
       ],
+      "consumed_header_sha256": {},
       "provider_count": 25,
       "provider_mapping_complete": true,
+      "provider_mapping_basis": "standalone_slang_compiled_ast",
+      "provider_mapping_evidence_sha256": "5c68dc2be2a3d25581ea9b04a614092eba10a8086085812f0f4f1fe386f8ed99",
       "selection_precision": "trimmed_module_dependencies",
       "graph_frontend": "slang",
       "single_unit": false,
       "graph_tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
-      "json_lowering_error": null
+      "json_lowering_error": null,
+      "selected_frontend": {
+        "exit_code": 0,
+        "tool_sha256": "2341c97a5215385b12fca46a6677f6642cd3a6b6e09901a95265ea86e4fcfc4b",
+        "selected_files": [
+          "rtl/verilog/pkg/riscv_rv12_pkg.sv",
+          "rtl/verilog/pkg/riscv_state_20240411_pkg.sv",
+          "rtl/verilog/pkg/riscv_opcodes_pkg.sv",
+          "rtl/verilog/pkg/biu_constants_pkg.sv",
+          "rtl/verilog/pkg/riscv_du_pkg.sv",
+          "rtl/verilog/core/riscv_wb.sv",
+          "rtl/verilog/core/ex/riscv_lsu.sv",
+          "rtl/verilog/core/ex/riscv_alu.sv",
+          "rtl/verilog/core/riscv_id.sv",
+          "rtl/verilog/core/riscv_state_20240411.sv",
+          "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3xs.sv",
+          "rtl/verilog/core/riscv_rf.sv",
+          "rtl/verilog/core/riscv_rsb.sv",
+          "submodules/memory/rtl/verilog/rl_ram_1r1w_generic.sv",
+          "rtl/verilog/core/riscv_mem.sv",
+          "rtl/verilog/core/riscv_du.sv",
+          "submodules/memory/rtl/verilog/rl_ram_1r1w_lattice.sv",
+          "rtl/verilog/core/ex/riscv_bu.sv",
+          "rtl/verilog/core/riscv_dwb.sv",
+          "rtl/verilog/core/riscv_parcel_queue.sv",
+          "rtl/verilog/core/riscv_if.sv",
+          "rtl/verilog/core/riscv_pd.sv",
+          "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3x.sv",
+          "submodules/memory/rtl/verilog/rl_ram_1r1w.sv",
+          "rtl/verilog/core/riscv_bp.sv",
+          "rtl/verilog/core/ex/riscv_mul.sv",
+          "rtl/verilog/core/ex/riscv_div.sv",
+          "rtl/verilog/core/riscv_ex.sv",
+          "rtl/verilog/core/riscv_core.sv"
+        ],
+        "consumed_header_sha256": {},
+        "stdout_sha256": "9c99725e492a4e98a01d9fbcbb98bb6086b6e8e8c69735e7c23d2d87949960ef",
+        "stderr_sha256": "5b453ab0e93f9a9c1aa98b8d2a51cc937f803b7467f41c84f08a7979d836ba86"
+      }
     }
   }
 }

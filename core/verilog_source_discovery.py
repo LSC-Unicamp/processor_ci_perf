@@ -25,6 +25,9 @@ _SLANG_SRC = re.compile(r"^(.*?):[0-9]+\.[0-9]+$")
 _RTLIL_MODULE = re.compile(r"((?:^attribute [^\n]+\n)+)^module [^\n]+", re.M)
 _RTLIL_SRC = re.compile(r'^attribute \\src "([^"]+)"$', re.M)
 _RTLIL_HDLNAME = re.compile(r'^attribute \\hdlname "([^"]+)"$', re.M)
+_AST_POINTER = re.compile(r"^\d+ (?=\S|$)")
+_AST_POINTER_FIELDS = {"symbol", "internalSymbol", "target", "definition",
+                       "package", "block", "body", "type"}
 _STANDARDS = {"1364-2005", "1800-2017", "1800-2023"}
 
 
@@ -51,6 +54,25 @@ def _rtlil_module_sources(text: str, *, root: Path, top: str) -> dict[str, Path]
     if top not in sources:
         raise SourceDiscoveryError(f"top not retained: {top}")
     return sources
+
+
+def _slang_design_fingerprint(tree: dict) -> str:
+    """Compare elaborated ASTs while ignoring process-local pointer addresses."""
+    def stable(value: object) -> object:
+        if isinstance(value, dict):
+            return {key: (_AST_POINTER.sub("", member)
+                          if key in _AST_POINTER_FIELDS and isinstance(member, str)
+                          else stable(member))
+                    for key, member in value.items() if key != "addr"}
+        if isinstance(value, list):
+            return [stable(member) for member in value]
+        return value
+
+    design = tree.get("design")
+    if not isinstance(design, dict):
+        raise SourceDiscoveryError("Slang compiled AST has no design")
+    encoded = json.dumps(stable(design), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode()).hexdigest()
 
 
 def yosys_path_arguments(*, temporary_root: Path, sources: Sequence[Path],
@@ -163,6 +185,83 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
         trimmed_files = list(selected)
         selected_set = set(selected) | set(required_library_files)
         selected = [name for name in paths.values() if name in selected_set]
+
+        def compiled_ast(names: list[str]) -> tuple[dict, str, str] | None:
+            ast = Path(temp) / "compiled_ast.json"
+            ast.unlink(missing_ok=True)
+            ast_argv = [str(tool), "--std", language_standard,
+                        *(["--single-unit"] if single_unit else []),
+                        "--top", top, "--ast-json", str(ast),
+                        "--ast-json-source-info",
+                        *(f"-I{path}" for path in includes),
+                        *(f"-D{value}" for value in defines),
+                        *(str(root / name) for name in names)]
+            try:
+                ast_run = subprocess.run(ast_argv, cwd=root, capture_output=True,
+                                         timeout=timeout_seconds)
+            except subprocess.TimeoutExpired:
+                return None
+            if ast_run.returncode or not ast.is_file():
+                return None
+            try:
+                tree = json.loads(ast.read_text(encoding="utf-8"))
+                if not isinstance(tree, dict):
+                    return None
+                fingerprint = _slang_design_fingerprint(tree)
+            except (ValueError, SourceDiscoveryError):
+                return None
+            return tree, _digest(ast), fingerprint
+
+        ast_evidence = None
+        selection_precision = ("conservative_full_pool" if single_unit
+                               else "trimmed_plus_required_library"
+                               if required_library_files
+                               else "trimmed_module_dependencies")
+        if single_unit and not required_library_files and len(selected) <= 48:
+            # Slang disallows --depfile-trim with --single-unit. A serial
+            # removal is accepted only if the fixed-top elaborated design is
+            # byte-equivalent after normalization of AST pointer identities.
+            baseline = compiled_ast(selected)
+            repeat = compiled_ast(selected) if baseline is not None else None
+            if (baseline is not None and repeat is not None
+                    and baseline[2] == repeat[2] and any(
+                    isinstance(member, dict) and member.get("kind") == "Instance"
+                    and member.get("name") == top
+                    for member in baseline[0]["design"].get("members", []))):
+                ast_evidence = repeat
+                original = list(selected)
+                for name in original:
+                    candidate = [entry for entry in selected if entry != name]
+                    if not candidate:
+                        continue
+                    trial = compiled_ast(candidate)
+                    if trial is not None and trial[2] == baseline[2]:
+                        selected = candidate
+                        ast_evidence = trial
+                if selected != original:
+                    selection_precision = "single_unit_ast_equivalent_subset"
+        include_deps = Path(temp) / "includes.d"
+        include_argv = [str(tool), "--std", language_standard,
+                        *(["--single-unit"] if single_unit else []),
+                        "--top", top, "--Minclude", str(include_deps),
+                        *(f"-I{path}" for path in includes),
+                        *(f"-D{value}" for value in defines),
+                        *(str(root / name) for name in selected)]
+        try:
+            include_run = subprocess.run(include_argv, cwd=root, capture_output=True,
+                                         timeout=timeout_seconds)
+        except subprocess.TimeoutExpired as exc:
+            raise SourceDiscoveryError("Slang include capture timed out") from exc
+        if include_run.returncode or not include_deps.is_file():
+            raise SourceDiscoveryError("Slang selected-source include capture failed")
+        header_hashes: dict[str, str] = {}
+        for name in include_deps.read_text(encoding="utf-8").splitlines():
+            path = (root / name).resolve(strict=True)
+            if not path.is_relative_to(root) or not path.is_file():
+                raise SourceDiscoveryError("Slang include outside source root")
+            relative = path.relative_to(root).as_posix()
+            if relative not in selected:
+                header_hashes[relative] = _digest(path)
         # The keep-hierarchy plugin can provide replacement hints when it
         # succeeds. Standalone Slang's trimmed dependency list remains the
         # authority for selected files; plugin failures cannot erase it.
@@ -207,21 +306,9 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
             # The Yosys Slang plugin can fail on otherwise valid standalone
             # Slang input. Its compiled AST still records definition origins.
             # Keep the dependency trim as the source-selection authority.
-            ast = Path(temp) / "compiled_ast.json"
-            ast_argv = [str(tool), "--std", language_standard,
-                        *(["--single-unit"] if single_unit else []),
-                        "--top", top, "--ast-json", str(ast),
-                        "--ast-json-source-info",
-                        *(f"-I{path}" for path in includes),
-                        *(f"-D{value}" for value in defines),
-                        *(str(path) for path in paths)]
-            try:
-                ast_run = subprocess.run(ast_argv, cwd=root, capture_output=True,
-                                         timeout=timeout_seconds)
-            except subprocess.TimeoutExpired:
-                ast_run = None
-            if ast_run is not None and ast_run.returncode == 0 and ast.is_file():
-                tree = json.loads(ast.read_text(encoding="utf-8"))
+            ast_result = ast_evidence or compiled_ast(selected)
+            if ast_result is not None:
+                tree = ast_result[0]
                 definitions = tree.get("definitions")
                 design = tree.get("design")
                 if isinstance(definitions, list) and isinstance(design, dict):
@@ -264,7 +351,7 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
                         providers = parsed
                         provider_complete = True
                         provider_basis = "standalone_slang_compiled_ast"
-                        provider_evidence_sha256 = _digest(ast)
+                        provider_evidence_sha256 = ast_result[1]
     if any(_digest(root / name) != digest for name, digest in hashes.items()):
         raise SourceDiscoveryError("candidate source bytes changed during discovery")
     return {
@@ -275,15 +362,13 @@ def _slang_graph(*, root: Path, paths: dict[Path, str], hashes: dict[str, str],
         "provider_mapping_complete": provider_complete,
         "provider_mapping_basis": provider_basis,
         "provider_mapping_evidence_sha256": provider_evidence_sha256,
-        "selection_precision": ("conservative_full_pool" if single_unit
-                                else "trimmed_plus_required_library"
-                                if required_library_files
-                                else "trimmed_module_dependencies"),
+        "selection_precision": selection_precision,
         "dependency_trimmed_files": trimmed_files,
         "required_library_provenance": {
             name: {"sha256": hashes[name], "basis": "caller_required_pinned_candidate"}
             for name in required_library_files
         },
+        "consumed_header_sha256": header_hashes,
         "graph_frontend": "slang", "language_standard": language_standard,
         "single_unit": single_unit,
         "slang_version": version_run.stdout.decode('utf-8', errors='replace').strip(),
@@ -565,6 +650,7 @@ def derive_stage_file_deltas(
             "requires_selection_review": any(
                 receipt.get("selection_precision") in {
                     "conservative_full_pool", "trimmed_plus_required_library",
-                    "rtlil_hierarchy_processes_unlowered"}
+                    "rtlil_hierarchy_processes_unlowered",
+                    "single_unit_ast_equivalent_subset"}
                 for receipt in stages.values()),
             "stages": result}

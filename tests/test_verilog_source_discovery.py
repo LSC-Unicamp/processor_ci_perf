@@ -224,3 +224,29 @@ def test_slang_ast_maps_providers_when_yosys_plugin_fails(
     assert receipt["module_providers"] == {"helper": "helper.sv", "top": "top.sv"}
     assert receipt["provider_mapping_complete"] is True
     assert receipt["provider_mapping_basis"] == "standalone_slang_compiled_ast"
+
+
+def test_single_unit_reduction_requires_same_elaborated_design(tmp_path: Path) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    slang = Path(shutil.which("slang") or "/opt/oss-cad-suite/bin/slang")
+    if not yosys.is_file() or not slang.is_file():
+        pytest.skip("Slang graph tools are not installed")
+    (tmp_path / "defs.sv").write_text("`define WIDTH 4\n")
+    (tmp_path / "helper.sv").write_text("module helper; endmodule\n")
+    (tmp_path / "top.sv").write_text(
+        "`include \"defs.sv\"\n"
+        "module top; logic [`WIDTH-1:0] data; helper h(); endmodule\n")
+    (tmp_path / "unused.sv").write_text("module unused; endmodule\n")
+    receipt = discover_verilog_sources(
+        source_root=tmp_path,
+        candidate_files=["defs.sv", "helper.sv", "top.sv", "unused.sv"],
+        include_dirs=[], defines=[], top="top", yosys=yosys, slang=slang,
+        graph_frontend="slang", single_unit=True,
+    )
+    assert receipt["selected_files"] == ["helper.sv", "top.sv"]
+    assert receipt["selection_precision"] == "single_unit_ast_equivalent_subset"
+    assert receipt["module_providers"]["top"] == "top.sv"
+    assert set(receipt["module_providers"].values()) == {"helper.sv", "top.sv"}
+    assert receipt["provider_mapping_complete"] is True
+    assert receipt["consumed_header_sha256"]["defs.sv"] == hashlib.sha256(
+        (tmp_path / "defs.sv").read_bytes()).hexdigest()

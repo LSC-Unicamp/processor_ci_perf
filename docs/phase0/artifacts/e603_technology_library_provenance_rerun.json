@@ -125,6 +125,14 @@
     "fpga_graph_tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
     "fpga_graph_selection_precision": "hierarchy_module_providers",
     "requires_selection_review": true,
-    "requires_provider_review": true
+    "requires_provider_review": true,
+    "asic_consumed_header_sha256": {
+      "design/core/global.v": "39dc2658d350ab8293953b819346339cac640f377b4bfa3bec30ed5b9828d2f9"
+    },
+    "asic_provider_mapping_basis": "yosys_slang_keep_hierarchy",
+    "checked_frontend_exit_code": 0,
+    "checked_frontend_consumed_header_sha256": {
+      "design/core/global.v": "39dc2658d350ab8293953b819346339cac640f377b4bfa3bec30ed5b9828d2f9"
+    }
   }
 }

@@ -79,11 +79,12 @@ def discover(spec: dict, *, source_root: Path, yosys: Path,
     )
     root = source_root.resolve(strict=True)
     for receipt in receipts.values():
-        for name, expected in receipt.get("included_provider_sha256", {}).items():
-            path = (root / name).resolve(strict=True)
-            if (not path.is_relative_to(root) or not path.is_file()
-                    or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
-                raise SourceDiscoveryError("included provider changed before publication")
+        for field in ("included_provider_sha256", "consumed_header_sha256"):
+            for name, expected in receipt.get(field, {}).items():
+                path = (root / name).resolve(strict=True)
+                if (not path.is_relative_to(root) or not path.is_file()
+                        or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+                    raise SourceDiscoveryError("included input changed before publication")
     active_asic = set(receipts["asic"]["selected_files"])
     active_fpga = set(receipts["fpga_metrics"]["selected_files"])
     active_any = set().union(*(set(x["selected_files"]) for x in receipts.values()))
