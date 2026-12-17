@@ -15,7 +15,8 @@ from core.verilog_source_discovery import (
 )
 
 
-def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
+def discover(spec: dict, *, source_root: Path, yosys: Path,
+             slang: Path = Path("/opt/oss-cad-suite/bin/slang")) -> dict:
     files = spec["candidate_files"]
     if (not isinstance(files, list) or not files
             or any(not isinstance(name, str) for name in files)
@@ -38,7 +39,9 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
         if stage not in stages:
             continue
         mode = stages[stage]
-        if (not isinstance(mode, dict) or set(mode) - {"defines", "candidate_files", "include_dirs"}
+        if (not isinstance(mode, dict) or set(mode) - {
+                "defines", "candidate_files", "include_dirs", "graph_frontend",
+                "language_standard", "single_unit", "frontend_single_unit"}
                 or not isinstance(mode.get("defines"), list)
                 or any(not isinstance(value, str) for value in mode["defines"])):
             raise SourceDiscoveryError(f"invalid stage mode: {stage}")
@@ -58,7 +61,10 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
         receipt = discover_verilog_sources(
             source_root=source_root, candidate_files=eligible,
             include_dirs=includes, defines=mode["defines"],
-            top=spec["top"], yosys=yosys,
+            top=spec["top"], yosys=yosys, slang=slang,
+            graph_frontend=mode.get("graph_frontend", "yosys"),
+            language_standard=mode.get("language_standard", "1800-2017"),
+            single_unit=mode.get("single_unit", False),
         )
         if receipt["candidate_sha256"] != {
             name: spec["candidate_sha256"][name] for name in eligible
@@ -69,6 +75,13 @@ def discover(spec: dict, *, source_root: Path, yosys: Path) -> dict:
         source_root=source_root, candidate_files=files,
         expected_sha256=spec["candidate_sha256"],
     )
+    root = source_root.resolve(strict=True)
+    for receipt in receipts.values():
+        for name, expected in receipt.get("included_provider_sha256", {}).items():
+            path = (root / name).resolve(strict=True)
+            if (not path.is_relative_to(root) or not path.is_file()
+                    or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+                raise SourceDiscoveryError("included provider changed before publication")
     active_asic = set(receipts["asic"]["selected_files"])
     active_fpga = set(receipts["fpga_metrics"]["selected_files"])
     active_any = set().union(*(set(x["selected_files"]) for x in receipts.values()))
@@ -98,7 +111,7 @@ def discover_checked_jobs(bundle: dict, *, source_root: Path, yosys: Path,
     spec, pins = build_discovery_spec_from_checked_jobs(
         bundle, source_root=source_root,
     )
-    result = discover(spec, source_root=source_root, yosys=yosys)
+    result = discover(spec, source_root=source_root, yosys=yosys, slang=slang)
     receipts = {}
     for stage in result["stages"]:
         job = bundle["stages"][stage]["effective_job"]
@@ -106,6 +119,10 @@ def discover_checked_jobs(bundle: dict, *, source_root: Path, yosys: Path,
             source_root=source_root, job=job,
             selected_files=result["stages"][stage]["selected_files"],
             yosys=yosys, slang=slang,
+            language_standard=spec["stages"][stage].get("language_standard"),
+            single_unit=spec["stages"][stage].get(
+                "frontend_single_unit",
+                spec["stages"][stage].get("single_unit", False)),
         )
     result["checked_frontend_inputs"] = receipts
     result["asic_fpga_compile_input_comparison"] = compare_compile_inputs(receipts)
@@ -125,8 +142,7 @@ if __name__ == "__main__":
                         help="derive file pools and defines from saved effective jobs")
     args = parser.parse_args()
     run = discover_checked_jobs if args.checked_jobs else discover
-    options = {"source_root": args.source_root, "yosys": args.yosys}
-    if args.checked_jobs:
-        options["slang"] = args.slang
+    options = {"source_root": args.source_root, "yosys": args.yosys,
+               "slang": args.slang}
     result = run(json.loads(args.inputs.read_text(encoding="utf-8")), **options)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

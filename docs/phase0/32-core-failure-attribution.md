@@ -37,3 +37,7 @@ SystemVerilog profiles. Each change needs an exact pinned case and a
 fail-closed regression. The source defects require separate core or config
 review; weakening the structural check would hide them. The frozen Phase 0
 checklist is unchanged.
+
+The [pinned discovery-gap recheck](32-core-discovery-gap-recheck.md) applies
+explicit frontend profiles and records the new graph and checked-frontend
+outcomes for the affected cores.

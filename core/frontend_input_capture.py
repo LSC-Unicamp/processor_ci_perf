@@ -8,10 +8,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from core.verilog_source_discovery import SourceDiscoveryError
+from core.verilog_source_discovery import SourceDiscoveryError, yosys_path_arguments
 
 
-_TOKEN = re.compile(r"[A-Za-z0-9_./+-]+")
+_TOKEN = re.compile(r"[A-Za-z0-9_./+ -]+")
+_SYMBOL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _DEFINE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_]+)?")
 _PUSH = re.compile(rb'`file_push "([^"]+)"')
 
@@ -51,7 +52,9 @@ def verify_frontend_input_receipt(receipt: dict, *, source_root: Path) -> None:
 
 
 def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: list[str],
-                            yosys: Path, slang: Path, timeout_seconds: int = 120) -> dict:
+                            yosys: Path, slang: Path, timeout_seconds: int = 120,
+                            language_standard: str | None = None,
+                            single_unit: bool = False) -> dict:
     """Run the checked job's frontend on graph-selected sources and pin includes."""
     root = source_root.resolve(strict=True)
     top = job.get("top")
@@ -59,9 +62,12 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
     defines = job["tool_options"]["defines"]
     includes = job["include_dirs"]
     if (frontend not in ("yosys", "slang") or not isinstance(top, str)
-            or not _TOKEN.fullmatch(top) or not selected_files
+            or not _SYMBOL.fullmatch(top) or not selected_files
             or len(selected_files) != len(set(selected_files))
-            or any(not _DEFINE.fullmatch(x) for x in defines)):
+            or any(not _DEFINE.fullmatch(x) for x in defines)
+            or language_standard not in {None, "1364-2005", "1800-2017", "1800-2023"}
+            or type(single_unit) is not bool
+            or (frontend != "slang" and single_unit)):
         raise SourceDiscoveryError("unsupported final frontend profile")
     sources = {name: _hash(_path(root, name)) for name in selected_files}
     for name in includes:
@@ -75,23 +81,48 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
                                      capture_output=True, text=True, timeout=timeout_seconds)
         if version_run.returncode:
             raise SourceDiscoveryError("frontend version failed")
+        path_aliases: dict[str, str] = {}
         if frontend == "yosys":
-            script = " ".join(["read_verilog", "-sv", "-ppdump",
-                               *(f"-I{x}" for x in includes),
-                               *(f"-D{x}" for x in defines), *selected_files])
-            script += f"; hierarchy -check -top {top}; proc; check -assert; stat"
-            argv = [str(tool), "-Q", "-T", "-p", script]
-            run = subprocess.run(argv, cwd=root, capture_output=True,
-                                 timeout=timeout_seconds)
-            push_lines = [line for line in run.stdout.splitlines()
-                          if line.startswith(b"`file_push")]
-            if any(_PUSH.fullmatch(line) is None for line in push_lines):
-                raise SourceDiscoveryError("malformed frontend include record")
-            try:
-                opened = [_PUSH.fullmatch(line).group(1).decode("ascii")
-                          for line in push_lines]
-            except UnicodeDecodeError as exc:
-                raise SourceDiscoveryError("non-ASCII frontend input path") from exc
+            with tempfile.TemporaryDirectory(prefix="perf-yosys-inputs-") as temp:
+                if any(" " in str(root / name)
+                       for name in (*selected_files, *includes)):
+                    source_args, include_args = yosys_path_arguments(
+                        temporary_root=Path(temp),
+                        sources=[_path(root, name) for name in selected_files],
+                        includes=[_path(root, name, directory=True) for name in includes],
+                    )
+                else:
+                    source_args, include_args = list(selected_files), list(includes)
+                path_aliases = {
+                    argument: str(Path(argument).resolve(strict=True))
+                    for argument in (*source_args, *include_args)
+                    if Path(argument).is_absolute()
+                    and argument != str(Path(argument).resolve(strict=True))
+                }
+                script = " ".join(["read_verilog",
+                                   *([] if language_standard == "1364-2005" else ["-sv"]),
+                                   "-ppdump",
+                                   *(f"-I{x}" for x in include_args),
+                                   *(f"-D{x}" for x in defines), *source_args])
+                script += f"; hierarchy -check -top {top}; proc; check -assert; stat"
+                argv = [str(tool), "-Q", "-T", "-p", script]
+                run = subprocess.run(argv, cwd=root, capture_output=True,
+                                     timeout=timeout_seconds)
+                push_lines = [line for line in run.stdout.splitlines()
+                              if line.startswith(b"`file_push")]
+                if any(_PUSH.fullmatch(line) is None for line in push_lines):
+                    raise SourceDiscoveryError("malformed frontend include record")
+                try:
+                    opened = []
+                    for line in push_lines:
+                        name = _PUSH.fullmatch(line).group(1).decode("ascii")
+                        path = Path(name)
+                        path = (path if path.is_absolute() else root / path).resolve(strict=True)
+                        if not path.is_relative_to(root) or not path.is_file():
+                            raise SourceDiscoveryError("frontend opened input outside source root")
+                        opened.append(path.relative_to(root).as_posix())
+                except UnicodeDecodeError as exc:
+                    raise SourceDiscoveryError("non-ASCII frontend input path") from exc
             if run.returncode or not opened:
                 raise SourceDiscoveryError(
                     f"final frontend failed: yosys {run.returncode}: "
@@ -99,7 +130,11 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
         else:
             with tempfile.TemporaryDirectory(prefix="perf-slang-includes-") as temp:
                 dependency_file = Path(temp) / "includes.d"
-                argv = [str(tool), "--top", top, "--Minclude", str(dependency_file),
+                argv = [str(tool),
+                        *(["--std", language_standard]
+                          if language_standard is not None else []),
+                        *(["--single-unit"] if single_unit else []),
+                        "--top", top, "--Minclude", str(dependency_file),
                         *(f"-I{x}" for x in includes),
                         *(f"-D{x}" for x in defines), *selected_files]
                 run = subprocess.run(argv, cwd=root, capture_output=True,
@@ -128,10 +163,13 @@ def capture_frontend_inputs(*, source_root: Path, job: dict, selected_files: lis
         "unselected_job_files": [name for name in job["rtl_files"]
                                  if name not in selected_files],
         "source_sha256": sources, "defines": list(defines),
+        "language_standard": language_standard or "tool_default",
+        "single_unit": single_unit,
         "include_dirs": list(includes), "consumed_headers": headers,
         "consumed_header_sha256": {name: _hash(root / name) for name in headers},
         "tool_version": version_run.stdout.strip(), "tool_sha256": _hash(tool),
         "argv": argv, "exit_code": run.returncode,
+        "path_aliases": path_aliases,
         "stdout_sha256": hashlib.sha256(run.stdout).hexdigest(),
         "stderr_sha256": hashlib.sha256(run.stderr).hexdigest(),
     }

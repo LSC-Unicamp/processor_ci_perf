@@ -68,12 +68,27 @@ def build_discovery_spec_from_checked_jobs(
         if stage not in stages:
             continue
         entry = stages[stage]
-        if not isinstance(entry, dict) or set(entry) != {"effective_job", "source_snapshot"}:
+        if (not isinstance(entry, dict)
+                or not {"effective_job", "source_snapshot"}.issubset(entry)
+                or set(entry) - {"effective_job", "source_snapshot", "frontend_profile"}):
             raise SourceDiscoveryError(f"invalid checked stage entry: {stage}")
+        profile = entry.get("frontend_profile", {})
+        if (not isinstance(profile, dict)
+                or set(profile) - {"graph_frontend", "language_standard",
+                                   "single_unit", "frontend_single_unit"}
+                or profile.get("graph_frontend", "yosys") not in {"yosys", "slang"}
+                or profile.get("language_standard", "1800-2017") not in {
+                    "1364-2005", "1800-2017", "1800-2023"}
+                or type(profile.get("single_unit", False)) is not bool
+                or type(profile.get("frontend_single_unit", False)) is not bool):
+            raise SourceDiscoveryError(f"invalid checked frontend profile: {stage}")
         job = entry["effective_job"]
         snapshot = entry["source_snapshot"]
         if not isinstance(job, dict) or not isinstance(snapshot, dict):
             raise SourceDiscoveryError(f"invalid checked job or snapshot: {stage}")
+        if (profile.get("frontend_single_unit", False)
+                and job.get("frontend") != "slang"):
+            raise SourceDiscoveryError(f"invalid checked frontend profile: {stage}")
         try:
             verify_source_snapshot(
                 snapshot, job, source_root=source_root,
@@ -118,12 +133,14 @@ def build_discovery_spec_from_checked_jobs(
         modes[stage] = {
             "defines": options["defines"], "candidate_files": files,
             "include_dirs": job["include_dirs"],
+            **profile,
         }
         pins[stage] = {
             "effective_job_digest": snapshot["effective_job_digest"],
             "source_snapshot_sha256": _digest(snapshot),
             "stage_digest": snapshot["stage_digest"],
             "frontend": job["frontend"],
+            "frontend_profile": profile,
         }
 
     if any(name not in hashes for name in base):

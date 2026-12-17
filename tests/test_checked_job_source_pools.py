@@ -60,6 +60,10 @@ def test_checked_jobs_supply_fixed_top_file_pools(tmp_path: Path) -> None:
     bundle = {
         "kind": "perf-checked-stage-jobs", "base_files": ["top.v", "asic_mem.v"],
         "stages": {stage: {"effective_job": job,
+                           **({"frontend_profile": {
+                               "language_standard": "1800-2017",
+                               "frontend_single_unit": True}}
+                              if stage == "asic" else {}),
                            "source_snapshot": capture_source_snapshot(
                                job, source_root=tmp_path)}
                    for stage, job in jobs.items()},
@@ -82,6 +86,7 @@ def test_checked_jobs_supply_fixed_top_file_pools(tmp_path: Path) -> None:
     assert comparison["asic_only_headers"] == ["asic_headers/mode.vh"]
     assert comparison["fpga_only_headers"] == ["fpga_headers/mode.vh"]
     assert result["checked_frontend_inputs"]["asic"]["frontend"] == "slang"
+    assert result["checked_frontend_inputs"]["asic"]["single_unit"] is True
     (tmp_path / "asic_headers/mode.vh").write_text("`define CHANGED\n")
     with pytest.raises(SourceDiscoveryError, match="frontend input changed"):
         verify_frontend_input_receipt(result["checked_frontend_inputs"]["asic"],

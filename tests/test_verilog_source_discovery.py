@@ -11,6 +11,7 @@ import pytest
 from core.verilog_source_discovery import (
     SourceDiscoveryError, discover_verilog_sources,
 )
+from core.frontend_input_capture import capture_frontend_inputs
 from scripts.discover_verilog_stage_deltas import discover
 
 
@@ -92,3 +93,57 @@ def test_fixed_top_stage_pools_find_same_module_replacement(tmp_path: Path) -> N
     spec["stages"]["fpga_metrics"]["top"] = "alternate_top"
     with pytest.raises(SourceDiscoveryError, match="invalid stage mode"):
         discover(spec, source_root=tmp_path, yosys=yosys)
+
+
+def test_spaced_path_and_textual_module_provider(tmp_path: Path) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    if not yosys.is_file():
+        pytest.skip("Yosys is not installed")
+    directory = tmp_path / "Other Units"
+    directory.mkdir()
+    (directory / "top.v").write_text(
+        '`include "ram.v"\nmodule top; ram r(); endmodule\n')
+    (directory / "ram.v").write_text("module ram; endmodule\n")
+    receipt = discover_verilog_sources(
+        source_root=tmp_path, candidate_files=["Other Units/top.v"],
+        include_dirs=["Other Units"], defines=[], top="top", yosys=yosys,
+    )
+    assert receipt["selected_files"] == ["Other Units/top.v"]
+    assert set(receipt["module_provider_includes"].values()) == {"Other Units/ram.v"}
+    assert receipt["included_provider_sha256"]["Other Units/ram.v"] == hashlib.sha256(
+        (directory / "ram.v").read_bytes()).hexdigest()
+    checked = capture_frontend_inputs(
+        source_root=tmp_path,
+        job={"top": "top", "frontend": "yosys",
+             "rtl_files": ["Other Units/top.v"],
+             "include_dirs": ["Other Units"], "tool_options": {"defines": []}},
+        selected_files=["Other Units/top.v"], yosys=yosys,
+        slang=Path("/opt/oss-cad-suite/bin/slang"),
+    )
+    assert checked["consumed_headers"] == ["Other Units/ram.v"]
+    (directory / "ram.v").unlink()
+    with pytest.raises(SourceDiscoveryError, match="hierarchy failed"):
+        discover_verilog_sources(
+            source_root=tmp_path, candidate_files=["Other Units/top.v"],
+            include_dirs=["Other Units"], defines=[], top="top", yosys=yosys,
+        )
+
+
+def test_slang_graph_selects_package_and_rejects_unused_source(tmp_path: Path) -> None:
+    yosys = Path(shutil.which("yosys") or "/opt/oss-cad-suite/bin/yosys")
+    slang = Path(shutil.which("slang") or "/opt/oss-cad-suite/bin/slang")
+    if not yosys.is_file() or not slang.is_file():
+        pytest.skip("Slang graph tools are not installed")
+    (tmp_path / "types.sv").write_text("package types; parameter int WIDTH = 4; endpackage\n")
+    (tmp_path / "top.sv").write_text(
+        "module top; import types::*; logic [WIDTH-1:0] value; endmodule\n")
+    (tmp_path / "unused.sv").write_text("module unused; endmodule\n")
+    receipt = discover_verilog_sources(
+        source_root=tmp_path,
+        candidate_files=["types.sv", "top.sv", "unused.sv"],
+        include_dirs=[], defines=[], top="top", yosys=yosys, slang=slang,
+        graph_frontend="slang", language_standard="1800-2017",
+    )
+    assert receipt["selected_files"] == ["types.sv", "top.sv"]
+    assert receipt["unreachable_files"] == ["unused.sv"]
+    assert receipt["selection_precision"] == "trimmed_module_dependencies"
