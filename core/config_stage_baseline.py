@@ -83,25 +83,39 @@ def _check_revision(root: Path, revision: str,
         return
     if prepared is None:
         raise BaselineError("tracked_source_dirty", str(root))
-    patch_sha = prepared.get("sha256")
-    pins = prepared.get("source_sha256")
-    if (prepared.get("review_status") != "approved"
+    patch_sha = prepared.get("diff_sha256")
+    diff_text = prepared.get("diff")
+    pins = prepared.get("selected_source_sha256")
+    after = prepared.get("after_sha256")
+    touched = prepared.get("touched_paths")
+    if (prepared.get("kind") != "reviewed_external_patch"
+            or prepared.get("review_status") != "approved"
+            or prepared.get("base_revision") != revision
+            or not isinstance(diff_text, str)
             or not isinstance(patch_sha, str) or re.fullmatch(r"[0-9a-f]{64}", patch_sha) is None
+            or _sha(diff_text.encode("utf-8")) != patch_sha
             or not isinstance(pins, Mapping) or not pins
+            or not isinstance(after, Mapping)
+            or not isinstance(touched, list) or not touched
+            or any(not isinstance(name, str) for name in touched)
+            or len(touched) != len(set(touched))
+            or set(touched) != set(after)
+            or any(name in pins and pins[name] != digest for name, digest in after.items())
             or any(not isinstance(name, str) or not isinstance(value, str)
                    or re.fullmatch(r"[0-9a-f]{64}", value) is None
-                   for name, value in pins.items())):
+                   for mapping in (pins, after) for name, value in mapping.items())):
         raise BaselineError("invalid_prepared_source_pin", str(root))
     diff = subprocess.run(["git", "-C", str(root), "diff", "--binary", "HEAD"],
                           capture_output=True, check=False)
     changed = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD"],
                              capture_output=True, check=False)
-    if diff.returncode or changed.returncode or _sha(diff.stdout) != patch_sha:
+    if (diff.returncode or changed.returncode or diff.stdout != diff_text.encode("utf-8")
+            or _sha(diff.stdout) != patch_sha):
         raise BaselineError("prepared_patch_changed", str(root))
     changed_paths = set(changed.stdout.decode("utf-8", "surrogateescape").rstrip("\0").split("\0"))
-    if not changed_paths or not changed_paths.issubset(pins):
+    if not changed_paths or changed_paths != set(touched):
         raise BaselineError("prepared_source_incomplete", str(root))
-    for name, expected in pins.items():
+    for name, expected in {**pins, **after}.items():
         if _file_sha(_source(root, name)) != expected:
             raise BaselineError("prepared_source_changed", name)
 
@@ -113,10 +127,11 @@ def _prepared_pin(raw: Mapping[str, Any]) -> Mapping[str, Any] | None:
     if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], Mapping):
         raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
     record = records[0]
-    if "review_status" in record or "source_sha256" in record:
-        if "source_sha256" not in record:
-            raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
+    if record.get("kind") == "reviewed_external_patch":
         return record
+    if ("review_status" in record or "source_sha256" in record
+            or "selected_source_sha256" in record):
+        raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
     return None
 
 
@@ -152,8 +167,15 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
     includes = sources["include_dirs"]
     authored = sources["source_files"] or []
     _check_tracked_sources(root, [*files, *authored])
-    if prepared is not None and not set([*files, *authored]).issubset(prepared["source_sha256"]):
-        raise BaselineError("prepared_source_incomplete", "selected source files")
+    if prepared is not None:
+        headers = prepared.get("consumed_headers")
+        if not isinstance(headers, list) or any(not isinstance(name, str) for name in headers):
+            raise BaselineError("invalid_prepared_source_pin", "consumed headers")
+        selected_paths = set([*files, *authored, *headers])
+        for stage in ("asic", "fpga_metrics", "fpga_hardware"):
+            selected_paths.update(core.sources(stage, source_root=root)["rtl_files"])
+        if set(prepared["selected_source_sha256"]) != selected_paths:
+            raise BaselineError("prepared_source_incomplete", "selected source and header closure")
     pins = _pin_sources(root, files, includes, authored)
     if report is None:
         if verilator is None or sources["vhdl_libraries"]:

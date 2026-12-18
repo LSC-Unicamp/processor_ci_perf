@@ -3,10 +3,11 @@
 `adapt_discover_input` now has a narrow opt-in path for a reviewed patch on a
 pinned Git checkout. The neutral config keeps its upstream `source_revision`
 and records exactly one `preparation.reviewed_patches` item with
-`review_status: approved`, a SHA-256 of `git diff --binary HEAD`, and a
-`source_sha256` map. That map must include every changed tracked path and every
-selected simulation source. Consumed headers can be added to the map; their
-bytes are rechecked with the patch and selected sources. A changed patch,
+`kind: reviewed_external_patch`, `review_status: approved`, the exact embedded
+diff and its SHA-256, touched-path before/after hashes, and a
+`selected_source_sha256` map. That map must cover every resolved stage RTL
+source and named consumed header. The separate `after_sha256` map covers every
+changed path, including non-RTL preparation assets. A changed patch,
 path, or byte fails before lint and at later baseline and candidate replays.
 The clean-checkout path retains its previous behavior.
 
@@ -14,7 +15,9 @@ Prepared input admission requires `report=None` and an exact local Verilator
 lint replay. A Discover report marked `source_dirty=true` is not converted
 into a reusable source pin. The replay accepts only warning-control flags
 matching `-Wno-*`; source, top, include directories and defines come from
-the loaded neutral config. This is a Perf input receipt, not a Discover
+the loaded neutral config. The recipe is materializable from a clean upstream
+checkout by Discover's reviewed external patch path. This is a Perf input
+receipt, not a Discover
 publication. Its `include_closure` remains `unverified` until final opened
 files and headers are independently reviewed.
 

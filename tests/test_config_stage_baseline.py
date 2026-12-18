@@ -116,8 +116,17 @@ def test_reviewed_prepared_tree_requires_exact_diff_and_byte_pins(tmp_path: Path
     source = tmp_path / "top.v"
     source.write_text("module top(input logic clk); endmodule\n", encoding="utf-8")
     patch = subprocess.check_output(["git", "-C", str(tmp_path), "diff", "--binary", "HEAD"])
-    pin = {"sha256": hashlib.sha256(patch).hexdigest(), "review_status": "approved",
-           "source_sha256": {"top.v": hashlib.sha256(source.read_bytes()).hexdigest()}}
+    prior = subprocess.check_output(["git", "-C", str(tmp_path), "show", "HEAD:top.v"])
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    pin = {"kind": "reviewed_external_patch", "review_status": "approved",
+           "base_revision": config["source_revision"], "diff": patch.decode(),
+           "diff_sha256": hashlib.sha256(patch).hexdigest(),
+           "allowed_paths": ["top.v"], "touched_paths": ["top.v"],
+           "before_sha256": {"top.v": hashlib.sha256(prior).hexdigest()},
+           "after_sha256": {"top.v": digest},
+           "selected_source_sha256": {"top.v": digest},
+           "consumed_headers": [], "source_budget": {"max_bytes": 1024 * 1024,
+                                                     "max_files": 10}}
     config["preparation"] = {"reviewed_patches": [pin]}
     receipt = adapt_discover_input(config, None, source_root=tmp_path,
                                    verilator=Path(verilator))
@@ -144,7 +153,7 @@ def test_reviewed_prepared_tree_requires_exact_diff_and_byte_pins(tmp_path: Path
         adapt_discover_input(config, None, source_root=tmp_path,
                              verilator=Path(verilator))
     config["preparation"]["reviewed_patches"][0] = {
-        "sha256": pin["sha256"], "review_status": "approved"}
+        "sha256": pin["diff_sha256"], "review_status": "approved"}
     with pytest.raises(BaselineError, match="invalid_prepared_source_pin"):
         adapt_discover_input(config, None, source_root=tmp_path,
                              verilator=Path(verilator))
