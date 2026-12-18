@@ -93,8 +93,11 @@ section guides implementation; it does **not** change a frozen check, ID,
 denominator, or completed representative result. The first
 [Discover input and baseline probe slice](docs/config-to-stage-baseline.md)
 and [candidate/diagnostic triage](docs/config-stage-triage.md) have executable
-Yosys/Slang evidence. Exact stage candidate proof, broader backend diagnostic
-ingestion, reviewed publication and general qualification remain open.
+Yosys/Slang evidence. One [exact candidate proof](docs/config-stage-candidate-proof.md)
+and [generic frontend replay](docs/config-stage-candidate-review.md) now cover
+a bounded stage-only module addition. Broader backend diagnostic ingestion,
+target-stage qualification, reviewed publication and general candidate classes
+remain open.
 
 Discover first publishes a source-pinned neutral config whose ordered files,
 top, includes, language, parameters, defines and generated-source recipe pass

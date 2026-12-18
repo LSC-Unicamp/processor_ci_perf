@@ -1,0 +1,302 @@
+{
+  "kind": "perf-config-stage-candidate-review",
+  "schema_version": "1.0.0",
+  "baseline_receipt_sha256": "25b6eceb87304510d38ed93d2bb09e1daa2d940a06a4ff63075067bbcfbcbcdc",
+  "triage_receipt_sha256": "7cad1f53fb33cdd609a1cd254371ff7c2982da3a846b7e744c754d15d40702e9",
+  "proof": {
+    "kind": "perf-config-stage-candidate-proof",
+    "schema_version": "1.0.0",
+    "core_digest": "480a03688f17efa8973a7374bbc6df7372cee7db5359c0e8ca4f83242f52d73b",
+    "source_revision": "4762c9e0bf1d47a8ab0aca362818bcb94237253e",
+    "source_root": "/tmp/perf-stage-cli-levzybmb",
+    "stage": "fpga_metrics",
+    "top": "top",
+    "candidate_path": "candidate.v",
+    "candidate_sha256": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692",
+    "diagnostic_object": "candidate",
+    "change_kind": "stage_core_addition",
+    "owner": "perf",
+    "proposed_ordered_rtl": [
+      "top.v",
+      "candidate.v"
+    ],
+    "proposed_source_sha256": {
+      "top.v": "88186a07bd04805ac9b22fb5074445478e547365b322f525c6a21125b5a2e3bb",
+      "candidate.v": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692"
+    },
+    "proposed_patch": {
+      "include": [
+        "candidate.v"
+      ],
+      "exclude": []
+    },
+    "patch_base": "neutral_source_sets_files",
+    "include_dirs": [],
+    "defines": [
+      "FPGA"
+    ],
+    "frontend": "slang",
+    "interface": {
+      "module": "candidate",
+      "elaborated_module": "candidate$top.c",
+      "ports": [
+        {
+          "name": "clk",
+          "direction": "input",
+          "width": 1
+        },
+        {
+          "name": "q",
+          "direction": "output",
+          "width": 8
+        }
+      ],
+      "parameters": "none_supported",
+      "all_port_connections_width_checked": true
+    },
+    "active_witness": {
+      "active_module": "candidate$top.c",
+      "source": "candidate.v:1.8",
+      "top": "top",
+      "bound_cells": [
+        {
+          "parent_module": "top",
+          "cell": "c",
+          "type": "candidate$top.c",
+          "connection_widths": {
+            "clk": 1,
+            "q": 8
+          }
+        }
+      ],
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-m",
+        "slang",
+        "-Q",
+        "-T",
+        "-p",
+        "read_slang --keep-hierarchy --top top -DFPGA top.v candidate.v; hierarchy -check -top top; write_json /tmp/perf-candidate-proof-nti1v2mf/elaborated.json"
+      ],
+      "exit_code": 0,
+      "top_instance_count": 1,
+      "candidate_source_sha256": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692",
+      "stdout_sha256": "a8d9504c6e196f657df9f1507e95b6c168f70a07ccaea694871dcccbf16561b4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elaborated_json_sha256": "c2404d70c1bc083f88671a44fb6c5d3298e21ee36dd7e203e2adea7fc369c794",
+      "frontend_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "frontend_launcher_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+    },
+    "proof_status": "active_interface_proven",
+    "reason": "one_unselected_provider_active_with_exact_port_widths",
+    "qualification": "none"
+  },
+  "qualification": {
+    "kind": "perf-config-stage-qualification",
+    "schema_version": "1.0.0",
+    "core_digest": "480a03688f17efa8973a7374bbc6df7372cee7db5359c0e8ca4f83242f52d73b",
+    "source_revision": "4762c9e0bf1d47a8ab0aca362818bcb94237253e",
+    "source_root": "/tmp/perf-stage-cli-levzybmb",
+    "stage": "fpga_metrics",
+    "top": "top",
+    "frontend": "slang",
+    "target": "generic-fpga",
+    "defines": [
+      "FPGA"
+    ],
+    "include_dirs": [],
+    "proposed_ordered_rtl": [
+      "top.v",
+      "candidate.v"
+    ],
+    "proposed_source_sha256": {
+      "top.v": "88186a07bd04805ac9b22fb5074445478e547365b322f525c6a21125b5a2e3bb",
+      "candidate.v": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692"
+    },
+    "candidate_path": "candidate.v",
+    "candidate_sha256": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692",
+    "proof_status": "active_interface_proven",
+    "active_binding_witness": {
+      "active_module": "candidate$top.c",
+      "source": "candidate.v:1.8",
+      "top": "top",
+      "bound_cells": [
+        {
+          "parent_module": "top",
+          "cell": "c",
+          "type": "candidate$top.c",
+          "connection_widths": {
+            "clk": 1,
+            "q": 8
+          }
+        }
+      ],
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-m",
+        "slang",
+        "-Q",
+        "-T",
+        "-p",
+        "read_slang --keep-hierarchy --top top -DFPGA top.v candidate.v; hierarchy -check -top top; write_json /tmp/perf-candidate-proof-nti1v2mf/elaborated.json"
+      ],
+      "exit_code": 0,
+      "top_instance_count": 1,
+      "candidate_source_sha256": "0563cc10508f5ca879cf5a94e2831e130d5463103e49a36045e678994bc7f692",
+      "stdout_sha256": "a8d9504c6e196f657df9f1507e95b6c168f70a07ccaea694871dcccbf16561b4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "elaborated_json_sha256": "c2404d70c1bc083f88671a44fb6c5d3298e21ee36dd7e203e2adea7fc369c794",
+      "frontend_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "frontend_launcher_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+    },
+    "profile_canonical_sha256": "9d7ffb87229021fc43df3d89a4ee58f8f8f8fa9ce4ad9daad016927247c8fecc",
+    "frontend_tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+    "independent_review": "pending",
+    "target_qualification": "not_run",
+    "functional_equivalence": "unproved",
+    "structural": {
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-m",
+        "slang",
+        "-Q",
+        "-T",
+        "-p",
+        "read_slang --keep-hierarchy --show-parsed-files --top top -DFPGA top.v candidate.v; hierarchy -check -top top; write_json /tmp/perf-stage-qualification-t7fzbexd/bound.json; proc; check -assert; write_json /tmp/perf-stage-qualification-t7fzbexd/pre.json; stat"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_sha256": "91b4b523845fd79b36d5bc2f3a3e028e8c52b2a2ab8f0c32f985dca0c713c146",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_size_bytes": 3939,
+      "stderr_size_bytes": 0,
+      "stdout_gzip_base64": "H4sIAAAAAAAC/81XbU/jRhD+7l8xH5DoqedAcj64A/EhDclBCyEyoLtKJ3Hr9QS22Gt3d50X1B9/s3YcYjscbUpRLSHFuzPPM/PszHhxXBf8TEohb4EnccxkCN8UsvBGR4zWXPceMXXvBCqm+N2cFvRdMnVTpjSG7lhEqGnNJCnYP/d4MPrUtT9bE+AEJkJmsDU5hBUEfof8HkqfQ5gqYfDmD51I2DFxupOiGrvasFt0/8xYJMaCMyMS6Zr98UOAs3AnSDIZtqzHIaQq4YewwGRaozKbQKYKF4BkZrYpJ8dpt6A/Q54Zq87lWXf4CcYqkQaJ3BmRAnY9RC1uJVglYLtOxiPhRjh5mAdxsJOrsr2J54qS5H9FwtEWRiVCJoXRBw7QQxyO4/ySiSgEnXGOGGJ4ALuASiVKv6VfU6bscWubXyXDkX/Ru+md9btDSElI+ElhnEwQME7NHPRUGFJZWwliYuZCk4BgFKJ+03J8a2tRCmt7KkgY35ahb9n0eWtrlzLoRcgkhpClNrIKfMuG1WmE5Z8f97vH1bhCKlMIFJPPhUVMjJQxLIJkTIy5I2d6wfauwTbyr4f9KpnCkGqOSQO0SqLHKI0GIctMK2y7683p6CnIxOQWqzAmoeaTErmtySIorxHU6fD0ahETzoxi3BC9IAJjlAgyk0dAnu+b4l2cLxyJZUIN8niYxEy71rNXbOWxVQ5jr4F3fv2lhlfV3aLGWWREGuEM1SKu/RertefK58Mq08Xo6qb/ZeQveGyLJSq2emsD4yQKyYgwL1IjYvFgPeIkzKgl65W7xsRuOE6lWk9O+37X7538vuCjicpuV7p9OQff5J7UgF3JovnDOpNW0esF2QHAV9vd1zR3H5fo+VoL1MJ2/gPYx+LOZPZobSWvdNCvlxdDCBi/z8ek0yjkWuks+8dWjUQTCW3yivFecDr9uGK8Vx043v9x4HgbDxxvzcDp+pelZ4iGWIh8LjkFqbGZBEHsvejM8tbMmk1mlledJDnO8Vn3qneyvobBJpkjRSyPpQD52AQZDJ5DGAzKJtht5tI//+w/ARBTRah5cQEqzhmjqIR6vYZqd153BldqsHfS7/1W6mMvhnaRGCEJJiLJtBUriDDOEyn3n2BsNU3sBi0P7CUU7IVZYZosqrBEppD2fjAUqT5HSsh8y943aeYJbp2Ojo7qIQCtOfnlzj4/u8vnLOE0YHoUhnkLOONRFuZ4WbCczKXXX7D8+Q6mgvqwfG/v5+8Q0BVyadOBNAsiwaum8HF1ueFBElRM6b1uk9fi8r1Nf1ssDKsL4XhcyGD/P3jZ1DuNfF4r9fZKaJV0G99um3n9g/2kDLkANE7/dv72S79yHHXyf0/xvqpbZ2+NYN5aidsfnpbYq0psTRsSu8XoE9hYmtcNlx+fDUrzn5/od/dX/tBjDwAA",
+      "stderr_gzip_base64": "H4sIAAAAAAAC/wMAAAAAAAAAAAA=",
+      "stdout_tail": "remove redundant assignments in processes).\nRemoved 0 redundant assignments.\nPromoted 0 assignments to connections.\n\n4.4. Executing PROC_INIT pass (extract init attributes).\n\n4.5. Executing PROC_ARST pass (detect async resets in processes).\n\n4.6. Executing PROC_ROM pass (convert switches to ROMs).\nConverted 0 switches.\n\n4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).\n\n4.8. Executing PROC_DLATCH pass (convert process syncs to latches).\n\n4.9. Executing PROC_DFF pass (convert process syncs to FFs).\n\n4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).\n\n4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).\nCleaned up 0 empty switches.\n\n4.12. Executing OPT_EXPR pass (perform const folding).\nOptimizing module candidate$top.c.\nOptimizing module top.\n\n5. Executing CHECK pass (checking for obvious problems).\nChecking module candidate$top.c...\nChecking module top...\nFound and reported 0 problems.\n\n6. Executing JSON backend.\n\n7. Printing statistics.\n\n=== candidate$top.c ===\n\n        +----------Local Count, excluding submodules.\n        | \n        3 wires\n       17 wire bits\n        2 public wires\n        9 public wire bits\n        2 ports\n        9 port bits\n        2 cells\n        1   $add\n        1   $dff\n\n=== top ===\n\n        +----------Local Count, excluding submodules.\n        | \n        2 wires\n        9 wire bits\n        2 public wires\n        9 public wire bits\n        2 ports\n        9 port bits\n        1 submodules\n        1   candidate$top.c\n\n=== design hierarchy ===\n\n        +----------Count including submodules.\n        | \n        2 top\n        2 candidate$top.c\n\n        +----------Count including submodules.\n        | \n        5 wires\n       26 wire bits\n        4 public wires\n       18 public wire bits\n        4 ports\n       18 port bits\n        - memories\n        - memory bits\n        - processes\n        2 cells\n        1   $add\n        1   $dff\n        1 submodules\n        1   candidate$top.c\n\n",
+      "stderr_tail": ""
+    },
+    "active_binding_replay": {
+      "active_module": "candidate$top.c",
+      "source": "candidate.v:1.8",
+      "top": "top",
+      "bound_cells": [
+        {
+          "parent_module": "top",
+          "cell": "c",
+          "type": "candidate$top.c",
+          "connection_widths": {
+            "clk": 1,
+            "q": 8
+          }
+        }
+      ],
+      "interface": {
+        "module": "candidate",
+        "elaborated_module": "candidate$top.c",
+        "ports": [
+          {
+            "name": "clk",
+            "direction": "input",
+            "width": 1
+          },
+          {
+            "name": "q",
+            "direction": "output",
+            "width": 8
+          }
+        ],
+        "parameters": "none_supported",
+        "all_port_connections_width_checked": true
+      },
+      "elaborated_json_sha256": "c2404d70c1bc083f88671a44fb6c5d3298e21ee36dd7e203e2adea7fc369c794"
+    },
+    "synthesis": {
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-m",
+        "slang",
+        "-Q",
+        "-T",
+        "-p",
+        "read_slang --keep-hierarchy --show-parsed-files --top top -DFPGA top.v candidate.v; hierarchy -check -top top; synth -noabc -top top; check -assert; write_json /tmp/perf-stage-qualification-t7fzbexd/post.json; stat"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_sha256": "81997fe8a71c590505a4d714fd44d7fa5c1422543c70d43e56cec5b8ac9b9bae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_size_bytes": 21002,
+      "stderr_size_bytes": 0,
+      "stdout_gzip_base64": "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",
+      "stderr_gzip_base64": "H4sIAAAAAAAC/wMAAAAAAAAAAAA=",
+      "stdout_tail": "ts\n        9 port bits\n        1 submodules\n        1   candidate$top.c\n\n=== design hierarchy ===\n\n        +----------Count including submodules.\n        | \n       24 top\n       24 candidate$top.c\n\n        +----------Count including submodules.\n        | \n        9 wires\n       44 wire bits\n        4 public wires\n       18 public wire bits\n        4 ports\n       18 port bits\n        - memories\n        - memory bits\n        - processes\n       24 cells\n        8   $_AND_\n        8   $_DFF_P_\n        1   $_NOT_\n        7   $_XOR_\n        1 submodules\n        1   candidate$top.c\n\n3.24. Executing CHECK pass (checking for obvious problems).\nChecking module candidate$top.c...\nChecking module top...\nFound and reported 0 problems.\n\n4. Executing CHECK pass (checking for obvious problems).\nChecking module candidate$top.c...\nChecking module top...\nFound and reported 0 problems.\n\n5. Executing JSON backend.\n\n6. Printing statistics.\n\n=== candidate$top.c ===\n\n        +----------Local Count, excluding submodules.\n        | \n        7 wires\n       35 wire bits\n        2 public wires\n        9 public wire bits\n        2 ports\n        9 port bits\n       24 cells\n        8   $_AND_\n        8   $_DFF_P_\n        1   $_NOT_\n        7   $_XOR_\n\n=== top ===\n\n        +----------Local Count, excluding submodules.\n        | \n        2 wires\n        9 wire bits\n        2 public wires\n        9 public wire bits\n        2 ports\n        9 port bits\n        1 submodules\n        1   candidate$top.c\n\n=== design hierarchy ===\n\n        +----------Count including submodules.\n        | \n       24 top\n       24 candidate$top.c\n\n        +----------Count including submodules.\n        | \n        9 wires\n       44 wire bits\n        4 public wires\n       18 public wire bits\n        4 ports\n       18 port bits\n        - memories\n        - memory bits\n        - processes\n       24 cells\n        8   $_AND_\n        8   $_DFF_P_\n        1   $_NOT_\n        7   $_XOR_\n        1 submodules\n        1   candidate$top.c\n\n",
+      "stderr_tail": ""
+    },
+    "final_frontend_inputs": {
+      "ordered_design_files": [
+        "top.v",
+        "candidate.v"
+      ],
+      "consumed_headers": [],
+      "consumed_header_sha256": {},
+      "capture": "checked_frontend_log"
+    },
+    "pre_synthesis_structure": {
+      "reachable_modules": [
+        "candidate$top.c",
+        "top"
+      ],
+      "cell_count": 3,
+      "state_cell_count": 1,
+      "state_bits": 8,
+      "memory_cells": 0,
+      "memory_declarations": 0,
+      "blackbox_modules": [],
+      "top_ports": {
+        "clk": {
+          "direction": "input",
+          "width": 1
+        },
+        "out": {
+          "direction": "output",
+          "width": 8
+        }
+      },
+      "candidate_origin_cells": 2,
+      "candidate_origin_nets": 2
+    },
+    "post_synthesis_structure": {
+      "reachable_modules": [
+        "candidate$top.c",
+        "top"
+      ],
+      "cell_count": 25,
+      "state_cell_count": 8,
+      "state_bits": 8,
+      "memory_cells": 0,
+      "memory_declarations": 0,
+      "blackbox_modules": [],
+      "top_ports": {
+        "clk": {
+          "direction": "input",
+          "width": 1
+        },
+        "out": {
+          "direction": "output",
+          "width": 8
+        }
+      },
+      "candidate_origin_cells": 23,
+      "candidate_origin_nets": 7
+    },
+    "pre_synthesis_json_sha256": "c2404d70c1bc083f88671a44fb6c5d3298e21ee36dd7e203e2adea7fc369c794",
+    "post_synthesis_json_sha256": "14ee1926afc7b2ab2f82f84b0db317f9ab88e1d9b42b599715d42adb0b9d3aef",
+    "outcome": "generic_frontend_candidate_passed",
+    "generic_frontend_qualification": "candidate_pending_independent_review",
+    "memory_mapping_review_required": false
+  },
+  "publication": "blocked",
+  "publication_blockers": [
+    "independent_candidate_review",
+    "target_stage_qualification"
+  ]
+}
