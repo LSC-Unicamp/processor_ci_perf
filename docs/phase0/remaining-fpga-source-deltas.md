@@ -7,6 +7,8 @@ membership** only. A board constraint, ROM image, Wrapper/Controller asset,
 mapping difference, clock warning, or RTL semantic diagnostic is recorded
 separately. No frozen check or denominator changes here. This review ran no
 new HDL job and adds no test that would merely restate the receipts.
+Closure scope is the checked jobs below; configs without prepared, paired
+effective jobs remain candidates in the 202-config inventory.
 
 ## Decisions supported by current evidence
 

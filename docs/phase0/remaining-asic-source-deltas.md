@@ -5,6 +5,8 @@ at RV-Bench commit `bc479527debe00bee704f16a86b2ae739114adad` and the
 already pinned Phase 0 frontend and final-job receipts. It classifies **file
 selection**, not RTL correctness, macro implementation, timing, or power. No
 frozen check or denominator changed, and this review ran no HDL tool.
+Closure scope is the checked jobs below; configs without prepared, paired
+effective jobs remain candidates in the 202-config inventory.
 
 ## Source-list differences in the release selection
 
