@@ -1,0 +1,1149 @@
+{
+  "kind": "perf-config-stage-triage",
+  "schema_version": "1.0.0",
+  "baseline_receipt_sha256": "91192404e102f022d2151828965f0afa2fa2543d1cd86e07a52403592fa6f9d2",
+  "candidate_index": {
+    "kind": "perf-config-candidate-index",
+    "schema_version": "1.0.0",
+    "core_digest": "6827726bad7ceb515c678861c539a50a4a84e43c161d0a58a6052c8ef37a90ac",
+    "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+    "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+    "top": "picorv32",
+    "ordered_simulation_rtl": [
+      "picorv32.v"
+    ],
+    "candidate_count": 41,
+    "candidate_bytes": 248405,
+    "candidates": [
+      {
+        "path": "dhrystone/testbench.v",
+        "sha256": "9bd2b0194dd23847bd34f4ed32317d59f9520645d320edce82b20bf7ed2adff3",
+        "size": 2867,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "dhrystone/testbench_nola.v",
+        "sha256": "d5270f1abbdcfd95f611747a2ba6115befecb25e2f6d0d288183dc004eb394cb",
+        "size": 2048,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picorv32.v",
+        "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+        "size": 94657,
+        "provenance": [
+          "git_tracked",
+          "simulation_selected",
+          "neutral_base",
+          "declared_asic",
+          "declared_fpga_metrics",
+          "declared_fpga_hardware"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "picorv32"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_regs"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_pcpi_mul"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_pcpi_fast_mul"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_pcpi_div"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_axi"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_axi_adapter"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_wb"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/hx8kdemo.v",
+        "sha256": "1a56db283b929f75df7c654419f916f01197c235886eb46efa9dec63baae5d4c",
+        "size": 3811,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "hx8kdemo"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/hx8kdemo_tb.v",
+        "sha256": "f88b3d3f0acb7e7053ffcfc4d007e8d99a9c9d95dad165aa38d0b7a399c327a2",
+        "size": 2458,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/ice40up5k_spram.v",
+        "sha256": "980fe3f8f66c8ad644d018320216b420dc237d3b955749b3f01f461016e26e7b",
+        "size": 2290,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "ice40up5k_spram"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/icebreaker.v",
+        "sha256": "f672d5e2a16b5b13c45ab57eff61b1bb6ad81cdb2d5ae7a37a08e51de8c9b451",
+        "size": 3862,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "icebreaker"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/icebreaker_tb.v",
+        "sha256": "5e7db346599ad9aee29edb1f1c8a9265cb862610e4cab67bad3232d0aa596ee6",
+        "size": 2878,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/picosoc.v",
+        "sha256": "86a1693c4844a0d11353e7524f38303d86be7aaf6ee82be2769c87e21b7b7be8",
+        "size": 6891,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "picosoc"
+          },
+          {
+            "kind": "module",
+            "name": "picosoc_regs"
+          },
+          {
+            "kind": "module",
+            "name": "picosoc_mem"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/simpleuart.v",
+        "sha256": "6b970be4255ef5f951f80a3b0cb27f73844df94349f4e4460bc4dbc4bb49ca1b",
+        "size": 3563,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "simpleuart"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/spiflash.v",
+        "sha256": "5e30ee6eaadd532e2547ee0a3cb41e5bd4a1ee3c72fd484275ce680dff49ba57",
+        "size": 8549,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "spiflash"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/spiflash_tb.v",
+        "sha256": "cb347140a28c1f28fcbd640278a9a3a5032bb8cc5e2465fff9731c38301e2978",
+        "size": 7799,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "picosoc/spimemio.v",
+        "sha256": "3bbd69ef9d49ba82d0fb952a8ca68d0360f6ad4b0bb2aa55e5f1ce1744a7188e",
+        "size": 13474,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "spimemio"
+          },
+          {
+            "kind": "module",
+            "name": "spimemio_xfer"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/csmith/testbench.v",
+        "sha256": "3785c9a77bf78e8cce5017df72e87bfa80bf3959e7ee7a81a6d9035a4b3abd16",
+        "size": 2154,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/cxxdemo/testbench.v",
+        "sha256": "8e6c3f53742747e76efaf74c05f8ac59f40f7985f835a147a2071a89c4dbf4b9",
+        "size": 2877,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/icestorm/example.v",
+        "sha256": "b067b604f9e080831e4f49ccf15c9f2feb0aed5e7ab11a2dc0becd0075446626",
+        "size": 1880,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/icestorm/example_tb.v",
+        "sha256": "85b72ba6232dbf3a794ff69442412306fe2c15c121630ea93a2ca1205844e19e",
+        "size": 515,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/presyn/testbench.v",
+        "sha256": "2aef2680e4e5ad8aae7415aa645e81d31c43d27c8efa17818edd477dbb428c1e",
+        "size": 1817,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_regs"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/quartus/synth_area_top.v",
+        "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102",
+        "size": 3287,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top_small"
+          },
+          {
+            "kind": "module",
+            "name": "top_regular"
+          },
+          {
+            "kind": "module",
+            "name": "top_large"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/quartus/system.v",
+        "sha256": "db63f2895b1f69d4a2a40388da735cb72b3a9fbfead216a2a00f2bf4be023f7a",
+        "size": 2834,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "system"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/quartus/system_tb.v",
+        "sha256": "49db5eba18a5bb79649e225f9b07838c6d50b781f8b60feee50a23ff9a3db67e",
+        "size": 648,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "system_tb"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/quartus/tabtest.v",
+        "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67",
+        "size": 4020,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top"
+          },
+          {
+            "kind": "module",
+            "name": "delay4"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/romload/testbench.v",
+        "sha256": "f82230604f59506b7e8a7d55a630eeb39679942e2558208847d7151f01fe67f2",
+        "size": 3623,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [
+          "firmware_dbg.v"
+        ],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/axicheck.v",
+        "sha256": "f3b66951ddf58e2f545853486b3fba21fc0b08c95336bcb9fa95c74817900b3d",
+        "size": 5579,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/axicheck2.v",
+        "sha256": "137e730fd73044f35998f75d31fbeff1ddc5a3d962521971417783c6fbca27e5",
+        "size": 4802,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/mulcmp.v",
+        "sha256": "17ba79635247ec3e5499e5c4eb06f87c3c0955674dde9db0bc8a1cd0ec7fbbcf",
+        "size": 1936,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/notrap_validop.v",
+        "sha256": "61bb4109654d9931ef403bbed1b948f010fe1a4860c9b0f3830dcdcf7cd41e43",
+        "size": 1713,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [
+          "opcode.v"
+        ],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/opcode.v",
+        "sha256": "5e70c7a93fcd627a591b9bd2698e8dd1601408e16b947e756f307c94f42c6e62",
+        "size": 5059,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/tracecmp.v",
+        "sha256": "7f6e358b57f6c2bc2d048921f0e0a268f72719e649ad486a1922d048aa300104",
+        "size": 3280,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/tracecmp2.v",
+        "sha256": "2ecb46d43630b209cab8a7ae70f1e4789246dd448e64d5902de4207edabe037d",
+        "size": 5432,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/smtbmc/tracecmp3.v",
+        "sha256": "91102f0a901bf6e50ecbb9c2968fdda330b22e4581ddf89f3790af6ed8577157",
+        "size": 3601,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/tomthumbtg/testbench.v",
+        "sha256": "c43be3929bf02a1c907c277cf52d6fb4b190eaae92246a4902b7311b3e12b2aa",
+        "size": 1857,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/torture/testbench.v",
+        "sha256": "1eb3e788d47bc2d3f1b915899ea326303a08c466077e846b48872b1ebce52eab",
+        "size": 3470,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [
+          "config.vh"
+        ],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/vivado/synth_area_top.v",
+        "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102",
+        "size": 3287,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top_small"
+          },
+          {
+            "kind": "module",
+            "name": "top_regular"
+          },
+          {
+            "kind": "module",
+            "name": "top_large"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/vivado/system.v",
+        "sha256": "ada55b6d591fb34ddaba471801840095d22a5a38186650b8ad98db7899cc4c95",
+        "size": 2834,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "system"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/vivado/system_tb.v",
+        "sha256": "49db5eba18a5bb79649e225f9b07838c6d50b781f8b60feee50a23ff9a3db67e",
+        "size": 648,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "system_tb"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/vivado/tabtest.v",
+        "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67",
+        "size": 4020,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top"
+          },
+          {
+            "kind": "module",
+            "name": "delay4"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "scripts/yosys/synth_gates.v",
+        "sha256": "f5437abe4275cedd8ffad16415e322670ee2a47a4f419573d2517f09ed636414",
+        "size": 596,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "top"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "testbench.v",
+        "sha256": "eb32235dabffc2e2c4f6bb631066d96048a0bf80dc0cb57186fd1f7e9e572be4",
+        "size": 12938,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_wrapper"
+          },
+          {
+            "kind": "module",
+            "name": "axi4_memory"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "testbench_ez.v",
+        "sha256": "bc4bb99e07b5f49fcd0ae8cd3ccb6d071cf318a4d242853aecaa207c7d152be1",
+        "size": 2318,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      },
+      {
+        "path": "testbench_wb.v",
+        "sha256": "748df89f3c61b98cd239bbcc9f5b88a572e16a2100ee34f96251f59bb44d24b5",
+        "size": 6233,
+        "provenance": [
+          "git_tracked"
+        ],
+        "declarations": [
+          {
+            "kind": "module",
+            "name": "testbench"
+          },
+          {
+            "kind": "module",
+            "name": "picorv32_wrapper"
+          },
+          {
+            "kind": "module",
+            "name": "wb_ram"
+          }
+        ],
+        "include_literals": [],
+        "lexical_status": "utf8_hints_unverified"
+      }
+    ],
+    "provider_hints": {
+      "module:testbench": [
+        {
+          "path": "dhrystone/testbench.v",
+          "sha256": "9bd2b0194dd23847bd34f4ed32317d59f9520645d320edce82b20bf7ed2adff3"
+        },
+        {
+          "path": "dhrystone/testbench_nola.v",
+          "sha256": "d5270f1abbdcfd95f611747a2ba6115befecb25e2f6d0d288183dc004eb394cb"
+        },
+        {
+          "path": "picosoc/hx8kdemo_tb.v",
+          "sha256": "f88b3d3f0acb7e7053ffcfc4d007e8d99a9c9d95dad165aa38d0b7a399c327a2"
+        },
+        {
+          "path": "picosoc/icebreaker_tb.v",
+          "sha256": "5e7db346599ad9aee29edb1f1c8a9265cb862610e4cab67bad3232d0aa596ee6"
+        },
+        {
+          "path": "picosoc/spiflash_tb.v",
+          "sha256": "cb347140a28c1f28fcbd640278a9a3a5032bb8cc5e2465fff9731c38301e2978"
+        },
+        {
+          "path": "scripts/csmith/testbench.v",
+          "sha256": "3785c9a77bf78e8cce5017df72e87bfa80bf3959e7ee7a81a6d9035a4b3abd16"
+        },
+        {
+          "path": "scripts/cxxdemo/testbench.v",
+          "sha256": "8e6c3f53742747e76efaf74c05f8ac59f40f7985f835a147a2071a89c4dbf4b9"
+        },
+        {
+          "path": "scripts/icestorm/example_tb.v",
+          "sha256": "85b72ba6232dbf3a794ff69442412306fe2c15c121630ea93a2ca1205844e19e"
+        },
+        {
+          "path": "scripts/presyn/testbench.v",
+          "sha256": "2aef2680e4e5ad8aae7415aa645e81d31c43d27c8efa17818edd477dbb428c1e"
+        },
+        {
+          "path": "scripts/romload/testbench.v",
+          "sha256": "f82230604f59506b7e8a7d55a630eeb39679942e2558208847d7151f01fe67f2"
+        },
+        {
+          "path": "scripts/smtbmc/axicheck.v",
+          "sha256": "f3b66951ddf58e2f545853486b3fba21fc0b08c95336bcb9fa95c74817900b3d"
+        },
+        {
+          "path": "scripts/smtbmc/axicheck2.v",
+          "sha256": "137e730fd73044f35998f75d31fbeff1ddc5a3d962521971417783c6fbca27e5"
+        },
+        {
+          "path": "scripts/smtbmc/mulcmp.v",
+          "sha256": "17ba79635247ec3e5499e5c4eb06f87c3c0955674dde9db0bc8a1cd0ec7fbbcf"
+        },
+        {
+          "path": "scripts/smtbmc/notrap_validop.v",
+          "sha256": "61bb4109654d9931ef403bbed1b948f010fe1a4860c9b0f3830dcdcf7cd41e43"
+        },
+        {
+          "path": "scripts/smtbmc/tracecmp.v",
+          "sha256": "7f6e358b57f6c2bc2d048921f0e0a268f72719e649ad486a1922d048aa300104"
+        },
+        {
+          "path": "scripts/smtbmc/tracecmp2.v",
+          "sha256": "2ecb46d43630b209cab8a7ae70f1e4789246dd448e64d5902de4207edabe037d"
+        },
+        {
+          "path": "scripts/smtbmc/tracecmp3.v",
+          "sha256": "91102f0a901bf6e50ecbb9c2968fdda330b22e4581ddf89f3790af6ed8577157"
+        },
+        {
+          "path": "scripts/tomthumbtg/testbench.v",
+          "sha256": "c43be3929bf02a1c907c277cf52d6fb4b190eaae92246a4902b7311b3e12b2aa"
+        },
+        {
+          "path": "scripts/torture/testbench.v",
+          "sha256": "1eb3e788d47bc2d3f1b915899ea326303a08c466077e846b48872b1ebce52eab"
+        },
+        {
+          "path": "testbench.v",
+          "sha256": "eb32235dabffc2e2c4f6bb631066d96048a0bf80dc0cb57186fd1f7e9e572be4"
+        },
+        {
+          "path": "testbench_ez.v",
+          "sha256": "bc4bb99e07b5f49fcd0ae8cd3ccb6d071cf318a4d242853aecaa207c7d152be1"
+        },
+        {
+          "path": "testbench_wb.v",
+          "sha256": "748df89f3c61b98cd239bbcc9f5b88a572e16a2100ee34f96251f59bb44d24b5"
+        }
+      ],
+      "module:picorv32": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_regs": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        },
+        {
+          "path": "scripts/presyn/testbench.v",
+          "sha256": "2aef2680e4e5ad8aae7415aa645e81d31c43d27c8efa17818edd477dbb428c1e"
+        }
+      ],
+      "module:picorv32_pcpi_mul": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_pcpi_fast_mul": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_pcpi_div": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_axi": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_axi_adapter": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:picorv32_wb": [
+        {
+          "path": "picorv32.v",
+          "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+        }
+      ],
+      "module:hx8kdemo": [
+        {
+          "path": "picosoc/hx8kdemo.v",
+          "sha256": "1a56db283b929f75df7c654419f916f01197c235886eb46efa9dec63baae5d4c"
+        }
+      ],
+      "module:ice40up5k_spram": [
+        {
+          "path": "picosoc/ice40up5k_spram.v",
+          "sha256": "980fe3f8f66c8ad644d018320216b420dc237d3b955749b3f01f461016e26e7b"
+        }
+      ],
+      "module:icebreaker": [
+        {
+          "path": "picosoc/icebreaker.v",
+          "sha256": "f672d5e2a16b5b13c45ab57eff61b1bb6ad81cdb2d5ae7a37a08e51de8c9b451"
+        }
+      ],
+      "module:picosoc": [
+        {
+          "path": "picosoc/picosoc.v",
+          "sha256": "86a1693c4844a0d11353e7524f38303d86be7aaf6ee82be2769c87e21b7b7be8"
+        }
+      ],
+      "module:picosoc_regs": [
+        {
+          "path": "picosoc/picosoc.v",
+          "sha256": "86a1693c4844a0d11353e7524f38303d86be7aaf6ee82be2769c87e21b7b7be8"
+        }
+      ],
+      "module:picosoc_mem": [
+        {
+          "path": "picosoc/picosoc.v",
+          "sha256": "86a1693c4844a0d11353e7524f38303d86be7aaf6ee82be2769c87e21b7b7be8"
+        }
+      ],
+      "module:simpleuart": [
+        {
+          "path": "picosoc/simpleuart.v",
+          "sha256": "6b970be4255ef5f951f80a3b0cb27f73844df94349f4e4460bc4dbc4bb49ca1b"
+        }
+      ],
+      "module:spiflash": [
+        {
+          "path": "picosoc/spiflash.v",
+          "sha256": "5e30ee6eaadd532e2547ee0a3cb41e5bd4a1ee3c72fd484275ce680dff49ba57"
+        }
+      ],
+      "module:spimemio": [
+        {
+          "path": "picosoc/spimemio.v",
+          "sha256": "3bbd69ef9d49ba82d0fb952a8ca68d0360f6ad4b0bb2aa55e5f1ce1744a7188e"
+        }
+      ],
+      "module:spimemio_xfer": [
+        {
+          "path": "picosoc/spimemio.v",
+          "sha256": "3bbd69ef9d49ba82d0fb952a8ca68d0360f6ad4b0bb2aa55e5f1ce1744a7188e"
+        }
+      ],
+      "module:top": [
+        {
+          "path": "scripts/icestorm/example.v",
+          "sha256": "b067b604f9e080831e4f49ccf15c9f2feb0aed5e7ab11a2dc0becd0075446626"
+        },
+        {
+          "path": "scripts/quartus/tabtest.v",
+          "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67"
+        },
+        {
+          "path": "scripts/vivado/tabtest.v",
+          "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67"
+        },
+        {
+          "path": "scripts/yosys/synth_gates.v",
+          "sha256": "f5437abe4275cedd8ffad16415e322670ee2a47a4f419573d2517f09ed636414"
+        }
+      ],
+      "module:top_small": [
+        {
+          "path": "scripts/quartus/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        },
+        {
+          "path": "scripts/vivado/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        }
+      ],
+      "module:top_regular": [
+        {
+          "path": "scripts/quartus/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        },
+        {
+          "path": "scripts/vivado/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        }
+      ],
+      "module:top_large": [
+        {
+          "path": "scripts/quartus/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        },
+        {
+          "path": "scripts/vivado/synth_area_top.v",
+          "sha256": "761af16546237f9efd11fdfd9babce0e40e02a0fe9ba455c1f5128350f831102"
+        }
+      ],
+      "module:system": [
+        {
+          "path": "scripts/quartus/system.v",
+          "sha256": "db63f2895b1f69d4a2a40388da735cb72b3a9fbfead216a2a00f2bf4be023f7a"
+        },
+        {
+          "path": "scripts/vivado/system.v",
+          "sha256": "ada55b6d591fb34ddaba471801840095d22a5a38186650b8ad98db7899cc4c95"
+        }
+      ],
+      "module:system_tb": [
+        {
+          "path": "scripts/quartus/system_tb.v",
+          "sha256": "49db5eba18a5bb79649e225f9b07838c6d50b781f8b60feee50a23ff9a3db67e"
+        },
+        {
+          "path": "scripts/vivado/system_tb.v",
+          "sha256": "49db5eba18a5bb79649e225f9b07838c6d50b781f8b60feee50a23ff9a3db67e"
+        }
+      ],
+      "module:delay4": [
+        {
+          "path": "scripts/quartus/tabtest.v",
+          "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67"
+        },
+        {
+          "path": "scripts/vivado/tabtest.v",
+          "sha256": "b9a35cb1a63673f3c2def4a66c7f363fc4371450f9b3ad4fc9bb2dcce85f3e67"
+        }
+      ],
+      "module:picorv32_wrapper": [
+        {
+          "path": "testbench.v",
+          "sha256": "eb32235dabffc2e2c4f6bb631066d96048a0bf80dc0cb57186fd1f7e9e572be4"
+        },
+        {
+          "path": "testbench_wb.v",
+          "sha256": "748df89f3c61b98cd239bbcc9f5b88a572e16a2100ee34f96251f59bb44d24b5"
+        }
+      ],
+      "module:axi4_memory": [
+        {
+          "path": "testbench.v",
+          "sha256": "eb32235dabffc2e2c4f6bb631066d96048a0bf80dc0cb57186fd1f7e9e572be4"
+        }
+      ],
+      "module:wb_ram": [
+        {
+          "path": "testbench_wb.v",
+          "sha256": "748df89f3c61b98cd239bbcc9f5b88a572e16a2100ee34f96251f59bb44d24b5"
+        }
+      ]
+    },
+    "duplicate_provider_hints": [
+      "module:delay4",
+      "module:picorv32_regs",
+      "module:picorv32_wrapper",
+      "module:system",
+      "module:system_tb",
+      "module:testbench",
+      "module:top",
+      "module:top_large",
+      "module:top_regular",
+      "module:top_small"
+    ],
+    "textual_include_hints": [
+      {
+        "from": "scripts/romload/testbench.v",
+        "literal": "firmware_dbg.v",
+        "possible_tracked_paths": [],
+        "resolution": "unresolved"
+      },
+      {
+        "from": "scripts/smtbmc/notrap_validop.v",
+        "literal": "opcode.v",
+        "possible_tracked_paths": [
+          "scripts/smtbmc/opcode.v"
+        ],
+        "resolution": "single_lexical_hint"
+      },
+      {
+        "from": "scripts/torture/testbench.v",
+        "literal": "config.vh",
+        "possible_tracked_paths": [],
+        "resolution": "unresolved"
+      }
+    ],
+    "scan_scope": "git_tracked_in_root_hdl_only",
+    "qualification": "unverified_candidates_no_automatic_selection"
+  },
+  "diagnostics": {
+    "kind": "perf-stage-diagnostics",
+    "schema_version": "1.0.0",
+    "core_digest": "6827726bad7ceb515c678861c539a50a4a84e43c161d0a58a6052c8ef37a90ac",
+    "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+    "top": "picorv32",
+    "stages": {
+      "asic": {
+        "disposition": "no_delta_candidate",
+        "failed_phase": null,
+        "diagnostics": [],
+        "first_visible_failure": null,
+        "log_coverage": {
+          "structural.stderr": "complete_stream",
+          "structural.stdout": "complete_stream",
+          "synthesis.stderr": "complete_stream",
+          "synthesis.stdout": "complete_stream"
+        },
+        "cross_stream_order": "unknown",
+        "source_search_required": false,
+        "candidate_matches": {},
+        "qualification": "none"
+      },
+      "fpga_metrics": {
+        "disposition": "no_delta_candidate",
+        "failed_phase": null,
+        "diagnostics": [],
+        "first_visible_failure": null,
+        "log_coverage": {
+          "structural.stderr": "complete_stream",
+          "structural.stdout": "complete_stream",
+          "synthesis.stderr": "complete_stream",
+          "synthesis.stdout": "complete_stream"
+        },
+        "cross_stream_order": "unknown",
+        "source_search_required": false,
+        "candidate_matches": {},
+        "qualification": "none"
+      }
+    },
+    "qualification": "none_diagnostic_routing_only"
+  },
+  "qualification": "none_source_candidates_and_diagnostics_only"
+}

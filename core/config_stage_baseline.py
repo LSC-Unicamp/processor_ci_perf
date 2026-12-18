@@ -6,6 +6,8 @@ replacement RTL file on the strength of a synthesis diagnostic.
 
 from __future__ import annotations
 
+import base64
+import gzip
 import hashlib
 import json
 import re
@@ -212,17 +214,16 @@ def _verify_input(input_receipt: Mapping[str, Any], root: Path) -> None:
 def _run(argv: list[str], root: Path, timeout_seconds: int) -> dict[str, Any]:
     try:
         result = subprocess.run(argv, cwd=root, capture_output=True, timeout=timeout_seconds)
-        return {"argv": argv, "exit_code": result.returncode,
-                "stdout_sha256": _sha(result.stdout), "stderr_sha256": _sha(result.stderr),
-                "stdout_tail": result.stdout[-2000:].decode("utf-8", "replace"),
-                "stderr_tail": result.stderr[-2000:].decode("utf-8", "replace"),
-                "timed_out": False}
+        stdout, stderr, exit_code, timed_out = result.stdout, result.stderr, result.returncode, False
     except subprocess.TimeoutExpired as exc:
-        return {"argv": argv, "exit_code": None,
-                "stdout_sha256": _sha(exc.stdout or b""), "stderr_sha256": _sha(exc.stderr or b""),
-                "stdout_tail": (exc.stdout or b"")[-2000:].decode("utf-8", "replace"),
-                "stderr_tail": (exc.stderr or b"")[-2000:].decode("utf-8", "replace"),
-                "timed_out": True}
+        stdout, stderr, exit_code, timed_out = exc.stdout or b"", exc.stderr or b"", None, True
+    return {"argv": argv, "exit_code": exit_code, "timed_out": timed_out,
+            "stdout_sha256": _sha(stdout), "stderr_sha256": _sha(stderr),
+            "stdout_size_bytes": len(stdout), "stderr_size_bytes": len(stderr),
+            "stdout_gzip_base64": base64.b64encode(gzip.compress(stdout, mtime=0)).decode("ascii"),
+            "stderr_gzip_base64": base64.b64encode(gzip.compress(stderr, mtime=0)).decode("ascii"),
+            "stdout_tail": stdout[-2000:].decode("utf-8", "replace"),
+            "stderr_tail": stderr[-2000:].decode("utf-8", "replace")}
 
 
 def probe_stage_baselines(input_receipt: Mapping[str, Any], config: Mapping[str, Any],

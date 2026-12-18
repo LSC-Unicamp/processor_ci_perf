@@ -34,8 +34,9 @@ Each stage starts with the **same lint-backed simulation file list** and
 fixed top. Its neutral stage defines and profile defines are combined in
 order. Existing neutral stage file deltas are recorded, but are not applied
 to the baseline. The probe runs Yosys hierarchy and structural checks before
-generic synthesis, saving exact argv, tool and source hashes, exit status and
-log hashes. A failed probe is an ambiguous diagnostic pending classification;
+generic synthesis, saving exact argv, tool and source hashes, exit status,
+log hashes and lossless compressed stdout/stderr. A failed probe is an
+ambiguous diagnostic pending classification;
 a passing probe is a `no_delta_candidate`, not a qualified stage job. Neither
 outcome changes the Discover config. ASIC physical results and FPGA mapped
 target results require later checked jobs.

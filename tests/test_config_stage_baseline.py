@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+import gzip
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path
@@ -65,6 +68,9 @@ def test_lint_backed_baselines_keep_fixed_top_and_failed_stage(tmp_path: Path) -
     assert receipt["stages"]["asic"]["disposition"] == "no_delta_candidate"
     assert receipt["stages"]["asic"]["structural"]["exit_code"] == 0
     assert receipt["stages"]["asic"]["synthesis"]["exit_code"] == 0
+    structural = receipt["stages"]["asic"]["structural"]
+    assert hashlib.sha256(gzip.decompress(base64.b64decode(
+        structural["stdout_gzip_base64"]))).hexdigest() == structural["stdout_sha256"]
     assert receipt["stages"]["fpga_metrics"]["disposition"] == "blocked_ambiguous"
     assert receipt["stages"]["fpga_metrics"]["structural"]["exit_code"] != 0
     assert receipt["stages"]["fpga_metrics"]["synthesis"] is None
