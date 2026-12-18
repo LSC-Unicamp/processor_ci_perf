@@ -143,3 +143,8 @@ def test_reviewed_prepared_tree_requires_exact_diff_and_byte_pins(tmp_path: Path
     with pytest.raises(BaselineError, match="invalid_prepared_source_pin"):
         adapt_discover_input(config, None, source_root=tmp_path,
                              verilator=Path(verilator))
+    config["preparation"]["reviewed_patches"][0] = {
+        "sha256": pin["sha256"], "review_status": "approved"}
+    with pytest.raises(BaselineError, match="invalid_prepared_source_pin"):
+        adapt_discover_input(config, None, source_root=tmp_path,
+                             verilator=Path(verilator))

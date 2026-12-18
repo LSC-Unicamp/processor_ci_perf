@@ -23,7 +23,7 @@ their RTL:
 
 | Prepared case | Exact selected simulation input and result | Patch and dependency boundary |
 | --- | --- | --- |
-| e603 at `b246aaa5343b195c0e73ab0776871a3a60b29e0d` | Explicit `e603_core_rams.v`, `e603_soc_misc.v`, `e603_hand_mux_bit.v`, and auto-loaded `e603_core_wrapper.v`, with `design/core`, `design/soc`, `design/tech` includes; Verilator 5.054 lint exited 0. | Exact tracked diff SHA-256 `003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0`; the prepared pin also covered `design/core/global.v`. The separate [dependency check](e603-simulation-base-lint-checkpoint.md) identifies the opened header. |
+| e603 at `b246aaa5343b195c0e73ab0776871a3a60b29e0d` | Explicit `e603_core_rams.v`, `e603_soc_misc.v`, `e603_hand_mux_bit.v`, and auto-loaded `e603_core_wrapper.v`, with `design/core`, `design/soc`, `design/tech` includes; Verilator 5.054 lint exited 0. | Exact tracked diff SHA-256 `003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0`; the prepared pin also covered `design/core/global.v`. The separate [dependency check](e603-discover-simulation-base-checkpoint.md) identifies the opened header. |
 | riscv_fpga at `def2d90ed133fc0c052478dcbe6663295cdf8c21` | Explicit `src/ciscv.v`, `src/eeprom.v`, and `src/mandelbrot.v`, `src` include, and `PROCESSOR_CI`; Verilator 5.054 lint exited 0. | Exact tracked diff SHA-256 `f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee`; the prepared pin covered both modified RTL files and the staged `rom.txt`. The separate [dependency check](riscv-fpga-simulation-base-lint-checkpoint.md) identifies the opened three-file closure. |
 
 Seven directly implicated tests pass, including clean legacy admission, a

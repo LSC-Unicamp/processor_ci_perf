@@ -112,7 +112,12 @@ def _prepared_pin(raw: Mapping[str, Any]) -> Mapping[str, Any] | None:
         return None
     if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], Mapping):
         raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
-    return records[0] if "source_sha256" in records[0] else None
+    record = records[0]
+    if "review_status" in record or "source_sha256" in record:
+        if "source_sha256" not in record:
+            raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
+        return record
+    return None
 
 
 def _check_tracked_sources(root: Path, files: list[str]) -> None:
