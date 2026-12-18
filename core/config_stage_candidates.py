@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from processor_ci_configuration_contracts import load_core
+from core.config_stage_baseline import BaselineError, _check_revision, _prepared_pin
 
 
 _HDL_SUFFIXES = {".v", ".sv", ".vh", ".svh", ".vhd", ".vhdl"}
@@ -39,11 +40,11 @@ def _git(root: Path, *args: str) -> bytes:
     return run.stdout
 
 
-def _tracked(root: Path, revision: str) -> list[str]:
-    if _git(root, "rev-parse", "HEAD").decode().strip() != revision:
-        raise CandidateIndexError("revision_mismatch", str(root))
-    if _git(root, "status", "--porcelain", "--untracked-files=no").strip():
-        raise CandidateIndexError("tracked_source_dirty", str(root))
+def _tracked(root: Path, revision: str, prepared: Mapping[str, Any] | None = None) -> list[str]:
+    try:
+        _check_revision(root, revision, prepared)
+    except BaselineError as exc:
+        raise CandidateIndexError(exc.code, str(root)) from exc
     return [name.decode("utf-8", "surrogateescape") for name in
             _git(root, "ls-files", "-z", "--cached").split(b"\0") if name]
 
@@ -97,6 +98,7 @@ def index_config_candidates(input_receipt: Mapping[str, Any], config: Mapping[st
     if (input_receipt.get("kind") != "perf-discover-simulation-input"
             or input_receipt.get("core_digest") != core.core_digest
             or input_receipt.get("source_revision") != revision
+            or input_receipt.get("prepared_source") != _prepared_pin(raw)
             or input_receipt.get("source_root") != str(root)
             or input_receipt.get("ordered_rtl") != selected["rtl_files"]
             or input_receipt.get("include_dirs") != selected["include_dirs"]
@@ -104,7 +106,7 @@ def index_config_candidates(input_receipt: Mapping[str, Any], config: Mapping[st
             or not isinstance(input_receipt.get("source_sha256"), Mapping)
             or set(input_receipt["source_sha256"]) != expected_pins):
         raise CandidateIndexError("input_selection_mismatch", "lint-backed receipt")
-    tracked = _tracked(root, revision)
+    tracked = _tracked(root, revision, input_receipt.get("prepared_source"))
     tracked_set = set(tracked)
     if any(name not in tracked_set for name in expected_pins):
         raise CandidateIndexError("untracked_selected_source", "simulation files")
@@ -168,7 +170,7 @@ def index_config_candidates(input_receipt: Mapping[str, Any], config: Mapping[st
                                   "possible_tracked_paths": matches,
                                   "resolution": "unresolved" if not matches else
                                   "ambiguous" if len(matches) > 1 else "single_lexical_hint"})
-    if _tracked(root, revision) != tracked:
+    if _tracked(root, revision, input_receipt.get("prepared_source")) != tracked:
         raise CandidateIndexError("tracked_manifest_changed", str(root))
     for record in records:
         if _hash(_checked_file(root, record["path"]).read_bytes()) != record["sha256"]:

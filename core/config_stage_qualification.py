@@ -19,7 +19,7 @@ from typing import Any, Mapping
 from processor_ci_configuration_contracts import load_core
 
 from core.config_stage_baseline import (
-    BaselineError, _check_revision, _check_tracked_sources, _file_sha, _run, _source,
+    BaselineError, _check_revision, _check_tracked_sources, _file_sha, _prepared_pin, _run, _source,
 )
 from core.config_stage_candidate_proof import CandidateProofError, _module_interface
 
@@ -167,9 +167,10 @@ def _load_netlist(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def _verify_pins(root: Path, revision: str, pins: Mapping[str, str], *,
-                 tracked: bool = True) -> None:
+                 tracked: bool = True,
+                 prepared: Mapping[str, Any] | None = None) -> None:
     try:
-        _check_revision(root, revision)
+        _check_revision(root, revision, prepared)
         if tracked:
             _check_tracked_sources(root, list(pins))
         for name, expected in pins.items():
@@ -269,6 +270,8 @@ def qualify_stage_candidate(proof: Mapping[str, Any], input_receipt: Mapping[str
             or input_receipt.get("source_revision") != revision
             or input_receipt.get("source_root") != str(root)):
         raise QualificationError("proof_input_mismatch", str(stage))
+    if input_receipt.get("prepared_source") != _prepared_pin(core.raw):
+        raise QualificationError("prepared_source_mismatch", str(stage))
     baseline_stage = baseline.get("stages", {}).get(stage, {})
     witness = proof.get("active_witness", {})
     if (not isinstance(baseline_stage, Mapping)
@@ -310,7 +313,7 @@ def qualify_stage_candidate(proof: Mapping[str, Any], input_receipt: Mapping[str
     for name in base["rtl_files"]:
         if pins[name] != input_receipt.get("source_sha256", {}).get(name):
             raise QualificationError("selected_source_pin_mismatch", name)
-    _verify_pins(root, revision, pins)
+    _verify_pins(root, revision, pins, prepared=input_receipt.get("prepared_source"))
     tool = yosys.resolve(strict=True)
     if _file_sha(tool) != baseline.get("tool_sha256"):
         raise QualificationError("frontend_tool_changed", str(tool))
@@ -348,7 +351,7 @@ def qualify_stage_candidate(proof: Mapping[str, Any], input_receipt: Mapping[str
         synthesis = f"{read_command}; hierarchy -check -top {top}; synth -noabc -top {top}; check -assert; write_json {post}; stat"
         result["structural"] = _run([*argv_head, structural], root, timeout_seconds)
         if result["structural"]["exit_code"] != 0:
-            _verify_pins(root, revision, pins)
+            _verify_pins(root, revision, pins, prepared=input_receipt.get("prepared_source"))
             result["outcome"] = "blocked_stage_frontend"
             result["generic_frontend_qualification"] = "not_qualified"
             return result
@@ -373,7 +376,7 @@ def qualify_stage_candidate(proof: Mapping[str, Any], input_receipt: Mapping[str
         pre_counts = _structural_counts(pre_json, top, candidate)
         result["synthesis"] = _run([*argv_head, synthesis], root, timeout_seconds)
         if result["synthesis"]["exit_code"] != 0:
-            _verify_pins(root, revision, pins)
+            _verify_pins(root, revision, pins, prepared=input_receipt.get("prepared_source"))
             result["outcome"] = "blocked_stage_synthesis"
             result["generic_frontend_qualification"] = "not_qualified"
             result["final_frontend_inputs"] = first_inputs
@@ -408,5 +411,5 @@ def qualify_stage_candidate(proof: Mapping[str, Any], input_receipt: Mapping[str
         result["memory_mapping_review_required"] = bool(
             pre_counts["memory_declarations"] + pre_counts["memory_cells"]
             and not post_counts["memory_declarations"] + post_counts["memory_cells"])
-    _verify_pins(root, revision, pins)
+    _verify_pins(root, revision, pins, prepared=input_receipt.get("prepared_source"))
     return result

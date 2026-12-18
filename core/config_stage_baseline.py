@@ -20,6 +20,7 @@ from processor_ci_configuration_contracts import load_core
 
 _SYMBOL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 _DEFINE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_]+)?\Z")
+_LINT_WARNING_FLAG = re.compile(r"-Wno-[A-Za-z0-9_-]+\Z")
 _STAGES = ("asic", "fpga_metrics")
 
 
@@ -66,15 +67,52 @@ def _pin_sources(root: Path, files: list[str], includes: list[str], authored: li
             "include_closure": "unverified"}
 
 
-def _check_revision(root: Path, revision: str) -> None:
+def _check_revision(root: Path, revision: str,
+                    prepared: Mapping[str, Any] | None = None) -> None:
     git = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                          capture_output=True, text=True, check=False)
     if git.returncode or git.stdout.strip() != revision:
         raise BaselineError("revision_mismatch", str(root))
     dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
                            capture_output=True, text=True, check=False)
-    if dirty.returncode or dirty.stdout.strip():
+    if dirty.returncode:
+        raise BaselineError("tracked_source_status_failed", str(root))
+    if not dirty.stdout.strip():
+        if prepared is not None:
+            raise BaselineError("prepared_patch_missing", str(root))
+        return
+    if prepared is None:
         raise BaselineError("tracked_source_dirty", str(root))
+    patch_sha = prepared.get("sha256")
+    pins = prepared.get("source_sha256")
+    if (prepared.get("review_status") != "approved"
+            or not isinstance(patch_sha, str) or re.fullmatch(r"[0-9a-f]{64}", patch_sha) is None
+            or not isinstance(pins, Mapping) or not pins
+            or any(not isinstance(name, str) or not isinstance(value, str)
+                   or re.fullmatch(r"[0-9a-f]{64}", value) is None
+                   for name, value in pins.items())):
+        raise BaselineError("invalid_prepared_source_pin", str(root))
+    diff = subprocess.run(["git", "-C", str(root), "diff", "--binary", "HEAD"],
+                          capture_output=True, check=False)
+    changed = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD"],
+                             capture_output=True, check=False)
+    if diff.returncode or changed.returncode or _sha(diff.stdout) != patch_sha:
+        raise BaselineError("prepared_patch_changed", str(root))
+    changed_paths = set(changed.stdout.decode("utf-8", "surrogateescape").rstrip("\0").split("\0"))
+    if not changed_paths or not changed_paths.issubset(pins):
+        raise BaselineError("prepared_source_incomplete", str(root))
+    for name, expected in pins.items():
+        if _file_sha(_source(root, name)) != expected:
+            raise BaselineError("prepared_source_changed", name)
+
+
+def _prepared_pin(raw: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    records = raw.get("preparation", {}).get("reviewed_patches", [])
+    if not records:
+        return None
+    if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], Mapping):
+        raise BaselineError("invalid_prepared_source_pin", "reviewed_patches")
+    return records[0] if "source_sha256" in records[0] else None
 
 
 def _check_tracked_sources(root: Path, files: list[str]) -> None:
@@ -102,19 +140,26 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
     revision = raw.get("source_revision")
     if not isinstance(revision, str) or not revision:
         raise BaselineError("missing_revision", "config")
-    _check_revision(root, revision)
+    prepared = _prepared_pin(raw)
+    _check_revision(root, revision, prepared)
     sources = core.sources("simulation", source_root=root)
     files = sources["rtl_files"]
     includes = sources["include_dirs"]
     authored = sources["source_files"] or []
     _check_tracked_sources(root, [*files, *authored])
+    if prepared is not None and not set([*files, *authored]).issubset(prepared["source_sha256"]):
+        raise BaselineError("prepared_source_incomplete", "selected source files")
     pins = _pin_sources(root, files, includes, authored)
     if report is None:
         if verilator is None or sources["vhdl_libraries"]:
             raise BaselineError("unsupported_lint_replay", "Verilator and Verilog sources required")
         sim_options = raw.get("tool_options", {}).get("simulation", {})
-        if sim_options.get("flags", {}).get("verilator") or raw.get("design", {}).get("selected_values"):
-            raise BaselineError("unsupported_lint_replay", "custom flags or selected parameters")
+        warning_flags = sim_options.get("flags", {}).get("verilator", [])
+        if (not isinstance(warning_flags, list)
+                or any(not isinstance(flag, str) or _LINT_WARNING_FLAG.fullmatch(flag) is None
+                       for flag in warning_flags)
+                or raw.get("design", {}).get("selected_values")):
+            raise BaselineError("unsupported_lint_replay", "non-warning flags or selected parameters")
         defines = sim_options.get("defines", [])
         if any(not isinstance(d, str) or not _DEFINE.fullmatch(d) for d in defines):
             raise BaselineError("unsupported_define", "simulation")
@@ -122,12 +167,13 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
         version = _run([str(tool), "--version"], root, timeout_seconds)
         if version["exit_code"] != 0:
             raise BaselineError("tool_version_failed", str(tool))
-        argv = [str(tool), "--lint-only", "--top-module", raw["elaboration"]["top"],
+        argv = [str(tool), "--lint-only", *warning_flags,
+                "--top-module", raw["elaboration"]["top"],
                 *(f"-I{name}" for name in includes), *(f"-D{name}" for name in defines), *files]
         lint = _run(argv, root, timeout_seconds)
         if lint["exit_code"] != 0:
             raise BaselineError("simulation_lint_failed", lint["stderr_tail"][-500:])
-        _check_revision(root, revision)
+        _check_revision(root, revision, prepared)
         if _pin_sources(root, files, includes, authored) != pins:
             raise BaselineError("source_changed", "during lint replay")
         return {"kind": "perf-discover-simulation-input", "schema_version": "1.0.0",
@@ -141,7 +187,10 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
                 "lint_tool_version": version["stdout_tail"].strip(),
                 "lint_tool_sha256": _file_sha(tool),
                 "preparation": raw.get("preparation"),
+                "prepared_source": prepared,
                 "status": "lint_backed_synthesis_unqualified"}
+    if prepared is not None:
+        raise BaselineError("prepared_report_replay_required", "run exact local lint on prepared sources")
     candidate = report.get("successful_candidate")
     if (report.get("report_kind") != "discovery" or report.get("final_status") != "success"
             or report.get("source_revision") != revision or report.get("source_dirty") is not False
@@ -195,6 +244,7 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
             "lint_argv": argv, "lint_exit_code": 0,
             "lint_raw_log_sha256": _sha(invocation.get("raw_log", "").encode("utf-8")),
             "preparation": raw.get("preparation"),
+            "prepared_source": prepared,
             "preparation_invocations": report.get("preparation_invocations", []),
             "status": "lint_backed_synthesis_unqualified"}
 
@@ -202,7 +252,7 @@ def adapt_discover_input(config: Mapping[str, Any], report: Mapping[str, Any] | 
 def _verify_input(input_receipt: Mapping[str, Any], root: Path) -> None:
     if input_receipt.get("source_root") != str(root):
         raise BaselineError("source_root_changed", str(root))
-    _check_revision(root, input_receipt["source_revision"])
+    _check_revision(root, input_receipt["source_revision"], input_receipt.get("prepared_source"))
     _check_tracked_sources(root, [*input_receipt["ordered_rtl"], *input_receipt["authored_sources"]])
     for name, expected in input_receipt["source_sha256"].items():
         if _file_sha(_source(root, name)) != expected:
@@ -243,6 +293,7 @@ def probe_stage_baselines(input_receipt: Mapping[str, Any], config: Mapping[str,
             or input_receipt.get("vhdl_libraries") != sources["vhdl_libraries"]
             or input_receipt.get("top") != core.raw["elaboration"]["top"]
             or input_receipt.get("source_revision") != core.raw["source_revision"]
+            or input_receipt.get("prepared_source") != _prepared_pin(core.raw)
             or not isinstance(input_receipt.get("source_sha256"), dict)
             or set(input_receipt["source_sha256"]) != expected_pins):
         raise BaselineError("selection_changed", "Discover simulation inputs")

@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from core.config_stage_baseline import BaselineError, adapt_discover_input, probe_stage_baselines
+from core.config_stage_candidates import CandidateIndexError, index_config_candidates
 
 
 def _fixture(root: Path) -> tuple[dict, dict]:
@@ -105,3 +106,40 @@ def test_adapter_rejects_unmatched_lint_and_source_drift(tmp_path: Path) -> None
             "asic": {"frontend": "yosys", "defines": [], "target": "asic"},
             "fpga_metrics": {"frontend": "yosys", "defines": [], "target": "fpga"}}},
             source_root=tmp_path, yosys=Path("/opt/oss-cad-suite/bin/yosys"))
+
+
+def test_reviewed_prepared_tree_requires_exact_diff_and_byte_pins(tmp_path: Path) -> None:
+    verilator = shutil.which("verilator")
+    if not verilator:
+        pytest.skip("Verilator is required")
+    config, report = _fixture(tmp_path)
+    source = tmp_path / "top.v"
+    source.write_text("module top(input logic clk); endmodule\n", encoding="utf-8")
+    patch = subprocess.check_output(["git", "-C", str(tmp_path), "diff", "--binary", "HEAD"])
+    pin = {"sha256": hashlib.sha256(patch).hexdigest(), "review_status": "approved",
+           "source_sha256": {"top.v": hashlib.sha256(source.read_bytes()).hexdigest()}}
+    config["preparation"] = {"reviewed_patches": [pin]}
+    receipt = adapt_discover_input(config, None, source_root=tmp_path,
+                                   verilator=Path(verilator))
+    assert receipt["prepared_source"] == pin
+    assert index_config_candidates(receipt, config, source_root=tmp_path)["candidate_count"] == 1
+    with pytest.raises(BaselineError, match="prepared_report_replay_required"):
+        adapt_discover_input(config, report, source_root=tmp_path)
+
+    source.write_text("module top(input logic clk, rst); endmodule\n", encoding="utf-8")
+    with pytest.raises(BaselineError, match="prepared_patch_changed"):
+        adapt_discover_input(config, None, source_root=tmp_path,
+                             verilator=Path(verilator))
+    with pytest.raises(CandidateIndexError, match="prepared_patch_changed"):
+        index_config_candidates(receipt, config, source_root=tmp_path)
+    with pytest.raises(BaselineError, match="prepared_patch_changed"):
+        probe_stage_baselines(receipt, config, {"schema_version": "1.0.0", "stages": {
+            "asic": {"frontend": "yosys", "defines": [], "target": "asic"},
+            "fpga_metrics": {"frontend": "yosys", "defines": [], "target": "fpga"}}},
+            source_root=tmp_path, yosys=Path("/nonexistent/yosys"))
+
+    source.write_text("module top(input logic clk); endmodule\n", encoding="utf-8")
+    config["preparation"]["reviewed_patches"][0] = {**pin, "review_status": "pending"}
+    with pytest.raises(BaselineError, match="invalid_prepared_source_pin"):
+        adapt_discover_input(config, None, source_root=tmp_path,
+                             verilator=Path(verilator))
