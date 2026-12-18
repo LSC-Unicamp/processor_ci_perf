@@ -30,6 +30,13 @@ the stat contains no memory bits and records 563,268 `DFFHQx4` and 34,528
 bound to an SRAM macro. This job therefore does not qualify realistic ASIC
 memory area, timing or power.
 
+**Phase boundary:** this check decides the source delta and target-file
+membership. The mapped run is evidence that the selected files reached the
+intended synthesis job; it is not a correctness test for e603 or its memory
+implementation. The RTL warnings, flop mapping and incomplete floorplan are
+recorded for later phases. They do not require a core or macro repair to
+finish this source-delta decision.
+
 The pinned floorplan continuation timed out during setup repair with 213
 unclocked register/latch pins and 840 unconstrained endpoints. The SDC names
 `core_clk_aon` at 10 ns, but that alone does not qualify clock coverage or

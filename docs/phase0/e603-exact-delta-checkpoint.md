@@ -44,3 +44,9 @@ not publish a neutral config, qualify target timing or routing, or establish
 technology-cell functional parity. The corrected ORFS mapped synthesis is a
 separate target-job result. The frozen roadmap checks and denominator are
 unchanged.
+
+This phase stops at the file-selection decision: propose one ASIC core-stage
+include for `e603_gnrl_tech_ram.v` and retain `std_lvt.v` as a pinned target
+asset. The interface witness rules out a missing or wrongly bound provider in
+this job; it does not judge the logic implemented by that provider. Any RTL or
+memory correctness work belongs to a later phase.
