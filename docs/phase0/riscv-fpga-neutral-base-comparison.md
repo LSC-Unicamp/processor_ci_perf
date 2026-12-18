@@ -61,11 +61,11 @@ not the core-source delta.
 The nine-file base remains a technically lint-compatible alternate and
 reproduces the selected final inputs. Its six FPGA exclusions are conditional
 on Discover deliberately choosing that broader base; they are **not** a
-necessary FPGA delta. Neither candidate is published. The later
-[prepared-source admission](prepared-source-admission-checkpoint.md) can pin
-the reviewed patch and replay local simulation lint, but it does not turn the
-dirty Discover report into a reusable publication. The next source-only step
-is independent review of the explicit base and its preparation recipe,
-followed by publication in a new version if accepted. No RTL correctness,
+necessary FPGA delta. The later
+[prepared-source admission](prepared-source-admission-checkpoint.md) pinned
+the reviewed patch and replayed local simulation lint. Independent review
+selected the explicit three-file base and [Discover published it](../../../processor_ci_discover/docs/evidence/perf-riscv-fpga-source-publication.md)
+with an embedded preparation recipe. The dirty original Discover report
+remains nonreusable. No RTL correctness,
 metrics equality, board timing, or hardware behavior claim follows. The
 frozen Phase 0 checks and denominator are unchanged.

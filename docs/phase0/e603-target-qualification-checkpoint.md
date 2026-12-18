@@ -60,8 +60,10 @@ and `56f5ce85256a3ea40019cd219bed4da3634c4cf31a9079d58a0a1a904be742`.
 The target receipt contains the source proof's canonical SHA-256 so that a
 different proof cannot be substituted. The two focused tests passed on the
 final branch, and independent review accepted the source and synthesis-only
-target boundaries. The prepared source tree is not a Git checkout and there
-is no published Discover neutral config for this exact e603 input. The
-ASIC-only RAM is identified relative to the selected FPGA graph; its neutral
-stage patch and config publication remain blocked on a reviewed simulation
-base.
+target boundaries. The prepared source tree used by this receipt is not a Git
+checkout. At this checkpoint, no Discover neutral config was published; the
+RAM difference was measured relative to a selected FPGA graph. The later
+[Discover source publication](../../../processor_ci_discover/docs/perf-e603-source-publication.md)
+embeds the reviewed patch, selects an explicit four-file simulation base and
+qualifies a new six-file FPGA frontend input. It does not change this earlier
+ASIC target receipt or qualify correctness and physical metrics.

@@ -73,3 +73,9 @@ replay. `std_lvt.v` remains an eighth ASIC target-library
 member. This explicit-base interpretation avoids relying on Verilator module
 autoload when publishing a complete simulation source list, but still needs
 Discover publication and independent stage review.
+
+The later [Discover publication](../../../processor_ci_discover/docs/perf-e603-source-publication.md)
+accepted the explicit four-file base and its embedded patch after independent
+review. A bounded six-file FPGA frontend replay resolved the archived
+seven-file input difference. This checkpoint's earlier three-file guided
+Discover report remains a candidate receipt, not the published config.

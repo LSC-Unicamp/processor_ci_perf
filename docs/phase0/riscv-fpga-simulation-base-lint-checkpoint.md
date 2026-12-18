@@ -53,15 +53,13 @@ needs no core file delta; the no-define ASIC final list would require six
 additional core files and an order decision. A one-file neutral base would
 hide two implicit providers and should not be called a complete source list.
 
-The existing Perf `adapt_discover_input` rejects the reviewed patched checkout
-with `tracked_source_dirty` before replaying lint: its `source_revision`
-remains the upstream commit while the reviewed patch changes tracked RTL.
-There is no accepted Discover report for this exact nine-file simulation
-selection and no published riscv_fpga neutral base. Thus neither the six
-exclusions nor the alternate three-file-base delta is publishable yet.
-Admission needs a preparation-aware, byte-pinned Discover input or a clean
-prepared revision, followed by independent choice of the neutral base and
-resolution against the already checked three-file FPGA and nine-file ASIC
-final inputs. The original ASIC Slang run stopped on an RTL diagnostic;
+At this checkpoint, Perf rejected the reviewed patched checkout with
+`tracked_source_dirty`, and no neutral riscv_fpga base was published. The
+later [prepared-source admission](prepared-source-admission-checkpoint.md)
+and [Discover publication](../../../processor_ci_discover/docs/evidence/perf-riscv-fpga-source-publication.md)
+pin the embedded patch and select the explicit three-file opened simulation
+base, then resolve the checked three-file FPGA and nine-file ASIC input
+lists. The original ASIC Slang run stopped on an RTL diagnostic;
 its later mapped result used an unpublished private correction and does not
-change this source-selection decision. The frozen Phase 0 checks are unchanged.
+change this source-selection decision or qualify operational ASIC synthesis.
+The frozen Phase 0 checks are unchanged.

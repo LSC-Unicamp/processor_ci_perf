@@ -5,8 +5,8 @@ at RV-Bench `bc479527debe00bee704f16a86b2ae739114adad` and the pinned
 Phase 0 source-graph and final-input receipts. It decides ordered **core RTL
 membership** only. A board constraint, ROM image, Wrapper/Controller asset,
 mapping difference, clock warning, or RTL semantic diagnostic is recorded
-separately. No frozen check or denominator changes here. This review ran no
-new HDL job and adds no test that would merely restate the receipts.
+separately. No frozen check or denominator changes here. The original review
+ran no HDL job; the later e603 six-file frontend replay is linked below.
 Closure scope is the checked jobs below; configs without prepared, paired
 effective jobs remain candidates in the 202-config inventory.
 
@@ -16,7 +16,7 @@ effective jobs remain candidates in the 202-config inventory.
 | --- | --- | --- |
 | PicoRV32, pinned one-file selection | [No ASIC, FPGA metrics, or FPGA hardware core delta](picorv32-stage-source-review.md). The hardware profile supplies its integration files and constraint as target assets. | New source revisions or stage options need a new comparison. |
 | RISCuinho, `SIMULATION` FPGA metrics mode | [Published Discover v1 selection](riscuinho-source-publication-review.md): six reachable files from the ten-file candidate base, excluding `InstructionDecoderCSO.v`, `IVerilogInstructionTable.v`, `DataBusControl.v`, and `ProgramMemory.v`. The prepared-source graph and final metrics comparison support this exact selection. | No FPGA hardware selection is published by that review. |
-| e603_hbird, `FPGA_SOURCE` metrics mode | The [exact stage comparison](e603-exact-delta-checkpoint.md) identifies six common core files. Relative to that selected six-file FPGA graph, the ASIC side adds active `e603_gnrl_tech_ram.v`; the ASIC `std_lvt.v` member is a pinned technology-library asset. There is no FPGA-only core include among those six. | The release `sim_files` list has three members, and the exact prepared input lacks a published Discover lint-backed neutral base. The six-file FPGA selection is a final-stage candidate, not a neutral include/exclude proposal. |
+| e603_hbird, `FPGA_SOURCE` metrics mode | The [Discover publication](../../../processor_ci_discover/docs/perf-e603-source-publication.md) starts from four explicit simulation RTL files, adds sync and clockgate sources for the six-file FPGA metrics list, and adds RAM for ASIC. The [new six-file frontend replay](../../../processor_ci_discover/docs/evidence/perf-e603-fpga-six-file-replay.json) matches the archived seven-file run's reachable statistics. | The historical FPGA argv contained seven files, including inactive RAM. The new six-file frontend selection does not qualify later mapped metrics or correctness; ASIC `std_lvt.v` remains a target asset. |
 
 ## riscv_fpga: source selection versus neutral-base choice
 
@@ -41,23 +41,22 @@ membership decision.
 The pinned release [flat config](../../../RV-Bench/config/cores/riscv_fpga.json)
 also has `sim_files=["src/ciscv.v"]`. The nine-file neutral candidate inherited
 legacy synthesis `files`; it was **not derived from that one-file simulation
-list**. If a lint-backed Discover neutral base uses the latter, the FPGA
-metrics proposal becomes `include=["src/eeprom.v", "src/mandelbrot.v"]`,
-`exclude=[]` in the same final order, while ASIC needs its own reviewed
-additions. That alternate base has not been established or published. We
-therefore classify the three-file FPGA selection as a checked final-stage
-candidate and its six-exclusion form as conditional on the nine-file legacy
-base. No neutral include/exclude can be derived or published yet. The
-exact next source-selection input is a reviewed Discover lint-backed base at
-the pinned prepared revision, followed by re-resolution against both stage
-final filelists. It does not require an RTL repair.
+list**. The one-file simulation command implicitly opened `eeprom.v` and
+`mandelbrot.v`, so treating its literal argv as a complete source list would
+hide two providers. The later [Discover publication](../../../processor_ci_discover/docs/evidence/perf-riscv-fpga-source-publication.md)
+instead makes the three opened simulation RTL files explicit: FPGA metrics
+needs no core delta, while ASIC adds six files in the checked order. The
+six-exclusion form remains conditional on the unpublished nine-file legacy
+base. The original ASIC Slang diagnostic still blocks operational synthesis
+of the published source bytes; this source membership decision required no
+RTL repair.
 
 The [reduced/full metrics comparison](riscv-fpga-source-delta-qualification.md)
 reported different mapped resource counts under one fixed seed; that is
 reviewed intended drift under the frozen P0C-03 comparison categories, not a
 reason to add an inactive core source. The Colorlight constraint names do
 not match this iceFUN core, so board timing remains unqualified. Neither
-fact changes the selected core file list or supplies a missing neutral base.
+fact changes the published core file list.
 
 ## Other observed differences that cannot yet be published
 
@@ -68,11 +67,12 @@ fact changes the selected core file list or supplies a missing neutral base.
 | Hazard3, KianV, TinyRV | [Single-config frontend probes](additional-core-source-probes.md) identify selected closure for their one inspected mode. | Paired ASIC/FPGA effective jobs and a reviewed Discover base. No FPGA include, exclude, replacement or order change follows from one graph. |
 | Aquila and yarvi images | The [inventory](release_inventory.md) records target memory-image maps. | These are target assets to pin with final jobs, not core RTL source deltas. |
 
-The inventory's 27 authored `sim_files`/`files` differences are candidates,
+The inventory's 27 authored `sim_files`/`files` differences were candidates,
 not 27 stage deltas. The 162 configs without `sim_files` do not prove zero
 delta. Generated outputs, VHDL libraries, headers, and target files need
-their own checked preparation and final-job provenance. The remaining FPGA
-source-selection boundary is an input-evidence gap: a pinned simulation
-base, two stage-labeled effective filelists at the same source revision and
-top, and a reviewed exact include/exclude/order decision. Correctness,
+their own checked preparation and final-job provenance. For the unpaired
+configs, the remaining FPGA source-selection boundary is an input-evidence
+gap: a pinned simulation base, two stage-labeled effective filelists at the
+same source revision and top, and a reviewed exact include/exclude/order
+decision. Correctness,
 memory implementation, mapping, timing and board repair are separate work.

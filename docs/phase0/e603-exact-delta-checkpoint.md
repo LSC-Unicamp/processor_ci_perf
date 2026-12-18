@@ -44,8 +44,11 @@ control exercise these boundaries.
 The result is a source-membership and active RAM interface proof. It does
 not publish a neutral config, qualify target timing or routing, or establish
 technology-cell functional parity. The corrected ORFS mapped synthesis is a
-separate target-job result. The frozen roadmap checks and denominator are
-unchanged.
+separate target-job result. The later
+[Discover source publication](../../../processor_ci_discover/docs/perf-e603-source-publication.md)
+uses an independently linted four-file simulation base; it does not alter
+this proof's original comparison basis. The frozen roadmap checks and
+denominator are unchanged.
 
 This phase stops at the checked-job comparison: the ASIC active graph uses
 `e603_gnrl_tech_ram.v` where the selected FPGA active graph does not, and `std_lvt.v`
