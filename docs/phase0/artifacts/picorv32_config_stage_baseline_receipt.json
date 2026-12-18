@@ -1,0 +1,152 @@
+{
+  "discover_input": {
+    "kind": "perf-discover-simulation-input",
+    "schema_version": "1.0.0",
+    "core_digest": "6827726bad7ceb515c678861c539a50a4a84e43c161d0a58a6052c8ef37a90ac",
+    "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+    "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+    "top": "picorv32",
+    "ordered_rtl": [
+      "picorv32.v"
+    ],
+    "authored_sources": [],
+    "vhdl_libraries": {},
+    "source_sha256": {
+      "picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+    },
+    "include_dirs": [],
+    "include_closure": "unverified",
+    "lint_origin": "perf_exact_config_replay",
+    "lint_argv": [
+      "/usr/bin/verilator",
+      "--lint-only",
+      "--top-module",
+      "picorv32",
+      "picorv32.v"
+    ],
+    "lint_exit_code": 0,
+    "lint_stdout_sha256": "ed9bcce64cb2b48bec1f548a187c5084a3b36a268a41ce179616d13b17974294",
+    "lint_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint_tool_version": "Verilator 5.054 2026-11-01 rev v5.054",
+    "lint_tool_sha256": "d74a5f9cbe9665135fcdcfe2415894e26951d98eb5f01621c38955e6845003d9",
+    "preparation": null,
+    "status": "lint_backed_synthesis_unqualified"
+  },
+  "baselines": {
+    "kind": "perf-config-stage-baselines",
+    "schema_version": "1.0.0",
+    "core_digest": "6827726bad7ceb515c678861c539a50a4a84e43c161d0a58a6052c8ef37a90ac",
+    "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+    "profile_canonical_sha256": "0d8884b5d35199f85967a6f3edeb865ddfa0626efee7649f45af3570191d39fd",
+    "top": "picorv32",
+    "ordered_rtl": [
+      "picorv32.v"
+    ],
+    "source_sha256": {
+      "picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+    },
+    "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+    "tool_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+    "tool_version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "stages": {
+      "asic": {
+        "target": "generic-asic",
+        "frontend": "yosys",
+        "defines": [],
+        "include_dirs": [],
+        "top": "picorv32",
+        "ordered_rtl": [
+          "picorv32.v"
+        ],
+        "existing_stage_files": [
+          "picorv32.v"
+        ],
+        "structural": {
+          "argv": [
+            "/opt/oss-cad-suite/bin/yosys",
+            "-Q",
+            "-T",
+            "-p",
+            "read_verilog -sv -ppdump picorv32.v; hierarchy -check -top picorv32; proc; check -assert; stat"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "626994fb4b0ca98de6a0c66e7461415f71722cbef5f53aa8b25e81b10976b0b5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_tail": "ches in `\\picorv32.$picorv32.v:778$proc$163'.\nRemoving empty process `picorv32.$picorv32.v:778$proc$163'.\nFound and cleaned up 48 empty switches in `\\picorv32.$picorv32.v:701$proc$162'.\nRemoving empty process `picorv32.$picorv32.v:701$proc$162'.\nFound and cleaned up 16 empty switches in `\\picorv32.$picorv32.v:565$proc$138'.\nRemoving empty process `picorv32.$picorv32.v:565$proc$138'.\nRemoving empty process `picorv32.$picorv32.v:1239$proc$677'.\nFound and cleaned up 19 empty switches in `\\picorv32.$picorv32.v:430$proc$100'.\nRemoving empty process `picorv32.$picorv32.v:430$proc$100'.\nFound and cleaned up 3 empty switches in `\\picorv32.$picorv32.v:401$proc$97'.\nRemoving empty process `picorv32.$picorv32.v:401$proc$97'.\nFound and cleaned up 2 empty switches in `\\picorv32.$picorv32.v:390$proc$92'.\nRemoving empty process `picorv32.$picorv32.v:390$proc$92'.\nFound and cleaned up 1 empty switch in `\\picorv32.$picorv32.v:325$proc$18'.\nRemoving empty process `picorv32.$picorv32.v:325$proc$18'.\nCleaned up 187 empty switches.\n\n3.12. Executing OPT_EXPR pass (perform const folding).\nOptimizing module picorv32.\n<suppressed ~827 debug messages>\n\n4. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n5. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     3096 wires\n    23911 wire bits\n      224 public wires\n     2504 public wire bits\n       27 ports\n      409 port bits\n        1 memories\n     1024 memory bits\n     1599 cells\n       25   $add\n        7   $and\n      155   $dff\n      381   $eq\n        1   $ge\n      121   $logic_and\n      142   $logic_not\n       51   $logic_or\n        2   $lt\n        2   $memrd\n        1   $memwr_v2\n      545   $mux\n        1   $ne\n        9   $not\n        4   $or\n      108   $pmux\n        1   $pos\n        6   $reduce_and\n       12   $reduce_bool\n       17   $reduce_or\n        2   $shl\n        1   $sshr\n        4   $sub\n        1   $xor\n\n",
+          "stderr_tail": "",
+          "timed_out": false
+        },
+        "synthesis": {
+          "argv": [
+            "/opt/oss-cad-suite/bin/yosys",
+            "-Q",
+            "-T",
+            "-p",
+            "read_verilog -sv -ppdump picorv32.v; hierarchy -check -top picorv32; synth -top picorv32; check -assert; stat"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "6be61eab06880aa51a966edcf64c5d97a6f3f13f5862613fe4663f0b04098f46",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_tail": " cells and 5 unused wires.\n<suppressed ~1 debug messages>\n\n3.23.10. Finished fast OPT passes.\n\n3.24. Executing HIERARCHY pass (managing design hierarchy).\nAttribute `top' found on module `picorv32'. Setting top module to picorv32.\n\n3.24.1. Analyzing design hierarchy..\nTop module:  \\picorv32\n\n3.24.2. Analyzing design hierarchy..\nTop module:  \\picorv32\nRemoved 0 unused modules.\n\n3.25. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     7292 wires\n    10404 wire bits\n      190 public wires\n     2439 public wire bits\n       27 ports\n      409 port bits\n     9445 cells\n      225   $_ANDNOT_\n     1806   $_AND_\n        4   $_DFFE_PN_\n     1236   $_DFFE_PP_\n       91   $_DFF_P_\n     1546   $_MUX_\n     1754   $_NAND_\n      262   $_NOR_\n       88   $_NOT_\n      711   $_ORNOT_\n     1035   $_OR_\n       36   $_SDFFCE_PN0P_\n        4   $_SDFFCE_PP0P_\n      155   $_SDFFE_PN0P_\n        1   $_SDFFE_PP0P_\n        3   $_SDFFE_PP1P_\n       66   $_SDFF_PN0_\n        1   $_SDFF_PP0_\n       39   $_XNOR_\n      382   $_XOR_\n\n3.26. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n4. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n5. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     7292 wires\n    10404 wire bits\n      190 public wires\n     2439 public wire bits\n       27 ports\n      409 port bits\n     9445 cells\n      225   $_ANDNOT_\n     1806   $_AND_\n        4   $_DFFE_PN_\n     1236   $_DFFE_PP_\n       91   $_DFF_P_\n     1546   $_MUX_\n     1754   $_NAND_\n      262   $_NOR_\n       88   $_NOT_\n      711   $_ORNOT_\n     1035   $_OR_\n       36   $_SDFFCE_PN0P_\n        4   $_SDFFCE_PP0P_\n      155   $_SDFFE_PN0P_\n        1   $_SDFFE_PP0P_\n        3   $_SDFFE_PP1P_\n       66   $_SDFF_PN0_\n        1   $_SDFF_PP0_\n       39   $_XNOR_\n      382   $_XOR_\n\n",
+          "stderr_tail": "",
+          "timed_out": false
+        },
+        "disposition": "no_delta_candidate",
+        "reason": "generic_synthesis_passed_structural_review_pending"
+      },
+      "fpga_metrics": {
+        "target": "generic-fpga",
+        "frontend": "slang",
+        "defines": [],
+        "include_dirs": [],
+        "top": "picorv32",
+        "ordered_rtl": [
+          "picorv32.v"
+        ],
+        "existing_stage_files": [
+          "picorv32.v"
+        ],
+        "structural": {
+          "argv": [
+            "/opt/oss-cad-suite/bin/yosys",
+            "-m",
+            "slang",
+            "-Q",
+            "-T",
+            "-p",
+            "read_slang --top picorv32 picorv32.v; hierarchy -check -top picorv32; proc; check -assert; stat"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "16c545eae6e925e34011ee9f512dc230a4d23a27b25a179e40fbb60646315d34",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_tail": "le:  \\picorv32\nRemoved 0 unused modules.\n\n3. Executing PROC pass (convert processes to netlists).\n\n3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).\nCleaned up 0 empty switches.\n\n3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).\nRemoved a total of 0 dead cases.\n\n3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).\nRemoved 0 redundant assignments.\nPromoted 0 assignments to connections.\n\n3.4. Executing PROC_INIT pass (extract init attributes).\n\n3.5. Executing PROC_ARST pass (detect async resets in processes).\n\n3.6. Executing PROC_ROM pass (convert switches to ROMs).\nConverted 0 switches.\n\n3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).\n\n3.8. Executing PROC_DLATCH pass (convert process syncs to latches).\n\n3.9. Executing PROC_DFF pass (convert process syncs to FFs).\n\n3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).\n\n3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).\nCleaned up 0 empty switches.\n\n3.12. Executing OPT_EXPR pass (perform const folding).\nOptimizing module picorv32.\n\n4. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n5. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     3730 wires\n    19183 wire bits\n      224 public wires\n     2504 public wire bits\n       27 ports\n      409 port bits\n        1 memories\n     1024 memory bits\n     1934 cells\n       10   $add\n        2   $and\n       44   $buf\n      151   $dff\n       68   $dlatch\n      284   $eq\n        1   $ge\n      107   $logic_and\n       89   $logic_not\n       41   $logic_or\n        2   $lt\n        2   $memrd_v2\n        1   $memwr_v2\n     1038   $mux\n        3   $not\n        1   $or\n       61   $pmux\n        4   $reduce_and\n        1   $reduce_bool\n       17   $reduce_or\n        2   $shl\n        1   $sshr\n        3   $sub\n        1   $xor\n\n",
+          "stderr_tail": "",
+          "timed_out": false
+        },
+        "synthesis": {
+          "argv": [
+            "/opt/oss-cad-suite/bin/yosys",
+            "-m",
+            "slang",
+            "-Q",
+            "-T",
+            "-p",
+            "read_slang --top picorv32 picorv32.v; hierarchy -check -top picorv32; synth -top picorv32; check -assert; stat"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "c54c15869b459173fc8b615ed916f1141fb7ced59e88e6d7f75f5ea6bae25d13",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_tail": "ells and 7315 unused wires.\n<suppressed ~4 debug messages>\n\n3.23.5. Finished fast OPT passes.\n\n3.24. Executing HIERARCHY pass (managing design hierarchy).\nAttribute `top' found on module `picorv32'. Setting top module to picorv32.\n\n3.24.1. Analyzing design hierarchy..\nTop module:  \\picorv32\n\n3.24.2. Analyzing design hierarchy..\nTop module:  \\picorv32\nRemoved 0 unused modules.\n\n3.25. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     6930 wires\n    10631 wire bits\n      195 public wires\n     2683 public wire bits\n       27 ports\n      409 port bits\n     9398 cells\n      284   $_ANDNOT_\n     1774   $_AND_\n        4   $_DFFE_PN_\n     1204   $_DFFE_PP_\n      123   $_DFF_P_\n     1566   $_MUX_\n     1730   $_NAND_\n      276   $_NOR_\n       92   $_NOT_\n      675   $_ORNOT_\n     1007   $_OR_\n       31   $_SDFFCE_PN0P_\n        9   $_SDFFCE_PP0P_\n      155   $_SDFFE_PN0P_\n        1   $_SDFFE_PP0P_\n        3   $_SDFFE_PP1P_\n       66   $_SDFF_PN0_\n        1   $_SDFF_PP0_\n       36   $_XNOR_\n      361   $_XOR_\n\n3.26. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n4. Executing CHECK pass (checking for obvious problems).\nChecking module picorv32...\nFound and reported 0 problems.\n\n5. Printing statistics.\n\n=== picorv32 ===\n\n        +----------Local Count, excluding submodules.\n        | \n     6930 wires\n    10631 wire bits\n      195 public wires\n     2683 public wire bits\n       27 ports\n      409 port bits\n     9398 cells\n      284   $_ANDNOT_\n     1774   $_AND_\n        4   $_DFFE_PN_\n     1204   $_DFFE_PP_\n      123   $_DFF_P_\n     1566   $_MUX_\n     1730   $_NAND_\n      276   $_NOR_\n       92   $_NOT_\n      675   $_ORNOT_\n     1007   $_OR_\n       31   $_SDFFCE_PN0P_\n        9   $_SDFFCE_PP0P_\n      155   $_SDFFE_PN0P_\n        1   $_SDFFE_PP0P_\n        3   $_SDFFE_PP1P_\n       66   $_SDFF_PN0_\n        1   $_SDFF_PP0_\n       36   $_XNOR_\n      361   $_XOR_\n\n",
+          "stderr_tail": "",
+          "timed_out": false
+        },
+        "disposition": "no_delta_candidate",
+        "reason": "generic_synthesis_passed_structural_review_pending"
+      }
+    },
+    "deferred_stages": {
+      "fpga_hardware": "qualified_wrapper_controller_assets_required"
+    },
+    "qualification": "none_baseline_probes_only"
+  }
+}

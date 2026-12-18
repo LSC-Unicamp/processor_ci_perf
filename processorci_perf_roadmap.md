@@ -90,9 +90,10 @@ The [simulation-to-synthesis proposal](docs/simulation-to-synthesis-discovery-wo
 defines the next implementation path. It extends the selected Phase 0 source
 checks into a reusable path from a Discover config to ASIC and FPGA jobs. This
 section guides implementation; it does **not** change a frozen check, ID,
-denominator, or completed representative result. General config-to-stage
-automation remains unimplemented until the steps below have executable
-evidence.
+denominator, or completed representative result. The first
+[Discover input and baseline probe slice](docs/config-to-stage-baseline.md)
+has executable evidence. Candidate search, diagnostic routing, reviewed
+stage publication and general qualification remain to be implemented.
 
 Discover first publishes a source-pinned neutral config whose ordered files,
 top, includes, language, parameters, defines and generated-source recipe pass
