@@ -366,9 +366,16 @@ def _terminal(plan: Mapping[str, Any], *, status: str, exit_code: int | None,
               stdout: Path, stderr: Path, last_stage: str,
               error: str | None = None) -> dict[str, Any]:
     results = Path(plan["results_dir"])
+    scratch = Path(plan["cwd"])
     artifacts = []
     for name in plan["expected_outputs"]:
         path = results / name
+        if not path.exists():
+            produced = scratch / name
+            if (produced.is_file() and not produced.is_symlink()
+                    and produced.resolve().is_relative_to(scratch.resolve())):
+                path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                shutil.copyfile(produced, path)
         if path.is_file() and not path.is_symlink():
             artifacts.append({"path": str(path), "sha256": _file_sha(path)})
     return {"kind": "perf-job-execution", "schema_version": "1.0.0",
@@ -379,6 +386,24 @@ def _terminal(plan: Mapping[str, Any], *, status: str, exit_code: int | None,
             "stdout": {"path": str(stdout), "sha256": _file_sha(stdout)},
             "stderr": {"path": str(stderr), "sha256": _file_sha(stderr)},
             "artifacts": artifacts, "error": error}
+
+
+def _process_group_rss(pgid: int) -> int:
+    """Sample resident bytes for every process still in the launched group."""
+    total = 0
+    page_size = os.sysconf("SC_PAGE_SIZE")
+    for candidate in Path("/proc").iterdir():
+        if not candidate.name.isdigit():
+            continue
+        try:
+            stat_fields = (candidate / "stat").read_text().rsplit(") ", 1)[1].split()
+            if int(stat_fields[2]) != pgid:
+                continue
+            resident_pages = int((candidate / "statm").read_text().split()[1])
+            total += resident_pages * page_size
+        except (OSError, IndexError, ValueError):
+            continue  # A process may exit between the two reads.
+    return total
 
 
 def _run_worker(plan_path: Path) -> None:
@@ -413,13 +438,24 @@ def _run_worker(plan_path: Path) -> None:
                                      stdout=out, stderr=err,
                                      start_new_session=True, preexec_fn=limit_memory,
                                      close_fds=True)
-            try:
-                code = child.wait(timeout=plan["limits"]["wall_seconds"])
+            deadline = time.monotonic() + plan["limits"]["wall_seconds"]
+            while (code := child.poll()) is None:
+                if time.monotonic() >= deadline:
+                    error = "wall_time_exceeded"
+                    outcome = "timed_out"
+                    os.killpg(child.pid, signal.SIGKILL)
+                    code = child.wait()
+                    break
+                if _process_group_rss(child.pid) > memory:
+                    error = "memory_limit_exceeded"
+                    outcome = "failed"
+                    os.killpg(child.pid, signal.SIGKILL)
+                    code = child.wait()
+                    err.write(b"memory limit exceeded\n")
+                    break
+                time.sleep(0.2)
+            else:
                 outcome = "succeeded" if code == 0 else "failed"
-            except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
-                child.wait()
-                outcome = "timed_out"
         except (OSError, ValueError, JobError) as exc:
             error = str(exc)
             err.write((error + "\n").encode("utf-8", "replace"))

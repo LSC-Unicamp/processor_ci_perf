@@ -299,4 +299,7 @@ def main() -> None:
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'job':
+        from scripts.phase1_cli import main as job_main
+        sys.exit(job_main(sys.argv[2:]))
     main()

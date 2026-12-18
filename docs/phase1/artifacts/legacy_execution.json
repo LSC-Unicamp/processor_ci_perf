@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "top",
+    "--files",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source/top.v",
+    "--fpga-frontend",
+    "yosys",
+    "--no-bitstream",
+    "--constraint",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--nextpnr-timeout",
+    "20"
+  ],
+  "elapsed_seconds": 0.537,
+  "environment": {
+    "HOME": "/home/gabcro",
+    "NEXTPNR_ECP5_EXE": "/opt/oss-cad-suite/bin/nextpnr-ecp5",
+    "PATH": "/opt/oss-cad-suite/bin:/usr/bin:/bin",
+    "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+    "YOSYS_EXE": "/opt/oss-cad-suite/bin/yosys"
+  },
+  "memory_cap_bytes": 2147483648,
+  "preflight_mem_available_kib": 12869148,
+  "returncode": 0
+}

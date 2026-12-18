@@ -1,0 +1,135 @@
+{
+  "actual_fastmcp_plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+  "actual_fastmcp_plan_equal": true,
+  "argv_equal": true,
+  "artifacts": {
+    "build/colorlight_i9.pnr.json": {
+      "bytes": 15899,
+      "equal": true,
+      "legacy_sha256": "bf9533226f85ed9a09018e53efb31e919af6dbb3ca9d9dca7d52c8ada285564e",
+      "neutral_sha256": "bf9533226f85ed9a09018e53efb31e919af6dbb3ca9d9dca7d52c8ada285564e"
+    },
+    "build/colorlight_i9.synth.json": {
+      "bytes": 917052,
+      "equal": true,
+      "legacy_sha256": "e933d48aa2a3678c8827d3e944afe3ea884e06744443713fcbfac9eadb4f06e3",
+      "neutral_sha256": "e933d48aa2a3678c8827d3e944afe3ea884e06744443713fcbfac9eadb4f06e3"
+    },
+    "processor_ci_defines.vh": {
+      "bytes": 288,
+      "equal": true,
+      "legacy_sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d",
+      "neutral_sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+    },
+    "reports/colorlight_i9_flow.json": {
+      "bytes": 455,
+      "equal": true,
+      "legacy_sha256": "8d7cb1025f18cd55ad21bbd60b886e1083c64d960a7815e80cef5c013587bfc8",
+      "neutral_sha256": "8d7cb1025f18cd55ad21bbd60b886e1083c64d960a7815e80cef5c013587bfc8"
+    },
+    "reports/colorlight_i9_place_route.json": {
+      "bytes": 2478,
+      "equal": true,
+      "legacy_sha256": "0713ae16350b245a4169589acb6bee265c9ebd3235c1bba7c7b3620f5cc14f9d",
+      "neutral_sha256": "0713ae16350b245a4169589acb6bee265c9ebd3235c1bba7c7b3620f5cc14f9d"
+    },
+    "reports/colorlight_i9_report.csv": {
+      "bytes": 558,
+      "equal": true,
+      "legacy_sha256": "bf6259820ddf6905d4ddc02d78360b8e01454d3df053c1107c744aca42bbdad5",
+      "neutral_sha256": "bf6259820ddf6905d4ddc02d78360b8e01454d3df053c1107c744aca42bbdad5"
+    }
+  },
+  "catalog_sha256": "38a76f0dda85c7055259e08850e37ff462d61f44a16881137189442cd7a78ea7",
+  "environment_difference": {
+    "legacy_only": {},
+    "neutral_added": {
+      "MAKEFLAGS": "-j1",
+      "OMP_NUM_THREADS": "1"
+    }
+  },
+  "job_id": "24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b",
+  "kind": "perf-phase1-selected-cli-parity",
+  "legacy_argv": [
+    "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "top",
+    "--files",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source/top.v",
+    "--fpga-frontend",
+    "yosys",
+    "--no-bitstream",
+    "--constraint",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--nextpnr-timeout",
+    "20"
+  ],
+  "legacy_elapsed_seconds": 0.537,
+  "legacy_exit_code": 0,
+  "legacy_stderr": {
+    "bytes": 6780,
+    "sha256": "e063170f6d988c2863a7e2e4ac78bbcc6c84145fcdda512686392977e478b5db"
+  },
+  "legacy_stdout": {
+    "bytes": 55188,
+    "sha256": "7722c0c1e5bcbdc6e1d9667c374ae4bcb60111efc89e1c30b002852c9cc265f2"
+  },
+  "log_variation": "Yosys synthesis log differs only in elapsed percentages, log hash and peak-memory line; report and netlist JSON bytes agree",
+  "neutral_argv": [
+    "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "top",
+    "--files",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source/top.v",
+    "--fpga-frontend",
+    "yosys",
+    "--no-bitstream",
+    "--constraint",
+    "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--nextpnr-timeout",
+    "20"
+  ],
+  "neutral_config_sha256": "83b10503cd62cdec376d288e75de31d774eb44d1964edbf2e3d209cdf0560b2d",
+  "neutral_elapsed_seconds": 0.48,
+  "neutral_exit_code": 0,
+  "neutral_result_reason": [
+    "no_backend_observations"
+  ],
+  "neutral_result_status": "partial",
+  "neutral_stderr": {
+    "bytes": 6780,
+    "sha256": "e063170f6d988c2863a7e2e4ac78bbcc6c84145fcdda512686392977e478b5db"
+  },
+  "neutral_stdout": {
+    "bytes": 55188,
+    "sha256": "8e3d66f9953eb805cde664c1beab207766a1f0150973a596048c6b1027c2cc53"
+  },
+  "plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+  "schema_version": "1.0.0",
+  "scratch_isolated": true,
+  "source": {
+    "path": "top.v",
+    "sha256": "ef02a42b80b182847600de3106a6f0ce7e3c7af53e6d74b3ea7bddbc566dee64",
+    "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9"
+  },
+  "stage": "fpga_metrics",
+  "target_constraint_sha256": "544740e08173cad9cfcb90f3428802363a29d1d447e56e0a023a981da30913dd",
+  "target_id": "colorlight-i9-selected",
+  "target_profile_sha256": "5f52cb92d7db32081028ac29f79a3ab3d0e3a78b103784d4b188e55237c0c849"
+}

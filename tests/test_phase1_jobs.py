@@ -14,6 +14,7 @@ import pytest
 
 from core.phase1_jobs import JobError, _run_worker, get_job, plan_job, start_job
 from core.phase1_inputs import resolve_inputs
+from core.phase1_results import normalize_result
 
 
 def fixture_inputs(root: Path):
@@ -58,7 +59,7 @@ def test_detached_jobs_are_durable_and_isolated():
         inputs = fixture_inputs(root)
         store = root / "jobs"
         tool = Path(sys.executable).resolve()
-        command = "from pathlib import Path; Path('{results}/result.txt').write_text(str(Path.cwd()))"
+        command = "from pathlib import Path; Path('result.txt').write_text(str(Path.cwd()))"
         first = plan_job(inputs, tool_path=tool,
                          argv=[str(tool), "-c", command], environment={},
                          expected_outputs=["result.txt"], state_root=store)
@@ -122,3 +123,34 @@ def test_queued_worker_rechecks_inputs_before_tool_launch():
         assert terminal["status"] == "failed"
         assert terminal["last_stage"] == "prelaunch"
         assert not marker.exists()
+
+
+def test_process_group_memory_cap_stops_bounded_job(monkeypatch):
+    cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as name:
+        root = Path(name)
+        inputs = fixture_inputs(root)
+        store = root / "jobs"
+        tool = Path(sys.executable).resolve()
+        plan = plan_job(inputs, tool_path=tool,
+                        argv=[str(tool), "-c", "import time; time.sleep(2)"],
+                        environment={}, expected_outputs=[], state_root=store)
+        directory = store / plan["job_id"]
+        directory.mkdir(parents=True, mode=0o700)
+        (directory / "scratch").mkdir(mode=0o700)
+        (directory / "results").mkdir(mode=0o700)
+        (directory / "plan.json").write_text(json.dumps(plan))
+        (directory / "status.json").write_text(json.dumps({
+            "job_id": plan["job_id"], "plan_digest": plan["plan_digest"],
+            "status": "queued", "last_stage": "queued", "receipt": None,
+        }))
+        monkeypatch.setattr("core.phase1_jobs._process_group_rss",
+                            lambda _pid: plan["limits"]["memory_bytes"] + 1)
+        _run_worker(directory / "plan.json")
+        terminal = get_job(plan["job_id"], state_root=store)
+        assert terminal["status"] == "failed"
+        assert terminal["execution"]["error"] == "memory_limit_exceeded"
+        result = normalize_result(terminal["plan"], terminal["execution"])
+        assert result["status"] == "failed"
+        assert result["diagnosis"]["code"] == "resource"

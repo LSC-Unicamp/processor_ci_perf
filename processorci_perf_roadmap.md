@@ -308,51 +308,51 @@ linked evidence. Unknown source closure remains unsupported for that stage.
 
 ### 1A. Resolve the neutral input and target profile
 
-- [ ] **P1A-01** Load a validated neutral core document and resolve the exact
+- [x] **P1A-01** Load a validated neutral core document and resolve the exact
   `asic`, `fpga_metrics` or `fpga_hardware` effective job through the shared
   configuration-contracts API. Preserve source order, top, selected parameter
   bindings, stage defines/flags, VHDL libraries and field provenance in the
   Perf plan; reject a legacy flat document as an implicit neutral job.
-- [ ] **P1A-02** Resolve an explicit versioned target profile for PDK or FPGA
+- [x] **P1A-02** Resolve an explicit versioned target profile for PDK or FPGA
   part/board, backend, constraints, timing objective and execution limits. Join
   its digest to the neutral job digest without allowing a request to replace
   source, top or design facts. Report an undeclared target/backend as
   `unsupported` before starting synthesis.
-- [ ] **P1A-03** Verify source revision, prepared and generated source bytes,
+- [x] **P1A-03** Verify source revision, prepared and generated source bytes,
   stage assets and constraints against their receipts before tool launch.
   Reject missing, escaping, duplicate or changed inputs with a stable error
   code and the affected path; retain authored-source provenance separately.
 
 ### 1B. Build and execute a reproducible job
 
-- [ ] **P1B-01** Create a typed immutable plan containing both digests, final
+- [x] **P1B-01** Create a typed immutable plan containing both digests, final
   ordered paths/hashes, top, clock, frontend and tool versions, exact argv,
   selected environment, cwd, limits and expected outputs. `inspect_job` and
   `plan_job` return this plan without invoking synthesis.
-- [ ] **P1B-02** Run each job in a private scratch and results directory;
+- [x] **P1B-02** Run each job in a private scratch and results directory;
   enforce bounded wall time, memory and worker count. Keep concurrent ASIC,
   metrics and hardware jobs from sharing generated script or report paths.
-- [ ] **P1B-03** Make `start_job` return a stable job ID and persist queued,
+- [x] **P1B-03** Make `start_job` return a stable job ID and persist queued,
   running and terminal status. `get_job` retrieves progress and the final
   receipt after server restart or client disconnect; a long synthesis call
   does not hold one MCP request open for hours.
 
 ### 1C. Normalize results and diagnose failures
 
-- [ ] **P1C-01** Save a typed result bound to the plan digest with the last
+- [x] **P1C-01** Save a typed result bound to the plan digest with the last
   reached tool stage, `measured`/`partial`/`failed`/`unsupported` status,
   metric values/units, validity reasons, tool versions, stdout/stderr and
   artifact hashes. Preserve the raw backend report beside normalized values.
   Include design boundary, target, corner, clock and constraint coverage,
   activity source, memory-model fidelity, frontend and mapping provenance;
   leave unknown dimensions null or absent.
-- [ ] **P1C-02** Reject empty, nonfinite or placeholder measurements and a
+- [x] **P1C-02** Reject empty, nonfinite or placeholder measurements and a
   claimed timing value without bound clock and implementation evidence.
   Preserve legitimate synthesis-only utilization as `partial` with timing
   unavailable; a zero exit code cannot change this classification. Use focused
   missing, malformed, truncated and contradictory report controls; distinguish
   an explicit measured zero from an absent field.
-- [ ] **P1C-03** Classify failures from the exact stage log and command,
+- [x] **P1C-03** Classify failures from the exact stage log and command,
   including missing sources, frontend errors, target/physical failures,
   resources and environment. Publish a bounded repair proposal with its owning
   tool, original input digest and required replay gate; do not mutate the
@@ -360,20 +360,22 @@ linked evidence. Unknown source closure remains unsupported for that stage.
 
 ### 1D. Share one engine across CLI and MCP
 
-- [ ] **P1D-01** Route the existing CLI and optional FastMCP adapter through
+- [x] **P1D-01** Route the existing CLI and optional FastMCP adapter through
   the same inspect, plan, execute, status, result and repair service. MCP
   validates stage and target selections and exposes no arbitrary shell-command
   execution. Missing MCP dependencies do not break the CLI.
-- [ ] **P1D-02** Preserve selected `python main.py` and RV-Bench invocations
+- [x] **P1D-02** Preserve selected `python main.py` and RV-Bench invocations
   through compatibility adapters. Compare neutral and legacy final sources,
   argv, environment, reports and outcome on pinned jobs; record every reviewed
   difference before switching a production route. Maintain a per-frontend and
   target parity table covering snapshot read failures, timeouts,
   synthesis-only fallback and Vivado source ordering.
-- [ ] **P1D-03** Verify pure contracts and fail-closed inputs with focused
+- [x] **P1D-03** Verify pure contracts and fail-closed inputs with focused
   checks, then run only the selected real-tool comparisons needed to establish
   CLI/MCP parity and scratch isolation. Document the commands and raw receipts
   so later phases can reuse them.
+
+Phase 1 evidence and limitations: [shared-foundation checkpoint](docs/phase1/checkpoint.md).
 
 Diagnosis runs after every attempt, including partial reports. It uses the
 actual stage log and effective command before proposing a change. Deterministic

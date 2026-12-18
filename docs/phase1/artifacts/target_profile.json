@@ -1,0 +1,29 @@
+{
+  "assets": [
+    {
+      "path": "clock.lpf",
+      "role": "constraint",
+      "sha256": "544740e08173cad9cfcb90f3428802363a29d1d447e56e0a023a981da30913dd"
+    }
+  ],
+  "backend": "yosys",
+  "clock": {
+    "period_ns": 40,
+    "port": "clk"
+  },
+  "execution_defaults": {},
+  "execution_limits": {
+    "memory_bytes": 2147483648,
+    "wall_seconds": 120,
+    "workers": 1
+  },
+  "frontend": {
+    "name": "yosys",
+    "version": "0.71+211"
+  },
+  "kind": "perf-target-profile",
+  "platform": "colorlight_i9",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "target_id": "colorlight-i9-selected"
+}

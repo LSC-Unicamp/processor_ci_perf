@@ -1,0 +1,23 @@
+{
+  "config_key": "top",
+  "elaboration": {
+    "top": "top"
+  },
+  "folder": "top",
+  "kind": "core-config",
+  "name": "top",
+  "repository": "https://example.invalid/top",
+  "schema_version": "1.1.0",
+  "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+  "source_sets": {
+    "files": [
+      "top.v"
+    ],
+    "stages": {
+      "fpga_metrics": {
+        "exclude": [],
+        "include": []
+      }
+    }
+  }
+}

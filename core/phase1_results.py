@@ -63,7 +63,7 @@ def _identity(plan: Mapping[str, Any], execution: Mapping[str, Any]) -> None:
             or execution.get("status") not in _TERMINAL):
         raise ResultError("execution_mismatch", "identity or terminal status")
     code = execution.get("exit_code")
-    if code is not None and (type(code) is not int or code < 0):
+    if code is not None and type(code) is not int:
         raise ResultError("invalid_execution", "exit_code")
     if execution["status"] == "succeeded" and code != 0:
         raise ResultError("contradictory_execution", "successful status requires exit zero")

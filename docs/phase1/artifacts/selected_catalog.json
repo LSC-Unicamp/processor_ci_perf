@@ -1,0 +1,51 @@
+{
+  "kind": "perf-phase1-catalog",
+  "schema_version": "1.0.0",
+  "selections": {
+    "fpga_metrics:colorlight-i9-selected": {
+      "argv": [
+        "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+        "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+        "--flow",
+        "fpga",
+        "--technology",
+        "colorlight_i9",
+        "--top",
+        "top",
+        "--files",
+        "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source/top.v",
+        "--fpga-frontend",
+        "yosys",
+        "--no-bitstream",
+        "--constraint",
+        "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+        "--reports",
+        "--report-path",
+        "reports",
+        "--nextpnr-timeout",
+        "20"
+      ],
+      "config": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/core.json",
+      "environment": {
+        "HOME": "/home/gabcro",
+        "NEXTPNR_ECP5_EXE": "/opt/oss-cad-suite/bin/nextpnr-ecp5",
+        "PATH": "/opt/oss-cad-suite/bin:/usr/bin:/bin",
+        "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+        "YOSYS_EXE": "/opt/oss-cad-suite/bin/yosys"
+      },
+      "expected_outputs": [
+        "processor_ci_defines.vh",
+        "reports/colorlight_i9_flow.json",
+        "reports/colorlight_i9_place_route.json",
+        "reports/colorlight_i9_report.csv",
+        "build/colorlight_i9.synth.json",
+        "build/colorlight_i9.pnr.json"
+      ],
+      "source_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source",
+      "target_profile": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target.json",
+      "target_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target",
+      "tool_path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13"
+    }
+  },
+  "state_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state"
+}

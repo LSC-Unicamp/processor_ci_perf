@@ -1,0 +1,427 @@
+{
+  "execution": {
+    "artifacts": [
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/processor_ci_defines.vh",
+        "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_flow.json",
+        "sha256": "8d7cb1025f18cd55ad21bbd60b886e1083c64d960a7815e80cef5c013587bfc8"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_place_route.json",
+        "sha256": "0713ae16350b245a4169589acb6bee265c9ebd3235c1bba7c7b3620f5cc14f9d"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_report.csv",
+        "sha256": "bf6259820ddf6905d4ddc02d78360b8e01454d3df053c1107c744aca42bbdad5"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/build/colorlight_i9.synth.json",
+        "sha256": "e933d48aa2a3678c8827d3e944afe3ea884e06744443713fcbfac9eadb4f06e3"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/build/colorlight_i9.pnr.json",
+        "sha256": "bf9533226f85ed9a09018e53efb31e919af6dbb3ca9d9dca7d52c8ada285564e"
+      }
+    ],
+    "error": null,
+    "exit_code": 0,
+    "finished_at": 1797635372.0724957,
+    "job_id": "24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b",
+    "kind": "perf-job-execution",
+    "last_stage": "process",
+    "plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+    "schema_version": "1.0.0",
+    "started_at": 1797635371.5925303,
+    "status": "succeeded",
+    "stderr": {
+      "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/stderr.log",
+      "sha256": "e063170f6d988c2863a7e2e4ac78bbcc6c84145fcdda512686392977e478b5db"
+    },
+    "stdout": {
+      "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/stdout.log",
+      "sha256": "8e3d66f9953eb805cde664c1beab207766a1f0150973a596048c6b1027c2cc53"
+    }
+  },
+  "job_id": "24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b",
+  "kind": "perf-job-status",
+  "last_stage": "process",
+  "pid": 1506719,
+  "plan": {
+    "argv": [
+      "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+      "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+      "--flow",
+      "fpga",
+      "--technology",
+      "colorlight_i9",
+      "--top",
+      "top",
+      "--files",
+      "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source/top.v",
+      "--fpga-frontend",
+      "yosys",
+      "--no-bitstream",
+      "--constraint",
+      "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+      "--reports",
+      "--report-path",
+      "reports",
+      "--nextpnr-timeout",
+      "20"
+    ],
+    "clock": {
+      "period_ns": 40,
+      "port": "clk"
+    },
+    "cwd": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/scratch",
+    "env": {
+      "HOME": "/home/gabcro",
+      "MAKEFLAGS": "-j1",
+      "NEXTPNR_ECP5_EXE": "/opt/oss-cad-suite/bin/nextpnr-ecp5",
+      "OMP_NUM_THREADS": "1",
+      "PATH": "/opt/oss-cad-suite/bin:/usr/bin:/bin",
+      "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+      "YOSYS_EXE": "/opt/oss-cad-suite/bin/yosys"
+    },
+    "expected_metrics": [],
+    "expected_outputs": [
+      "processor_ci_defines.vh",
+      "reports/colorlight_i9_flow.json",
+      "reports/colorlight_i9_place_route.json",
+      "reports/colorlight_i9_report.csv",
+      "build/colorlight_i9.synth.json",
+      "build/colorlight_i9.pnr.json"
+    ],
+    "frontend": {
+      "name": "yosys",
+      "path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+      "sha256": "a34ec3acf4780419842ea74b2655698cab4c7870575c112f96379c48616531c9",
+      "version": "0.71+211"
+    },
+    "input_receipt": {
+      "catalog_path": null,
+      "catalog_sha256": null,
+      "config_path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/core.json",
+      "config_sha256": "83b10503cd62cdec376d288e75de31d774eb44d1964edbf2e3d209cdf0560b2d",
+      "effective_job": {
+        "config_key": "top",
+        "consumer": "perf",
+        "core_digest": "f7c5806e2bab828f79a73a3161ed019e94385e9847f0e92e26d15ebab05d0bc7",
+        "design": {
+          "bindings": {},
+          "family": null,
+          "generator_inputs": {},
+          "selected_names_order": [],
+          "selected_values": {},
+          "top_module": "top",
+          "verilog_params": {},
+          "vhdl_generics": {}
+        },
+        "execution": {},
+        "frontend": "yosys",
+        "frontend_version": "0.71+211",
+        "include_dirs": [],
+        "kind": "effective-job",
+        "provenance": {
+          "config_key": {
+            "evidence_ref": null,
+            "origin": "core.config_key",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "top"
+          },
+          "core_digest": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "f7c5806e2bab828f79a73a3161ed019e94385e9847f0e92e26d15ebab05d0bc7"
+          },
+          "design.generator_inputs": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": {}
+          },
+          "design.verilog_params": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": {}
+          },
+          "design.vhdl_generics": {
+            "evidence_ref": null,
+            "origin": "empty_selection",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": {}
+          },
+          "frontend": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "yosys"
+          },
+          "frontend_version": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "0.71+211"
+          },
+          "include_dirs": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": []
+          },
+          "rtl_files": {
+            "evidence_ref": null,
+            "origin": "core.source_sets",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": [
+              "top.v"
+            ]
+          },
+          "source_list_digest": {
+            "evidence_ref": null,
+            "origin": "resolver",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "2d93d5a599e08e667d17f47a7bb9481feab713d962ba724d3c540674dd923e81"
+          },
+          "source_revision": {
+            "evidence_ref": null,
+            "origin": "core",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9"
+          },
+          "stage": {
+            "evidence_ref": null,
+            "origin": "request",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "fpga_metrics"
+          },
+          "tool_options.defines": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": []
+          },
+          "tool_options.flags": {
+            "evidence_ref": null,
+            "origin": "default",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": []
+          },
+          "top": {
+            "evidence_ref": null,
+            "origin": "core.elaboration",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": "top"
+          },
+          "vhdl_libraries": {
+            "evidence_ref": null,
+            "origin": "core.source_sets.vhdl",
+            "resolver_version": "neutral-v1",
+            "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+            "status": "declared",
+            "value": {}
+          }
+        },
+        "resolver_version": "neutral-v1",
+        "rtl_files": [
+          "top.v"
+        ],
+        "schema_version": "1.0.0",
+        "source_list_digest": "2d93d5a599e08e667d17f47a7bb9481feab713d962ba724d3c540674dd923e81",
+        "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+        "stage": "fpga_metrics",
+        "tool_options": {
+          "defines": [],
+          "flags": []
+        },
+        "top": "top",
+        "vhdl_libraries": {}
+      },
+      "effective_job_digest": "e89d485327e7a09d138bb45b7a3deaad0eb5d139d043f6c8332038da2da758c6",
+      "generated_files": {},
+      "input_digest": "92bbf5125e376d34eb23c58a4c13e818ab5f4e5b3aeb5d8cc9c018951acee14e",
+      "kind": "perf-phase1-inputs",
+      "profile_path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target.json",
+      "profile_sha256": "5f52cb92d7db32081028ac29f79a3ab3d0e3a78b103784d4b188e55237c0c849",
+      "schema_version": "1.0.0",
+      "source_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source",
+      "source_snapshot": {
+        "authored_sources": [],
+        "base_digest": "f7c5806e2bab828f79a73a3161ed019e94385e9847f0e92e26d15ebab05d0bc7",
+        "compile_outcome": "not_run",
+        "effective_job_digest": "e89d485327e7a09d138bb45b7a3deaad0eb5d139d043f6c8332038da2da758c6",
+        "frontend": "yosys",
+        "frontend_version": "0.71+211",
+        "generated_files": [],
+        "include_closure": "unverified",
+        "include_dirs": [],
+        "kind": "perf-source-snapshot",
+        "ordered_rtl": [
+          {
+            "path": "top.v",
+            "resolved_path": "top.v",
+            "sha256": "ef02a42b80b182847600de3106a6f0ce7e3c7af53e6d74b3ea7bddbc566dee64",
+            "size": 158
+          }
+        ],
+        "schema_version": "1.0.0",
+        "source_revision": "eb7ede48f1635b9f6b47b8203b252b0e2d1f9ca9",
+        "source_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/source",
+        "stage": "fpga_metrics",
+        "stage_digest": "2d93d5a599e08e667d17f47a7bb9481feab713d962ba724d3c540674dd923e81",
+        "target_assets": [
+          {
+            "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+            "resolved_path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf",
+            "role": "constraint",
+            "sha256": "544740e08173cad9cfcb90f3428802363a29d1d447e56e0a023a981da30913dd",
+            "size": 29
+          }
+        ],
+        "top": "top",
+        "vhdl_libraries": {}
+      },
+      "stage": "fpga_metrics",
+      "target_assets": {
+        "constraint": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target/clock.lpf"
+      },
+      "target_profile": {
+        "assets": [
+          {
+            "path": "clock.lpf",
+            "role": "constraint",
+            "sha256": "544740e08173cad9cfcb90f3428802363a29d1d447e56e0a023a981da30913dd"
+          }
+        ],
+        "backend": "yosys",
+        "clock": {
+          "period_ns": 40,
+          "port": "clk"
+        },
+        "execution_defaults": {},
+        "execution_limits": {
+          "memory_bytes": 2147483648,
+          "wall_seconds": 120,
+          "workers": 1
+        },
+        "frontend": {
+          "name": "yosys",
+          "version": "0.71+211"
+        },
+        "kind": "perf-target-profile",
+        "platform": "colorlight_i9",
+        "schema_version": "1.0.0",
+        "stage": "fpga_metrics",
+        "target_id": "colorlight-i9-selected"
+      },
+      "target_profile_digest": "31b1e94a840ef722725a79e3ab289731cc535c830c0b2978b463e829a9054ab4",
+      "target_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/target"
+    },
+    "job_id": "24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b",
+    "kind": "perf-job-plan",
+    "limits": {
+      "memory_bytes": 2147483648,
+      "wall_seconds": 120,
+      "workers": 1
+    },
+    "neutral_digest": "e89d485327e7a09d138bb45b7a3deaad0eb5d139d043f6c8332038da2da758c6",
+    "ordered_inputs": [
+      {
+        "path": "top.v",
+        "sha256": "ef02a42b80b182847600de3106a6f0ce7e3c7af53e6d74b3ea7bddbc566dee64"
+      }
+    ],
+    "plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+    "results_dir": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results",
+    "schema_version": "1.0.0",
+    "stage": "fpga_metrics",
+    "state_root": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state",
+    "target_digest": "31b1e94a840ef722725a79e3ab289731cc535c830c0b2978b463e829a9054ab4",
+    "top": "top"
+  },
+  "plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+  "receipt": {
+    "artifacts": [
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/processor_ci_defines.vh",
+        "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_flow.json",
+        "sha256": "8d7cb1025f18cd55ad21bbd60b886e1083c64d960a7815e80cef5c013587bfc8"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_place_route.json",
+        "sha256": "0713ae16350b245a4169589acb6bee265c9ebd3235c1bba7c7b3620f5cc14f9d"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/reports/colorlight_i9_report.csv",
+        "sha256": "bf6259820ddf6905d4ddc02d78360b8e01454d3df053c1107c744aca42bbdad5"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/build/colorlight_i9.synth.json",
+        "sha256": "e933d48aa2a3678c8827d3e944afe3ea884e06744443713fcbfac9eadb4f06e3"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/build/colorlight_i9.pnr.json",
+        "sha256": "bf9533226f85ed9a09018e53efb31e919af6dbb3ca9d9dca7d52c8ada285564e"
+      }
+    ],
+    "error": null,
+    "exit_code": 0,
+    "finished_at": 1797635372.0724957,
+    "job_id": "24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b",
+    "kind": "perf-job-execution",
+    "last_stage": "process",
+    "plan_digest": "6125ffe3d02ef958c92a8359491f83360362a4f9e360cb3974a92855c2716886",
+    "schema_version": "1.0.0",
+    "started_at": 1797635371.5925303,
+    "status": "succeeded",
+    "stderr": {
+      "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/stderr.log",
+      "sha256": "e063170f6d988c2863a7e2e4ac78bbcc6c84145fcdda512686392977e478b5db"
+    },
+    "stdout": {
+      "path": "/home/gabcro/.cache/processorci-perf/phase1-real-comparison/state/24892e4696058a70143c3709e7d8d9e19da74a1df5c901fd9fa744749e05cb2b/results/stdout.log",
+      "sha256": "8e3d66f9953eb805cde664c1beab207766a1f0150973a596048c6b1027c2cc53"
+    }
+  },
+  "schema_version": "1.0.0",
+  "started_at": 1797635371.5925303,
+  "status": "succeeded"
+}
