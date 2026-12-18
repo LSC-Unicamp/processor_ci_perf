@@ -67,7 +67,9 @@ simulation closure: the three authored units plus `e603_core_wrapper.v`, with
 six-file graph adds `e603_gnrl_tech_sync.v` and
 `e603_gnrl_tech_clkgate.v`; the ASIC seven-core-file list adds those two and
 `e603_gnrl_tech_ram.v`. Both stage lists need an ordered override to match
-the checked final jobs. `std_lvt.v` remains an eighth ASIC target-library
+the proposed active graphs. The archived FPGA frontend actually listed a
+seventh, inactive RAM file; six-file final-input equality needs a bounded
+replay. `std_lvt.v` remains an eighth ASIC target-library
 member. This explicit-base interpretation avoids relying on Verilator module
 autoload when publishing a complete simulation source list, but still needs
 Discover publication and independent stage review.

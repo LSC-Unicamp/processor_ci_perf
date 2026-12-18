@@ -8,8 +8,10 @@ linked, byte-checked receipts; this proof does not claim a current Git HEAD.
 
 The corrected final job lists eight source files in the original `rtl.f`
 order and consumes `design/core/global.v` with `SYNTHESIS`. Six files are
-common with the FPGA metrics selection. The two ASIC-only final-job members
-have different owners:
+common with the six-file FPGA active graph. The archived FPGA frontend argv
+listed a seventh file, inactive `e603_gnrl_tech_ram.v`; a six-file final FPGA
+job still needs its own replay. The two members beyond that six-file active
+graph have different owners:
 
 | Member | Exact disposition |
 | --- | --- |
@@ -45,8 +47,8 @@ technology-cell functional parity. The corrected ORFS mapped synthesis is a
 separate target-job result. The frozen roadmap checks and denominator are
 unchanged.
 
-This phase stops at the checked-job comparison: the ASIC graph uses
-`e603_gnrl_tech_ram.v` where the selected FPGA graph does not, and `std_lvt.v`
+This phase stops at the checked-job comparison: the ASIC active graph uses
+`e603_gnrl_tech_ram.v` where the selected FPGA active graph does not, and `std_lvt.v`
 is a target asset. Neither graph is an established Discover simulation base,
 so a neutral stage patch remains undetermined. The interface witness rules
 out a missing or wrongly bound provider in this job; it does not judge the
