@@ -6,6 +6,9 @@ Perf measures ASIC and FPGA implementations from a selected, reproducible
 ProcessorCI job. FPGA core metrics, FPGA hardware, and ASIC synthesis are three
 different results. Each receives its own MCP phase after a shared job and
 execution foundation. LoC is outside Perf's scope.
+The general workflow starts with a Discover config validated by simulation
+lint, then qualifies stage-specific source selections and synthesis outcomes
+without treating either compile result as processor behavior.
 
 This roadmap starts from the RV-Bench pinned Perf snapshot `0f2c24a`. Today
 `main.py` and `core/asic.py`/`core/fpga.py` run the synthesis flows. RV-Bench's
@@ -80,6 +83,112 @@ The neutral request cannot silently override source, top, or selected design
 facts. The target profile joins the neutral effective job in a Perf run plan;
 both digests are retained. A new authored neutral field requires a versioned
 schema change and a comparison with the selected legacy job.
+
+## ProcessorCI workflow and general source-stage discovery plan
+
+The [simulation-to-synthesis proposal](docs/simulation-to-synthesis-discovery-workflow-proposal.md)
+defines the next implementation path. It extends the selected Phase 0 source
+checks into a reusable path from a Discover config to ASIC and FPGA jobs. This
+section guides implementation; it does **not** change a frozen check, ID,
+denominator, or completed representative result. General config-to-stage
+automation remains unimplemented until the steps below have executable
+evidence.
+
+Discover first publishes a source-pinned neutral config whose ordered files,
+top, includes, language, parameters, defines and generated-source recipe pass
+the selected simulation **lint/elaboration** frontend. Lint establishes that
+the source set can be compiled for that mode. It does not establish processor
+behavior. A lint failure returns to Discover's own source/config repair path.
+The shared resolver turns the published config into immutable effective jobs.
+RV-Bench coordinates those jobs and collects their receipts.
+
+Perf then qualifies `asic`, `fpga_metrics` and `fpga_hardware` independently.
+Each starts with the same Discover base files at the same core top, plus an
+explicit versioned stage/target profile. The first attempt is a bounded
+frontend, hierarchy and structural probe under that stage's actual defines,
+parameters, libraries and include order. A successful probe permits mapped
+synthesis; placement, routing and bitstream steps follow only when their
+stage requires them. A failed probe or synthesis run enters source-delta
+classification or repair. A zero exit still needs checks that the intended
+top, state, memories and critical connections survived without unexpected
+black boxes, empty logic or undriven signals.
+
+Wrapper supplies qualified integration wiring for FPGA hardware and later
+behavioral jobs; its Controller/board files remain integration assets, not
+core source deltas. ASIC and standalone FPGA metrics can proceed without a
+hardware Wrapper build. Inspector may consume the resolved core and qualified
+observation bindings; ProcessorCI Tests subsequently inject programs and
+check behavior. Neither lint nor synthesis substitutes for those tests.
+Perf reports source/target identity and measurement limits to RV-Bench even
+when no valid timing, power or bitstream result exists.
+
+### Implement the general config-to-stage path
+
+1. **Input adapter and candidate universe.** Consume a Discover-published,
+   lint-backed neutral config and its source/preparation receipts directly.
+   Index in-root HDL declarations, packages, textual includes, ordered
+   manifests, generated outputs and known target libraries. Pin candidate
+   bytes and provenance. The current checked-job adapter begins with already
+   supplied ASIC/FPGA file pools; it cannot find a file absent from every
+   supplied pool. Keep an unverified repository scan as candidates, never as
+   an automatically accepted source list.
+2. **Stage baseline probes.** Plan ASIC and FPGA metrics from the base list
+   even when simulation lint passed. Plan FPGA hardware with qualified
+   Wrapper/Controller assets. Record frontend, dialect, defines, parameters,
+   compile order, target, library and exact argv before launch. Run the cheap
+   stage frontend and structural checks first, then bounded synthesis. A
+   stage-specific variant can be needed even when the base list parses.
+3. **Diagnostic capture and routing.** Normalize Yosys/Slang, GHDL, ORFS and
+   supported FPGA backend messages into a versioned record with tool/stage,
+   code or message ID, severity, location, implicated object, exit status and
+   raw-log hash. Match a message to the active source graph and checked job.
+   Missing/duplicate declarations, include order and wrong stage variants
+   invite a finite source search; an unsupported construct, memory-size
+   limit, missing macro view, clock/constraint error, physical failure or
+   environment failure goes to its owner. Multiple causes remain separate.
+   No diagnostic string alone authorizes a file substitution.
+4. **Candidate selection and proof.** Search only checked in-root sources,
+   manifests, generated outputs and versioned target libraries. For a
+   same-name alternative, compare declaration kind, ports, widths, parameters
+   or generics, package/library identity and stage conditions. Compile one
+   implementation at a time under the exact stage profile. Check active
+   binding, selected final source order, missing/duplicate definitions,
+   black boxes, retained top/state/memory and the final synthesis inputs.
+   Distinguish a common missing source (Discover), a core stage include or
+   replacement (Perf proposal), and a target-only library or model (target
+   profile). Synthesis validity does not assert functional equivalence;
+   preserve that obligation for later ProcessorCI Tests or a separately
+   reviewed equivalence proof.
+5. **MCP-assisted decision and replay.** Use one CLI/MCP engine for early
+   inspection and planning, diagnostic reading, candidate search, source
+   proposals and non-delta repair proposals. Each proposal names its owner,
+   one pinned failing job and one bounded change. Replay in disposable
+   scratch, retain both original and new receipts, and return to source
+   classification if a repair exposes another missing provider. The agent
+   can rank and explain candidates; deterministic gates and independent
+   review control promotion.
+6. **Publication and rollout.** Review exact include/exclude/order changes,
+   path hashes, reasons, final argv, structural results and unresolved
+   limitations. Publish an accepted delta as a *new* neutral config version;
+   keep external target repairs in their versioned profile. Exercise a small
+   pinned matrix with no delta, a stage-only source, a same-declaration
+   replacement, a technology or FPGA library, VHDL library/order, and a
+   synthesis failure requiring no source delta. Preserve existing commands
+   and compare selected final jobs before route promotion.
+
+Each stage probe returns a bounded disposition: `no_delta_candidate`,
+`source_delta_candidate`, `repair_candidate`, `blocked_ambiguous`, or
+`unsupported`. A candidate becomes `qualified` only after its final stage
+inputs, structural result and independent review pass. A repair replay has a
+fixed attempt budget and must identify new evidence before another attempt;
+neither repeated failures nor a passing parser can silently promote a stage.
+
+Implementation maps to the existing checks: P0A/P1A pin inputs; P0B indexes
+and classifies candidate sources; P0C and P2B/P3B/P4B run real stage inputs;
+P1C and P2D/P3C/P4D classify and replay repairs; P0D governs reviewed source
+publication; Phase 5 qualifies resulting measurements. The selected PicoRV32
+Phase 0 closure remains valid for its pinned profile and does not certify the
+general simulation-config-to-stage path.
 
 ## Source delta discovery and qualification — Phase 0
 
@@ -614,6 +723,13 @@ entry points with their own target and result schemas; a caller cannot turn a
 metrics result into a hardware result by changing one flag. Read-only inspect
 and plan tools run before synthesis and are useful even when no repair is
 needed. The MCP adapter never has independent synthesis logic.
+
+The proposed general source-discovery extension adds read-only candidate
+inspection and a bounded source-delta proposal/replay surface to that same
+engine. Its tool names and schemas must be versioned before implementation;
+this roadmap addition does not add a frozen MCP check. These tools expose
+diagnostics and candidate provenance before synthesis as well as after a
+failed run.
 
 Phase 2 and Phase 3 can proceed in parallel after Phases 0 and 1. Phase 4
 requires the stage source receipt, shared foundation, a qualified
