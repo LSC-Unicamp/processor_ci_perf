@@ -1,0 +1,29 @@
+{
+  "assets": [
+    {
+      "path": "constraints/openroad.sdc",
+      "role": "constraint",
+      "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634"
+    }
+  ],
+  "backend": "orfs",
+  "clock": {
+    "period_ns": 0.01,
+    "port": "clk"
+  },
+  "execution_defaults": {},
+  "execution_limits": {
+    "memory_bytes": 30064771072,
+    "wall_seconds": 1800,
+    "workers": 1
+  },
+  "frontend": {
+    "name": "slang",
+    "version": "yosys-0.69+274"
+  },
+  "kind": "perf-target-profile",
+  "platform": "asap7",
+  "schema_version": "1.0.0",
+  "stage": "asic",
+  "target_id": "asap7-orfs-picorv32"
+}

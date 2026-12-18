@@ -1,0 +1,164 @@
+{
+  "argv": [
+    "/usr/bin/docker",
+    "run",
+    "--rm",
+    "--init",
+    "--memory=28g",
+    "--memory-swap=60g",
+    "--cpus=2",
+    "--user=1000:1000",
+    "--env",
+    "HOME=/work/home",
+    "--env",
+    "XDG_CACHE_HOME=/work/cache",
+    "--env",
+    "NUM_CORES=1",
+    "--env",
+    "CLK_PORT=clk",
+    "--mount",
+    "type=bind,source=/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/scratch,target=/work",
+    "--mount",
+    "type=bind,source=/home/gabcro/.cache/processorci-perf/worktrees/phase2-ordinary,target=/perf,readonly",
+    "--mount",
+    "type=bind,source=/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v,target=/source/picorv32.v,readonly",
+    "--workdir",
+    "/work",
+    "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+    "bash",
+    "-c",
+    "set -e\nprintf '/source/picorv32.v\\n' > /work/rtl.f\ntimeout 1740 /usr/bin/time -v -o /work/time.txt python /perf/main.py --flow asic --technology asap7 --top picorv32 --reports --report-path /work/reports --filelist /work/rtl.f"
+  ],
+  "assumptions": {
+    "clock_period_ps": 10,
+    "core_margin_um": 2,
+    "core_utilization_percent": 5,
+    "corner": "BC",
+    "input_delay_ps": 0.46,
+    "lib_model": "NLDM",
+    "liberty_time_unit": "1ps",
+    "output_delay_ps": 0.11,
+    "place_density": 0.1,
+    "primary_vt": "RVT",
+    "voltage_v": 0.77
+  },
+  "clock_binding": {
+    "period_ns": 0.01,
+    "period_unit": "ps",
+    "reason": null,
+    "sdc_period": 10.0,
+    "sdc_port": "clk",
+    "sdc_sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
+    "source_port": "clk",
+    "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "verified": true
+  },
+  "defines": [],
+  "effective_job_digest": "8804cb08d07df049915d4a9451b0d6aa2de59987cb24eb1cd912d7395a6de35a",
+  "environment": {
+    "CLK_PORT": "clk",
+    "HOME": "/home/gabcro",
+    "MAKEFLAGS": "-j1",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/bin:/bin"
+  },
+  "filelist_evidence": {
+    "expected_sha256": "f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff",
+    "mode": "deterministic_script_requires_postrun_hash",
+    "postrun_verification_required": true
+  },
+  "frontend_path": {
+    "mode": "ORFS SYNTH_HDL_FRONTEND=slang",
+    "source_language": "slang",
+    "vhdl_conversion": null
+  },
+  "include_dirs": [],
+  "kind": "perf-asic-inspection",
+  "limits": {
+    "memory_bytes": 30064771072,
+    "wall_seconds": 1800,
+    "workers": 1
+  },
+  "manifest_digest": "00fec9c5a34444bd388b39833a3ab3fd6bb8be217f9a698908d4f109bba27d81",
+  "manifest_sha256": "fa90b47e2b80129e1821046b5a0bcf008a23acf6a963f02310325ef98a1dab0b",
+  "ordered_rtl": [
+    {
+      "path": "picorv32.v",
+      "resolved_path": "picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "size": 94657
+    }
+  ],
+  "parameters": {},
+  "phase0_receipt_sha256": "a13febac2fc5390d049b7f216bcfba7cfbbdc13c07537a5a1242344a386a277a",
+  "plan_digest": "c5d0c33ab54a923c588268b3f678f77ed6612c387ace24b266351d2e0786e0e6",
+  "reason": null,
+  "schema_version": "1.0.0",
+  "status": "supported",
+  "target_assets": [
+    {
+      "group": "tool_files",
+      "path": "/rv-bench/toolchain/oss-cad-suite/bin/yosys",
+      "role": "yosys",
+      "sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+    },
+    {
+      "group": "tool_files",
+      "path": "/rv-bench/toolchain/openroad/usr/bin/openroad",
+      "role": "openroad",
+      "sha256": "fcd7dcfc37d329bd43a7ede75805319a2e70e6879da11d42b4fd1c2e50e645c3"
+    },
+    {
+      "group": "platform_files",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
+      "role": "orfs_makefile",
+      "sha256": "a6c213bfc23a53fd97e6d74f41a19e272520437b0cf753bf023c4fdc9d161751"
+    },
+    {
+      "group": "platform_files",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/config.mk",
+      "role": "platform_config",
+      "sha256": "03cbaa32c4c6f1b2cfd5c5f1d40770f73a2a73ffba99e7e697658d0999dfa1be"
+    },
+    {
+      "group": "platform_files",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef",
+      "role": "technology_lef",
+      "sha256": "7694bf4f8ef2f9745e4579f454788a0cf048e8605320f32d1d83ec540ed4ca41"
+    },
+    {
+      "group": "cell_libraries",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz",
+      "role": "liberty_ao",
+      "sha256": "9e3848d247f9bbc8d405ee55617af98797b6d5be9a1af02988ec5d59ca9dad99"
+    },
+    {
+      "group": "cell_libraries",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+      "role": "liberty_invbuf",
+      "sha256": "e0c65688e6067ee485b0693651298636ae9ef5a0512154bcd4b7c4914d1a0ac6"
+    },
+    {
+      "group": "cell_libraries",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz",
+      "role": "liberty_oa",
+      "sha256": "cc9651e9235bcd29bba0737b7ba7a8afddde7462df3ff48d3870c22d05c86fb3"
+    },
+    {
+      "group": "cell_libraries",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz",
+      "role": "liberty_simple",
+      "sha256": "0c93d44fcc6a30182d71031997771ea3fc0d09235201e9252f71daf48a1c7a38"
+    },
+    {
+      "group": "cell_libraries",
+      "path": "/rv-bench/toolchain/openroad-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib",
+      "role": "liberty_seq",
+      "sha256": "d9b6e75c8720cdd450cff15178528502cc8df34c5ab6b0ffb53fc99d664b5302"
+    }
+  ],
+  "target_profile_digest": "efd00196ce5b8ca52f8bfa780b32c72b49ca924b970151b7c5bd9ab1b728c2f5",
+  "timing_status": "bound",
+  "top": "picorv32",
+  "vhdl_libraries": {}
+}
