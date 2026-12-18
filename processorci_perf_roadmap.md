@@ -97,8 +97,11 @@ Yosys/Slang evidence. One [exact candidate proof](docs/config-stage-candidate-pr
 and [generic frontend replay](docs/config-stage-candidate-review.md) now cover
 a bounded stage-only module addition. One synthetic candidate also passed an
 independently reviewed [ECP5 target replay](docs/config-stage-fpga-target.md).
-Broader backend diagnostic ingestion, real-core target-stage qualification,
-reviewed publication and general candidate classes remain open.
+The pinned [e603 ASIC case](docs/phase0/e603-target-qualification-checkpoint.md)
+now proves one active core RAM addition, pins an inactive target-library member,
+and rechecks mapped ORFS synthesis. Broader backend diagnostic ingestion,
+physical target qualification, reviewed neutral publication and general
+candidate classes remain open.
 
 Discover first publishes a source-pinned neutral config whose ordered files,
 top, includes, language, parameters, defines and generated-source recipe pass

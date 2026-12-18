@@ -1,0 +1,93 @@
+{
+  "kind": "perf-e603-asic-target-qualification",
+  "schema_version": "1.0.0",
+  "outcome": "synthesis_only_qualified",
+  "source_proof_canonical_sha256": "319a6984bc0bb4c2bafdc4096423bb31f4334b0980e386056ea1b994096e6103",
+  "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "top": "e603_core_rams",
+  "ordered_filelist_rtl": [
+    "design/tech/e603_hand_mux_bit.v",
+    "design/tech/e603_gnrl_tech_ram.v",
+    "design/tech/e603_gnrl_tech_sync.v",
+    "design/tech/e603_gnrl_tech_clkgate.v",
+    "design/core/e603_core_wrapper.v",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v",
+    "design/core/e603_core_rams.v",
+    "design/soc/e603_soc_misc.v"
+  ],
+  "source_sha256": {
+    "design/tech/e603_hand_mux_bit.v": "e6a49b1897b37cd46da5e0bffd51a0f863d04adf38bcc1b7bafe94c03fc3cb48",
+    "design/tech/e603_gnrl_tech_ram.v": "caa317be9119fed54560aca485ffbbc7c57e09cda4ac07507aa136050b82eb29",
+    "design/tech/e603_gnrl_tech_sync.v": "ede499c7dbac699f08a5407e29d11977407d59d2c80097afc0f3162c2c2f34e1",
+    "design/tech/e603_gnrl_tech_clkgate.v": "c9f7d68cb5b4b0324983afc1db00b032d0c01338e7ab4ed897f4bca299a8af2b",
+    "design/core/e603_core_wrapper.v": "69a5ccc3034b07d6124bb6988dad7ddd8209e43a8dd97c112972e0610b96cf9e",
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v": "efc129d7d85dbc7985bdf55aca6303a9688137a37aba2101b5ab6c2d4b9d1d1e",
+    "design/core/e603_core_rams.v": "f9d784f21dedd00afad3b77ac087d4b618cae9b280c6e5b50dfc13cd907361f8",
+    "design/soc/e603_soc_misc.v": "4b76c0d48cc24add539fa6e296d1b978106e6c15bb453eba530935b6c2a022bb"
+  },
+  "frontend_opened_order": "not_recorded_by_corrected_orfs_job",
+  "consumed_header_sha256": {
+    "design/core/global.v": "39dc2658d350ab8293953b819346339cac640f377b4bfa3bec30ed5b9828d2f9"
+  },
+  "core_stage_include": [
+    "design/tech/e603_gnrl_tech_ram.v"
+  ],
+  "target_library_membership": [
+    "syn/techlib/library/std_lvt/verilog/std_lvt.v"
+  ],
+  "target_library_active_binding": "not_active_under_selected_defines",
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "platform": "asap7",
+  "target_clockgate_sha256": "e65a51575b36be6d1ddc330a0df9805ec5737dd987d4e2227fa058018cca00ad",
+  "frontend": "slang",
+  "defines": [
+    "SYNTHESIS"
+  ],
+  "clock": {
+    "port": "core_clk_aon",
+    "period_ns": 10.0,
+    "timing_qualified": false
+  },
+  "memory_max_bits": 1048576,
+  "yosys_check_problems": 0,
+  "mapped_structure": {
+    "top_area": 487578.367619,
+    "dffhq_cells": 563268,
+    "async_dff_cells": 34528,
+    "remaining_memory_bits": 0
+  },
+  "memory_model_fidelity": "flop_expanded_no_sram_macro_ppa_unqualified",
+  "source_warning": {
+    "code": "shift_count_overflow",
+    "unique_messages": 1,
+    "total_messages": 10,
+    "disposition": "unresolved_rtl_warning"
+  },
+  "mapping_warnings": {
+    "ignored_platform_clockgate_blackboxes": 10,
+    "skipped_large_platform_cells": 21,
+    "named_cells_retained_in_mapped_verilog": [],
+    "raw_lines_sha256": "c684740de26c44c932d982daf341940a3f883b2da5303cd002133de0716590b4",
+    "disposition": "platform_mapping_warnings_not_functional_proof"
+  },
+  "mapped_outputs": {
+    "mapped_verilog": {
+      "bytes": 456782237,
+      "sha256": "b5fb1649cd6e83fd602bdf0aab0bfcd4d6e8c121faa90ee9208867bf5a8592e1"
+    },
+    "mapped_odb": {
+      "bytes": 1946594557,
+      "sha256": "b8ab6acf9827217e0eeb82a42735c4a18417d5d6a39596fb7593d05088b20032"
+    }
+  },
+  "synthesis_receipt_sha256": "850d00d75a1653543834601fa07001bb523535664f01a8f65d0651399a28c70e",
+  "compile_input_receipt_sha256": "43d50a7f6229a9395341aec51110d7a9b36b6ca00c46983daa9b398dcbdce21c",
+  "synthesis_archive_sha256": "22c58a10b78ef9d305e278d07b9f6f128c056c3843e31e410748103f54ca4c95",
+  "floorplan_receipt_sha256": "94e792bdedb027621982c2b03c1295f8d10bfb736f943b3954e179eb4e67e835",
+  "floorplan_archive_sha256": "8e2b4c22bdce76707a6426dd59e7829c2cbdb393eaab15fc07776a60456c76c2",
+  "physical_status": "floorplan_timeout_unclocked_and_unconstrained_endpoints",
+  "timing_status": "not_qualified",
+  "power_status": "not_qualified",
+  "technology_behavior": "not_qualified",
+  "config_publication": "blocked"
+}

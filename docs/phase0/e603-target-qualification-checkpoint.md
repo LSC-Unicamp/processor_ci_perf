@@ -36,3 +36,23 @@ unclocked register/latch pins and 840 unconstrained endpoints. The SDC names
 timing. No completed placement, route, functionality, technology-cell parity
 or neutral config publication follows from this checkpoint. The frozen
 roadmap checks and denominator are unchanged.
+
+## Paired replay and review
+
+Run `python -m scripts.qualify_e603_asic /tmp/perf-e603-stage OUTPUT_DIR`
+from the Perf repository to produce a fresh source proof and target
+qualification receipt in one bounded invocation. The command re-elaborates
+the pinned original RTL, then rechecks the saved corrected ORFS result; it
+does not rerun the 545-second synthesis job.
+
+The independently reviewed [source proof](artifacts/e603_exact_delta_qualification_proof.json)
+and [target receipt](artifacts/e603_asic_synthesis_qualification.json) are a
+paired local replay. Their SHA-256 values are
+`f88898e44dd34ffe387fd3efefe70237c8fed71da89cc1264a49aaa7cc09fd5e`
+and `7236d6c80c9b258479378a373d8ba7f1c7b4c0e00aba89f12883b12525df3caa`.
+The target receipt contains the source proof's canonical SHA-256 so that a
+different proof cannot be substituted. The two focused tests passed on the
+final branch, and independent review accepted the source and synthesis-only
+target boundaries. The prepared source tree is not a Git checkout and there
+is no published Discover neutral config for this exact e603 input. The one
+core-stage include remains a proposal; config publication stays blocked.
