@@ -1,0 +1,124 @@
+"""Focused contract checks for the bounded Phase 2C macro handoff."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from core.phase2_asic_memory import (
+    MemoryBoundaryError, diagnose_macro_netlist, inventory_memory_netlist,
+    materialize_macro_handoff,
+)
+
+
+def _write(path: Path, document: dict) -> str:
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _mem(*, width: int, size: int, rd: int = 1, wr: int = 1, clock: str = "1") -> dict:
+    return {"type": "$mem_v2", "parameters": {
+        "WIDTH": format(width, "b"), "SIZE": format(size, "b"),
+        "RD_PORTS": format(rd, "b"), "WR_PORTS": format(wr, "b"),
+        "RD_CLK_ENABLE": clock}}
+
+
+def _riscv_like() -> dict:
+    return {"modules": {
+        "riscv": {"cells": {"bus": {"type": "memory_bus"}}},
+        "memory_bus": {"cells": {"ram_a": {"type": "ram"},
+                                  "ram_b": {"type": "ram"},
+                                  "rom": {"type": "rom"}}},
+        "ram": {"cells": {f"bank_{i}": _mem(width=8, size=1024)
+                          for i in range(4)}},
+        "rom": {"cells": {"code": _mem(width=32, size=1024, wr=0, clock="0")}},
+    }}
+
+
+def test_hierarchical_memory_inventory_and_catalog(tmp_path: Path) -> None:
+    path = tmp_path / "memory.json"
+    digest = _write(path, _riscv_like())
+    receipt = inventory_memory_netlist(path, sha256=digest, top="riscv",
+                                       catalog={(1024, 8): 8, (1024, 32): 1})
+    assert receipt["disposition"] == "partial_supported"
+    assert receipt["organizations"] == [
+        {"words": 1024, "width": 8, "instances": 8},
+        {"words": 1024, "width": 32, "instances": 1}]
+    assert len([a for a in receipt["arrays"] if a["interface"] == "single_port_sync_1rw"]) == 8
+    assert receipt["arrays"][-1]["interface"] == "unsupported_interface"
+    assert inventory_memory_netlist(path, sha256=digest, top="riscv",
+                                    catalog={(1024, 8): 8})["disposition"] == "incomplete_binding"
+    with pytest.raises(MemoryBoundaryError, match="input_hash_mismatch"):
+        inventory_memory_netlist(path, sha256="0" * 64, top="riscv")
+
+
+def test_empty_hidden_and_unresolved_inventory(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.json"
+    unlocked = tmp_path / "unlocked.json"
+    empty_sha = _write(empty, {"modules": {"riscv": {"cells": {}}}})
+    unlocked_sha = _write(unlocked, {"modules": {"riscv": {"cells": {
+        "bank": _mem(width=8, size=1024)}}}})
+    assert inventory_memory_netlist(empty, sha256=empty_sha, top="riscv")["disposition"] == "no_arrays"
+    assert inventory_memory_netlist(empty, sha256=empty_sha, top="riscv",
+                                    unlocked_path=unlocked, unlocked_sha256=unlocked_sha)["disposition"] == "hidden_by_translate_off"
+    unresolved_sha = _write(empty, {"modules": {"riscv": {"cells": {
+        "opaque": {"type": "missing_ram"}}}}})
+    assert inventory_memory_netlist(empty, sha256=unresolved_sha, top="riscv")["disposition"] == "incomplete_binding"
+
+
+def test_scratch_handoff_requires_pinned_views_and_preserves_source(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "ram.v").write_text("module ram; endmodule\n", encoding="utf-8")
+    (source / "top.v").write_text("module top; endmodule\n", encoding="utf-8")
+    hashes = {name: hashlib.sha256((source / name).read_bytes()).hexdigest()
+              for name in ("top.v", "ram.v")}
+    wrapper = b"module ram; fakeram7_1024x8 lane(); endmodule\n"
+    views = tmp_path / "views"
+    views.mkdir()
+    lef = views / "fakeram7_1024x8.lef"
+    liberty = views / "fakeram7_1024x8.lib"
+    lef.write_bytes(b"LEF from pinned generator")
+    liberty.write_bytes(b"Liberty from pinned generator")
+    args = dict(source_root=source, scratch_root=tmp_path / "scratch",
+                ordered_sources=["top.v", "ram.v"], source_sha256=hashes,
+                replacement_source="ram.v", wrapper_bytes=wrapper,
+                wrapper_sha256=hashlib.sha256(wrapper).hexdigest(),
+                macro_name="fakeram7_1024x8", lef=lef,
+                lef_sha256=hashlib.sha256(lef.read_bytes()).hexdigest(),
+                liberty=liberty,
+                liberty_sha256=hashlib.sha256(liberty.read_bytes()).hexdigest(),
+                generator_id="pinned-orfs:example", expected_instances=8,
+                deviations=["read latency must be independently checked"])
+    with pytest.raises(MemoryBoundaryError, match="missing_regular_input"):
+        materialize_macro_handoff(**dict(args, liberty=tmp_path / "absent.lib"))
+    assert not (tmp_path / "scratch").exists()
+    receipt = materialize_macro_handoff(**args)
+    assert (source / "ram.v").read_text() == "module ram; endmodule\n"
+    assert (tmp_path / "scratch" / "rtl.f").read_text().splitlines() == [
+        str(source / "top.v"), str(tmp_path / "scratch" / "memory_wrapper.v")]
+    assert receipt["expected_instances"] == 8
+    with pytest.raises(MemoryBoundaryError, match="scratch_not_empty"):
+        materialize_macro_handoff(**args)
+
+
+def test_macro_netlist_requires_exact_instances_and_no_leftovers(tmp_path: Path) -> None:
+    path = tmp_path / "post.json"
+    document = {"modules": {"riscv": {"cells": {"ram_a": {"type": "ram"},
+                                              "ram_b": {"type": "ram"}}},
+                            "ram": {"cells": {f"m{i}": {"type": "fakeram7_1024x8"}
+                                              for i in range(4)}}}}
+    digest = _write(path, document)
+    result = diagnose_macro_netlist(path, sha256=digest, top="riscv",
+                                    macro_name="fakeram7_1024x8", expected_instances=8)
+    assert result["disposition"] == "qualified_structure"
+    assert result["instantiated_macros"] == 8
+    document["modules"]["ram"]["cells"]["extra"] = _mem(width=8, size=1024)
+    digest = _write(path, document)
+    result = diagnose_macro_netlist(path, sha256=digest, top="riscv",
+                                    macro_name="fakeram7_1024x8", expected_instances=8)
+    assert result["disposition"] == "incomplete_binding"
+    assert len(result["remaining_memories"]) == 2
