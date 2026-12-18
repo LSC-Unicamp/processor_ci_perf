@@ -53,3 +53,20 @@ ASIC source finding, [e603](phase0/e603-model-assisted-source-delta.md),
 needs two sources, a consumed header and a technology library. It requires a
 separate exact proof and ORFS target job rather than treating this generic
 fixture as real-core qualification.
+
+## Target replay disposition
+
+The same bounded fixture subsequently passed the
+[ECP5 mapped replay](config-stage-fpga-target.md). Its
+[versioned target profile](phase0/artifacts/config_stage_fpga_target_profile.json),
+[final receipt](phase0/artifacts/config_stage_fpga_target_receipt.json), and
+[source and output bundle](phase0/artifacts/config_stage_fpga_target_outputs.tar.gz)
+are retained. The receipt SHA-256 is
+`a5a0f9a7c576549a25439ae354861f503baddb1279b787ec9333af19eed989f7`;
+the bundle SHA-256 is
+`6df11f5306f0860ff61cc884bcb10b8dbb1fde227935e5c5a4a36896ad8f274f`.
+Independent review checked the final LPF provenance, exact opened source
+order, tool and output hashes, both classified tool warnings, eight retained
+flip-flops and achieved 384.76 MHz against the 25 MHz fixture constraint.
+This qualifies **one synthetic candidate under one pinned ECP5 profile**.
+Real-core stage qualification and neutral config publication remain open.

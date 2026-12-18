@@ -1,0 +1,23 @@
+{
+  "kind": "perf-fpga-metrics-target-profile",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "technology": "ecp5",
+  "device": "45k",
+  "package": "CABGA381",
+  "speed": "6",
+  "frontend": "slang",
+  "clock_port": "clk",
+  "frequency_mhz": 25,
+  "seed": 1,
+  "constraint_path": "target.lpf",
+  "constraint_sha256": "851bf4904f0251909126f4679fb464679d62ebf63f4c65a4a7048ce16e918ec3",
+  "yosys_launcher_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+  "yosys_executable_sha256": "f530db107f363749925193a5f3964edc4de3a257a3b2465ff533ca977ad01d85",
+  "nextpnr_launcher_sha256": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+  "nextpnr_executable_sha256": "6dfec4e78b66747326b42be5794a975f3afc44d7d16428ebad034dc386516e79",
+  "yosys_abc9_map_sha256": "08ccfbdf50bb0712cf1eda7e0fdd60bfed6fe90d7a6eb5effa245e40218a3d62",
+  "max_wall_seconds": 60,
+  "max_memory_mib": 2048,
+  "workers": 1
+}
