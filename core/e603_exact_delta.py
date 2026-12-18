@@ -23,6 +23,13 @@ CORE_RAM = "design/tech/e603_gnrl_tech_ram.v"
 TARGET_LIBRARY = "syn/techlib/library/std_lvt/verilog/std_lvt.v"
 HEADER = "design/core/global.v"
 TOP = "e603_core_rams"
+_ARTIFACT_PINS = {
+    "e603_pinned_discovery_inputs.json": "64e52651859c1d052fd2014909eca45cdc1da4e10bdf80a1ac1c5a60527ae564",
+    "e603_final_asic_compile_input_review.json": "43d50a7f6229a9395341aec51110d7a9b36b6ca00c46983daa9b398dcbdce21c",
+    "e603_corrected_asic_synth.json": "850d00d75a1653543834601fa07001bb523535664f01a8f65d0651399a28c70e",
+    "e603_technology_library_provenance_rerun.json": "3d3bbf6880b20d18f4cb0394e7b9e9bbaa6273f037486b6feafc639170464835",
+    "e603_model_assisted_delta_result.json": "7c9dd5ec351f9f10104b9609adb106df0112c648be81c919cabc9a4694446930",
+}
 _PARSED = re.compile(r"^Parsing (design|include) file '([^']+)'\.$")
 _WARNING = re.compile(
     r"^design/core/e603_core_wrapper\.v:(\d+): Warning: shift count of '1' "
@@ -49,13 +56,16 @@ def _sha(path: Path) -> str:
 def _load(directory: Path, name: str) -> tuple[dict[str, Any], str]:
     path = directory / name
     raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != _ARTIFACT_PINS.get(name):
+        raise E603DeltaError("archived_receipt_hash_mismatch", name)
     try:
         document = json.loads(raw)
     except (ValueError, UnicodeDecodeError) as exc:
         raise E603DeltaError("invalid_archived_receipt", name) from exc
     if not isinstance(document, dict):
         raise E603DeltaError("invalid_archived_receipt", name)
-    return document, hashlib.sha256(raw).hexdigest()
+    return document, digest
 
 
 def _source(root: Path, name: str, expected: str) -> Path:
