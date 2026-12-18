@@ -1,0 +1,38 @@
+# e603 pinned ASIC target qualification
+
+`core.e603_target_qualification.qualify_e603_asic_target` rechecks the
+previously executed [corrected ORFS/asap7 synthesis](e603-corrected-asic-synthesis.md)
+against the exact e603 source proof. It does not launch another synthesis
+job. The first corrected run took 545.82 seconds and peaked at 9,191,316 KiB
+OpenROAD RSS; repeating it would add no evidence to the source and artifact
+comparison. The validator pins the eight original filelist members and their
+order, the consumed `design/core/global.v` header, source bytes, corrected
+Make file, Slang/SYNTHESIS projection, Docker image ID and target clock-gate
+asset, generated SDC, raw bundle and the two cached mapped outputs. A changed
+input or missing output fails closed.
+
+The mapped synthesis evidence is real: ORFS reached `synth`, the Yosys check
+reported zero problems, and the saved top stat records area and sequential
+cells. The final filelist order is exact; the corrected ORFS log did not print
+one complete expanded frontend argv, so actual Slang parse order is not
+claimed to equal filelist order. The separate exact source proof checks active
+RAM binding and parsed-file membership. The original `std_lvt.v` is a pinned
+target-library member, not a proven active LVT cell binding under the selected
+defines.
+
+The result is **synthesis-only structural and input qualification**. Slang
+reported ten instances of one `-Wshift-count-overflow` warning in
+`e603_core_wrapper.v`; this is an unresolved RTL semantic risk despite the
+zero-problem Yosys check. The mapping log also records ten ignored ASAP7
+clock-gate blackboxes and 21 skipped large platform cells. After mapping,
+the stat contains no memory bits and records 563,268 `DFFHQx4` and 34,528
+`DFFASRHQNx1` cells: the inferred RAMs were expanded into flops rather than
+bound to an SRAM macro. This job therefore does not qualify realistic ASIC
+memory area, timing or power.
+
+The pinned floorplan continuation timed out during setup repair with 213
+unclocked register/latch pins and 840 unconstrained endpoints. The SDC names
+`core_clk_aon` at 10 ns, but that alone does not qualify clock coverage or
+timing. No completed placement, route, functionality, technology-cell parity
+or neutral config publication follows from this checkpoint. The frozen
+roadmap checks and denominator are unchanged.
