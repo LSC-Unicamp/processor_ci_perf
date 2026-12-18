@@ -1,0 +1,13 @@
+{
+  "kind": "perf-target-profile",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "target_id": "fixture-fpga",
+  "platform": "fixture-part-a",
+  "backend": "yosys",
+  "frontend": {"name": "yosys", "version": "fixture-1"},
+  "clock": {"port": "clk", "period_ns": 10},
+  "execution_limits": {"wall_seconds": 60, "memory_bytes": 1073741824, "workers": 1},
+  "assets": [{"role": "constraint", "path": "clock.sdc", "sha256": "69a86abd0d85ebb20aef22d29da5379f0c675a9f1d4484d8ae8de3247720e88e"}],
+  "execution_defaults": {}
+}
