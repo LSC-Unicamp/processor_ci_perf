@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Mapping
 
-from core.config_stage_baseline import _file_sha, _source
+from core.config_stage_baseline import _check_tracked_sources, _file_sha, _source
 from core.config_stage_candidate_proof import _module_interface
 from core.config_stage_qualification import (
     _load_netlist, _opened_inputs, _raw_log, _top_ports, _verify_pins,
@@ -195,6 +195,7 @@ def replay_fpga_target(
     if not isinstance(constraint, str) or not re.fullmatch(r"[A-Za-z0-9_./+-]+\.lpf", constraint):
         raise TargetReplayError("invalid_constraint_path")
     lpf = _source(root, constraint)
+    _check_tracked_sources(root, [constraint])
     if _file_sha(lpf) != target.get("constraint_sha256"):
         raise TargetReplayError("constraint_changed")
     _checked_constraint(lpf.read_text(encoding="utf-8"),
