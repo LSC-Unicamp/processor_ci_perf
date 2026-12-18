@@ -8,13 +8,20 @@ scratch-only macro handoff. It does not certify an ASIC macro run.
 Discover's published `perf/v1/riscv_fpga.json` has SHA-256
 `02e71d4b2c460b7208ae87ef3f0eba963819ef39648b41881a91225ba04df98d`.
 Its ASIC top is `riscv`, using the reviewed source preparation against upstream
-`def2d90ed133fc0c052478dcbe6663295cdf8c21`; the local prepared checkout
-is at `8df114c7bbface803f28a518e71f564570ccdd34`. Relevant prepared
-source pins are:
+`def2d90ed133fc0c052478dcbe6663295cdf8c21`. The previously inspected
+RV-Bench work tree was stale: its `src/ciscv.v` differed and it lacked
+`rom.txt`, so it was rejected as a job input. A disposable checkout at
+`/tmp/perf-phase2c-source` now has the exact upstream HEAD and the reviewed
+patch with SHA-256
+`f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee`.
+The patch's before and after hashes match the published preparation record,
+including `rom.txt` at
+`5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86`.
+Relevant replayed source pins are:
 
 | Source | SHA-256 | Source-bound observation |
 | --- | --- | --- |
-| `src/ciscv.v` | `4a817dfee4f3193491df1d1b68ba80e6fb0a89f6d051f514950e182d4dcc1377` | Top instantiates `memory_bus`. |
+| `src/ciscv.v` | `4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656` | Top instantiates `memory_bus`. |
 | `src/memory_bus.v` | `64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172` | Instantiates two `ram` modules and one `rom`. |
 | `src/ram.v` | `1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30` | Each `ram` has four 1,024 × 8 arrays, clocked reads, and active-low byte-lane write mask. Candidate: eight arrays total. |
 | `src/rom.v` | `b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac` | One 1,024 × 32 initialized asynchronous ROM. Unsupported by the selected synchronous RAM macro. |
@@ -52,8 +59,17 @@ The generator revision is **additional provenance** relative to the pinned
 image, not a claim that it matches the image's ORFS installation. The handoff
 requires matching hashes for every ordered source, wrapper, LEF and Liberty,
 and copies the views and wrapper to disposable scratch. Missing views fail
-before any output is written. The proposed wrapper has not been authored or
-approved, so neither these views nor the API constitute a binding.
+before any output is written. A source-pinned eight-lane wrapper is now
+proposed by `riscv_fpga_8lane_wrapper`; it keeps output stable across write
+edges with a small register/mux and maps each active-low byte mask bit to one
+macro write enable. Its output at
+`/tmp/perf-phase2c-riscv-fpga-neutral-handoff/memory_wrapper.v` has SHA-256
+`8a2f6e23edb71574191734cd850ada535ab4f0cd708c491d0e97d1b684bbd83a`.
+The exact nine-source filelist SHA-256 is
+`dfa76084da1c134155f6bd548c020e3e6ef6e68fa4b3e743d5af7e7931f15ba7`;
+it replaces only `src/ram.v` and retains the original `riscv` top and ROM.
+The `rom.txt` image was copied to scratch for `$readmemh`. These outputs are
+proposals pending elaboration, not an accepted binding.
 
 ## Functional limits and next bounded run
 
@@ -61,18 +77,28 @@ FakeRAM's behavioral model reads on every enabled rising edge, including
 write cycles, and drives unknown output when chip enable is low. The current
 `ram.v` retains `data_out` during writes, suppresses individual 8-bit bank
 writes with active-low `write_mask`, and reads only during nonwrite cycles.
-The eight separate 8-bit macro instances can represent each byte lane, but
-read-on-write, output hold, latency, and unknown behavior require an explicit
-wrapper review. Replacing all four lanes by one full-word macro would lose
+The proposed wrapper masks the macro's read-on-write output using its held
+register, but its unknown-control and timing behavior is not independently
+proved equivalent. Replacing all four lanes by one full-word macro would lose
 partial-write semantics and is suitable only for an explicitly labeled area
 estimate. The asynchronous initialized ROM has no matching generated view.
 
 After the shared ASIC slot is released, a bounded next run can (1) capture
-the exact selected Yosys `memory -nomap` JSON and verify the inventory, (2)
-review an eight-lane scratch wrapper and ordered source substitution, then
-(3) run one macro-enabled ASIC synthesis job and compare macro types/counts,
-remaining `$mem`, black boxes, top and output pins. The job's exact argv,
-source and generated-view hashes, logs, and resource use must be recorded.
+the exact selected Yosys `memory -nomap` JSON and verify the inventory, then
+(2) run one macro-enabled ORFS synthesis job and compare macro types/counts,
+remaining `$mem`, black boxes, top and output pins. The scratch `openroad.mk`
+was rendered from the pinned Perf template with SHA-256
+`8a31902198c22227f692d3e3686dbb0b6a88aa784fe67d7e692fd5d85a3c23e2`.
+The bounded ASIC command is `make --file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile DESIGN_CONFIG=openroad.mk synth`
+from `/tmp/perf-phase2c-riscv-fpga-neutral-handoff` in image
+`rv-bench:cf84007` (image ID `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c`).
+The container must mount the replayed source read-only, scratch read-write,
+and the Perf worktree read-only at their existing absolute paths; pass
+`ADDITIONAL_LEFS` and `ADDITIONAL_LIBS` as the copied scratch view paths.
+The preflight must reverify all pinned hashes, `MemAvailable >= 12 GiB` and
+`/tmp` free >= 4 GiB. At preparation time these were only 5.64 GB and
+3.49 GB, so no run was launched. The job's exact argv, source and
+generated-view hashes, logs, and resource use must be recorded.
 The current `diagnose_macro_netlist` helper can inspect the saved post-synthesis
 structure; it does not establish timing, placement or functional equivalence.
 

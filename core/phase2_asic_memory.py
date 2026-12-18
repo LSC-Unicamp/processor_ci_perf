@@ -238,3 +238,49 @@ def diagnose_macro_netlist(path: Path, *, sha256: str, top: str,
             "expected_instances": expected_instances, "instantiated_macros": count,
             "remaining_memories": leftovers, "unresolved_cells": unresolved,
             "netlist_sha256": sha256}
+
+
+def riscv_fpga_8lane_wrapper(*, ram_source: Path, ram_sha256: str) -> bytes:
+    """Propose the eight-lane replacement for one pinned ``ram`` definition.
+
+    The parent ``memory_bus`` instantiates ``ram`` twice, yielding eight macro
+    cells. The mux retains the original visible output through write cycles.
+    Four-state behavior of unknown controls is still a documented deviation.
+    """
+    _pinned_file(ram_source, ram_sha256)
+    if ram_sha256 != "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30":
+        raise MemoryBoundaryError("unreviewed_ram_source")
+    lines = [
+        "// Phase 2C area-estimate proposal for reviewed riscv_fpga ram.v",
+        "module ram(input [11:0] address, input [31:0] data_in,",
+        "           output [31:0] data_out, input [3:0] write_mask,",
+        "           input write_enable, input clk);",
+        "wire [9:0] aligned_address = address[11:2];",
+        "wire [31:0] macro_read;",
+        "reg [31:0] held_data;",
+        "reg last_write;",
+        "assign data_out = last_write ? held_data : macro_read;",
+        "always @(posedge clk) begin",
+        "  last_write <= write_enable;",
+        "  if (write_enable) held_data <= data_out;",
+        "end",
+    ]
+    for lane in range(4):
+        high, low = lane * 8 + 7, lane * 8
+        lines.extend([
+            f"fakeram7_1024x8 lane_{lane} (",
+            f"  .rd_out(macro_read[{high}:{low}]),",
+            "  .addr_in(aligned_address),",
+            f"  .we_in(write_enable && !write_mask[{lane}]),",
+            f"  .wd_in(data_in[{high}:{low}]),",
+            "  .clk(clk), .ce_in(1'b1));",
+        ])
+    lines.extend([
+        "endmodule",
+        "(* blackbox *) module fakeram7_1024x8(",
+        "  output [7:0] rd_out, input [9:0] addr_in,",
+        "  input we_in, input [7:0] wd_in, input clk, input ce_in);",
+        "endmodule",
+        "",
+    ])
+    return "\n".join(lines).encode("utf-8")
