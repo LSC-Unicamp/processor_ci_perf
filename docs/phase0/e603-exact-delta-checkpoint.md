@@ -13,7 +13,7 @@ have different owners:
 
 | Member | Exact disposition |
 | --- | --- |
-| `design/tech/e603_gnrl_tech_ram.v` | Active core stage source; one candidate `source_sets.stages.asic.include` after neutral-input review. |
+| `design/tech/e603_gnrl_tech_ram.v` | Active ASIC core source absent from the selected six-file FPGA graph. A neutral ASIC include cannot be derived until the Discover simulation base is established. |
 | `syn/techlib/library/std_lvt/verilog/std_lvt.v` | Original target technology library, pinned by the checked final ORFS job; a target-profile asset, not a neutral core include. |
 
 The proof copies the eight checked source files and consumed header into a
@@ -45,8 +45,10 @@ technology-cell functional parity. The corrected ORFS mapped synthesis is a
 separate target-job result. The frozen roadmap checks and denominator are
 unchanged.
 
-This phase stops at the file-selection decision: propose one ASIC core-stage
-include for `e603_gnrl_tech_ram.v` and retain `std_lvt.v` as a pinned target
-asset. The interface witness rules out a missing or wrongly bound provider in
-this job; it does not judge the logic implemented by that provider. Any RTL or
-memory correctness work belongs to a later phase.
+This phase stops at the checked-job comparison: the ASIC graph uses
+`e603_gnrl_tech_ram.v` where the selected FPGA graph does not, and `std_lvt.v`
+is a target asset. Neither graph is an established Discover simulation base,
+so a neutral stage patch remains undetermined. The interface witness rules
+out a missing or wrongly bound provider in this job; it does not judge the
+logic implemented by that provider. RTL and memory correctness work belongs
+to a later phase.

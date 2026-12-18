@@ -139,9 +139,11 @@ def qualify_e603_asic_target(
             or proof.get("stage_defines") != ["SYNTHESIS"]
             or proof.get("final_job_filelist_sha256") != corrected.get("unchanged_filelist_sha256")
             or not isinstance(proof.get("delta"), Mapping)
-            or proof["delta"].get("core_stage_include") != ["design/tech/e603_gnrl_tech_ram.v"]
+            or proof["delta"].get("relative_to") != "selected_fpga_metrics_graph"
+            or proof["delta"].get("asic_only_core_source") != ["design/tech/e603_gnrl_tech_ram.v"]
             or proof["delta"].get("target_library") != ["syn/techlib/library/std_lvt/verilog/std_lvt.v"]
             or proof["delta"].get("library_binding") != "not_active_under_selected_defines"
+            or proof.get("neutral_stage_patch") != "not_derived_without_lint_backed_discover_base"
             or proof.get("archived_receipt_sha256", {}).get("first_final_asic_job") != _sha(final_path)
             or proof.get("archived_receipt_sha256", {}).get("corrected_asic_synthesis") != _sha(corrected_path)
             or proof.get("active_ram_binding", {}).get("ram_instance_count") != 18
@@ -274,7 +276,10 @@ def qualify_e603_asic_target(
         "source_revision": corrected["source_revision"], "top": corrected["top"],
         "ordered_filelist_rtl": ordered, "source_sha256": pins,
         "frontend_opened_order": "not_recorded_by_corrected_orfs_job",
-        "consumed_header_sha256": header, "core_stage_include": proof["delta"]["core_stage_include"],
+        "consumed_header_sha256": header,
+        "comparison_basis": proof["delta"]["relative_to"],
+        "asic_only_core_source": proof["delta"]["asic_only_core_source"],
+        "neutral_stage_patch": proof["neutral_stage_patch"],
         "target_library_membership": proof["delta"]["target_library"],
         "target_library_active_binding": "not_active_under_selected_defines",
         "image_id": corrected["image_id"], "platform": "asap7",

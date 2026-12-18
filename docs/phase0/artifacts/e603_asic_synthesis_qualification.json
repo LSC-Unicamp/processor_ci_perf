@@ -2,7 +2,7 @@
   "kind": "perf-e603-asic-target-qualification",
   "schema_version": "1.0.0",
   "outcome": "synthesis_only_qualified",
-  "source_proof_canonical_sha256": "319a6984bc0bb4c2bafdc4096423bb31f4334b0980e386056ea1b994096e6103",
+  "source_proof_canonical_sha256": "262f432f9938678b5ad3203f777df7df041412412517772539f95554503ec7e7",
   "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
   "top": "e603_core_rams",
   "ordered_filelist_rtl": [
@@ -29,9 +29,11 @@
   "consumed_header_sha256": {
     "design/core/global.v": "39dc2658d350ab8293953b819346339cac640f377b4bfa3bec30ed5b9828d2f9"
   },
-  "core_stage_include": [
+  "comparison_basis": "selected_fpga_metrics_graph",
+  "asic_only_core_source": [
     "design/tech/e603_gnrl_tech_ram.v"
   ],
+  "neutral_stage_patch": "not_derived_without_lint_backed_discover_base",
   "target_library_membership": [
     "syn/techlib/library/std_lvt/verilog/std_lvt.v"
   ],

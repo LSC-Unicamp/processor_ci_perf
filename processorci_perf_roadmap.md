@@ -98,8 +98,10 @@ and [generic frontend replay](docs/config-stage-candidate-review.md) now cover
 a bounded stage-only module addition. One synthetic candidate also passed an
 independently reviewed [ECP5 target replay](docs/config-stage-fpga-target.md).
 The pinned [e603 ASIC case](docs/phase0/e603-target-qualification-checkpoint.md)
-now proves one active core RAM addition, pins an inactive target-library member,
-and rechecks mapped ORFS synthesis. Broader backend diagnostic ingestion,
+now proves an active ASIC-only core RAM relative to the selected FPGA graph,
+pins an inactive target-library member, and leaves the neutral stage delta
+unresolved until a Discover simulation base is reviewed. The paired check
+rechecks mapped ORFS synthesis. Broader backend diagnostic ingestion,
 physical target qualification, reviewed neutral publication and general
 candidate classes remain open.
 

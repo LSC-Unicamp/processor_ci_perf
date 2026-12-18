@@ -55,11 +55,13 @@ does not rerun the 545-second synthesis job.
 The independently reviewed [source proof](artifacts/e603_exact_delta_qualification_proof.json)
 and [target receipt](artifacts/e603_asic_synthesis_qualification.json) are a
 paired local replay. Their SHA-256 values are
-`f88898e44dd34ffe387fd3efefe70237c8fed71da89cc1264a49aaa7cc09fd5e`
-and `7236d6c80c9b258479378a373d8ba7f1c7b4c0e00aba89f12883b12525df3caa`.
+`50acabc7ece2ba0ea2d7def423b2de2a2eac0fa8533637e5b0dc96f5dd3b3285`
+and `56f5ce85256a3ea40019cd219bed4da3634c4cf31a9079d58a0a1a904be742`.
 The target receipt contains the source proof's canonical SHA-256 so that a
 different proof cannot be substituted. The two focused tests passed on the
 final branch, and independent review accepted the source and synthesis-only
 target boundaries. The prepared source tree is not a Git checkout and there
-is no published Discover neutral config for this exact e603 input. The one
-core-stage include remains a proposal; config publication stays blocked.
+is no published Discover neutral config for this exact e603 input. The
+ASIC-only RAM is identified relative to the selected FPGA graph; its neutral
+stage patch and config publication remain blocked on a reviewed simulation
+base.

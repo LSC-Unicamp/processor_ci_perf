@@ -23,7 +23,9 @@ def test_pinned_e603_synthesis_only_target_and_owner_boundary() -> None:
     proof = prove_e603_exact_delta(ROOT, yosys=YOSYS, artifacts_dir=ARTIFACTS)
     result = qualify_e603_asic_target(proof, source_root=ROOT, artifacts=ARTIFACTS)
     assert result["outcome"] == "synthesis_only_qualified"
-    assert result["core_stage_include"] == ["design/tech/e603_gnrl_tech_ram.v"]
+    assert result["asic_only_core_source"] == ["design/tech/e603_gnrl_tech_ram.v"]
+    assert result["comparison_basis"] == "selected_fpga_metrics_graph"
+    assert result["neutral_stage_patch"] == "not_derived_without_lint_backed_discover_base"
     assert result["target_library_membership"] == [
         "syn/techlib/library/std_lvt/verilog/std_lvt.v"]
     assert result["target_library_active_binding"] == "not_active_under_selected_defines"
@@ -37,6 +39,6 @@ def test_pinned_e603_synthesis_only_target_and_owner_boundary() -> None:
     assert result["config_publication"] == "blocked"
 
     changed = {**proof, "delta": {**proof["delta"],
-                                  "core_stage_include": proof["delta"]["target_library"]}}
+                                  "asic_only_core_source": proof["delta"]["target_library"]}}
     with pytest.raises(E603TargetError, match="proof_or_job_mismatch"):
         qualify_e603_asic_target(changed, source_root=ROOT, artifacts=ARTIFACTS)

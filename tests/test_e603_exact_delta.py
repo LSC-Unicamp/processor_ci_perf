@@ -30,10 +30,12 @@ def test_e603_original_core_ram_and_target_library_boundary(tmp_path: Path) -> N
     proof = prove_e603_exact_delta(root, yosys=yosys)
     assert proof["status"] == "active_core_ram_proven_target_library_membership_pinned"
     assert proof["delta"] == {
-        "core_stage_include": ["design/tech/e603_gnrl_tech_ram.v"],
+        "relative_to": "selected_fpga_metrics_graph",
+        "asic_only_core_source": ["design/tech/e603_gnrl_tech_ram.v"],
         "target_library": ["syn/techlib/library/std_lvt/verilog/std_lvt.v"],
         "library_binding": "not_active_under_selected_defines",
     }
+    assert proof["neutral_stage_patch"] == "not_derived_without_lint_backed_discover_base"
     assert proof["active_ram_binding"]["ram_instance_count"] == 18
     assert proof["active_ram_binding"]["memory_declaration_count"] == 18
     assert proof["active_ram_binding"]["reachable_blackbox_count"] == 0
