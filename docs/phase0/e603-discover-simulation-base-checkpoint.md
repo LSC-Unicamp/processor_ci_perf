@@ -57,6 +57,17 @@ It exited 0 and opened the same five project files. Its stderr SHA-256 matched t
 
 ## Disposition
 
-This is a lint-backed **candidate** for an explicit neutral simulation base, not a reusable or published neutral config. The Discover report records `source_dirty=true`, `source_pin_reusable=false`, and `effective_compilation_inputs.status=unavailable` because no selected authored source plan was available and some captured switches had unknown origin. The temporary config omits both `source_revision` and reviewed patch provenance. A reviewed patch and narrowed include contract must bind those inputs before publication.
+This is a lint-backed **candidate** for an explicit neutral simulation base, not a reusable or published neutral config. The Discover report records `source_dirty=true`, `source_pin_reusable=false`, and `effective_compilation_inputs.status=unavailable` because no selected authored source plan was available and some captured switches had unknown origin. The temporary config omits both `source_revision` and reviewed patch provenance. The later [prepared-source admission](prepared-source-admission-checkpoint.md) pins the reviewed patch and replays local lint on an explicit four-file base with narrowed includes. Discover publication still requires independent review of that base and its preparation recipe.
 
 If this exact three-file authored list is later chosen as the explicit neutral base, the checked ASIC final filelist has four additional **core file memberships**: `e603_gnrl_tech_ram.v`, `e603_gnrl_tech_sync.v`, `e603_gnrl_tech_clkgate.v`, and explicit `e603_core_wrapper.v`. That wrapper is already opened by simulation autoload; its explicit ASIC membership is still a filelist difference. The ASIC `std_lvt.v` is a pinned target-library member, not a neutral core include. The final ASIC order differs from the three-file lint order, so an exact stage declaration would also need a reviewed ordered override and the selected stage defines. These statements are conditional comparisons, not a published neutral ASIC delta or a correctness claim.
+
+The prepared-source admission replay also linted the explicit four-RTL
+simulation closure: the three authored units plus `e603_core_wrapper.v`, with
+`global.v` pinned as a consumed header. From that base, the selected FPGA
+six-file graph adds `e603_gnrl_tech_sync.v` and
+`e603_gnrl_tech_clkgate.v`; the ASIC seven-core-file list adds those two and
+`e603_gnrl_tech_ram.v`. Both stage lists need an ordered override to match
+the checked final jobs. `std_lvt.v` remains an eighth ASIC target-library
+member. This explicit-base interpretation avoids relying on Verilator module
+autoload when publishing a complete simulation source list, but still needs
+Discover publication and independent stage review.
