@@ -1,0 +1,124 @@
+"""Focused persistence and launch-boundary checks for Phase 1 jobs."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import pytest
+
+from core.phase1_jobs import JobError, _run_worker, get_job, plan_job, start_job
+from core.phase1_inputs import resolve_inputs
+
+
+def fixture_inputs(root: Path):
+    sources = root / "sources"
+    sources.mkdir()
+    (sources / "top.v").write_text("module top(input clk); endmodule\n")
+    subprocess.run(["git", "init", "-q", str(sources)], check=True)
+    subprocess.run(["git", "-C", str(sources), "add", "top.v"], check=True)
+    subprocess.run(["git", "-C", str(sources), "-c", "user.name=Test", "-c",
+                    "user.email=test@example.invalid", "commit", "-qm", "fixture"], check=True)
+    revision = subprocess.check_output(["git", "-C", str(sources), "rev-parse", "HEAD"],
+                                       text=True).strip()
+    config = root / "config.json"
+    config.write_text(json.dumps({
+        "kind": "core-config", "schema_version": "1.1.0", "config_key": "top",
+        "name": "top", "folder": "top", "repository": "https://example.invalid/top",
+        "source_revision": revision,
+        "source_sets": {"files": ["top.v"], "stages": {"fpga_metrics": {
+            "include": [], "exclude": []}}},
+        "elaboration": {"top": "top"},
+    }))
+    fixture_root = Path(__file__).parent / "fixtures" / "phase1"
+    return resolve_inputs(config, fixture_root / "fpga_metrics_target.json",
+                          "fpga_metrics", source_root=sources, target_root=fixture_root)
+
+
+def wait_terminal(job_id: str, root: Path):
+    until = time.monotonic() + 10
+    while time.monotonic() < until:
+        status = get_job(job_id, state_root=root)
+        if status["status"] in {"succeeded", "failed", "timed_out", "unsupported"}:
+            return status
+        time.sleep(0.05)
+    pytest.fail("detached fixture did not finish")
+
+
+def test_detached_jobs_are_durable_and_isolated():
+    cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as name:
+        root = Path(name)
+        inputs = fixture_inputs(root)
+        store = root / "jobs"
+        tool = Path(sys.executable).resolve()
+        command = "from pathlib import Path; Path('{results}/result.txt').write_text(str(Path.cwd()))"
+        first = plan_job(inputs, tool_path=tool,
+                         argv=[str(tool), "-c", command], environment={},
+                         expected_outputs=["result.txt"], state_root=store)
+        second = plan_job(inputs, tool_path=tool,
+                          argv=[str(tool), "-c", command + "; print('#2')"],
+                          environment={}, expected_outputs=["result.txt"], state_root=store)
+        assert first["job_id"] != second["job_id"]
+        assert not store.exists()  # planning has no execution side effects
+        start_job(first)
+        start_job(second)
+        one = wait_terminal(first["job_id"], store)
+        two = wait_terminal(second["job_id"], store)
+        assert one["status"] == two["status"] == "succeeded"
+        assert one["receipt"]["stdout"]["sha256"] == hashlib.sha256(b"").hexdigest()
+        assert one["receipt"]["artifacts"][0]["path"] != two["receipt"]["artifacts"][0]["path"]
+        assert get_job(first["job_id"], state_root=store) == one
+        assert start_job(first) == one  # stable ID after process completion
+
+
+def test_changed_source_fails_before_queue():
+    cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as name:
+        root = Path(name)
+        inputs = fixture_inputs(root)
+        store = root / "jobs"
+        tool = Path(sys.executable).resolve()
+        plan = plan_job(inputs, tool_path=tool,
+                        argv=[str(tool), "-c", "print('unused')"],
+                        environment={}, expected_outputs=[], state_root=store)
+        (root / "sources" / "top.v").write_text("module changed; endmodule\n")
+        with pytest.raises(JobError, match="input_changed"):
+            start_job(plan)
+        assert not store.exists()
+
+
+def test_queued_worker_rechecks_inputs_before_tool_launch():
+    cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as name:
+        root = Path(name)
+        inputs = fixture_inputs(root)
+        store = root / "jobs"
+        tool = Path(sys.executable).resolve()
+        marker = root / "launched"
+        plan = plan_job(inputs, tool_path=tool,
+                        argv=[str(tool), "-c", f"from pathlib import Path; Path({str(marker)!r}).touch()"],
+                        environment={}, expected_outputs=[], state_root=store)
+        directory = store / plan["job_id"]
+        directory.mkdir(parents=True, mode=0o700)
+        (directory / "scratch").mkdir(mode=0o700)
+        (directory / "results").mkdir(mode=0o700)
+        (directory / "plan.json").write_text(json.dumps(plan))
+        (directory / "status.json").write_text(json.dumps({
+            "job_id": plan["job_id"], "plan_digest": plan["plan_digest"],
+            "status": "queued", "last_stage": "queued", "receipt": None,
+        }))
+        Path(inputs["config_path"]).write_text("{}\n")
+        _run_worker(directory / "plan.json")
+        terminal = get_job(plan["job_id"], state_root=store)
+        assert terminal["status"] == "failed"
+        assert terminal["last_stage"] == "prelaunch"
+        assert not marker.exists()
