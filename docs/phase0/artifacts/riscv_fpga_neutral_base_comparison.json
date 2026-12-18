@@ -1,0 +1,230 @@
+{
+  "kind": "riscv-fpga-neutral-base-comparison",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "prepared_patch_sha256": "f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee",
+  "final_input_sha256": "8abbba307a44de376cdf497658ce01a6e02e931517e704171c359a0d9bb4942e",
+  "proposals": {
+    "legacy_nine": {
+      "core_digest": "6fabccbf26d0b54a365298ab342ff76b1dd7ee90aa3208e33b56cebab160135f",
+      "base_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "stage_patches": {
+        "asic": {
+          "include": [],
+          "exclude": []
+        },
+        "fpga_metrics": {
+          "include": [],
+          "exclude": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/uart.v"
+          ]
+        }
+      },
+      "effective": {
+        "simulation": {
+          "rtl_files": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v",
+            "src/uart.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [
+            "PROCESSOR_CI"
+          ],
+          "source_sha256": {
+            "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+            "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+            "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+            "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+            "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+            "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+          },
+          "job_digest": "61b6943c7cb905e350450df076451518951f93def1392e8bfcf33215efcf20ee"
+        },
+        "asic": {
+          "rtl_files": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v",
+            "src/uart.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [],
+          "source_sha256": {
+            "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+            "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+            "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+            "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+            "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+            "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+          },
+          "job_digest": "fc88c859765f6995d5e236f6a3430f3e6f2f62ab6299a1a2f0f3b11a7f42d0bd"
+        },
+        "fpga_metrics": {
+          "rtl_files": [
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [
+            "PROCESSOR_CI"
+          ],
+          "source_sha256": {
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+          },
+          "job_digest": "f8c702cd246277ccd9ce8611c8950171eab214a3d64eafe25dc7dce8e434810c"
+        }
+      }
+    },
+    "explicit_three": {
+      "core_digest": "456cfcaccfe2ad3e1e1dcc9a168e23f5b8206de977aaeddecd0226e2880703fe",
+      "base_files": [
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v"
+      ],
+      "stage_patches": {
+        "asic": {
+          "include": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/uart.v"
+          ],
+          "exclude": [],
+          "ordered_override": {
+            "files": [
+              "src/spi.v",
+              "src/peripherals.v",
+              "src/rom.v",
+              "src/ram.v",
+              "src/memory_bus.v",
+              "src/ciscv.v",
+              "src/eeprom.v",
+              "src/mandelbrot.v",
+              "src/uart.v"
+            ],
+            "reason": "Match checked no-define ASIC final filelist order",
+            "evidence_ref": "docs/phase0/artifacts/riscv_fpga_final_compile_input_comparison.json#asic.source_files",
+            "review_target": "riscv_fpga ASIC source-order review"
+          }
+        },
+        "fpga_metrics": {
+          "include": [],
+          "exclude": []
+        }
+      },
+      "effective": {
+        "simulation": {
+          "rtl_files": [
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [
+            "PROCESSOR_CI"
+          ],
+          "source_sha256": {
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+          },
+          "job_digest": "0c388d6585a02cddf3a6c93ccacb2e228c9be5ce16ba1fad80e0fc529ee64d07"
+        },
+        "asic": {
+          "rtl_files": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v",
+            "src/uart.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [],
+          "source_sha256": {
+            "src/spi.v": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+            "src/peripherals.v": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+            "src/rom.v": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+            "src/ram.v": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+            "src/memory_bus.v": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+            "src/uart.v": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+          },
+          "job_digest": "52872366c28581c3d1533861cd5527fd277a573bdf239770de2fb3bf5b0bb76b"
+        },
+        "fpga_metrics": {
+          "rtl_files": [
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v"
+          ],
+          "include_dirs": [
+            "src"
+          ],
+          "defines": [
+            "PROCESSOR_CI"
+          ],
+          "source_sha256": {
+            "src/ciscv.v": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+            "src/eeprom.v": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+            "src/mandelbrot.v": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+          },
+          "job_digest": "c23407f930634b280292f70102befa20ca86c6a02860c085f26b2636471c6f97"
+        }
+      }
+    }
+  }
+}
