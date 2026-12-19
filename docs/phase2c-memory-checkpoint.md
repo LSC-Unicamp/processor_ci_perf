@@ -70,6 +70,9 @@ The exact nine-source filelist SHA-256 is
 it replaces only `src/ram.v` and retains the original `riscv` top and ROM.
 The `rom.txt` image was copied to scratch for `$readmemh`. These outputs are
 proposals pending elaboration, not an accepted binding.
+The separate original-source probe filelist is
+`rtl-original.f`, SHA-256
+`0b7978841310ffb6a874e95ad1855840e41a107f4b77ac9b746528b3384366f1`.
 
 ## Functional limits and next bounded run
 
@@ -99,6 +102,28 @@ The preflight must reverify all pinned hashes, `MemAvailable >= 12 GiB` and
 `/tmp` free >= 4 GiB. At preparation time these were only 5.64 GB and
 3.49 GB, so no run was launched. The job's exact argv, source and
 generated-view hashes, logs, and resource use must be recorded.
+The disposable gated script `run-bounded-p2c.sh` has SHA-256
+`ede3db49ce80eaea8ef1feb92bdde2b97312fd77567a4e6a5b80b9d96de4b249`.
+It refuses to run without coordinator slot release, repeats the hash and
+resource preflight, invokes the pinned image's Yosys with
+`read_slang --keep-hierarchy --compat=vcs --ignore-assertions -D SYNTHESIS --top riscv -I/tmp/perf-phase2c-source/src --single-unit -DYOSYS -F /tmp/perf-phase2c-riscv-fpga-neutral-handoff/rtl-original.f; hierarchy -top riscv; proc; memory -nomap; write_json /tmp/perf-phase2c-riscv-fpga-neutral-handoff/inventory.json`,
+and requires exactly eight 1,024 × 8 synchronous 1RW arrays plus one
+1,024 × 32 unsupported ROM before the one ORFS synthesis. Any other count,
+port shape, missing hierarchy, or changed pin stops before the macro run.
+Independent review must match the saved inventory and synthesis log hashes,
+the final top and ordered source list, eight instantiated macro cells,
+remaining memory cells and black boxes, and the fact that ROM stays unbound.
+Nonzero area or macro count alone is insufficient. The job cannot establish
+physical route, timing, or functional equivalence.
+
+The existing Phase 1 selected ASIC service can represent fixed stage/target
+choices, but the Phase 2A inspector currently rejects source snapshots with
+more than one RTL file in `_planned_inputs_match`. Its selected manifest is
+PicoRV32-specific, so this nine-file macro job is not yet a catalogued
+CLI/MCP ASIC service route. A separate bounded extension would need to
+compare every ordered source/mount, pin the shadow wrapper and generated
+LEF/Liberty as job inputs, and keep the fixed catalog policy. This checkpoint
+does not claim service parity or close Phase 2D.
 The current `diagnose_macro_netlist` helper can inspect the saved post-synthesis
 structure; it does not establish timing, placement or functional equivalence.
 
