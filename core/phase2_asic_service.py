@@ -16,6 +16,20 @@ from core.phase2_asic_repair import classify_asic_failure, validate_replay
 from core.phase2_asic_results import normalize_ordinary_asic
 
 
+def _profiled_asic_result(value: Mapping[str, Any], plan: Mapping[str, Any],
+                          execution: Mapping[str, Any],
+                          inspection: Mapping[str, Any]) -> dict[str, Any]:
+    from core.phase5_measurement_profile import build_measurement_profile
+    from core.phase5_methodology import derive_methodology
+
+    measured = value.get("asic")
+    method = derive_methodology(plan=plan, inspection=inspection,
+                                result=measured, execution=execution)
+    return {**value, "measurement_profile": build_measurement_profile(
+        plan=plan, inspection=inspection, result=measured,
+        execution=execution, methodology=method)}
+
+
 _MACRO_INVENTORY_SHA256 = "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded"
 
 
@@ -183,7 +197,9 @@ class AsicService(Phase1Service):
         if inspection != current_inspection:
             raise Phase1ServiceError("asic_inspection_changed", job_id)
         if inspection.get("asic_inspection_kind") == "selected_macro_area":
-            return self._selected_macro_result(neutral, plan, execution, inspection)
+            return _profiled_asic_result(
+                self._selected_macro_result(neutral, plan, execution, inspection),
+                plan, execution, inspection)
         filelist = _pinned_artifact(plan, execution, "rtl.f")
         filelist_evidence = inspection.get("filelist_evidence", {})
         filelist_qualified = (isinstance(filelist_evidence, Mapping)
@@ -205,10 +221,10 @@ class AsicService(Phase1Service):
         )
         qualified = (execution.get("status") == "succeeded" and filelist_qualified
                      and measured["area"]["status"] == "measured")
-        return {"job": neutral, "asic": measured,
+        return _profiled_asic_result({"job": neutral, "asic": measured,
                 "measurement_status": "qualified_stage_result" if qualified else "partial_or_failed",
                 "final_filelist_qualified": bool(filelist_qualified),
-                "inspection": dict(inspection)}
+                "inspection": dict(inspection)}, plan, execution, inspection)
 
     def _selected_macro_result(self, neutral: Mapping[str, Any],
                                plan: Mapping[str, Any], execution: Mapping[str, Any],

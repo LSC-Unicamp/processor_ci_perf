@@ -197,6 +197,37 @@ def _save_derived(root: Path, job_id: str, name: str,
     return dict(value)
 
 
+def _profiled_metrics_result(value: Mapping[str, Any], plan: Mapping[str, Any],
+                             execution: Mapping[str, Any],
+                             inspection: Mapping[str, Any],
+                             flow: Mapping[str, Any] | None) -> dict[str, Any]:
+    from core.phase5_measurement_profile import build_measurement_profile
+    from core.phase5_methodology import (
+        derive_methodology, qualify_pico_fpga_preservation)
+
+    measured = value.get("fpga_metrics")
+    bound_execution = {**execution, "frontend_flow": flow}
+    if (measured is not None and plan.get("top") == "picorv32"
+            and "build/colorlight_i9.synth.json" in plan.get("expected_outputs", [])):
+        source_graph = (Path(__file__).resolve().parents[1]
+                        / "docs/phase0/artifacts/picorv32_metrics_graph_receipt.json")
+        source_graph_sha = "a4ea254cf974a6c94ffe0640a218652281c42fb90e6188124028818c02bd1e02"
+        if (source_graph.is_file() and not source_graph.is_symlink()
+                and hashlib.sha256(source_graph.read_bytes()).hexdigest() == source_graph_sha):
+            mapped = _artifact(plan, execution, "build/colorlight_i9.synth.json")
+            if mapped is not None:
+                bound_execution["preservation_evidence"] = qualify_pico_fpga_preservation(
+                    inspection=inspection, source_graph_path=source_graph,
+                    source_graph_sha256=source_graph_sha,
+                    synth_json_path=mapped[0], synth_json_sha256=mapped[1],
+                    synth_json_compressed=False)
+    method = derive_methodology(plan=plan, inspection=inspection,
+                                result=measured, execution=bound_execution)
+    return {**value, "measurement_profile": build_measurement_profile(
+        plan=plan, inspection=inspection, result=measured,
+        execution=bound_execution, methodology=method)}
+
+
 class FpgaMetricsService(Phase1Service):
     """Phase 3 metrics admission, execution, and typed result facade."""
 
@@ -308,13 +339,14 @@ class FpgaMetricsService(Phase1Service):
                                                       or nextpnr is None):
             raise Phase1ServiceError("missing_metrics_synthesis_evidence", job_id)
         if report is None:
-            return _save_derived(self._state_root, job_id, "metrics_result.json", {
+            typed = _profiled_metrics_result({
                 "job": neutral, "fpga_metrics": None,
                 "measurement_status": "partial_or_failed",
                 "reason": "missing_metrics_report", "inspection": dict(inspection),
                 "frontend_flow": flow, "effective_nextpnr": nextpnr,
                 "implementation": implementation,
-                "vhdl_conversion": conversion})
+                "vhdl_conversion": conversion}, plan, execution, inspection, flow)
+            return _save_derived(self._state_root, job_id, "metrics_result.json", typed)
         measured = normalize_fpga_metrics(
             report_path=report[0], report_sha256=report[1],
             source_digest=plan["neutral_digest"],
@@ -334,7 +366,7 @@ class FpgaMetricsService(Phase1Service):
         partial_reason = ("reviewed_nextpnr_rejection_after_synthesis"
                           if pnr is None and inspection.get("intentional_failure_injection")
                           else "implementation_report_missing" if pnr is None else None)
-        return _save_derived(self._state_root, job_id, "metrics_result.json", {
+        typed = _profiled_metrics_result({
             "job": neutral, "fpga_metrics": measured,
             "measurement_status": ("qualified_stage_result" if qualified
                                    else "partial_or_failed"),
@@ -344,7 +376,8 @@ class FpgaMetricsService(Phase1Service):
             "effective_nextpnr": nextpnr,
             "vhdl_conversion": conversion,
             "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
-                              if synth_log else None)})
+                              if synth_log else None)}, plan, execution, inspection, flow)
+        return _save_derived(self._state_root, job_id, "metrics_result.json", typed)
 
     def classify_metrics_job(self, job_id: str) -> dict[str, Any]:
         from core.phase3_fpga_repair import classify_fpga_failure

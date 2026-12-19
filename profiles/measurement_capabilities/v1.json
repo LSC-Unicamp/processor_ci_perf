@@ -1,0 +1,103 @@
+{
+  "kind": "perf-measurement-capabilities",
+  "schema_version": "1.0.0",
+  "scope": "selected_local_targets_2026-12-19",
+  "targets": [
+    {
+      "backend": "orfs",
+      "target_id": "asap7-orfs-picorv32",
+      "advertised": true,
+      "installed": true,
+      "build_capable": true,
+      "metrics_capable": true,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": ["area", "timing"],
+      "qualification": "selected_finish_report_with_bound_clock; power_requires_activity",
+      "evidence": ["docs/phase2/artifacts/picorv32_asic_inspection.json", "docs/phase2b-ordinary-asic-checkpoint.md"]
+    },
+    {
+      "backend": "orfs",
+      "target_id": "riscv-fpga-asap7-area",
+      "advertised": true,
+      "installed": true,
+      "build_capable": true,
+      "metrics_capable": true,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": ["area"],
+      "qualification": "selected_synthesis_only_macro_area; no_timing_or_functional_equivalence",
+      "evidence": ["docs/phase2d-asic-service-checkpoint.md"]
+    },
+    {
+      "backend": "ecp5-nextpnr",
+      "target_id": "picorv32-ecp5-45f-ooc-clock25-v1",
+      "advertised": true,
+      "installed": true,
+      "build_capable": true,
+      "metrics_capable": true,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": ["utilization", "timing"],
+      "qualification": "selected_placed_core_only_clock_only_ooc; no_board_timing",
+      "evidence": ["docs/phase3/closure-checkpoint.md", "profiles/fpga_metrics/picorv32_ecp5_45f.json"]
+    },
+    {
+      "backend": "ecp5-nextpnr",
+      "target_id": "neorv32-ecp5-45f-ooc-clock25-candidate-v1",
+      "advertised": true,
+      "installed": true,
+      "build_capable": true,
+      "metrics_capable": true,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": ["utilization"],
+      "qualification": "selected_synthesis_only_partial; no_placed_timing",
+      "evidence": ["docs/phase3/artifacts/neorv32_service_run_checkpoint.json"]
+    },
+    {
+      "backend": "ecp5-nextpnr",
+      "target_id": "picorv32-colorlight-i9-hardware-v2",
+      "advertised": true,
+      "installed": true,
+      "build_capable": true,
+      "metrics_capable": false,
+      "bitstream_capable": true,
+      "board_tested": false,
+      "report_kinds": [],
+      "metrics_reason": "hardware_result_not_metrics_parser_qualified",
+      "qualification": "selected_complete_bitstream; board_unsupported",
+      "evidence": ["docs/phase4/closure_checkpoint.md"]
+    },
+    {
+      "backend": "vivado",
+      "target_id": "digilent_nexys4_ddr",
+      "advertised": true,
+      "installed": false,
+      "build_capable": false,
+      "metrics_capable": false,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": [],
+      "metrics_reason": "selected_parser_and_target_unqualified",
+      "host_probe": "vivado_absent_from_PATH_2026-12-19",
+      "qualification": "legacy_generator_only; no_selected_neutral_target_job",
+      "evidence": ["core/board_defines.py", "docs/phase1/legacy-parity-matrix.md", "docs/phase0/compile-path-baseline.md"]
+    },
+    {
+      "backend": "gowin",
+      "target_id": "tangnano_20k",
+      "advertised": true,
+      "installed": true,
+      "build_capable": false,
+      "metrics_capable": false,
+      "bitstream_capable": false,
+      "board_tested": false,
+      "report_kinds": [],
+      "metrics_reason": "missing_report_implementation",
+      "host_probe": "/usr/bin/gw_sh -> /opt/gowin-eda-edu-ide/bin/gw_sh; sha256:9dce00756a67283dbf8d04cbeb3cc81ae43c352cc7af1555d830b7ca6beb1f4a; runtime_license_unchecked",
+      "qualification": "gw_sh_binary_present; selected_build_unqualified",
+      "evidence": ["core/board_defines.py", "core/fpga.py", "docs/perf-gap-review-2026-12-16.md"]
+    }
+  ]
+}
