@@ -102,6 +102,7 @@ class Phase1Service:
             expected_outputs=record["expected_outputs"],
             expected_metrics=record.get("expected_metrics", []),
             memory_profile_digest=record.get("memory_profile_digest"),
+            staged_inputs=record.get("staged_inputs"),
             state_root=self._state_root,
         )
 

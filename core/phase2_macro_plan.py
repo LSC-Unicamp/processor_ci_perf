@@ -22,6 +22,9 @@ TARGET_ID = "riscv-fpga-asap7-area"
 MANIFEST_SHA = "4d6799998f48c511b1d8cd5ab93674831124f13da874d4f9890de0edc4823c95"
 RUNNER_SHA = "679bcde435712e593c9ed75a1416f8ff35841e5f3ab05076e5cf72d1156df058"
 PROFILE_SHA = "b1263abea7a3beba6e3f9e1fd8645259092ad55fcb9e2b87ab2fe1defd979b77"
+INVENTORY = Path(
+    "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-candidate/inventory.json")
+INVENTORY_SHA = "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded"
 
 
 class MacroPlanError(ValueError):
@@ -58,9 +61,12 @@ def build_selected_catalog(repo_root: Path, state_root: Path) -> dict[str, Any]:
                  "source_sha256": item["sha256"], "scratch_path": item["scratch_path"]}
         _pin(Path(entry["source_path"]), entry["source_sha256"], entry["scratch_path"])
         staged.append(entry)
+    _pin(INVENTORY, INVENTORY_SHA, "macro inventory")
+    staged.append({"source_path": str(INVENTORY), "source_sha256": INVENTORY_SHA,
+                   "scratch_path": "review/inventory.json"})
     if (manifest.get("profile") != "area_estimation_only"
             or manifest.get("top") != "riscv" or len(manifest.get("ordered_sources", [])) != 9
-            or len(staged) != 10
+            or len(staged) != 11
             or source != Path("/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source")):
         raise MacroPlanError("unreviewed macro selection")
     return {"kind": "perf-phase1-catalog", "schema_version": "1.0.0",
@@ -79,6 +85,7 @@ def build_selected_catalog(repo_root: Path, state_root: Path) -> dict[str, Any]:
                     "rtl.f", "openroad.mk", "synth.log", "synth.time",
                     "reports/asap7/riscv/base/synth_stat.txt",
                     "reports/asap7/riscv/base/synth_check.txt",
+                    "logs/asap7/riscv/base/1_synth.log",
                     "results/asap7/riscv/base/1_synth.odb",
                     "results/asap7/riscv/base/1_2_yosys.v",
                     "results/asap7/riscv/base/mem.json",

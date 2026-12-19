@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -12,6 +14,37 @@ from core.phase1_service import Phase1Service, Phase1ServiceError, _path
 from core.phase1_jobs import start_job as start_planned_job
 from core.phase2_asic_repair import classify_asic_failure, validate_replay
 from core.phase2_asic_results import normalize_ordinary_asic
+
+
+_MACRO_INVENTORY_SHA256 = "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded"
+
+
+def _selected_macro_area(stat_path: Path) -> dict[str, Any]:
+    """Read the selected top-level Yosys area; no timing or behavior claim."""
+    stat = stat_path.read_text(encoding="utf-8")
+    matches = list(re.finditer(
+        r"(?m)^\s*Chip area for top module '\\riscv': ([0-9.]+)\s*$", stat))
+    if len(matches) != 1:
+        raise Phase1ServiceError("ambiguous_macro_area", str(stat_path))
+    area = float(matches[0].group(1))
+    tail = stat[matches[0].end():]
+    seq = re.findall(
+        r"(?m)^\s*of which used for sequential elements: ([0-9.]+)(?: \([^\n]*\))?\s*$", tail)
+    section = stat.rfind("Count including submodules.", 0, matches[0].start())
+    if len(seq) != 1 or section < 0:
+        raise Phase1ServiceError("ambiguous_macro_area", "summary")
+    sequential = float(seq[0])
+    counts = re.findall(r"(?m)^\s*(\d+)\s+[0-9.E+]+\s+fakeram7_1024x8\s*$",
+                        stat[section:matches[0].start()])
+    if (len(counts) != 1 or int(counts[0]) != 8 or not math.isfinite(area)
+            or area <= 0 or not math.isfinite(sequential)
+            or sequential < 0 or sequential > area):
+        raise Phase1ServiceError("invalid_macro_area", str(stat_path))
+    return {"status": "measured_synthesis_only",
+            "total_hierarchical_cell_area": area,
+            "sequential_cell_area": sequential,
+            "unit": "library_area_unit", "macro_count": 8,
+            "macro_area": None, "physical_footprint_area": None}
 
 
 def _pinned_log(record: Mapping[str, Any], name: str) -> bytes:
@@ -47,6 +80,21 @@ def _pinned_artifact(plan: Mapping[str, Any], execution: Mapping[str, Any],
     return path
 
 
+def _pinned_relative_artifact(plan: Mapping[str, Any],
+                              execution: Mapping[str, Any], name: str) -> Path | None:
+    if name not in plan["expected_outputs"]:
+        raise Phase1ServiceError("unbound_asic_artifact", name)
+    expected = Path(plan["results_dir"]) / name
+    matches = [item for item in execution.get("artifacts", [])
+               if isinstance(item, Mapping) and item.get("path") == str(expected)]
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise Phase1ServiceError("ambiguous_asic_artifact", name)
+    _pinned_log(matches[0], name)
+    return expected
+
+
 def _write_json(path: Path, value: Mapping[str, Any]) -> None:
     encoded = (json.dumps(value, sort_keys=True, allow_nan=False, indent=2)
                + "\n").encode("utf-8")
@@ -66,6 +114,11 @@ class AsicService(Phase1Service):
         from core.phase2_asic_inspect import inspect_asic_job
 
         record = self._selection("asic", target_id)
+        if record.get("asic_inspection_kind") == "selected_macro_area":
+            from core.phase2_macro_plan import inspect_selected_macro_plan
+
+            return inspect_selected_macro_plan(
+                record, self.plan_job("asic", target_id), self._state_root)
         if any(key not in record for key in ("asic_manifest", "phase0_receipt",
                                               "asic_manifest_sha256",
                                               "phase0_receipt_sha256")):
@@ -129,6 +182,8 @@ class AsicService(Phase1Service):
             raise Phase1ServiceError("asic_inspection_mismatch", job_id) from exc
         if inspection != current_inspection:
             raise Phase1ServiceError("asic_inspection_changed", job_id)
+        if inspection.get("asic_inspection_kind") == "selected_macro_area":
+            return self._selected_macro_result(neutral, plan, execution, inspection)
         filelist = _pinned_artifact(plan, execution, "rtl.f")
         filelist_evidence = inspection.get("filelist_evidence", {})
         filelist_qualified = (isinstance(filelist_evidence, Mapping)
@@ -153,6 +208,67 @@ class AsicService(Phase1Service):
         return {"job": neutral, "asic": measured,
                 "measurement_status": "qualified_stage_result" if qualified else "partial_or_failed",
                 "final_filelist_qualified": bool(filelist_qualified),
+                "inspection": dict(inspection)}
+
+    def _selected_macro_result(self, neutral: Mapping[str, Any],
+                               plan: Mapping[str, Any], execution: Mapping[str, Any],
+                               inspection: Mapping[str, Any]) -> dict[str, Any]:
+        """Qualify the one reviewed macro synthesis as area only."""
+        if execution.get("status") != "succeeded":
+            return {"job": dict(neutral), "asic": None,
+                    "measurement_status": "partial_or_failed",
+                    "final_filelist_qualified": False,
+                    "inspection": dict(inspection)}
+        names = ("rtl.f", "openroad.mk", "synth.log", "synth.time",
+                 "reports/asap7/riscv/base/synth_stat.txt",
+                 "reports/asap7/riscv/base/synth_check.txt",
+                 "logs/asap7/riscv/base/1_synth.log",
+                 "results/asap7/riscv/base/1_synth.odb",
+                 "results/asap7/riscv/base/1_2_yosys.v",
+                 "results/asap7/riscv/base/mem.json")
+        artifacts = {name: _pinned_relative_artifact(plan, execution, name)
+                     for name in names}
+        if any(path is None for path in artifacts.values()):
+            raise Phase1ServiceError("missing_macro_output", plan["job_id"])
+        from core.phase2_asic_memory import diagnose_riscv_fpga_area_macro_netlist
+        from scripts.run_selected_macro_asic import prepare
+
+        ready = prepare(Path(plan["cwd"]))
+        if (hashlib.sha256(artifacts["rtl.f"].read_bytes()).hexdigest()
+                != ready["filelist_sha256"]
+                or hashlib.sha256(artifacts["openroad.mk"].read_bytes()).hexdigest()
+                != ready["make_sha256"]):
+            raise Phase1ServiceError("final_macro_inputs_changed", plan["job_id"])
+        time_text = artifacts["synth.time"].read_text(encoding="utf-8")
+        check_text = artifacts["reports/asap7/riscv/base/synth_check.txt"].read_text(
+            encoding="utf-8")
+        openroad = artifacts["logs/asap7/riscv/base/1_synth.log"].read_text(
+            encoding="utf-8")
+        if (len(re.findall(r"(?m)^\s*Exit status: 0\s*$", time_text)) != 1
+                or len(re.findall(r"(?m)^Found and reported 0 problems\.\s*$",
+                                  check_text)) != 1
+                or "fakeram7_1024x8.lef, created 1 library cells" not in openroad
+                or "write_db ./results/asap7/riscv/base/1_synth.odb" not in openroad):
+            raise Phase1ServiceError("macro_synthesis_unqualified", plan["job_id"])
+        memory_path = artifacts["results/asap7/riscv/base/mem.json"]
+        memory = diagnose_riscv_fpga_area_macro_netlist(
+            memory_path, sha256=hashlib.sha256(memory_path.read_bytes()).hexdigest(),
+            inventory_path=Path(plan["cwd"]) / "review/inventory.json",
+            inventory_sha256=_MACRO_INVENTORY_SHA256)
+        if memory["disposition"] != "area_structure_candidate":
+            raise Phase1ServiceError("macro_binding_unqualified", plan["job_id"])
+        area = _selected_macro_area(
+            artifacts["reports/asap7/riscv/base/synth_stat.txt"])
+        measured = {"status": "measured_area_only", "stage": "synth",
+                    "area": area, "memory": memory,
+                    "timing": {"status": "unavailable",
+                               "reason": "synthesis_only_mixed_liberty_units"},
+                    "power": {"status": "unavailable",
+                              "reason": "no_qualified_activity_or_report"},
+                    "functional_equivalence": "unqualified"}
+        return {"job": dict(neutral), "asic": measured,
+                "measurement_status": "qualified_stage_result",
+                "final_filelist_qualified": True,
                 "inspection": dict(inspection)}
 
     def classify_job(self, job_id: str) -> dict[str, Any]:

@@ -48,7 +48,8 @@ def test_selected_macro_plan_renders_only_reviewed_sources(tmp_path: Path) -> No
         inspect_selected_macro_plan(record, {**plan, "top": "wrong"}, tmp_path / "state")
     ready = prepare(scratch)
     assert len(plan["ordered_inputs"]) == 9
-    assert len(plan["staged_inputs"]) == 10
+    assert len(plan["staged_inputs"]) == 11
+    assert (scratch / "review/inventory.json").is_file()
     assert plan["clock"] == {"port": "raw_clk", "period_ns": 0.01}
     assert ready["source_count"] == 9
     manifest = json.loads((scratch / "selected-inputs.json").read_text())
