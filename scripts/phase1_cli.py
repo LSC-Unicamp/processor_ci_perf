@@ -9,6 +9,7 @@ import sys
 from core.phase1_service import Phase1Service
 from core.phase2_asic_service import AsicService
 from core.phase3_fpga_service import FpgaMetricsService
+from core.phase4_hardware_service import FpgaHardwareService
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,13 +18,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="Operator-owned fixed stage/target selection catalog")
     sub = parser.add_subparsers(dest="operation", required=True)
     for name in ("inspect", "plan", "start", "asic-inspect", "asic-plan", "asic-start",
-                 "metrics-inspect", "metrics-plan", "metrics-start"):
+                 "metrics-inspect", "metrics-plan", "metrics-start",
+                 "hardware-inspect", "hardware-plan", "hardware-start"):
         action = sub.add_parser(name)
-        if not name.startswith(("asic-", "metrics-")):
+        if not name.startswith(("asic-", "metrics-", "hardware-")):
             action.add_argument("--stage", required=True)
         action.add_argument("--target", required=True)
     for name in ("status", "result", "repair", "asic-status", "asic-result", "asic-repair",
-                 "metrics-status", "metrics-result", "metrics-repair"):
+                 "metrics-status", "metrics-result", "metrics-repair",
+                 "hardware-status", "hardware-result"):
         action = sub.add_parser(name)
         action.add_argument("--job-id", required=True)
     for name in ("metrics-classify", "metrics-propose"):
@@ -36,7 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     metrics_replay.add_argument("--job-id", required=True)
     metrics_replay.add_argument("--target", required=True)
     args = parser.parse_args(argv)
-    service_type = (FpgaMetricsService if args.operation.startswith("metrics-") else
+    service_type = (FpgaHardwareService if args.operation.startswith("hardware-") else
+                    FpgaMetricsService if args.operation.startswith("metrics-") else
                     AsicService if args.operation.startswith("asic-") else Phase1Service)
     service = service_type.from_file(args.catalog)
     try:
@@ -62,6 +66,16 @@ def main(argv: list[str] | None = None) -> int:
             result = service.start_metrics_job(args.target)
         elif args.operation == "metrics-replay":
             result = service.replay_metrics_job(args.job_id, args.target)
+        elif args.operation == "hardware-inspect":
+            result = service.inspect_hardware_job(args.target)
+        elif args.operation == "hardware-plan":
+            result = service.plan_hardware(args.target)
+        elif args.operation == "hardware-start":
+            result = service.start_hardware_job(args.target)
+        elif args.operation == "hardware-status":
+            result = service.status_hardware(args.job_id)
+        elif args.operation == "hardware-result":
+            result = service.get_hardware_result(args.job_id)
         elif args.operation == "status":
             result = service.get_job(args.job_id)
         elif args.operation == "asic-status":

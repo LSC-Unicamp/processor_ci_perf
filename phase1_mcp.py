@@ -29,7 +29,9 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
                              "asic-result", "asic-repair", "asic-replay",
                              "metrics-inspect", "metrics-plan", "metrics-start",
                              "metrics-status", "metrics-result", "metrics-repair",
-                             "metrics-classify", "metrics-propose", "metrics-replay"}:
+                             "metrics-classify", "metrics-propose", "metrics-replay",
+                             "hardware-inspect", "hardware-plan", "hardware-start",
+                             "hardware-status", "hardware-result"}:
             raise ValueError("unsupported operation")
         argv = [*prefix, "--catalog", catalog_path, operation]
         if operation in {"inspect", "plan", "start"}:
@@ -39,7 +41,8 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
                 raise ValueError("invalid target")
             argv.extend(("--stage", stage, "--target", target))
         elif operation in {"asic-inspect", "asic-plan", "asic-start",
-                           "metrics-inspect", "metrics-plan", "metrics-start"}:
+                           "metrics-inspect", "metrics-plan", "metrics-start",
+                           "hardware-inspect", "hardware-plan", "hardware-start"}:
             if not target or len(target) > 128:
                 raise ValueError("invalid target")
             argv.extend(("--target", target))
@@ -168,6 +171,31 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     def replay_metrics(job_id: str, target: str) -> str:
         """Start a separately catalogued and reviewed FPGA metrics candidate."""
         return call("metrics-replay", job_id=job_id, target=target)
+
+    @server.tool
+    def inspect_fpga_hardware(target: str) -> str:
+        """Inspect selected board sources, target, and Wrapper evidence without building."""
+        return call("hardware-inspect", target=target)
+
+    @server.tool
+    def plan_fpga_hardware(target: str) -> str:
+        """Return the exact selected hardware plan when its evidence is admitted."""
+        return call("hardware-plan", target=target)
+
+    @server.tool
+    def build_fpga_hardware(target: str) -> str:
+        """Start a bounded board-level build through the shared Perf runner."""
+        return call("hardware-start", target=target)
+
+    @server.tool
+    def status_fpga_hardware(job_id: str) -> str:
+        """Read durable status for one selected board-level build."""
+        return call("hardware-status", job_id=job_id)
+
+    @server.tool
+    def result_fpga_hardware(job_id: str) -> str:
+        """Read the pinned bitstream result or the exact incomplete stage."""
+        return call("hardware-result", job_id=job_id)
 
     return server
 
