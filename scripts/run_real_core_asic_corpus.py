@@ -99,8 +99,25 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         source = Path(prepared["source_root"])
         names, includes, defines, published_sha = _sources(row, config, source)
         result["published_neutral_sha256"] = published_sha
-        memory_profile = (select_memory_profile(row, config, source, names)
-                          if row["config_key"] in MEMORY_PROFILES else None)
+        conversion = (convert_asic_vhdl(row, config, source, output, names)
+                      if row["config_key"] in VHDL_PROFILES else None)
+        if conversion:
+            result["vhdl_conversion"] = conversion
+        if row["config_key"] in MEMORY_PROFILES:
+            if conversion:
+                memory_profile = select_memory_profile(
+                    row, config, source, names,
+                    converted_source=Path(conversion["converted_path"]))
+                if (memory_profile["conversion_profile_digest"]
+                        != conversion["checked_profile_digest"]
+                        or memory_profile["normalized_converted_sha256"]
+                        != (conversion.get("normalized_converted_sha256")
+                            or conversion["conversion"].get("normalized_converted_sha256"))):
+                    raise ValueError("vhdl_memory_conversion_profile_mismatch")
+            else:
+                memory_profile = select_memory_profile(row, config, source, names)
+        else:
+            memory_profile = None
         if memory_profile:
             result["memory_profile"] = memory_profile
             names = memory_profile["final_ordered_sources"]
@@ -116,9 +133,7 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 raise ValueError(f"unsupported_asic_frontend_profile:{frontend_profile['reason']}")
             if frontend_profile["image_staging"]:
                 raise ValueError("unsupported_asic_image_staging")
-        if row["config_key"] in VHDL_PROFILES:
-            conversion = convert_asic_vhdl(row, config, source, output, names)
-            result["vhdl_conversion"] = conversion
+        if conversion:
             filelist_names = ["/work/vhdl_converted.v"]
         else:
             if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
