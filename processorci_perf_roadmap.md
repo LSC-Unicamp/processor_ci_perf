@@ -457,7 +457,7 @@ than asserted equal. The current MCP and CLI plan digests agree.
 
 ### 2C. Bind and verify ASIC memory macros
 
-- [ ] **P2C-01** Probe elaborated memory organizations for one pinned
+- [x] **P2C-01** Probe elaborated memory organizations for one pinned
   memory-bearing core. Compare the actual width, depth, ports and instance
   count with any existing catalog; classify no arrays, hidden arrays,
   unsupported interfaces and incomplete bindings explicitly.
@@ -476,11 +476,14 @@ than asserted equal. The current MCP and CLI plan digests agree.
   full-word-write substitution for byte-enabled writes qualifies an area
   estimation profile only; its result cannot claim functional equivalence.
 
-P2C-02 evidence: the [memory handoff checkpoint](docs/phase2c-memory-checkpoint.md)
+P2C-01 and P2C-02 evidence: the [memory handoff checkpoint](docs/phase2c-memory-checkpoint.md)
 and [independent macro inspection](docs/phase2c-macro-inspect-checkpoint.md)
 pin Discover's reviewed source preparation, the eight-lane scratch wrapper,
 FakeRAM generator and views, ROM, ordered final filelist and corrected ASIC
-clock command. Inventory and measured macro synthesis remain open.
+clock command. The saved Yosys inventory found eight 1,024×8 RAM arrays with
+asynchronous memory read ports, two separate clocked output/hold boundaries,
+and four other arrays. The selected synchronous macro is therefore an
+area-only candidate; measured macro synthesis remains open.
 
 ### 2D. Expose the ASIC repair loop through MCP
 
