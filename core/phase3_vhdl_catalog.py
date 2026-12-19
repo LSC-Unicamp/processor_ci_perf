@@ -30,6 +30,7 @@ def _sha(path: Path) -> str:
 def build_neorv32_candidate_catalog(
     *, perf_root: Path, source_root: Path, state_root: Path,
     python_path: Path, yosys_bin: Path, nextpnr_bin: Path,
+    temp_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return one Phase1Service candidate; this neither plans nor executes it."""
     perf = perf_root.resolve()
@@ -67,6 +68,18 @@ def build_neorv32_candidate_catalog(
         "--perf-main-sha256", main_sha, "--constraint", str(constraint),
         "--constraint-sha256", _CONSTRAINT_SHA,
     ]
+    environment = {
+        "PATH": f"{yosys.parent}:/usr/bin:/bin",
+        "PYTHONPATH": str(perf), "YOSYS_EXE": str(yosys),
+        "NEXTPNR_ECP5_EXE": str(nextpnr),
+        "YOSYS_INSTALL_PATH": str(yosys.parent),
+        "OMP_NUM_THREADS": "1", "MAKEFLAGS": "-j1",
+    }
+    if temp_root is not None:
+        temp = temp_root.resolve(strict=True)
+        if not temp.is_dir():
+            raise ValueError("invalid_temp_root")
+        environment["TMPDIR"] = str(temp)
     return {
         "kind": "perf-phase1-catalog", "schema_version": "1.0.0",
         "state_root": str(state_root.resolve()),
@@ -75,13 +88,7 @@ def build_neorv32_candidate_catalog(
                 "config": str(config), "target_profile": str(profile),
                 "source_root": str(source), "target_root": str(perf),
                 "tool_path": str(python), "argv": argv,
-                "environment": {
-                    "PATH": f"{yosys.parent}:/usr/bin:/bin",
-                    "PYTHONPATH": str(perf), "YOSYS_EXE": str(yosys),
-                    "NEXTPNR_ECP5_EXE": str(nextpnr),
-                    "YOSYS_INSTALL_PATH": str(yosys.parent),
-                    "OMP_NUM_THREADS": "1", "MAKEFLAGS": "-j1",
-                },
+                "environment": environment,
                 "expected_outputs": [
                     "vhdl_execution_plan.json", "vhdl_conversion.log",
                     "vhdl_conversion.stdout.log", "vhdl_conversion.stderr.log",
