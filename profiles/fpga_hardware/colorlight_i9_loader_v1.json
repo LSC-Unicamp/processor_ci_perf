@@ -1,0 +1,26 @@
+{
+  "kind": "perf-fpga-loader-descriptor",
+  "schema_version": "1.0.0",
+  "board_id": "colorlight_i9",
+  "loader": {
+    "mode": "volatile_sram_only",
+    "argv_prefix": ["/usr/bin/openFPGALoader", "-b", "colorlight-i9"],
+    "executable_sha256": "c49629d1c284633b3646447c3f8725998197a9a49a3678c8118c5433235c910d",
+    "version": "1.2.0",
+    "technology_config": "config/technologies/colorlight_i9.json",
+    "technology_config_sha256": "08cf3632979fa2fb6e3aab65b01c7072ed514d1c803325aeac2c19e609eec22c",
+    "rv_bench_loader_source": "src/rv_bench/builtin_tools/run_fpga.py",
+    "rv_bench_loader_source_sha256": "86354e72b09e2dde3225efa03d689e4ca544738ebd7afbc2927406c1c1da2ea3"
+  },
+  "board_lock": {
+    "source": "src/rv_bench/core/board_lock.py",
+    "source_sha256": "068012223f73abde0056d512a493095090f0d45a8ea653ee51135f1dd15ab755",
+    "key": "technology-and-serial-port"
+  },
+  "physical_board": {
+    "usb_identity": null,
+    "serial_port": null,
+    "communication_tool": null,
+    "status": "unavailable_on_selected_host"
+  }
+}

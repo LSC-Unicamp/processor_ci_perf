@@ -1,0 +1,39 @@
+{
+  "kind": "perf-target-profile",
+  "schema_version": "1.0.0",
+  "stage": "fpga_hardware",
+  "target_id": "picorv32-colorlight-i9-hardware-v2",
+  "platform": "colorlight_i9",
+  "backend": "yosys",
+  "frontend": {
+    "name": "yosys",
+    "version": "0.69+274"
+  },
+  "clock": {
+    "port": "clk",
+    "period_ns": 40
+  },
+  "execution_limits": {
+    "wall_seconds": 240,
+    "memory_bytes": 3221225472,
+    "workers": 1
+  },
+  "assets": [
+    {
+      "role": "constraint",
+      "path": "constraints/colorlight_i9.lpf",
+      "sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35"
+    },
+    {
+      "role": "hardware_integration_profile",
+      "path": "profiles/fpga_hardware/picorv32_colorlight_i9_v2.json",
+      "sha256": "6491b9149aebb0a120f598838e08da11531af12496b782fc8718b023e473c45c"
+    },
+    {
+      "role": "loader_descriptor",
+      "path": "profiles/fpga_hardware/colorlight_i9_loader_v1.json",
+      "sha256": "63f66e9321475dfc9cd69149d062f37ed1dbb0f275abf86a1bd5eeb564b6d7b7"
+    }
+  ],
+  "execution_defaults": {}
+}
