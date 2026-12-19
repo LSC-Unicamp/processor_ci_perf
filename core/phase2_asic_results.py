@@ -20,6 +20,7 @@ class AsicReportError(ValueError):
 
 _NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 _WNS = re.compile(rf"^wns max\s+({_NUMBER})\s*$", re.M)
+_TNS = re.compile(rf"^tns max\s+({_NUMBER})\s*$", re.M)
 _CLOCK = re.compile(rf"^(\S+) period_min = ({_NUMBER}) fmax = ({_NUMBER})\s*$", re.M)
 _SETUP = re.compile(r"^setup violation count\s+(\d+)\s*$", re.M)
 _HOLD = re.compile(r"^hold violation count\s+(\d+)\s*$", re.M)
@@ -27,6 +28,8 @@ _POWER = re.compile(rf"^Total\s+({_NUMBER})\s+({_NUMBER})\s+({_NUMBER})\s+({_NUM
 
 
 def _number(raw: Any, *, label: str, positive: bool = False) -> float:
+    if isinstance(raw, bool):
+        raise AsicReportError("invalid_measurement", label)
     try:
         value = float(raw)
     except (TypeError, ValueError) as exc:
@@ -45,10 +48,15 @@ def _one(pattern: re.Pattern[str], raw: str, label: str) -> re.Match[str]:
 
 def _csv_area(raw: bytes) -> dict[str, Any]:
     try:
-        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
+        if reader.fieldnames != ["Type", "Name", "Count", "Area"]:
+            raise AsicReportError("invalid_report_header", "area CSV")
+        rows = list(reader)
     except UnicodeError as exc:
         raise AsicReportError("invalid_report_encoding", "area CSV") from exc
-    if not rows or set(rows[0]) != {"Type", "Name", "Count", "Area"}:
+    if not rows or any(set(row) != set(reader.fieldnames)
+                       or any(value is None for value in row.values())
+                       for row in rows):
         raise AsicReportError("invalid_report_header", "area CSV")
     def unique(row_type: str, name: str) -> Mapping[str, str]:
         found = [row for row in rows if row["Type"] == row_type and row["Name"] == name]
@@ -84,15 +92,21 @@ def _csv_area(raw: bytes) -> dict[str, Any]:
 def _timing(raw: str, clock_binding: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(clock_binding, Mapping) or clock_binding.get("verified") is not True:
         return {"status": "unavailable", "reason": "unbound_clock", "requested_period": None,
-                "minimum_period": None, "achieved_fmax_mhz": None, "wns": None}
+                "minimum_period": None, "achieved_fmax_mhz": None, "fmax_mhz": None,
+                "clock_target_mhz": None, "wns": None, "tns": None}
     requested = _number(clock_binding.get("sdc_period"), label="SDC clock period", positive=True)
     requested_ns = _number(clock_binding.get("period_ns"), label="clock period ns", positive=True)
+    if not isinstance(clock_binding.get("source_port"), str) or not clock_binding["source_port"]:
+        raise AsicReportError("invalid_clock_binding", "source_port")
     unit = clock_binding.get("period_unit", "platform_time_unit")
     if not isinstance(unit, str) or not unit:
         raise AsicReportError("invalid_clock_binding", "period_unit")
     wns = float(_one(_WNS, raw, "WNS").group(1))
     if not math.isfinite(wns):
         raise AsicReportError("invalid_measurement", "WNS")
+    tns = float(_one(_TNS, raw, "TNS").group(1))
+    if not math.isfinite(tns) or tns > 0:
+        raise AsicReportError("invalid_measurement", "TNS")
     clock = _one(_CLOCK, raw, "clock minimum period")
     minimum = _number(clock.group(2), label="minimum period", positive=True)
     fmax = _number(clock.group(3), label="Fmax", positive=True)
@@ -100,11 +114,19 @@ def _timing(raw: str, clock_binding: Mapping[str, Any]) -> dict[str, Any]:
     hold = int(_one(_HOLD, raw, "hold violations").group(1))
     if abs((requested - minimum) - wns) > max(0.05, abs(wns) * 0.001):
         raise AsicReportError("contradictory_measurement", "clock period versus WNS")
+    # ORFS reports both the minimum period and an independently rounded MHz
+    # number. A stale frequency field must not be used for comparison.
+    period_ns = minimum * requested_ns / requested
+    expected_fmax = 1000.0 / period_ns
+    if abs(fmax - expected_fmax) > max(0.02, expected_fmax * 0.00001):
+        raise AsicReportError("contradictory_measurement", "Fmax versus period")
+    clock_target_mhz = 1000.0 / requested_ns
     return {"status": "measured", "tool_stage": "finish", "clock_name": clock.group(1),
             "source_port": clock_binding["source_port"], "requested_period": requested,
             "requested_period_ns": requested_ns,
             "minimum_period": minimum, "period_unit": unit, "achieved_fmax_mhz": fmax,
-            "wns": wns, "setup_violations": setup, "hold_violations": hold,
+            "fmax_mhz": fmax, "clock_target_mhz": clock_target_mhz,
+            "wns": wns, "tns": tns, "setup_violations": setup, "hold_violations": hold,
             "timing_objective": "met" if wns >= 0 and setup == 0 else "failed"}
 
 
@@ -112,6 +134,7 @@ def normalize_ordinary_asic(
     area_csv: str | Path | None, finish_report: str | Path | None, *,
     source_digest: str, target_digest: str, clock_binding: Mapping[str, Any],
     assumptions: Mapping[str, Any], last_stage: str = "finish",
+    area_sha256: str | None = None, finish_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Return independent area/timing/power decisions from exact saved reports.
 
@@ -126,8 +149,23 @@ def normalize_ordinary_asic(
         raise AsicReportError("invalid_assumptions", "assumptions")
     if last_stage not in {"synth", "floorplan", "place", "cts", "route", "finish"}:
         raise AsicReportError("invalid_stage", last_stage)
-    csv_bytes = Path(area_csv).read_bytes() if area_csv is not None else None
-    finish_bytes = Path(finish_report).read_bytes() if finish_report is not None else None
+    def read_report(path: str | Path | None, expected: str | None, name: str) -> bytes | None:
+        if path is None:
+            if expected is not None:
+                raise AsicReportError("missing_pinned_report", name)
+            return None
+        selected = Path(path)
+        if selected.is_symlink() or not selected.is_file():
+            raise AsicReportError("missing_pinned_report", name)
+        raw = selected.read_bytes()
+        if expected is not None:
+            if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+                raise AsicReportError("invalid_report_digest", name)
+            if hashlib.sha256(raw).hexdigest() != expected:
+                raise AsicReportError("changed_report", name)
+        return raw
+    csv_bytes = read_report(area_csv, area_sha256, "area CSV")
+    finish_bytes = read_report(finish_report, finish_sha256, "finish report")
     if last_stage == "finish" and finish_bytes is None:
         raise AsicReportError("missing_final_report", "finish")
     if finish_bytes is not None and last_stage != "finish":
@@ -136,6 +174,9 @@ def normalize_ordinary_asic(
         finish_text = finish_bytes.decode("utf-8") if finish_bytes is not None else None
     except UnicodeError as exc:
         raise AsicReportError("invalid_report_encoding", "finish report") from exc
+    if finish_text is not None and ("finish report_tns\n" not in finish_text
+                                    or "finish report_power\n" not in finish_text):
+        raise AsicReportError("truncated_finish_report", "stage markers")
     area = (_csv_area(csv_bytes) if csv_bytes is not None else
             {"status": "unavailable", "reason": "missing_area_report"})
     timing = (_timing(finish_text, clock_binding) if finish_text is not None else
@@ -169,5 +210,8 @@ def normalize_ordinary_asic(
             "source_digest": source_digest, "target_digest": target_digest,
             "tool_stage": last_stage, "area": area, "timing": timing,
             "power": power, "assumptions": dict(assumptions),
+            "parser_provenance": {"name": "orfs_area_finish", "version": "1.1.0",
+                                  "raw_format": "orfs-area-csv+finish-text",
+                                  "raw_tool_version": None},
             "raw": {"area_csv_sha256": hashlib.sha256(csv_bytes).hexdigest() if csv_bytes else None,
                     "finish_report_sha256": hashlib.sha256(finish_bytes).hexdigest() if finish_bytes else None}}

@@ -197,6 +197,7 @@ def normalize_fpga_metrics(
     unsupported = sorted(set(unsupported) | set(unreported_cells))
     timing: dict[str, Any] = {"status": "unavailable", "reason": "implementation_not_reached",
                               "requested_clock_mhz": requested, "achieved_fmax_mhz": None,
+                              "clock_target_mhz": requested, "fmax_mhz": None,
                               "wns_ns": None, "timing_objective": "unavailable"}
     if report is not None:
         clock_name = clock_binding.get("port") if isinstance(clock_binding, Mapping) else None
@@ -217,13 +218,17 @@ def normalize_fpga_metrics(
         if legacy_fmax is not None:
             csv_target = _finite(legacy_fmax["Used"], "csv_target", positive=True)
             csv_fmax = _finite(legacy_fmax["Available"], "csv_fmax", positive=True)
-            _percent(legacy_fmax["Utilization %"], "csv_fmax_percent")
+            csv_ratio = _percent(legacy_fmax["Utilization %"], "csv_fmax_percent")
             if abs(csv_target - requested) > 0.005 or abs(csv_fmax - achieved) > 0.005:
                 raise FpgaMetricsError("fmax_report_mismatch")
+            if abs(csv_ratio - (100 * csv_target / csv_fmax)) > 0.02:
+                raise FpgaMetricsError("fmax_report_mismatch", "CSV ratio")
         timing = {"status": "measured_ooc_internal_clock",
                   "reason": "port_and_clock_coverage_not_board_qualified",
                   "requested_clock_mhz": requested,
-                  "achieved_fmax_mhz": achieved, "wns_ns": None,
+                  "achieved_fmax_mhz": achieved,
+                  "clock_target_mhz": requested, "fmax_mhz": achieved,
+                  "wns_ns": None,
                   "timing_objective": "met" if achieved >= requested else "failed",
                   "clock_port": clock_name}
     elif legacy_fmax is not None:
@@ -243,6 +248,9 @@ def normalize_fpga_metrics(
             "unsupported_resources": unsupported, "timing": timing,
             "mapped_synthesis_cells": mapped_cells,
             "unreported_mapped_cells": unreported_cells,
+            "parser_provenance": {"name": "ecp5_nextpnr_metrics", "version": "1.1.0",
+                                  "raw_format": "ecp5-utilization-csv+pnr-json",
+                                  "raw_tool_version": None},
             "power": {"status": "unavailable", "reason": "no_qualified_power_report"},
             "bitstream": {"status": "unavailable", "reason": "core_metrics_only"},
             "raw_reports": {"csv_sha256": report_sha256,

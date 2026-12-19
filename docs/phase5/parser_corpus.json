@@ -1,0 +1,64 @@
+{
+  "reports": {
+    "ecp5_csv": {
+      "path": "docs/phase0/artifacts/picorv32_metrics_final_report.csv.gz",
+      "raw_bytes": 552,
+      "raw_sha256": "54d169652a036128fdce7c7435971ef0117e2b1f3fa7a1a48adb0ae15f59777f",
+      "storage_sha256": "eaabbd7da78a1621bb26f709f7fd1f5f29e11f43dda129ab4e5d68b3dbbcf0f0"
+    },
+    "ecp5_flow": {
+      "path": "docs/phase0/artifacts/picorv32_metrics_final_flow.json",
+      "raw_bytes": 545,
+      "raw_sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad",
+      "storage_sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+    },
+    "ecp5_neorv32_partial": {
+      "path": "docs/phase3/artifacts/neorv32_synthesis_partial.csv.gz",
+      "raw_bytes": 92,
+      "raw_sha256": "795d2c693e3a91ad6110cbcc691550838e6594e505dc0fea19b5e8d40ccac95a",
+      "storage_sha256": "52ca00da984a32867bc9a4fda6fb88a754b145e59a609a85cbeeca985cc3e170"
+    },
+    "ecp5_nextpnr_version": "nextpnr-0.11.1-59-g837d0eed",
+    "ecp5_pnr": {
+      "path": "docs/phase0/artifacts/picorv32_metrics_final_pnr_report.json",
+      "raw_bytes": 41876,
+      "raw_sha256": "b79cd6a745b54eb2c4bf527394ed3dc4b729db68c20568170b8645bcad41513a",
+      "storage_sha256": "b79cd6a745b54eb2c4bf527394ed3dc4b729db68c20568170b8645bcad41513a"
+    },
+    "ecp5_synth": {
+      "path": "docs/phase0/artifacts/picorv32_metrics_final_synth.json.gz",
+      "raw_bytes": 3544008,
+      "raw_sha256": "8a53e9dfab7125ab43eb6d7f43b5ba33d3999835357b4a030427d5b3c4f2216f",
+      "storage_sha256": "d8929dda3238a6139e1d2fbf846c074f9060ffbc30a9ab7d0d86ad36b65ea56b"
+    },
+    "ecp5_yosys_version": "Yosys 0.69+274 (git sha1 7513f8df8, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "orfs_area": {
+      "path": "docs/phase2b/artifacts/picorv32_area_csv.gz",
+      "raw_bytes": 1856,
+      "raw_sha256": "703323eeb86f586a971d0b5160fac33f03dedc85e58c4ef29c7be41b4a05baa8",
+      "storage_sha256": "82b1e892e998b3a33c8b0d63de4064b77771b5879ec76521a5018d9905ffee89"
+    },
+    "orfs_finish": {
+      "path": "docs/phase2b/artifacts/picorv32_finish_report.gz",
+      "raw_bytes": 50656,
+      "raw_sha256": "404c3f6357f96b8d8db5ba728b58c3dbe7c46c4c9918903120dc378d00c312ee",
+      "storage_sha256": "534ff88f0814b98c8874036fdf2b18d8987da334276b90fa9be83e97cbb6c1ee"
+    },
+    "orfs_openroad_version": "OpenROAD 26Q2-1164-g08f67ee5ec",
+    "orfs_stdout": {
+      "path": "docs/phase2b/artifacts/picorv32_stdout.gz",
+      "raw_bytes": 569705,
+      "raw_sha256": "3f84cefdeb01f8d87e93f250270cdef3ac411bd0abbf78ddb2d5f5a57bfdf59c",
+      "storage_sha256": "d76f7263a7f0aabd42669e121e8a7c8fdce8c33e83272e8d98ca79193afc460e"
+    },
+    "orfs_yosys_version": "Yosys 0.69+274 (git sha1 7513f8df8, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "vivado_log": {
+      "path": "docs/phase5/artifacts/picorv32_eqy_vivado_2021_2.log.gz",
+      "raw_bytes": 83402,
+      "raw_sha256": "587d270818b9c53017edc5b9b5e0e96e754a11183d2baaf7161cc41289807ca6",
+      "storage_sha256": "3d0c4be6bd8a52bf5618d70d5c325cc5ea69ef2395b80d641a24098728272718"
+    },
+    "vivado_source_sha256": "d4a5b788bbec8bc576e9c975d732b18b718fce7f63956bc95b7a2c57d9c96548"
+  },
+  "schema_version": 1
+}
