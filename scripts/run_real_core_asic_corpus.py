@@ -19,6 +19,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
+from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
                                        key_in_prepared_pair, prepare, sha)
 
@@ -105,10 +106,16 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
         result["include_dirs"] = includes
         result["defines"] = defines
-        if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
-            raise ValueError("vhdl_asic_conversion_not_selected")
-        if any(Path(name).suffix.lower() not in {".v", ".sv", ".vh", ".svh"} for name in names):
-            raise ValueError("non_verilog_selected_source")
+        if row["config_key"] in VHDL_PROFILES:
+            conversion = convert_asic_vhdl(row, config, source, output, names)
+            result["vhdl_conversion"] = conversion
+            filelist_names = ["/work/vhdl_converted.v"]
+        else:
+            if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
+                raise ValueError("vhdl_asic_conversion_not_selected")
+            if any(Path(name).suffix.lower() not in {".v", ".sv", ".vh", ".svh"} for name in names):
+                raise ValueError("non_verilog_selected_source")
+            filelist_names = [f"/source/{name}" for name in names]
 
         # The production ASIC template and ORFS synthesis target are used, but
         # a clock is source-backed only for configs that explicitly declare it.
@@ -116,8 +123,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         if memory_profile and memory_profile["clock_port"]:
             clock = memory_profile["clock_port"]
         result["clock_port"] = clock if isinstance(clock, str) and IDENTIFIER.fullmatch(clock) else None
-        (output / "rtl.f").write_text("".join(_filelist_path(f"/source/{name}") + "\n"
-                                               for name in names))
+        (output / "rtl.f").write_text("".join(_filelist_path(name) + "\n"
+                                               for name in filelist_names))
         env = Environment(loader=FileSystemLoader(str(PERF / "templates")),
                           trim_blocks=True, lstrip_blocks=True)
         context = {"design_name": row["top_module"], "design_nickname": row["top_module"],
