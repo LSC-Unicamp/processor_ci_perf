@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import shutil
@@ -39,9 +40,10 @@ def _config(row: dict, root: Path) -> tuple[Path, dict]:
                 subprocess.run(["git", "-C", str(BENCH), "show",
                                 f'{BENCH_REVISION}:{row["config_path"]}'],
                                stdout=stream, check=True)
-    if sha(path) != row["config_sha256"]:
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != row["config_sha256"]:
         raise ValueError("audited_config_changed")
-    return path, json.loads(path.read_text())
+    return path, json.loads(raw)
 
 
 def _sources(row: dict, config: dict, source: Path) -> tuple[list[str], list[str], list[str], str | None]:
