@@ -17,3 +17,7 @@ The manifest, runner and target profile are pinned by `core/phase2_macro_plan.py
 `python -m pytest -q tests/test_phase2_macro_plan.py` passed two source-only tests: selected neutral resolve/plan/private render, and fail-closed candidate mutation. No Docker, HDL compile, or synthesis ran. The first plan attempt rejected `/usr/bin/python3` because it is a symlink; the final plan pins the real `/usr/bin/python3.14` executable.
 
 The parent service still needs to expose this exact catalog through shared CLI/MCP plan/start/status/result verbs. A fresh private run and independent result review are required for P2D-02. The previous saved macro area result remains separate historical evidence and cannot be presented as a result of this new plan.
+
+The subsequent [shared-service checkpoint](phase2d-asic-service-checkpoint.md)
+records the separate private run, independent receipt review and P2D-02
+disposition. The source-only limits above describe this earlier plan checkpoint.

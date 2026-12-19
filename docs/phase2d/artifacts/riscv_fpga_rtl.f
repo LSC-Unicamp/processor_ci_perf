@@ -1,0 +1,9 @@
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/spi.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/peripherals.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/rom.v
+/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/scratch/replacements/ram.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/memory_bus.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/ciscv.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/eeprom.v
+/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/scratch/replacements/mandelbrot.v
+/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src/uart.v

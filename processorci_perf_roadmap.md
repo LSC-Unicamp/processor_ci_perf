@@ -506,10 +506,17 @@ e603, RISCuinho, Pico and riscv_fpga failure lines to source, frontend,
 memory-size, macro-binding and execution owners. Physical-stage and resource
 rules have bounded controls; those failures did not occur in the selected
 jobs.
-- [ ] **P2D-02** Expose ASIC inspect, plan, start, status, result, repair
+- [x] **P2D-02** Expose ASIC inspect, plan, start, status, result, repair
   proposal and bounded replay through the shared MCP service. Every proposal
   names the failing job digest and one target/source/memory change; replay
   runs in disposable scratch and retains both the original and new receipts.
+
+P2D-02 evidence: the [ASIC service checkpoint](docs/phase2d-asic-service-checkpoint.md)
+records the actual selected macro inspect-to-result CLI/MCP route and its
+[private job receipts](docs/phase2d/artifacts). One reviewed target-change
+replay through the same service is covered by the isolated executable fixture;
+the memory axis is digest-bound and checked source-only. No macro failure
+replay or macro functional equivalence is claimed.
 - [x] **P2D-03** Independently review one ordinary and one macro-bound
   measured ASIC job, including a fail-closed missing-binding control and a
   failed or unbound clock control. Confirm both qualified jobs have final-job

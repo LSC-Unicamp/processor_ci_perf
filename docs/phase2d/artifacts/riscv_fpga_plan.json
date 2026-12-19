@@ -1,0 +1,470 @@
+{
+  "argv": [
+    "/usr/bin/python3.14",
+    "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/scratch/runner.py"
+  ],
+  "clock": {
+    "period_ns": 0.01,
+    "port": "raw_clk"
+  },
+  "cwd": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/scratch",
+  "env": {
+    "MAKEFLAGS": "-j1",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/bin:/bin"
+  },
+  "expected_metrics": [],
+  "expected_outputs": [
+    "rtl.f",
+    "openroad.mk",
+    "synth.log",
+    "synth.time",
+    "reports/asap7/riscv/base/synth_stat.txt",
+    "reports/asap7/riscv/base/synth_check.txt",
+    "logs/asap7/riscv/base/1_synth.log",
+    "results/asap7/riscv/base/1_synth.odb",
+    "results/asap7/riscv/base/1_2_yosys.v",
+    "results/asap7/riscv/base/mem.json"
+  ],
+  "frontend": {
+    "name": "slang",
+    "path": "/usr/bin/python3.14",
+    "sha256": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233",
+    "version": "yosys-0.69+274"
+  },
+  "input_receipt": {
+    "catalog_path": null,
+    "catalog_sha256": null,
+    "config_path": "/home/gabcro/Code/Processor_CI/processor_ci_discover/published/core-config/perf/v1/riscv_fpga.json",
+    "config_sha256": "02e71d4b2c460b7208ae87ef3f0eba963819ef39648b41881a91225ba04df98d",
+    "effective_job": {
+      "config_key": "riscv_fpga",
+      "consumer": "perf",
+      "core_digest": "ca8421b248eb5666cbb9473dff26c39cfaf36bce1f3ca916ee3d761b8c49fe15",
+      "design": {
+        "bindings": {},
+        "family": null,
+        "generator_inputs": {},
+        "selected_names_order": [],
+        "selected_values": {},
+        "top_module": "riscv",
+        "verilog_params": {},
+        "vhdl_generics": {}
+      },
+      "execution": {},
+      "frontend": "slang",
+      "frontend_version": "yosys-0.69+274",
+      "include_dirs": [
+        "src"
+      ],
+      "kind": "effective-job",
+      "provenance": {
+        "config_key": {
+          "evidence_ref": null,
+          "origin": "core.config_key",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "riscv_fpga"
+        },
+        "core_digest": {
+          "evidence_ref": null,
+          "origin": "core",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "ca8421b248eb5666cbb9473dff26c39cfaf36bce1f3ca916ee3d761b8c49fe15"
+        },
+        "design.generator_inputs": {
+          "evidence_ref": null,
+          "origin": "empty_selection",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": {}
+        },
+        "design.verilog_params": {
+          "evidence_ref": null,
+          "origin": "empty_selection",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": {}
+        },
+        "design.vhdl_generics": {
+          "evidence_ref": null,
+          "origin": "empty_selection",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": {}
+        },
+        "frontend": {
+          "evidence_ref": null,
+          "origin": "request",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "slang"
+        },
+        "frontend_version": {
+          "evidence_ref": null,
+          "origin": "request",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "yosys-0.69+274"
+        },
+        "include_dirs": {
+          "evidence_ref": null,
+          "origin": "core.source_sets",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": [
+            "src"
+          ]
+        },
+        "rtl_files": {
+          "evidence_ref": null,
+          "origin": "core.source_sets",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": [
+            "src/spi.v",
+            "src/peripherals.v",
+            "src/rom.v",
+            "src/ram.v",
+            "src/memory_bus.v",
+            "src/ciscv.v",
+            "src/eeprom.v",
+            "src/mandelbrot.v",
+            "src/uart.v"
+          ]
+        },
+        "source_list_digest": {
+          "evidence_ref": null,
+          "origin": "resolver",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "04353f90f57841cb922194e7d3ec1808acf34b5822e51b5e65c9f7acaab424cf"
+        },
+        "source_revision": {
+          "evidence_ref": null,
+          "origin": "core",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "def2d90ed133fc0c052478dcbe6663295cdf8c21"
+        },
+        "stage": {
+          "evidence_ref": null,
+          "origin": "request",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "asic"
+        },
+        "tool_options.defines": {
+          "evidence_ref": null,
+          "origin": "default",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": []
+        },
+        "tool_options.flags": {
+          "evidence_ref": null,
+          "origin": "default",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": []
+        },
+        "top": {
+          "evidence_ref": null,
+          "origin": "core.elaboration",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": "riscv"
+        },
+        "vhdl_libraries": {
+          "evidence_ref": null,
+          "origin": "core.source_sets.vhdl",
+          "resolver_version": "neutral-v1",
+          "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+          "status": "declared",
+          "value": {}
+        }
+      },
+      "resolver_version": "neutral-v1",
+      "rtl_files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+      ],
+      "schema_version": "1.0.0",
+      "source_list_digest": "04353f90f57841cb922194e7d3ec1808acf34b5822e51b5e65c9f7acaab424cf",
+      "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+      "stage": "asic",
+      "tool_options": {
+        "defines": [],
+        "flags": []
+      },
+      "top": "riscv",
+      "vhdl_libraries": {}
+    },
+    "effective_job_digest": "737aa782331e9fd1ea56a461e04df67f2d63a6d54aa040351022b4e292b5240f",
+    "generated_files": {},
+    "input_digest": "781b46134e61b89d2db17606f12a4e314b566ef445a6edad127c912dd90dd45d",
+    "kind": "perf-phase1-inputs",
+    "profile_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/asic/riscv_fpga_asap7_macro_area.json",
+    "profile_sha256": "b1263abea7a3beba6e3f9e1fd8645259092ad55fcb9e2b87ab2fe1defd979b77",
+    "schema_version": "1.0.0",
+    "source_root": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source",
+    "source_snapshot": {
+      "authored_sources": [],
+      "base_digest": "ca8421b248eb5666cbb9473dff26c39cfaf36bce1f3ca916ee3d761b8c49fe15",
+      "compile_outcome": "not_run",
+      "effective_job_digest": "737aa782331e9fd1ea56a461e04df67f2d63a6d54aa040351022b4e292b5240f",
+      "frontend": "slang",
+      "frontend_version": "yosys-0.69+274",
+      "generated_files": [],
+      "include_closure": "unverified",
+      "include_dirs": [
+        {
+          "path": "src",
+          "resolved_path": "src"
+        }
+      ],
+      "kind": "perf-source-snapshot",
+      "ordered_rtl": [
+        {
+          "path": "src/spi.v",
+          "resolved_path": "src/spi.v",
+          "sha256": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6",
+          "size": 1817
+        },
+        {
+          "path": "src/peripherals.v",
+          "resolved_path": "src/peripherals.v",
+          "sha256": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9",
+          "size": 6673
+        },
+        {
+          "path": "src/rom.v",
+          "resolved_path": "src/rom.v",
+          "sha256": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac",
+          "size": 529
+        },
+        {
+          "path": "src/ram.v",
+          "resolved_path": "src/ram.v",
+          "sha256": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30",
+          "size": 1493
+        },
+        {
+          "path": "src/memory_bus.v",
+          "resolved_path": "src/memory_bus.v",
+          "sha256": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172",
+          "size": 3086
+        },
+        {
+          "path": "src/ciscv.v",
+          "resolved_path": "src/ciscv.v",
+          "sha256": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656",
+          "size": 25553
+        },
+        {
+          "path": "src/eeprom.v",
+          "resolved_path": "src/eeprom.v",
+          "sha256": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754",
+          "size": 3870
+        },
+        {
+          "path": "src/mandelbrot.v",
+          "resolved_path": "src/mandelbrot.v",
+          "sha256": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903",
+          "size": 1724
+        },
+        {
+          "path": "src/uart.v",
+          "resolved_path": "src/uart.v",
+          "sha256": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6",
+          "size": 3117
+        }
+      ],
+      "schema_version": "1.0.0",
+      "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+      "source_root": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source",
+      "stage": "asic",
+      "stage_digest": "04353f90f57841cb922194e7d3ec1808acf34b5822e51b5e65c9f7acaab424cf",
+      "target_assets": [
+        {
+          "path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/openroad.sdc",
+          "resolved_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/openroad.sdc",
+          "role": "constraint",
+          "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
+          "size": 239
+        }
+      ],
+      "top": "riscv",
+      "vhdl_libraries": {}
+    },
+    "stage": "asic",
+    "target_assets": {
+      "constraint": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/openroad.sdc"
+    },
+    "target_profile": {
+      "assets": [
+        {
+          "path": "constraints/openroad.sdc",
+          "role": "constraint",
+          "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634"
+        }
+      ],
+      "backend": "orfs",
+      "clock": {
+        "period_ns": 0.01,
+        "port": "raw_clk"
+      },
+      "execution_defaults": {},
+      "execution_limits": {
+        "memory_bytes": 21474836480,
+        "wall_seconds": 600,
+        "workers": 1
+      },
+      "frontend": {
+        "name": "slang",
+        "version": "yosys-0.69+274"
+      },
+      "kind": "perf-target-profile",
+      "platform": "asap7",
+      "schema_version": "1.0.0",
+      "stage": "asic",
+      "target_id": "riscv-fpga-asap7-area"
+    },
+    "target_profile_digest": "343e5ed3be91f0813be027d8412de9045a9078934552b040b4c30a0a8bd54cec",
+    "target_root": "/home/gabcro/Code/Processor_CI/processor_ci_perf"
+  },
+  "job_id": "4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162",
+  "kind": "perf-job-plan",
+  "limits": {
+    "memory_bytes": 21474836480,
+    "wall_seconds": 600,
+    "workers": 1
+  },
+  "memory_profile_digest": "4d6799998f48c511b1d8cd5ab93674831124f13da874d4f9890de0edc4823c95",
+  "neutral_digest": "737aa782331e9fd1ea56a461e04df67f2d63a6d54aa040351022b4e292b5240f",
+  "ordered_inputs": [
+    {
+      "path": "src/spi.v",
+      "sha256": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6"
+    },
+    {
+      "path": "src/peripherals.v",
+      "sha256": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9"
+    },
+    {
+      "path": "src/rom.v",
+      "sha256": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac"
+    },
+    {
+      "path": "src/ram.v",
+      "sha256": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30"
+    },
+    {
+      "path": "src/memory_bus.v",
+      "sha256": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172"
+    },
+    {
+      "path": "src/ciscv.v",
+      "sha256": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656"
+    },
+    {
+      "path": "src/eeprom.v",
+      "sha256": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754"
+    },
+    {
+      "path": "src/mandelbrot.v",
+      "sha256": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+    },
+    {
+      "path": "src/uart.v",
+      "sha256": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+    }
+  ],
+  "plan_digest": "8fa30e423f3fc1527e126b593d86dad3fd04a107173c4064c4e327b1f80dfdb0",
+  "results_dir": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results",
+  "schema_version": "1.0.0",
+  "stage": "asic",
+  "staged_inputs": [
+    {
+      "scratch_path": "runner.py",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/scripts/run_selected_macro_asic.py",
+      "source_sha256": "679bcde435712e593c9ed75a1416f8ff35841e5f3ab05076e5cf72d1156df058"
+    },
+    {
+      "scratch_path": "selected-inputs.json",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/asic/riscv_fpga_macro_area_inputs.json",
+      "source_sha256": "4d6799998f48c511b1d8cd5ab93674831124f13da874d4f9890de0edc4823c95"
+    },
+    {
+      "scratch_path": "review/mandelbrot.patch",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/mandelbrot-front-end-candidate.patch",
+      "source_sha256": "c968df2203267388a67f11f3b4fecb9a0e9fbcf6ca622af47fcf6559ef7556b5"
+    },
+    {
+      "scratch_path": "views/fakeram7_1024x8.lef",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lef",
+      "source_sha256": "85ce599a9facd5e6739eb0a718f803b865fff94d81f451d245d6ff59ca41b862"
+    },
+    {
+      "scratch_path": "views/fakeram7_1024x8.lib",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lib",
+      "source_sha256": "d25362533edba9f8eec72729267d393ce2d84b8d60f0ebabde4118593b077b32"
+    },
+    {
+      "scratch_path": "template/openroad.mk",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/openroad.mk",
+      "source_sha256": "e8ab3ae33c966587818b18c96dfc0b8f2623e7dd158b61066f44c68bbfe818a0"
+    },
+    {
+      "scratch_path": "replacements/mandelbrot.v",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source-clocked-candidate/src/mandelbrot.v",
+      "source_sha256": "f0940ce5fb7cff830fd71c4703fcc84003ac920a544e442e11090f7c978059c0"
+    },
+    {
+      "scratch_path": "rom.txt",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/rom.txt",
+      "source_sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86"
+    },
+    {
+      "scratch_path": "constraints/openroad.sdc",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/openroad.sdc",
+      "source_sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634"
+    },
+    {
+      "scratch_path": "replacements/ram.v",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/memory_wrapper.v",
+      "source_sha256": "8a2f6e23edb71574191734cd850ada535ab4f0cd708c491d0e97d1b684bbd83a"
+    },
+    {
+      "scratch_path": "review/inventory.json",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-candidate/inventory.json",
+      "source_sha256": "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded"
+    }
+  ],
+  "state_root": "/home/gabcro/.cache/processorci-perf/macro-service-state",
+  "target_digest": "343e5ed3be91f0813be027d8412de9045a9078934552b040b4c30a0a8bd54cec",
+  "top": "riscv"
+}

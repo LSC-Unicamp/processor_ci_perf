@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/rtl.f",
+      "sha256": "ae818cde670e5cd347ebdf25d149c251d95357dfa596cdf59d83baa4ae3db405"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/openroad.mk",
+      "sha256": "cab6b70813c374189fd9fea6d100a92832830a56692a8906223369e5fe3fdfdd"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/synth.log",
+      "sha256": "1e79916af15f5dbcd78454abd6dbe132363df749ae4f1d31acfc14fa1800ecc7"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/synth.time",
+      "sha256": "2701554661a2b9ab62d883aec753bc291f09066759638ddf598f4684db386d68"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/reports/asap7/riscv/base/synth_stat.txt",
+      "sha256": "8d1b8c98e0c0b80dbf67af00cb8b98f083bf09671784f3a10d6751dcce946588"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/reports/asap7/riscv/base/synth_check.txt",
+      "sha256": "29272e7bf1aefdc4115690b66d3446134f13dd5f3143143316e82c8e1981c567"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/logs/asap7/riscv/base/1_synth.log",
+      "sha256": "899612fcc0ed9dadfeafe4a4e5d648f02fc09889c838e19f7891e2477ba33ed1"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/results/asap7/riscv/base/1_synth.odb",
+      "sha256": "a044fbdc63c165e3a39df39e5849d58aad759eea43968a8ce9fddd882ebd9b07"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/results/asap7/riscv/base/1_2_yosys.v",
+      "sha256": "879caf5b459bc264d460ca647744eafdb81b5e624460dc2f7e04b84b122d0491"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/results/asap7/riscv/base/mem.json",
+      "sha256": "a58855ca980e392363c3ae51b942f85061ca3c130da34ff9c48ae2baed4a02ff"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797642217.744788,
+  "job_id": "4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "8fa30e423f3fc1527e126b593d86dad3fd04a107173c4064c4e327b1f80dfdb0",
+  "schema_version": "1.0.0",
+  "started_at": 1797642203.8811865,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/macro-service-state/4e1c39ec937cd69f4af32cca2152b4c02a5a5f4563abb87c235efc79910ff162/results/stdout.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

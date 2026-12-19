@@ -1,0 +1,17 @@
+{
+  "asic_inspection_kind": "selected_macro_area",
+  "clock": {
+    "period_ns": 0.01,
+    "port": "raw_clk"
+  },
+  "limits": {
+    "memory_bytes": 21474836480,
+    "wall_seconds": 600,
+    "workers": 1
+  },
+  "manifest_digest": "4d6799998f48c511b1d8cd5ab93674831124f13da874d4f9890de0edc4823c95",
+  "plan_digest": "8fa30e423f3fc1527e126b593d86dad3fd04a107173c4064c4e327b1f80dfdb0",
+  "profile": "area_estimation_only",
+  "status": "supported",
+  "target_id": "riscv-fpga-asap7-area"
+}
