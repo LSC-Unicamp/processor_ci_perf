@@ -50,6 +50,26 @@ _WRAPPER_VERIFIER_SOURCE_SHA = {
     "core/neutral_validation.py": "c5fe97e92778a7a4bf9874354b15ef74f4b36be2a9b2edf780cafb91afc650d5",
     "core/hdl_process.py": "56d842a568ef4e25c23e14b260d2698366c11535e718d736e08abd5b19177cbc",
 }
+_RESET_EVIDENCE = {
+    "reset_probe_log": ("docs/phase4/artifacts/picorv32_split_reset_run.stdout",
+                        "d8b7b2b86c1074a5ff51063f7e2838c75f3000d134c1fdc156a6fa3636a75ea1"),
+    "reset_probe_fixture": ("tests/fixtures/phase4_picorv32_reset_latched_tb.sv",
+                            "b94b70b677ed5f00273ec9a8a599f22b2c0c7907f5011aedfa68ad76f0ce9030"),
+    "reset_probe_sources": ("docs/phase4/artifacts/picorv32_split_reset_sources.f",
+                            "d61877b89f8af248c012d465f69ddae0ed37357668add655801f9c4043a98de7"),
+    "reset_probe_compile_argv": ("docs/phase4/artifacts/picorv32_split_reset_compile.argv",
+                                 "491022fcf8be077ee9121478b0467244eb149c1f1dd90014c27997d38718cef1"),
+    "reset_communication_source": ("docs/phase4/artifacts/picorv32_split_reset_serial.py",
+                                   "2fb6b98e4cdc8b4de4b6bc7961a329394a3eef44802df9d477f444a51b125156"),
+}
+_RESET_SOURCE_SHA = {
+    "overlay/picorv32/wrappers/picorv32.sv": _WRAPPER_SHA,
+    "tools/controller/rtl/controller.sv": "6e11e1206a1a97da739f084f5bb83f1ae751fdb9582cce850eaf84aff0f94463",
+    "tools/controller/rtl/interpreter.sv": "c35fc2d5e8cf4dbf9f08dbf7631ec640ef6740501b9761398d0ab11372729d21",
+    "tools/controller/rtl/clk_divider.sv": "80692e0860abb62fd8b82b3995df9e62aac2033952272e8bf23646fc78e0f695",
+    "tools/controller/rtl/reset.sv": "83618269fa0c1524163f0ff1e82058b9631c11a54487548ebef078cbd9be4161",
+    "overlay/_shared/wrappers/fpga_top.sv": "ce516241191fcec01d45715e5a76ec4a629185ecde96002587e7ea340a50c919",
+}
 
 
 def _sha(raw: bytes) -> str:
@@ -197,6 +217,61 @@ def _mapped_graph(perf_root: Path, v2: Mapping[str, Any], profile: Mapping[str, 
             "constraint_sha256": constraint["sha256"],
             "unused_constraint_ports": sorted(name.decode() for name in located
                                               - {item.encode() for item in _PORTS})}
+
+
+def _split_reset_contract(record: Mapping[str, Any], graph: Mapping[str, Any],
+                          perf_root: Path) -> dict[str, Any] | None:
+    """Admit only the exact observed Controller reset plus explicit core reset."""
+    if not any(key in record for key in _RESET_EVIDENCE):
+        return None
+    checked: dict[str, bytes] = {}
+    for key, (relative, digest) in _RESET_EVIDENCE.items():
+        expected_path = perf_root / relative
+        if (record.get(key) != str(expected_path)
+                or record.get(key + "_sha256") != digest):
+            raise Phase1ServiceError("unreviewed_split_reset_evidence", key)
+        checked[key] = _pinned(expected_path, digest, key)
+    source_pins = {item["path"]: item["sha256"]
+                   for item in graph["ordered_external_assets"]}
+    if (any(source_pins.get(path) != digest
+            for path, digest in _RESET_SOURCE_SHA.items())
+            or graph["core"].get("sha256") != _CORE_SHA):
+        raise Phase1ServiceError("split_reset_source_mismatch", "selected RTL")
+    names = [Path(line).name for line in
+             checked["reset_probe_sources"].decode().splitlines()]
+    expected_names = (["picorv32.v"]
+                      + [Path(item["path"]).name for item in
+                         graph["ordered_external_assets"]]
+                      + ["phase4_picorv32_reset_latched_tb.sv"])
+    argv = checked["reset_probe_compile_argv"].decode().splitlines()
+    if (names != expected_names or argv[:5] != [
+            "verilator", "--binary", "--timing", "--top-module",
+            "phase4_picorv32_reset_latched_tb"]
+            or argv[-2:] != ["-f", "/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/sources.f"]
+            or "-j" not in argv or argv[argv.index("-j") + 1] != "1"):
+        raise Phase1ServiceError("split_reset_probe_mismatch", "compile inputs")
+    lines = checked["reset_probe_log"].decode().splitlines()
+    if (len(lines) != 4 or lines[0] !=
+            "CHAIN_RESULT rx=12 words=3 R=1 O=1 C=1 pulse=2 core_edges=28 reset_edges=21 req=2 board_reset_core_edges=0"
+            or "board_reset_did_not_assert_processor_reset" not in lines[1]
+            or "Assertion failed" not in lines[1]
+            or b"self._send_command(0x75, 0)" not in
+            checked["reset_communication_source"]):
+        raise Phase1ServiceError("split_reset_probe_mismatch", "outcome")
+    return {
+        "kind": "perf-fpga-split-reset-contract", "schema_version": "1.0.0",
+        "status": "source_and_directed_probe_qualified",
+        "board_reset": "controller_reset_and_core_clock_stop",
+        "board_reset_asserts_processor_reset": False,
+        "next_execution": "uart_0x75_invokes_core_reset_with_clock_pulses",
+        "transparent_mid_transaction_recovery": False,
+        "post_board_reset_execution_test": "not_executed",
+        "observed": {"core_reset_clock_edges_before_board_reset": 21,
+                     "requests_before_board_reset": 2,
+                     "processor_reset_edges_during_board_reset": 0},
+        "evidence_sha256": {key: digest for key, (_, digest) in _RESET_EVIDENCE.items()},
+        "selected_source_sha256": dict(_RESET_SOURCE_SHA),
+    }
 
 
 def _wrapper_admission(record: Mapping[str, Any], inputs: Mapping[str, Any]) -> tuple[str, str | None]:
@@ -368,11 +443,14 @@ def inspect_picorv32_hardware(
                    "perf-fpga-hardware-final-job-corrected")
     graph = _source_graph(record, inputs, profile, selection, v2)
     mapped = _mapped_graph(Path(record["target_root"]), v2, profile)
+    reset_contract = _split_reset_contract(record, graph, Path(record["target_root"]))
+    if reset_contract is not None:
+        mapped["reset_behavior"] = "qualified_split_reset"
     loader = _loader(record, inputs)
     tool_files = _tools(record)
     wrapper_reason, report_id = _wrapper_admission(record, inputs)
     reasons = [wrapper_reason] if wrapper_reason != "accepted" else []
-    if mapped["reset_behavior"] != "qualified":
+    if mapped["reset_behavior"] != "qualified_split_reset":
         reasons.append("reset_behavior_unqualified")
     return {"kind": "perf-fpga-hardware-inspection", "schema_version": "1.0.0",
             "status": "unsupported" if reasons else "supported",
@@ -381,6 +459,7 @@ def inspect_picorv32_hardware(
             "target_digest": inputs["target_profile_digest"],
             "core_and_external_sources": graph,
             "elaborated_graph": mapped,
+            "reset_contract": reset_contract,
             "loader": loader,
             "tool_files": tool_files,
             "physical_board_status": loader["physical_board"].get("status"),

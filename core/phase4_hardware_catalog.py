@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from core.phase4_hardware_inspect import _RESET_EVIDENCE
+
 
 _TARGET = "picorv32-colorlight-i9-hardware-v2"
 _CONFIG_SHA = "71b671e2b0ababa573fcfc40dcabff08a7139ec567f0e9008acc76da7ed86867"
@@ -64,6 +66,13 @@ def build_picorv32_hardware_catalog(
     ):
         if _sha(path) != expected:
             raise ValueError(f"hardware_input_changed: {path}")
+    reset_evidence = {}
+    for key, (relative, digest) in _RESET_EVIDENCE.items():
+        path = perf / relative
+        if path.is_symlink() or not path.is_file() or _sha(path) != digest:
+            raise ValueError(f"split_reset_evidence_changed: {path}")
+        reset_evidence[key] = str(path)
+        reset_evidence[key + "_sha256"] = digest
     selected = json.loads(profile.read_text(encoding="utf-8"))
     assets = selected["ordered_external_assets"]
     if len(assets) != 15 or selected["core_top"] != "picorv32" or selected["integration_top"] != "fpga_top":
@@ -166,6 +175,7 @@ def build_picorv32_hardware_catalog(
             {"role": "ecppack", "path": str(packer), "sha256": _PACKER_SHA},
         ],
         "metrics_inspection_profile": "picorv32-colorlight-i9-hardware-v2",
+        **reset_evidence,
     }
     return {"kind": "perf-phase1-catalog", "schema_version": "1.0.0",
             "state_root": str(state_root.resolve()),

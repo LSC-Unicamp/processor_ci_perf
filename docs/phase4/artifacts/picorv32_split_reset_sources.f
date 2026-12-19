@@ -1,0 +1,17 @@
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/picorv32.v
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/picorv32.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/uart.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/uart_rx.v
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/uart_tx.v
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/fifo.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/reset.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/clk_divider.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/memory.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/interpreter.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/controller.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/timer.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/fpga_top.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/axi4_to_wishbone.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/axi4lite_to_wishbone.sv
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/ahblite_to_wishbone.sv
+/home/gabcro/.cache/processorci-perf/worktrees/phase4-reset-chain/tests/fixtures/phase4_picorv32_reset_latched_tb.sv

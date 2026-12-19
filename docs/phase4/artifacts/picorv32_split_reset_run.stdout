@@ -1,0 +1,4 @@
+CHAIN_RESULT rx=12 words=3 R=1 O=1 C=1 pulse=2 core_edges=28 reset_edges=21 req=2 board_reset_core_edges=0
+[1049600000] %Fatal: phase4_picorv32_reset_latched_tb.sv:140: Assertion failed in phase4_picorv32_reset_latched_tb: board_reset_did_not_assert_processor_reset
+%Error: /home/gabcro/.cache/processorci-perf/worktrees/phase4-reset-chain/tests/fixtures/phase4_picorv32_reset_latched_tb.sv:140: Verilog $stop
+Aborting...

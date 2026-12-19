@@ -1,0 +1,13 @@
+verilator
+--binary
+--timing
+--top-module
+phase4_picorv32_reset_latched_tb
+-j
+1
+-Wno-fatal
+-I/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run
+--Mdir
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/obj
+-f
+/home/gabcro/.cache/processorci-perf/phase4-reset-latched-run/sources.f

@@ -9,10 +9,35 @@ import unittest
 from pathlib import Path
 
 from core.phase1_service import Phase1ServiceError
-from core.phase4_hardware_inspect import _pinned, _wrapper_admission
+from core.phase4_hardware_inspect import (
+    _pinned, _wrapper_admission, _split_reset_contract, _RESET_EVIDENCE,
+)
 
 
 class HardwareInspectionBoundaryTest(unittest.TestCase):
+    def test_exact_split_reset_evidence_and_mutations(self) -> None:
+        perf = Path(__file__).resolve().parents[1]
+        profile = json.loads((perf / "profiles/fpga_hardware/picorv32_colorlight_i9_v2.json").read_text())
+        graph = {"core": {"sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"},
+                 "ordered_external_assets": profile["ordered_external_assets"]}
+        record = {}
+        for key, (relative, digest) in _RESET_EVIDENCE.items():
+            record[key] = str(perf / relative)
+            record[key + "_sha256"] = digest
+        selected = _split_reset_contract(record, graph, perf)
+        self.assertEqual(selected["status"], "source_and_directed_probe_qualified")
+        self.assertEqual(selected["observed"]["processor_reset_edges_during_board_reset"], 0)
+        self.assertFalse(selected["board_reset_asserts_processor_reset"])
+        self.assertEqual(selected["post_board_reset_execution_test"], "not_executed")
+        self.assertIsNone(_split_reset_contract({}, graph, perf))
+        with self.assertRaisesRegex(Phase1ServiceError, "unreviewed_split_reset_evidence"):
+            _split_reset_contract({**record, "reset_probe_log_sha256": "0" * 64}, graph, perf)
+        altered = {**graph, "ordered_external_assets": [
+            {**item, "sha256": "0" * 64} if item["path"].endswith("interpreter.sv") else item
+            for item in graph["ordered_external_assets"]]}
+        with self.assertRaisesRegex(Phase1ServiceError, "split_reset_source_mismatch"):
+            _split_reset_contract(record, altered, perf)
+
     def test_wrapper_report_is_required_and_counterfeit_is_rejected(self) -> None:
         self.assertEqual(
             _wrapper_admission({}, {}), ("missing_wrapper_integration_report", None))
