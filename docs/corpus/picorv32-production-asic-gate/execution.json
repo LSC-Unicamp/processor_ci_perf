@@ -1,0 +1,82 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/rtl.f",
+      "sha256": "f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/openroad.mk",
+      "sha256": "b04f371ed0da6a029c8250df0b31669cd7ed73236961b257f257d4b632ddaf2c"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/time.txt",
+      "sha256": "2e33303dcb749b0d2bb9175ec1d2ca96c12dd4f3bc0aa991b1ff0f7d8c0aac57"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/reports/asap7_report.csv",
+      "sha256": "703323eeb86f586a971d0b5160fac33f03dedc85e58c4ef29c7be41b4a05baa8"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/reports/asap7/picorv32/base/6_finish.rpt",
+      "sha256": "404c3f6357f96b8d8db5ba728b58c3dbe7c46c4c9918903120dc378d00c312ee"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/reports/asap7/picorv32/base/synth_check.txt",
+      "sha256": "969e25d2051039d5e66eaf2dbc03f3f0bdbab99abf0af325ac2638b0e291296d"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/results/asap7/picorv32/base/1_1_yosys_canonicalize.rtlil",
+      "sha256": "434a32db067f6ad21ae7d4dbc238c40aa09110938f61ddfe855eb5c7adfe3e87"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/logs/asap7/picorv32/base/1_1_yosys_canonicalize.log",
+      "sha256": "8eec78220ec4b6a4fd3ff6ccdda05beb5ef5496d0a54788cfef63a70669433f6"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/live_design.json",
+      "sha256": "a1e1273407dc4d72fa5a9ed0ee3fa21d18120542f12558fca455aff5c4036321"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/live_design.log",
+      "sha256": "bc4780add6efc1bcd7a53ce4cceee1bf581e6a5f25ac3640ab01c88efe31612a"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/results/asap7/picorv32/base/1_2_yosys.v",
+      "sha256": "13ebc7b2b71ac450c8b7758399d152f88da7640f20a215665500644993641ab4"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/logs/asap7/picorv32/base/1_2_yosys.log",
+      "sha256": "bcf7964a61544dae2e2c41205a5796563d4e4bd020b2fda80cd37ea6bfdf655e"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/reports/asap7/picorv32/base/synth_stat.txt",
+      "sha256": "014c63f4c1f26d13f93fc1acb9ffd66eed27fb59f48e0b3bc09475893ac4f17b"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/results/asap7/picorv32/base/mem.json",
+      "sha256": "dd1bfe13a62542397471f110fdaa169f08125c184d6ee9ab642e9e08aae5cd5a"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/synthesis_stages.json",
+      "sha256": "254185a57fc3b41bdb4431826d5737a2d9b6e55a22978c9914ac06ca47f84b2b"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797719611.5957544,
+  "job_id": "17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "4ce1c5933e49092c49901e6833f5c309a7d3297f58d98ff677e7336248c874e0",
+  "schema_version": "1.0.0",
+  "started_at": 1797718165.8143425,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/asic-production-gate-20261219-current/17807601d2b905c4d287e407b6556a7735741b199917f437a2c9601d893969d5/results/stdout.log",
+    "sha256": "d62ec7256e3abf91869f3308680e2adbdbeab8e86f52da8b9d902ba7edd799b3"
+  }
+}

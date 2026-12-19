@@ -1,0 +1,174 @@
+{
+  "check_zero_problems": true,
+  "generic_cells": 8118,
+  "log_sha256": "bc4780add6efc1bcd7a53ce4cceee1bf581e6a5f25ac3640ab01c88efe31612a",
+  "reason": "observable_optimized_top",
+  "rtlil_sha256": "434a32db067f6ad21ae7d4dbc238c40aa09110938f61ddfe855eb5c7adfe3e87",
+  "status": "live",
+  "top": "picorv32",
+  "top_ports": [
+    {
+      "direction": "input",
+      "name": "clk",
+      "position": 1,
+      "width": 1
+    },
+    {
+      "direction": "input",
+      "name": "resetn",
+      "position": 2,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "trap",
+      "position": 3,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "mem_valid",
+      "position": 4,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "mem_instr",
+      "position": 5,
+      "width": 1
+    },
+    {
+      "direction": "input",
+      "name": "mem_ready",
+      "position": 6,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "mem_addr",
+      "position": 7,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "mem_wdata",
+      "position": 8,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "mem_wstrb",
+      "position": 9,
+      "width": 4
+    },
+    {
+      "direction": "input",
+      "name": "mem_rdata",
+      "position": 10,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "mem_la_read",
+      "position": 11,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "mem_la_write",
+      "position": 12,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "mem_la_addr",
+      "position": 13,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "mem_la_wdata",
+      "position": 14,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "mem_la_wstrb",
+      "position": 15,
+      "width": 4
+    },
+    {
+      "direction": "output",
+      "name": "pcpi_valid",
+      "position": 16,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "pcpi_insn",
+      "position": 17,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "pcpi_rs1",
+      "position": 18,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "pcpi_rs2",
+      "position": 19,
+      "width": 32
+    },
+    {
+      "direction": "input",
+      "name": "pcpi_wr",
+      "position": 20,
+      "width": 1
+    },
+    {
+      "direction": "input",
+      "name": "pcpi_rd",
+      "position": 21,
+      "width": 32
+    },
+    {
+      "direction": "input",
+      "name": "pcpi_wait",
+      "position": 22,
+      "width": 1
+    },
+    {
+      "direction": "input",
+      "name": "pcpi_ready",
+      "position": 23,
+      "width": 1
+    },
+    {
+      "direction": "input",
+      "name": "irq",
+      "position": 24,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "eoi",
+      "position": 25,
+      "width": 32
+    },
+    {
+      "direction": "output",
+      "name": "trace_valid",
+      "position": 26,
+      "width": 1
+    },
+    {
+      "direction": "output",
+      "name": "trace_data",
+      "position": 27,
+      "width": 36
+    }
+  ],
+  "yosys_exit_code": 0
+}
