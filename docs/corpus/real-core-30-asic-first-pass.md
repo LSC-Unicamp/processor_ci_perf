@@ -1,6 +1,9 @@
 # Thirty-core ASIC synthesis diagnostic
 
 This is the ASIC counterpart to the [audited 30-core selection](real-core-30-audit.md).
+The [bounded workflow follow-up](real-core-30-asic-followup.md) records the
+source-pinned fixes and reruns without changing this first-pass receipt.
+
 All 30 rows were attempted with the fixed top, pinned RV-Bench config and
 prepared source revision. The [result table](real-core-30-asic-first-pass.csv)
 records one outcome per row, and the [compressed receipts](real-core-30-asic-receipts.json.gz)
