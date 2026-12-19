@@ -80,3 +80,26 @@ def test_target_library_is_separate_from_neutral_core_list(tmp_path, monkeypatch
     with pytest.raises(memory.MemoryProfileError,
                        match="e603_target_library_drift"):
         memory.select_memory_profile(row, config, source, names)
+
+
+def test_vhdl_profile_requires_pinned_converted_verilog(tmp_path, monkeypatch):
+    source, row, config, names = _profile(tmp_path, monkeypatch, "NOEL-V")
+    converted = tmp_path / "converted.v"
+    converted.write_text(f"// {source}\nmodule converted; endmodule\n")
+    monkeypatch.setitem(memory.PROFILES["NOEL-V"], "normalized_converted_sha256",
+                        hashlib.sha256(converted.read_bytes().replace(
+                            str(source).encode(), b"<SOURCE_ROOT>")).hexdigest())
+    monkeypatch.setitem(memory.PROFILES["NOEL-V"], "conversion_profile_digest",
+                        "conversion-pin")
+    selected = memory.select_memory_profile(row, config, source, names,
+                                            converted_source=converted)
+    assert selected["converted_verilog_sha256"]
+    assert selected["normalized_converted_sha256"]
+    assert selected["conversion_profile_digest"] == "conversion-pin"
+    with pytest.raises(memory.MemoryProfileError,
+                       match="converted_verilog_missing_or_linked"):
+        memory.select_memory_profile(row, config, source, names)
+    converted.write_text("module changed; endmodule\n")
+    with pytest.raises(memory.MemoryProfileError, match="converted_verilog_drift"):
+        memory.select_memory_profile(row, config, source, names,
+                                     converted_source=converted)

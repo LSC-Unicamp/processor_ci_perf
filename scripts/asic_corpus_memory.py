@@ -98,11 +98,40 @@ PROFILES = {
         "total_memory_bits": 13224,
         "synth_memory_max_bits": 16384,
     },
+    "NOEL-V": {
+        "config_sha256": "69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8",
+        "config_semantic_sha256": "0dc55e4f72486bfeb2c6e58aa9bff1355ab7e69d1df5ad6ccd6eb24925fbb186",
+        "source_revision": "46010c63148aa63d45051a8ed76abc0ff2af3e90",
+        "top": "noelvcpu",
+        "source_digest": "9a58dcac50ad3b5608716ddb76e06936148d37f53a2102ec2f22ebf37ee0fb76",
+        "normalized_converted_sha256": "9294f99083ad392b0755d047cd87b34450e395c7d6f4f17f729db02bbd2684ae",
+        "conversion_profile_digest": "9bea67f4233bb4d8285335a97a403cb578ccfeb17841377df61cdd5fb4d8b440",
+        "mem_json_sha256": "30d6b38dd874d57c2051770cc5040f23c4b6b7ab41f4bfaf8defaedd6ef3c10b",
+        "yosys_log_sha256": "b5243ecdbba010902be8138d6219f9479d9dadb7272a1805fce9fbefd17e1912",
+        "largest_memory_bits": 16384,
+        "total_memory_bits": 364353,
+        "synth_memory_max_bits": 524288,
+    },
+    "ReonV": {
+        "config_sha256": "360cedb5391f93b418086d41ade62db78dbb0016c1d00044a32178a10ab13652",
+        "config_semantic_sha256": "09997742a5a48311af507f037af0077c7ca4e4a9c44928c1cf025343f8e2c253",
+        "source_revision": "c529828eae1b134a5f8d462a8c73644e5e63eaef",
+        "top": "leon3x",
+        "source_digest": "0aae6cf1bd21d15a07c7f927277ba491af54419464e83ff2ebc68f9c151b384e",
+        "normalized_converted_sha256": "5ce61aca03f6d476a60c9d6f11299c49f5435fd4a2ee7e0f5c5c690cbf74733f",
+        "conversion_profile_digest": "0db288c3750c74e2f098ad4d598938ad17725303890f721506f8e3dbb11a7996",
+        "mem_json_sha256": "d41a6a63db718687956688080ef4230143a29f9057cf6ff6090d7241ee237d81",
+        "yosys_log_sha256": "57441fffbd4e123641f33b2857edc3e067998e29afab87a022888dcee8f9c061",
+        "largest_memory_bits": 4352,
+        "total_memory_bits": 4352,
+        "synth_memory_max_bits": 8192,
+    },
 }
 
 
 def select_memory_profile(row: Mapping, config: Mapping, source: Path,
-                          ordered_sources: Sequence[str]) -> dict:
+                          ordered_sources: Sequence[str], *,
+                          converted_source: Path | None = None) -> dict:
     """Return one exact synthesis-only limit or reject source/profile drift.
 
     ``ordered_sources`` is the list of relative paths emitted to the final
@@ -136,6 +165,17 @@ def select_memory_profile(row: Mapping, config: Mapping, source: Path,
                                        separators=(",", ":")).encode()).hexdigest()
     if digest != expected["source_digest"]:
         raise MemoryProfileError("memory_source_digest_drift")
+    normalized_sha = expected.get("normalized_converted_sha256")
+    converted_sha = None
+    if normalized_sha:
+        if (converted_source is None or not converted_source.is_file()
+                or converted_source.is_symlink()):
+            raise MemoryProfileError("converted_verilog_missing_or_linked")
+        raw_bytes = converted_source.read_bytes()
+        converted_sha = hashlib.sha256(raw_bytes).hexdigest()
+        normalized = raw_bytes.replace(str(source).encode(), b"<SOURCE_ROOT>")
+        if hashlib.sha256(normalized).hexdigest() != normalized_sha:
+            raise MemoryProfileError("converted_verilog_drift")
     final_sources = list(ordered_sources)
     target_owned_files = []
     if key == "e603_hbird":
@@ -174,4 +214,7 @@ def select_memory_profile(row: Mapping, config: Mapping, source: Path,
             "mem_json_sha256": expected.get("mem_json_sha256"),
             "yosys_log_sha256": expected.get("yosys_log_sha256"),
             "clock_port": expected.get("clock_port"),
+            "converted_verilog_sha256": converted_sha,
+            "normalized_converted_sha256": normalized_sha,
+            "conversion_profile_digest": expected.get("conversion_profile_digest"),
             "scope": "source_pinned_exploratory_synthesis_only"}
