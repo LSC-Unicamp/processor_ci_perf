@@ -1,0 +1,42 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/processor_ci_defines.vh",
+      "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/reports/colorlight_i9_flow.json",
+      "sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/reports/colorlight_i9_synthesis.log",
+      "sha256": "8257970252daa58ca4726b0c4e5a0f335d422a84a21e2de4cdcd2cf216767960"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/reports/colorlight_i9_report.csv",
+      "sha256": "f3d105222557c09cfc6f75c080e407479d06ebfa585c3d99044bfebab0e35fa6"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/build/colorlight_i9.synth.json",
+      "sha256": "6fbca86633e2ceee0c653d056904b6096ebfb82b74e9604be541e5dcc910ade9"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797644789.345596,
+  "job_id": "b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "a08d0d7bfd8d5d3c3cd2d61aba205ab6bd4a5aaa741e662e4df770aa00ed7e24",
+  "schema_version": "1.0.0",
+  "started_at": 1797644787.8598337,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/stderr.log",
+    "sha256": "e1bdd33da71809605f3b0690f6b833996403cc9ee7cf40637ac70d78a3c45608"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218/b7ba49776db6fc88f80e3f26fd5e232117eb132bf16751bb3d508e7308675160/results/stdout.log",
+    "sha256": "43136069a42cfabeea241c674a768fc9f42f04a7bb1208f45e84c5230990ad0e"
+  }
+}

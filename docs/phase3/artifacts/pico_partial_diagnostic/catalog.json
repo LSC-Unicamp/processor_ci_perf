@@ -1,0 +1,58 @@
+{
+  "kind": "perf-phase1-catalog",
+  "schema_version": "1.0.0",
+  "state_root": "/home/gabcro/.cache/processorci-perf/phase3-pico-partial-20261218",
+  "selections": {
+    "fpga_metrics:picorv32-ecp5-45f-ooc-clock25-partial-v1": {
+      "config": "/home/gabcro/Code/Processor_CI/processor_ci_discover/published/core-config/perf/v1/picorv32.json",
+      "target_profile": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_ecp5_45f_partial.json",
+      "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+      "target_root": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial",
+      "tool_path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+      "argv": [
+        "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+        "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/main.py",
+        "--flow",
+        "fpga",
+        "--technology",
+        "colorlight_i9",
+        "--top",
+        "picorv32",
+        "--files",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+        "--fpga-frontend",
+        "yosys",
+        "--no-bitstream",
+        "--constraint",
+        "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+        "--reports",
+        "--report-path",
+        "reports",
+        "--nextpnr-timeout",
+        "60",
+        "--nextpnr-args=--processorci-partial-probe-unsupported"
+      ],
+      "environment": {
+        "PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin:/usr/bin:/bin",
+        "PYTHONPATH": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial",
+        "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin",
+        "YOSYS_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+        "NEXTPNR_ECP5_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+        "OMP_NUM_THREADS": "1",
+        "MAKEFLAGS": "-j1"
+      },
+      "expected_outputs": [
+        "processor_ci_defines.vh",
+        "reports/colorlight_i9_flow.json",
+        "reports/colorlight_i9_synthesis.log",
+        "reports/colorlight_i9_report.csv",
+        "build/colorlight_i9.synth.json"
+      ],
+      "expected_metrics": [],
+      "fpga_manifest": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_ecp5_45f_partial_manifest.json",
+      "fpga_manifest_sha256": "6d8c590530c850cf2ebca6cf6b6d01ec4875644819e07214bf5a29a6ed735adc",
+      "phase0_receipt": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/docs/phase0/artifacts/picorv32_metrics_final_receipt.json",
+      "phase0_receipt_sha256": "5c2faf9b704239d396265700cfd030cdc0f179450353831cd42eef07ac729f1d"
+    }
+  }
+}

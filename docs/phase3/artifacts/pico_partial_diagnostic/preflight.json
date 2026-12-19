@@ -1,0 +1,7 @@
+{
+  "mem_available_kib": 14942948,
+  "scratch_free_kib": 98069164,
+  "mem_threshold_kib": 12582912,
+  "scratch_threshold_kib": 4194304,
+  "workers": 1
+}

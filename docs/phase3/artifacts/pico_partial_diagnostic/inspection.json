@@ -1,0 +1,119 @@
+{
+  "kind": "perf-fpga-inspection",
+  "schema_version": "1.0.0",
+  "status": "supported",
+  "reason": null,
+  "plan_digest": "a08d0d7bfd8d5d3c3cd2d61aba205ab6bd4a5aaa741e662e4df770aa00ed7e24",
+  "effective_job_digest": "a9d855392055f24a1cadeae02a6b877abf160ea688ea0f34a5383c1ced9ee043",
+  "target_profile_digest": "d4f0ba3db5a6d11e05a5ad992bd4f25742592c9a6ce6d901bc3fe2adf7a8975b",
+  "manifest_sha256": "6d8c590530c850cf2ebca6cf6b6d01ec4875644819e07214bf5a29a6ed735adc",
+  "phase0_receipt_sha256": "5c2faf9b704239d396265700cfd030cdc0f179450353831cd42eef07ac729f1d",
+  "top": "picorv32",
+  "ordered_rtl": [
+    {
+      "path": "picorv32.v",
+      "resolved_path": "picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "size": 94657
+    }
+  ],
+  "include_dirs": [],
+  "defines": [],
+  "parameters": {},
+  "vhdl_libraries": {},
+  "frontend_flags": [],
+  "clock_binding": {
+    "port": "clk",
+    "period_ns": 40,
+    "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "constraint_sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c",
+    "provenance": "out_of_context_name_inferred",
+    "board_pin_binding": false
+  },
+  "target": {
+    "part": "ecp5-45f",
+    "package": "CABGA381",
+    "speed": "6",
+    "backend": "yosys-nextpnr-ecp5"
+  },
+  "target_assets": [
+    {
+      "role": "constraint",
+      "path": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+      "resolved_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+      "sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c",
+      "size": 31
+    }
+  ],
+  "ancillary_assets": {
+    "constraint": {
+      "owner": "Perf target profile",
+      "sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c"
+    },
+    "memory_images": [],
+    "primitive_models": [],
+    "vhdl_conversion": null,
+    "vhdl_libraries": {},
+    "latches": "reject"
+  },
+  "tool_files": [
+    {
+      "role": "yosys",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "version": "0.69+274"
+    },
+    {
+      "role": "nextpnr-ecp5",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+      "sha256": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+      "version": "nextpnr-0.11.1-59-g837d0eed"
+    }
+  ],
+  "support": {
+    "advertised": true,
+    "installed": true,
+    "build_capable": true,
+    "metrics_capable": true,
+    "bitstream_capable": "unverified_for_core_only",
+    "board_tested": false
+  },
+  "limits": {
+    "wall_seconds": 180,
+    "memory_bytes": 2147483648,
+    "workers": 1
+  },
+  "phase0_target_comparison": "intentional_clock_only_constraint_drift",
+  "argv": [
+    "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+    "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "picorv32",
+    "--files",
+    "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+    "--fpga-frontend",
+    "yosys",
+    "--no-bitstream",
+    "--constraint",
+    "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--nextpnr-timeout",
+    "60",
+    "--nextpnr-args=--processorci-partial-probe-unsupported"
+  ],
+  "environment": {
+    "MAKEFLAGS": "-j1",
+    "NEXTPNR_ECP5_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin:/usr/bin:/bin",
+    "PYTHONPATH": "/home/gabcro/.cache/processorci-perf/worktrees/phase3-partial",
+    "YOSYS_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+    "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin"
+  }
+}
