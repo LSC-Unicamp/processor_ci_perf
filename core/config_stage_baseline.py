@@ -118,12 +118,13 @@ def _check_revision(root: Path, revision: str,
     if (not isinstance(consumed, list)
             or any(not isinstance(name, str) for name in consumed)):
         raise BaselineError("invalid_prepared_source_pin", str(root))
+    if (set(pins) | set(consumed)) - (tracked_head | set(touched)):
+        raise BaselineError("prepared_source_incomplete", str(root))
     relevant = set(pins) | set(touched) | set(consumed)
     extra_untracked = ((names(["ls-files", "--others", "--exclude-standard", "-z"])
                         | names(["ls-files", "--others", "--ignored",
                                  "--exclude-standard", "-z"])) & relevant) - new_paths
-    staged_extra = names(["diff", "--cached", "--name-only", "-z", "HEAD"]) - set(touched)
-    if extra_untracked or staged_extra:
+    if extra_untracked:
         raise BaselineError("prepared_source_incomplete", str(root))
     for name in new_paths:
         if _file_sha(_source(root, name)) != after[name]:

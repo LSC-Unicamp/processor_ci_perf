@@ -55,6 +55,12 @@ def test_ignored_new_rom_is_pinned_without_changing_checkout_index(tmp_path: Pat
     selected_extra = {**pin, "consumed_headers": ["extra.tmp"]}
     with pytest.raises(BaselineError, match="prepared_source_incomplete"):
         _check_revision(root, head, selected_extra)
+    _git(root, "add", "-f", "--", "extra.tmp")
+    _check_revision(root, head, pin)  # Unselected staged new file is also compatible.
+    pinned_extra = {**pin, "selected_source_sha256": {
+        **pin["selected_source_sha256"], "extra.tmp": sha("extra.tmp")}}
+    with pytest.raises(BaselineError, match="prepared_source_incomplete"):
+        _check_revision(root, head, pinned_extra)
 
 
 def test_published_riscv_fpga_patch_and_mutated_rom(tmp_path: Path) -> None:
