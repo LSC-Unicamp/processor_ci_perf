@@ -348,3 +348,79 @@ def qualify_riscv_fpga_area_inventory(path: Path, *, sha256: str) -> dict[str, A
             "limits": ["Macro substitution is for area estimation only",
                        "Unknown/X and physical timing behavior remain unproved",
                        "Other arrays and ROM remain unbound"]}
+
+
+def diagnose_riscv_fpga_area_macro_netlist(
+    path: Path, *, sha256: str, inventory_path: Path, inventory_sha256: str,
+) -> dict[str, Any]:
+    """Check eight target macros and four separately classified other arrays.
+
+    This reads the saved ORFS ``mem.json`` pre-mapping checkpoint. A matching
+    structure does not imply a successful physical synthesis or valid timing.
+    """
+    baseline = qualify_riscv_fpga_area_inventory(
+        inventory_path, sha256=inventory_sha256)
+    try:
+        document = json.loads(_pinned_file(path, sha256))
+        original = json.loads(_pinned_file(inventory_path, inventory_sha256))
+    except (json.JSONDecodeError, UnicodeError) as exc:
+        raise MemoryBoundaryError("invalid_netlist", str(path)) from exc
+    modules = document.get("modules")
+    if not isinstance(modules, dict) or "riscv" not in modules:
+        raise MemoryBoundaryError("missing_top", "riscv")
+    def port_shape(module: Mapping[str, Any]) -> dict[str, tuple[str, int]]:
+        return {name: (port["direction"], len(port["bits"]))
+                for name, port in module["ports"].items()}
+    if port_shape(modules["riscv"]) != port_shape(original["modules"]["riscv"]):
+        raise MemoryBoundaryError("top_ports_changed")
+    macros: list[str] = []
+    residual: dict[str, tuple[int, int, int, int]] = {}
+    unknown: list[str] = []
+
+    def visit(name: str, instance: str, parents: tuple[str, ...]) -> None:
+        if name in parents:
+            raise MemoryBoundaryError("recursive_hierarchy", instance)
+        cells = modules[name].get("cells")
+        if not isinstance(cells, dict):
+            raise MemoryBoundaryError("incomplete_hierarchy", name)
+        for cell_name, cell in cells.items():
+            kind = cell.get("type")
+            child = f"{instance}/{cell_name}"
+            if not isinstance(kind, str):
+                raise MemoryBoundaryError("incomplete_hierarchy", child)
+            if kind == "fakeram7_1024x8":
+                macros.append(child)
+            elif kind in modules:
+                visit(kind, child, (*parents, name))
+            elif kind.startswith("$mem"):
+                params = cell.get("parameters", {})
+                residual[child] = tuple(_uint(params.get(key), key) for key in
+                                        ("SIZE", "WIDTH", "RD_PORTS", "WR_PORTS"))
+            elif not kind.startswith("$"):
+                unknown.append(child + ":" + kind)
+
+    visit("riscv", "riscv", ())
+    expected_macros = {f"riscv/memory_bus_0/ram_{bank}/lane_{lane}"
+                       for bank in range(2) for lane in range(4)}
+    expected_residual = {
+        "riscv/eeprom_holding": (4, 8, 4, 1),
+        "riscv/memory_bus_0/rom_0/memory": (1024, 30, 1, 0),
+        "riscv/registers": (32, 32, 3, 1),
+    }
+    peripheral = [name for name in residual
+                  if name.startswith("riscv/memory_bus_0/peripherals_0/$auto$proc_rom.cc:155:do_switch$")]
+    if len(peripheral) == 1:
+        expected_residual[peripheral[0]] = (128, 16, 1, 0)
+    if (set(macros) != expected_macros or residual != expected_residual
+            or unknown or len(macros) != 8 or len(residual) != 4):
+        raise MemoryBoundaryError("macro_structure_mismatch")
+    return {"disposition": "area_structure_candidate", "top": "riscv",
+            "netlist_sha256": sha256, "inventory_sha256": inventory_sha256,
+            "macro_name": baseline["macro_name"], "macro_instances": sorted(macros),
+            "unbound_arrays": [{"instance": name, "words": shape[0],
+                                "width": shape[1], "read_ports": shape[2],
+                                "write_ports": shape[3]}
+                               for name, shape in sorted(residual.items())],
+            "unexpected_blackboxes": unknown,
+            "limits": ["Pre-mapping structure only; physical synthesis must complete",
+                       "Area estimation only; no functional or timing equivalence"]}

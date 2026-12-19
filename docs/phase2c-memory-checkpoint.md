@@ -223,3 +223,45 @@ structure; it does not establish timing, placement or functional equivalence.
 
 Focused pure tests: `python -m pytest -q tests/test_phase2_asic_memory.py`
 passed 4/4. No HDL, generator, or simulator test was added to that suite.
+
+## Later source-bound area-only disposition
+
+The earlier synchronous-port inventory expectation above was superseded by the
+saved candidate inventory. A single disposable Mandelbrot assignment change
+(`=` to `<=` at line 66; original SHA-256 `2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903`,
+candidate `f0940ce5fb7cff830fd71c4703fcc84003ac920a544e442e11090f7c978059c0`)
+made the pinned Yosys inventory parsable. The checkout and published source
+remain unchanged. Inventory JSON SHA-256
+`dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded`
+contains exactly 12 arrays: eight 1,024 × 8 RAM lanes with asynchronous Yosys
+read ports, plus a 1,024 × 30 ROM, 128 × 16 peripheral lookup, 32 × 32
+registers, and 4 × 8 EEPROM holding. Two source-bound 32-bit output DFF and
+write-hold mux boundaries provide the RAM's externally clocked output. The
+eight FakeRAM substitutions are admitted for area estimation only.
+
+The first area-only ORFS synthesis reached `synth_odb` and failed with
+`ORD-2013`: the FakeRAM Liberty was read, but its LEF master was absent.
+Its saved synthesis log SHA-256 is
+`c3125a1bd75eee448cfedbef1b8db79229200e1055da845faffb5c1dae4b7646`.
+The failed run nevertheless produced `mem.json` SHA-256
+`e9d500c30b7b5e00a39bd6d8a2b109ee98820b246277a24a0147e127dfab8633`.
+The targeted pre-mapping diagnostic found exactly eight `fakeram7_1024x8`
+instances at the reviewed RAM lane paths and four separately classified
+unbound arrays; it found no unexpected black boxes. This is not a successful
+physical synthesis, timing result, or functional equivalence result.
+
+The retry preparation is isolated at
+`/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef`.
+Its `openroad.mk` SHA-256 is
+`e8ab3ae33c966587818b18c96dfc0b8f2623e7dd158b61066f44c68bbfe818a0`;
+it exports the exact copied `ADDITIONAL_LEFS` and `ADDITIONAL_LIBS` paths.
+An inherited-variable-unset recursive GNU make probe printed both exact paths
+from a child recipe. The probe makefile/log hashes are
+`fe46c8c7b16aea3e31c9b20746abd49ff0fc16d4b59678a12a91b711c349904b`
+and `3b7a38205c82ea1c0484329ceb21fc5c8a29012caaad1e8d0b0b18253155a1af`.
+The failed first run remains immutable. A single retry of `check-yosys
+check-openroad synth` is pending renewed helper/script pin review and launch
+resource gates. Mixed Liberty time units still prevent timing qualification.
+
+The focused pure suite now passes 5/5, including one synthetic exact-count and
+missing-macro negative check for the targeted post-synthesis diagnostic.

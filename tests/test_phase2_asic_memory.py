@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import copy
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 from core.phase2_asic_memory import (
     MemoryBoundaryError, diagnose_macro_netlist, inventory_memory_netlist,
     materialize_macro_handoff, qualify_riscv_fpga_area_inventory,
+    diagnose_riscv_fpga_area_macro_netlist,
 )
 
 
@@ -152,6 +154,27 @@ def test_area_only_gate_requires_exact_arrays_and_output_hold_boundary(tmp_path:
     path = tmp_path / "inventory.json"
     digest = _write(path, {"modules": modules})
     assert qualify_riscv_fpga_area_inventory(path, sha256=digest)["disposition"] == "area_only_candidate"
+    modules["riscv"]["ports"] = {"raw_clk": {"direction": "input", "bits": [1]}}
+    digest = _write(path, {"modules": modules})
+    mapped = copy.deepcopy(modules)
+    for bank in range(2):
+        cells = mapped[f"ram$riscv.memory_bus_0.ram_{bank}"]["cells"]
+        for lane in range(4):
+            del cells[f"storage_{lane}"]
+            cells[f"lane_{lane}"] = {"type": "fakeram7_1024x8"}
+    mapped_path = tmp_path / "mapped.json"
+    mapped_digest = _write(mapped_path, {"modules": mapped})
+    result = diagnose_riscv_fpga_area_macro_netlist(
+        mapped_path, sha256=mapped_digest, inventory_path=path,
+        inventory_sha256=digest)
+    assert len(result["macro_instances"]) == 8
+    assert len(result["unbound_arrays"]) == 4
+    del mapped[f"ram$riscv.memory_bus_0.ram_0"]["cells"]["lane_0"]
+    mapped_digest = _write(mapped_path, {"modules": mapped})
+    with pytest.raises(MemoryBoundaryError, match="macro_structure_mismatch"):
+        diagnose_riscv_fpga_area_macro_netlist(
+            mapped_path, sha256=mapped_digest, inventory_path=path,
+            inventory_sha256=digest)
     modules["ram$riscv.memory_bus_0.ram_0"]["cells"]["read_hold"]["connections"]["S"] = [9]
     digest = _write(path, {"modules": modules})
     with pytest.raises(MemoryBoundaryError, match="unreviewed_output_boundary"):
