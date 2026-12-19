@@ -439,6 +439,22 @@ def inspect_picorv32_hardware(
             or plan.get("plan_digest") != canonical_digest({
                 key: value for key, value in plan.items() if key != "plan_digest"})):
         raise Phase1ServiceError("hardware_plan_mismatch", "plan")
+    baseline_target = json.loads((Path(record["target_root"]) /
+        "profiles/fpga_hardware/picorv32_colorlight_i9_neutral_v1.json").read_text())
+    selected_target = inputs["target_profile"]
+    probe = record.get("hardware_repair_probe")
+    if probe == "invalid_nextpnr_option_v1":
+        expected_flag = "--processorci-hardware-repair-probe-invalid"
+        if ({key: value for key, value in selected_target.items()
+             if key != "execution_defaults"}
+                != {key: value for key, value in baseline_target.items()
+                    if key != "execution_defaults"}
+                or selected_target.get("execution_defaults") != {"nextpnr_args": expected_flag}
+                or plan["argv"][-1] != "--nextpnr-args=" + expected_flag):
+            raise Phase1ServiceError("unreviewed_hardware_probe", "nextpnr")
+    elif (probe is not None or selected_target != baseline_target
+          or any(arg.startswith("--nextpnr-args") for arg in plan["argv"])):
+        raise Phase1ServiceError("unreviewed_hardware_probe", "target")
     profile = _document(record, "hardware_profile", _V2_PROFILE_SHA,
                         "perf-fpga-hardware-target-profile")
     selection = _document(record, "source_selection_receipt", _SELECTION_SHA,

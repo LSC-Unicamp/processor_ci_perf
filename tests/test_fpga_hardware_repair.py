@@ -11,6 +11,7 @@ import pytest
 from core.backends.fpga.hardware_repair import (
     HardwareRepairError, classify_hardware_failure, validate_hardware_replay,
 )
+from core.backends.fpga.hardware_service import _axis_digest
 
 
 def _write(path: Path, value: dict) -> str:
@@ -104,3 +105,27 @@ def test_pre_artifact_source_replay_preserves_null_hardware(tmp_path: Path) -> N
     with pytest.raises(HardwareRepairError, match="multiple_or_unreviewed_hardware_changes"):
         validate_hardware_replay(proposal, **{**args, "candidate": {
             **candidate, "hardware_digest": "8" * 64}})
+
+
+def test_target_execution_repair_preserves_checked_source_axis() -> None:
+    source = {"ordered_rtl": [{"path": "core.v", "sha256": "a" * 64}],
+              "effective_job_digest": "b" * 64, "target_assets": []}
+    job = {"rtl_files": ["core.v"], "execution": {},
+           "provenance": {"rtl_files": {"value": ["core.v"]}}}
+    original = {"neutral_digest": "b" * 64, "target_digest": "c" * 64,
+                "input_receipt": {"config_sha256": "d" * 64, "source_root": "/src",
+                                  "effective_job": job, "source_snapshot": source},
+                "staged_inputs": [{"scratch_path": "hardware_sources/core.v",
+                                   "source_sha256": "a" * 64}]}
+    candidate = {**original, "neutral_digest": "e" * 64,
+                 "target_digest": "f" * 64,
+                 "input_receipt": {**original["input_receipt"],
+                                   "effective_job": {**job, "execution": {"nextpnr_args": "--valid"},
+                                                     "provenance": {**job["provenance"],
+                                                                    "execution.nextpnr_args": {"value": "--valid"}}},
+                                   "source_snapshot": {**source, "effective_job_digest": "e" * 64}}}
+    assert _axis_digest(original, "source") == _axis_digest(candidate, "source")
+    assert _axis_digest(original, "target") != _axis_digest(candidate, "target")
+    candidate["staged_inputs"] = [{"scratch_path": "hardware_sources/core.v",
+                                   "source_sha256": "0" * 64}]
+    assert _axis_digest(original, "source") != _axis_digest(candidate, "source")

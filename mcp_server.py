@@ -53,7 +53,7 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             if not job_id or len(job_id) > 128 or not target or len(target) > 128:
                 raise ValueError("invalid replay selection")
             argv.extend(("--job-id", job_id, "--target", target))
-            if operation == "metrics-replay" and candidate_catalog is not None:
+            if operation in {"metrics-replay", "hardware-replay"} and candidate_catalog is not None:
                 argv.extend(("--candidate-catalog",
                              str(Path(candidate_catalog).resolve(strict=True))))
         else:
@@ -216,9 +216,11 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
         return call("hardware-propose", job_id=job_id)
 
     @server.tool
-    def replay_fpga_hardware(job_id: str, target: str) -> str:
+    def replay_fpga_hardware(job_id: str, target: str,
+                             candidate_catalog: str | None = None) -> str:
         """Start a reviewed single-axis candidate in new disposable scratch."""
-        return call("hardware-replay", job_id=job_id, target=target)
+        return call("hardware-replay", job_id=job_id, target=target,
+                    candidate_catalog=candidate_catalog)
 
     return server
 

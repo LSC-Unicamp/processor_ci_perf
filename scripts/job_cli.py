@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     hardware_replay = sub.add_parser("hardware-replay")
     hardware_replay.add_argument("--job-id", required=True)
     hardware_replay.add_argument("--target", required=True)
+    hardware_replay.add_argument("--candidate-catalog")
     args = parser.parse_args(argv)
     service_type = (FpgaHardwareService if args.operation.startswith("hardware-") else
                     FpgaMetricsService if args.operation.startswith("metrics-") else
@@ -92,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.operation == "hardware-propose":
             result = service.classify_hardware_job(args.job_id).get("repair_proposal")
         elif args.operation == "hardware-replay":
-            result = service.replay_hardware_job(args.job_id, args.target)
+            result = service.replay_hardware_job(
+                args.job_id, args.target, candidate_catalog=args.candidate_catalog)
         elif args.operation == "status":
             result = service.get_job(args.job_id)
         elif args.operation == "asic-status":

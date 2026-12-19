@@ -28,6 +28,27 @@ def _axis_digest(plan: Mapping[str, Any], axis: str) -> str:
     if axis not in {"source", "target"}:
         raise Phase1ServiceError("invalid_hardware_axis", axis)
     base = plan["neutral_digest" if axis == "source" else "target_digest"]
+    if axis == "source":
+        receipt = plan.get("input_receipt")
+        if isinstance(receipt, Mapping):
+            job = receipt.get("effective_job")
+            snapshot = receipt.get("source_snapshot")
+            if isinstance(job, Mapping) and isinstance(snapshot, Mapping):
+                provenance = job.get("provenance")
+                if not isinstance(provenance, Mapping):
+                    raise Phase1ServiceError("invalid_hardware_source_provenance", "source")
+                source_identity = {
+                    "config_sha256": receipt.get("config_sha256"),
+                    "source_root": receipt.get("source_root"),
+                    "effective_job": {key: value for key, value in job.items()
+                                      if key not in {"execution", "provenance"}},
+                    "provenance": {key: value for key, value in provenance.items()
+                                   if key != "execution" and not key.startswith("execution.")},
+                    "source_snapshot": {key: value for key, value in snapshot.items()
+                                        if key not in {"effective_job_digest", "target_assets"}},
+                }
+                base = _sha(json.dumps(source_identity, sort_keys=True,
+                                       separators=(",", ":"), allow_nan=False).encode())
     staged = plan.get("staged_inputs", [])
     if not isinstance(staged, list):
         raise Phase1ServiceError("invalid_hardware_staging", axis)
@@ -309,12 +330,17 @@ class FpgaHardwareService(Phase1Service):
         diagnostic = None
         for stream_name in ("stderr", "stdout"):
             for line in streams[stream_name].decode("utf-8", "replace").splitlines():
-                if re.search(r"\b(ERROR|FATAL|failed|timed out)\b", line, re.I):
+                if re.search(r"\b(ERROR|FATAL|failed|timed out|unrecognised option|unrecognized option)\b",
+                             line, re.I):
                     diagnostic = {"text": line[:1000],
                                   "sha256": execution[stream_name]["sha256"]}
                     break
             if diagnostic is not None:
                 break
+        if (first_stage == "place" and diagnostic is not None
+                and "unrecognised option '--processorci-hardware-repair-probe-invalid'"
+                in diagnostic["text"]):
+            code = "backend_option_rejected"
         target_id = plan["input_receipt"]["target_profile"]["target_id"]
         reviewed = self._selection("fpga_hardware", target_id).get("hardware_failure_review")
         if reviewed is not None:
@@ -339,7 +365,8 @@ class FpgaHardwareService(Phase1Service):
         _save(self._state_root, job_id, "hardware_classification.json", classified)
         return classified
 
-    def replay_hardware_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+    def replay_hardware_job(self, job_id: str, target_id: str, *,
+                            candidate_catalog: str | Path | None = None) -> dict[str, Any]:
         """Start one catalogued, reviewed source or target correction in new scratch."""
         from core.backends.fpga.hardware_repair import validate_hardware_replay
 
@@ -347,14 +374,18 @@ class FpgaHardwareService(Phase1Service):
         proposal = classification.get("repair_proposal")
         if not isinstance(proposal, Mapping):
             raise Phase1ServiceError("no_hardware_repair_proposal", job_id)
-        record = self._selection("fpga_hardware", target_id)
+        candidate_service = (self if candidate_catalog is None else
+                             type(self).from_file(candidate_catalog))
+        if candidate_service._state_root != self._state_root:
+            raise Phase1ServiceError("hardware_replay_state_mismatch", target_id)
+        record = candidate_service._selection("fpga_hardware", target_id)
         if record.get("replay_of") != job_id:
             raise Phase1ServiceError("unreviewed_hardware_replay", target_id)
         reviewed_path = record.get("replay_review_receipt")
         reviewed_sha = record.get("replay_review_receipt_sha256")
         if not isinstance(reviewed_path, str) or not isinstance(reviewed_sha, str):
             raise Phase1ServiceError("missing_hardware_replay_review", target_id)
-        selection = self.plan_hardware(target_id)
+        selection = candidate_service.plan_hardware(target_id)
         plan = selection["plan"]
         original = self.status_hardware(job_id)["plan"]
         if (plan["job_id"] == job_id
