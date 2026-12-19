@@ -204,6 +204,13 @@ class FpgaMetricsService(Phase1Service):
         from core.phase3_fpga_inspect import inspect_fpga_metrics
 
         record = self._selection("fpga_metrics", target_id)
+        if record.get("metrics_inspection_profile") == "neorv32-published-vhdl-v1":
+            from core.phase3_vhdl_service import inspect_neorv32_service
+
+            inputs = self._resolve_inputs("fpga_metrics", target_id)
+            plan = self.plan_job("fpga_metrics", target_id)
+            return inspect_neorv32_service(record, inputs, plan,
+                                           state_root=self._state_root)
         fields = (("fpga_manifest", "fpga_manifest_sha256"),
                   ("phase0_receipt", "phase0_receipt_sha256"))
         for field, digest_field in fields:
@@ -268,16 +275,35 @@ class FpgaMetricsService(Phase1Service):
         neutral = self.get_result(job_id)
         _, plan, execution, inspection = self._verified_state(job_id)
         flow = _bound_frontend_flow(_flow_record(plan, execution), inspection)
-        synth_log = _artifact(plan, execution, "reports/colorlight_i9_synthesis.log")
+        synth_log = (_artifact(plan, execution, "reports/colorlight_i9_synthesis.log")
+                     if "vhdl_execution_plan" not in inspection else None)
         report = _artifact(plan, execution, "reports/colorlight_i9_report.csv")
         pnr = _artifact(plan, execution, "reports/colorlight_i9_place_route.json")
         synth_json = (_artifact(plan, execution, "build/colorlight_i9.synth.json")
                       if pnr is None else None)
+        conversion = None
+        if "vhdl_execution_plan" in inspection:
+            conversion_plan = _artifact(plan, execution, "vhdl_execution_plan.json")
+            conversion_log = _artifact(plan, execution, "vhdl_conversion.log")
+            converted = _artifact(plan, execution, "vhdl_converted.v")
+            if conversion_plan is not None and conversion_log is not None and converted is not None:
+                try:
+                    observed_plan = json.loads(conversion_plan[0].read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    raise Phase1ServiceError("invalid_vhdl_execution_plan", job_id) from exc
+                if (observed_plan != inspection["vhdl_execution_plan"]
+                        or re.search(rb"(?m)^module\s+neorv32_cpu\s*\(", converted[0].read_bytes()) is None):
+                    raise Phase1ServiceError("vhdl_conversion_mismatch", job_id)
+                conversion = {"plan_sha256": conversion_plan[1],
+                              "log_sha256": conversion_log[1],
+                              "netlist_sha256": converted[1],
+                              "source_stage_receipt_sha256": inspection["source_stage_receipt_sha256"]}
         nextpnr = _nextpnr_command(plan, execution, inspection)
+        synth_evidence = synth_log is not None or conversion is not None
         implementation = _implementation_evidence(
             execution, pnr_present=pnr is not None,
-            flow=flow, synth_present=bool(flow and flow.get("selected") and synth_log))
-        if execution.get("status") == "succeeded" and (flow is None or synth_log is None
+            flow=flow, synth_present=bool(flow and flow.get("selected") and synth_evidence))
+        if execution.get("status") == "succeeded" and (flow is None or not synth_evidence
                                                       or flow["selected"] is None
                                                       or nextpnr is None):
             raise Phase1ServiceError("missing_metrics_synthesis_evidence", job_id)
@@ -287,7 +313,8 @@ class FpgaMetricsService(Phase1Service):
                 "measurement_status": "partial_or_failed",
                 "reason": "missing_metrics_report", "inspection": dict(inspection),
                 "frontend_flow": flow, "effective_nextpnr": nextpnr,
-                "implementation": implementation})
+                "implementation": implementation,
+                "vhdl_conversion": conversion})
         measured = normalize_fpga_metrics(
             report_path=report[0], report_sha256=report[1],
             source_digest=plan["neutral_digest"],
@@ -315,6 +342,7 @@ class FpgaMetricsService(Phase1Service):
             "implementation": implementation,
             "inspection": dict(inspection), "frontend_flow": flow,
             "effective_nextpnr": nextpnr,
+            "vhdl_conversion": conversion,
             "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
                               if synth_log else None)})
 
@@ -322,12 +350,25 @@ class FpgaMetricsService(Phase1Service):
         from core.phase3_fpga_repair import classify_fpga_failure
 
         _, plan, execution, _ = self._verified_state(job_id)
-        self.get_result(job_id)
+        result = self.get_metrics_result(job_id)
         stdout = execution.get("stdout", {})
         stderr = execution.get("stderr", {})
         _pinned_file(Path(stdout["path"]), stdout["sha256"], "stdout")
         _pinned_file(Path(stderr["path"]), stderr["sha256"], "stderr")
         failed_stage = execution["last_stage"]
+        implementation = result["implementation"]
+        backend_failed = (
+            execution["status"] == "succeeded"
+            and result["frontend_flow"] is not None
+            and result["frontend_flow"]["selected"] is not None
+            and implementation["last_qualified_stage"] == "synth"
+            and implementation["attempted_stage"] in {"place", "route"}
+            and implementation["first_diagnostic"] is not None
+            and result["fpga_metrics"] is not None
+            and result["fpga_metrics"]["measurement_status"] == "partial_synthesis"
+        )
+        if backend_failed:
+            failed_stage = implementation["attempted_stage"]
         if execution["status"] != "succeeded" and failed_stage == "process":
             flow = _flow_record(plan, execution)
             if flow is None:
@@ -345,7 +386,7 @@ class FpgaMetricsService(Phase1Service):
             target_digest=plan["target_digest"], last_stage=failed_stage,
             stdout_path=Path(stdout["path"]), stdout_sha256=stdout["sha256"],
             stderr_path=Path(stderr["path"]), stderr_sha256=stderr["sha256"],
-            execution_status=execution["status"])
+            execution_status=execution["status"], backend_failed=backend_failed)
 
     def replay_metrics_job(self, job_id: str, target_id: str) -> dict[str, Any]:
         """Admit a reviewed candidate in a new job directory without editing inputs."""

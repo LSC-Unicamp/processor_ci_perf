@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 
 from core.phase3_vhdl_catalog import _accepted_source_receipt
+from core.phase3_vhdl_catalog import build_neorv32_published_catalog
+from core.phase3_fpga_service import FpgaMetricsService
+from core.phase1_service import Phase1ServiceError
 from scripts.phase3_vhdl_metrics_job import make_plan
 
 
@@ -91,3 +94,32 @@ def test_published_source_receipt_rejects_library_drift() -> None:
     assert _accepted_source_receipt(receipt, manifest)
     changed = {**receipt, "ordered_sources": [{**selected[0], "library": "work"}]}
     assert not _accepted_source_receipt(changed, manifest)
+
+
+def test_published_vhdl_metrics_service_inspects_exact_selected_job(tmp_path: Path) -> None:
+    perf = Path(__file__).resolve().parents[1]
+    repository = Path("/home/gabcro/Code/Processor_CI")
+    discover = repository / "processor_ci_discover"
+    source = repository / "RV-Bench/cores/neorv32"
+    tools = repository / "RV-Bench/toolchain/oss-cad-suite/bin"
+    if not (discover / "published/core-config/perf/v1/neorv32.json").is_file():
+        pytest.skip("published Discover NEORV32 job unavailable")
+    catalog = build_neorv32_published_catalog(
+        perf_root=perf, discover_root=discover, source_root=source,
+        state_root=tmp_path / "state", python_path=Path(sys.executable),
+        yosys_bin=tools / "yosys", nextpnr_bin=tools / "nextpnr-ecp5",
+        temp_root=tmp_path,
+    )
+    target = next(iter(catalog["selections"])).split(":", 1)[1]
+    service = FpgaMetricsService(catalog)
+    selected = service.plan_metrics(target)
+    assert selected["inspection"]["status"] == "supported"
+    assert selected["inspection"]["source_stage_receipt_sha256"] == (
+        "8ee334d5afc9e4bc39664ab3a664262cbc6a2c82873b8c3bac4e9da05ba4769b")
+    assert selected["inspection"]["vhdl_execution_plan"]["top"] == "neorv32_cpu"
+    assert len(selected["inspection"]["ordered_rtl"]) == 20
+    assert selected["inspection"]["plan_digest"] == selected["plan"]["plan_digest"]
+    catalog["selections"]["fpga_metrics:" + target]["source_stage_receipt"] = (
+        str(tmp_path / "wrong.json"))
+    with pytest.raises(Phase1ServiceError, match="vhdl_source_receipt_changed"):
+        service.inspect_metrics_job(target)

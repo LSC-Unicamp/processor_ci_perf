@@ -161,6 +161,7 @@ def build_neorv32_published_catalog(
     if not _accepted_source_receipt(receipt, manifest):
         raise ValueError("published_source_stage_mismatch")
     selected["config"] = str(config)
+    selected["metrics_inspection_profile"] = "neorv32-published-vhdl-v1"
     selected["source_stage_receipt"] = str(receipt_path)
     selected["source_stage_receipt_sha256"] = _SOURCE_RECEIPT_SHA
     selected["staged_inputs"].append({
