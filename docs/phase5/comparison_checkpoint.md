@@ -50,7 +50,7 @@ unqualified. WNS and power are unavailable.
 
 ## Incompatibility and other selected evidence
 
-The focused [comparison checks](../../tests/test_phase5_comparison.py) reject
+The focused [comparison checks](../../tests/test_measurement_comparison.py) reject
 bare-core versus full-integration boundary, `abc9` versus `abc`, altered
 memory-model fidelity and changed ASIC power activity, returning each reason
 without exposing values. Missing identity and unavailable power fail closed.

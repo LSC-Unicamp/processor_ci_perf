@@ -221,7 +221,7 @@ does not claim service parity or close Phase 2D.
 The current `diagnose_macro_netlist` helper can inspect the saved post-synthesis
 structure; it does not establish timing, placement or functional equivalence.
 
-Focused pure tests: `python -m pytest -q tests/test_phase2_asic_memory.py`
+Focused pure tests: `python -m pytest -q tests/test_asic_memory.py`
 passed 4/4. No HDL, generator, or simulator test was added to that suite.
 
 ## Later source-bound area-only disposition

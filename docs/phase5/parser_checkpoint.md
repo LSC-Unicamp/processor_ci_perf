@@ -33,11 +33,11 @@ actual versions to saved stdout/launcher hashes. The Vivado parser accepts
 only this exact version/header and exposes its version from the report; it
 does not produce a placed or timing-qualified result.
 
-The [original focused test](../../tests/test_phase5_parser_qualification.py) replays
+The [original focused test](../../tests/test_measurement_parser_qualification.py) replays
 the real raw bytes and checks stale hash, truncated finish/PNR, changed ASIC
 Fmax, zero FPGA Fmax, Vivado version/part and utilization-ratio changes. The
 previous selected ASIC/ECP5 parser controls remain valid. The
-[selected Vivado replay](../../tests/test_phase5_vivado_selected_parser.py)
+[selected Vivado replay](../../tests/test_vivado_selected_parser.py)
 checks the 2024.2 raw corpus, hashes, stage, version and clock objective.
 A changed backend format or tool version requires fresh parser qualification.
 This selected result supplies internal-clock-only timing and vectorless

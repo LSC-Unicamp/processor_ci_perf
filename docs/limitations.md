@@ -8,6 +8,7 @@
   build and measurement evidence does not establish on-board behavior.
 - The optional MCP facade requires FastMCP; legacy synthesis and the selected
   CLI remain importable without it.
-- The exact e603 synthesis qualification currently fails because Yosys exits
-  successfully but leaves an incomplete JSON netlist. Its source and archived
-  receipts are unchanged; no fresh qualification is claimed from that failure.
+- The exact e603 synthesis qualification writes its large temporary netlist
+  under the user cache by default. Set `PERF_E603_SCRATCH_ROOT` to a directory
+  with at least 1 GiB free when that cache is unavailable. The pinned source
+  and archived receipts remain unchanged.

@@ -21,3 +21,7 @@ The source move changes import paths only. Existing catalog schemas, frozen
 check IDs, target profiles, raw receipts and report formats have not been
 redefined. Phase-named script files are compatibility launchers for earlier
 commands; new integrations should use the role-named scripts.
+
+Python test modules use role names such as `test_job_runner.py` and
+`test_fpga_metrics_inspect.py`. Historical HDL fixture paths and module names
+remain pinned by selected hardware receipts.

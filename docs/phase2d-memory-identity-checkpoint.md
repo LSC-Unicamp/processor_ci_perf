@@ -20,6 +20,6 @@ discover views, hash physical files, authorize synthesis, or prove macro
 functional equivalence. The proposed macro service must separately verify its
 wrapper, filelist, LEF, Liberty, source, and report receipts before a job.
 
-Focused pure checks: `python -m pytest -q tests/test_phase1_jobs.py
-tests/test_phase1_service.py tests/test_phase2_asic_repair.py` passed 15 tests.
+Focused pure checks: `python -m pytest -q tests/test_job_runner.py
+tests/test_job_service.py tests/test_asic_repair.py` passed 15 tests.
 No Docker or HDL tool was run for this source-only change.

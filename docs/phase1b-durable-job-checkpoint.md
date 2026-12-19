@@ -20,7 +20,7 @@ argv and environment controls. The terminal execution receipt hashes stdout,
 stderr and present expected outputs. `get_job` reads the persisted plan and
 queued/running/terminal state in a new caller process.
 
-The focused `tests/test_phase1_jobs.py` fixture uses a tiny local Python
+The focused `tests/test_job_runner.py` fixture uses a tiny local Python
 command, not an HDL tool. Two detached jobs ran in distinct private directories
 and returned durable terminal receipts. A changed source was rejected before
 queueing; a changed config after queueing was rejected at worker prelaunch, and

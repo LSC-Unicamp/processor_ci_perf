@@ -16,7 +16,7 @@ files, generated files, and target assets before a tool launch. Revision and
 reviewed patch checks reuse the Phase 0 source preparation guard. The source
 snapshot retains authored sources separately from ordered stage RTL.
 
-Focused source-only verification: `python -m pytest -q tests/test_phase1_inputs.py`
+Focused source-only verification: `python -m pytest -q tests/test_job_inputs.py`
 passed 3 cases. The cases exercise exact source order and stage options,
 legacy and target override rejection, unknown backend rejection, source drift,
 and changed or escaping constraint paths. No synthesis tool ran. The generic

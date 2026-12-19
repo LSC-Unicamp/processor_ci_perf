@@ -10,6 +10,7 @@ import base64
 import gzip
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -43,6 +44,20 @@ class E603DeltaError(ValueError):
     def __init__(self, code: str, detail: str = "") -> None:
         self.code = code
         super().__init__(f"{code}: {detail}")
+
+
+def _scratch_parent() -> Path:
+    """Use disk-backed cache space for the large elaborated JSON witness."""
+    configured = os.environ.get("PERF_E603_SCRATCH_ROOT")
+    if configured:
+        parent = Path(configured).expanduser()
+    else:
+        cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+        parent = cache / "processorci-perf" / "e603-scratch"
+    parent.mkdir(parents=True, exist_ok=True)
+    if parent.is_symlink() or not parent.is_dir() or shutil.disk_usage(parent).free < 1024 ** 3:
+        raise E603DeltaError("insufficient_scratch_space", str(parent))
+    return parent.resolve(strict=True)
 
 
 def _sha(path: Path) -> str:
@@ -266,7 +281,8 @@ def prove_e603_exact_delta(source_root: Path, *, yosys: Path,
     version = subprocess.run([str(tool), "-V"], capture_output=True, timeout=15)
     if version.returncode:
         raise E603DeltaError("yosys_version_failed")
-    with tempfile.TemporaryDirectory(prefix="perf-e603-exact-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="perf-e603-exact-",
+                                     dir=_scratch_parent()) as temporary:
         snapshot = Path(temporary).resolve()
         for name, sha in {**pins, **header}.items():
             destination = snapshot / name
