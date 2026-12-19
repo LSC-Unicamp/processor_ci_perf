@@ -18,6 +18,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+from asic_corpus_frontend import REVIEWED_KEYS as FRONTEND_KEYS, select_frontend_profile
 from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
 from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
@@ -106,6 +107,15 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
         result["include_dirs"] = includes
         result["defines"] = defines
+        frontend_profile = (select_frontend_profile(row, config, source,
+                                                    result["ordered_sources"], output)
+                            if row["config_key"] in FRONTEND_KEYS else None)
+        if frontend_profile:
+            result["frontend_profile"] = frontend_profile
+            if frontend_profile["profile_status"] != "selected":
+                raise ValueError(f"unsupported_asic_frontend_profile:{frontend_profile['reason']}")
+            if frontend_profile["image_staging"]:
+                raise ValueError("unsupported_asic_image_staging")
         if row["config_key"] in VHDL_PROFILES:
             conversion = convert_asic_vhdl(row, config, source, output, names)
             result["vhdl_conversion"] = conversion
@@ -132,7 +142,9 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                    "synth_min_keep_size": 10, "include_dirs": [f"/source/{name}" for name in includes],
                    "verilog_files_file": "/work/rtl.f", "verilog_files": [],
                    "sdc_file": "/perf/constraints/openroad.sdc",
-                   "synth_slang_args": " ".join(f"-D {value}" for value in defines),
+                   "synth_slang_args": " ".join([*(f"-D {value}" for value in defines),
+                                                 *(frontend_profile["slang_args"]
+                                                   if frontend_profile else [])]),
                    "slang_diag_json": "", "verilog_top_params": [],
                    "additional_lefs": False, "additional_libs": False,
                    "core_margin": 2, "core_utilization": 5, "place_density": 0.10,

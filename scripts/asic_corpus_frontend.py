@@ -57,7 +57,7 @@ _PINNED = {
     "RV32IC-CPU": (
         "9411c1526618ac8643b1581d9b17e4f647804e8b257b6a8d2a1ae497bdd60aba",
         "39e1a0feb10108be15045ac6ecf0bda6b8a0b5b2",
-        "0850cd65fb19e589cd3a6c1eceb06abbce5a084900a19c9b973f0",
+        "0850cd65fb19e589cd3f3de6002433a6c1eceb06abbce5a084900a19c9b973f0",
         "unsupported", (), "windows_absolute_readmemh_path_and_unfinished_structural_check",
     ),
     "Evensgn_RISC-V-CPU": (
@@ -97,6 +97,8 @@ _PINNED = {
         "unsupported", (), "top_interface_branch_elaborates_but_has_conflicting_drivers",
     ),
 }
+
+REVIEWED_KEYS = frozenset(_PINNED)
 
 
 def select_frontend_profile(
