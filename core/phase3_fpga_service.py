@@ -1,0 +1,249 @@
+"""Selected FPGA metrics operations over the shared neutral job runner.
+
+Every operation uses a catalogued effective job. A saved inspection and raw
+artifact hashes bind a result to the source, target, command, and run.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+from core.phase1_jobs import start_job as start_planned_job
+from core.phase1_service import Phase1Service, Phase1ServiceError, _path
+
+
+def _pinned_file(path: Path, digest: str, name: str) -> bytes:
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise Phase1ServiceError("missing_metrics_evidence", name)
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise Phase1ServiceError("changed_metrics_evidence", name)
+    return raw
+
+
+def _artifact(plan: Mapping[str, Any], execution: Mapping[str, Any],
+              name: str) -> tuple[Path, str] | None:
+    if name not in plan.get("expected_outputs", []):
+        raise Phase1ServiceError("unbound_metrics_artifact", name)
+    path = Path(plan["results_dir"]) / name
+    rows = [item for item in execution.get("artifacts", [])
+            if isinstance(item, Mapping) and item.get("path") == str(path)]
+    if not rows:
+        return None
+    if len(rows) != 1:
+        raise Phase1ServiceError("ambiguous_metrics_artifact", name)
+    digest = rows[0].get("sha256")
+    if not isinstance(digest, str):
+        raise Phase1ServiceError("invalid_metrics_artifact", name)
+    _pinned_file(path, digest, name)
+    return path, digest
+
+
+def _flow_record(plan: Mapping[str, Any], execution: Mapping[str, Any]) -> dict[str, Any] | None:
+    pinned = _artifact(plan, execution, "reports/colorlight_i9_flow.json")
+    if pinned is None:
+        return None
+    try:
+        flow = json.loads(pinned[0].read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise Phase1ServiceError("invalid_metrics_flow", str(pinned[0])) from exc
+    if (not isinstance(flow, dict) or flow.get("schema_version") != 1
+            or flow.get("requested_frontend") != "yosys"
+            or not isinstance(flow.get("attempts"), list)
+            or not flow["attempts"]):
+        raise Phase1ServiceError("invalid_metrics_flow", str(pinned[0]))
+    for attempt in flow["attempts"]:
+        if (not isinstance(attempt, dict)
+                or attempt.get("mapping") not in {"abc9", "abc"}
+                or attempt.get("parser") not in {"read_verilog_sv", "read_systemverilog",
+                                                  "read_slang", "read_verilog_2005"}
+                or type(attempt.get("return_code")) is not int
+                or not isinstance(attempt.get("read_completed"), bool)
+                or not isinstance(attempt.get("executable"), str)
+                or not isinstance(attempt.get("script"), str)):
+            raise Phase1ServiceError("invalid_metrics_flow_attempt", str(pinned[0]))
+    selected = flow.get("selected")
+    if selected is not None and (not isinstance(selected, dict)
+                                 or not any(all(attempt.get(k) == selected.get(k)
+                                                for k in ("parser", "executable", "mapping",
+                                                          "script"))
+                                            and attempt["return_code"] == 0
+                                            for attempt in flow["attempts"])):
+        raise Phase1ServiceError("invalid_metrics_flow_selection", str(pinned[0]))
+    return {"path": str(pinned[0]), "sha256": pinned[1],
+            "requested_frontend": flow["requested_frontend"],
+            "attempts": flow["attempts"], "selected": selected}
+
+
+class FpgaMetricsService(Phase1Service):
+    """Phase 3 metrics admission, execution, and typed result facade."""
+
+    def inspect_metrics_job(self, target_id: str) -> dict[str, Any]:
+        from core.phase3_fpga_inspect import inspect_fpga_metrics
+
+        record = self._selection("fpga_metrics", target_id)
+        fields = (("fpga_manifest", "fpga_manifest_sha256"),
+                  ("phase0_receipt", "phase0_receipt_sha256"))
+        for field, digest_field in fields:
+            if field not in record or digest_field not in record:
+                raise Phase1ServiceError("missing_metrics_evidence", field)
+            _pinned_file(_path(record[field], field), record[digest_field], field)
+        inputs = self._resolve_inputs("fpga_metrics", target_id)
+        plan = self.plan_job("fpga_metrics", target_id)
+        return inspect_fpga_metrics(
+            inputs, plan,
+            manifest_path=_path(record["fpga_manifest"], "fpga_manifest"),
+            phase0_receipt_path=_path(record["phase0_receipt"], "phase0_receipt"),
+        )
+
+    def plan_metrics(self, target_id: str) -> dict[str, Any]:
+        inspection = self.inspect_metrics_job(target_id)
+        if inspection.get("status") != "supported":
+            raise Phase1ServiceError("unsupported_metrics_target", target_id)
+        plan = self.plan_job("fpga_metrics", target_id)
+        if plan["plan_digest"] != inspection.get("plan_digest"):
+            raise Phase1ServiceError("metrics_inspection_plan_changed", target_id)
+        return {"inspection": inspection, "plan": plan}
+
+    def start_metrics_job(self, target_id: str) -> dict[str, Any]:
+        selected = self.plan_metrics(target_id)
+        return start_planned_job(selected["plan"], prelaunch_receipts={
+            "metrics_inspection.json": selected["inspection"]})
+
+    def status_metrics(self, job_id: str) -> dict[str, Any]:
+        state = self.get_job(job_id)
+        if state.get("plan", {}).get("stage") != "fpga_metrics":
+            raise Phase1ServiceError("not_metrics_job", job_id)
+        return state
+
+    def _verified_state(self, job_id: str) -> tuple[dict[str, Any], Mapping[str, Any],
+                                                    Mapping[str, Any], Mapping[str, Any]]:
+        state = self.status_metrics(job_id)
+        plan = state.get("plan")
+        execution = state.get("receipt")
+        if not isinstance(plan, Mapping) or not isinstance(execution, Mapping):
+            raise Phase1ServiceError("metrics_job_not_terminal", job_id)
+        path = self._state_root / job_id / "metrics_inspection.json"
+        try:
+            inspection = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise Phase1ServiceError("missing_metrics_inspection", job_id) from exc
+        if (not isinstance(inspection, Mapping)
+                or inspection.get("status") != "supported"
+                or inspection.get("plan_digest") != plan.get("plan_digest")):
+            raise Phase1ServiceError("metrics_inspection_mismatch", job_id)
+        try:
+            target_id = plan["input_receipt"]["target_profile"]["target_id"]
+        except (KeyError, TypeError) as exc:
+            raise Phase1ServiceError("metrics_inspection_mismatch", job_id) from exc
+        if dict(inspection) != self.inspect_metrics_job(target_id):
+            raise Phase1ServiceError("metrics_inspection_changed", job_id)
+        return state, plan, execution, inspection
+
+    def get_metrics_result(self, job_id: str) -> dict[str, Any]:
+        from core.phase3_fpga_results import normalize_fpga_metrics
+
+        neutral = self.get_result(job_id)
+        _, plan, execution, inspection = self._verified_state(job_id)
+        flow = _flow_record(plan, execution)
+        synth_log = _artifact(plan, execution, "reports/colorlight_i9_synthesis.log")
+        report = _artifact(plan, execution, "reports/colorlight_i9_report.csv")
+        pnr = _artifact(plan, execution, "reports/colorlight_i9_place_route.json")
+        if execution.get("status") == "succeeded" and (flow is None or synth_log is None
+                                                      or flow["selected"] is None):
+            raise Phase1ServiceError("missing_metrics_synthesis_evidence", job_id)
+        if report is None:
+            return {"job": neutral, "fpga_metrics": None,
+                    "measurement_status": "partial_or_failed",
+                    "reason": "missing_metrics_report", "inspection": dict(inspection),
+                    "frontend_flow": flow}
+        measured = normalize_fpga_metrics(
+            report_path=report[0], report_sha256=report[1],
+            source_digest=plan["neutral_digest"],
+            target_digest=plan["target_digest"],
+            target_clock_mhz=1000.0 / plan["clock"]["period_ns"],
+            clock_binding=inspection.get("clock_binding", {}),
+            last_stage="place" if pnr else "synth",
+            pnr_path=pnr[0] if pnr else None,
+            pnr_sha256=pnr[1] if pnr else None,
+            backend="ecp5-nextpnr",
+        )
+        qualified = execution.get("status") == "succeeded" and pnr is not None
+        return {"job": neutral, "fpga_metrics": measured,
+                "measurement_status": ("qualified_stage_result" if qualified
+                                       else "partial_or_failed"),
+                "inspection": dict(inspection), "frontend_flow": flow,
+                "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
+                                  if synth_log else None)}
+
+    def classify_metrics_job(self, job_id: str) -> dict[str, Any]:
+        from core.phase3_fpga_repair import classify_fpga_failure
+
+        _, plan, execution, _ = self._verified_state(job_id)
+        self.get_result(job_id)
+        stdout = execution.get("stdout", {})
+        stderr = execution.get("stderr", {})
+        _pinned_file(Path(stdout["path"]), stdout["sha256"], "stdout")
+        _pinned_file(Path(stderr["path"]), stderr["sha256"], "stderr")
+        failed_stage = execution["last_stage"]
+        if execution["status"] != "succeeded" and failed_stage == "process":
+            flow = _flow_record(plan, execution)
+            if flow is None:
+                failed_stage = "frontend"
+            elif flow["selected"] is None:
+                failed_stage = ("synth" if any(attempt["read_completed"]
+                                               for attempt in flow["attempts"])
+                                else "frontend")
+            elif _artifact(plan, execution, "reports/colorlight_i9_place_route.json") is None:
+                failed_stage = "place"
+            else:
+                failed_stage = "report"
+        return classify_fpga_failure(
+            plan_digest=plan["plan_digest"], source_digest=plan["neutral_digest"],
+            target_digest=plan["target_digest"], last_stage=failed_stage,
+            stdout_path=Path(stdout["path"]), stdout_sha256=stdout["sha256"],
+            stderr_path=Path(stderr["path"]), stderr_sha256=stderr["sha256"],
+            execution_status=execution["status"])
+
+    def replay_metrics_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+        """Admit a reviewed candidate in a new job directory without editing inputs."""
+        from core.phase3_fpga_repair import validate_fpga_replay
+
+        original = self.status_metrics(job_id)
+        old = original.get("plan")
+        if not isinstance(old, Mapping):
+            raise Phase1ServiceError("not_metrics_job", job_id)
+        proposal = self.classify_metrics_job(job_id).get("repair_proposal")
+        if not isinstance(proposal, Mapping):
+            raise Phase1ServiceError("no_metrics_repair_proposal", job_id)
+        record = self._selection("fpga_metrics", target_id)
+        review = record.get("reviewed_change")
+        if record.get("replay_of") != job_id or not isinstance(review, Mapping):
+            raise Phase1ServiceError("unreviewed_metrics_replay", target_id)
+        candidate = self.plan_metrics(target_id)
+        plan = candidate["plan"]
+        kind = review.get("kind")
+        field = {"source": "neutral_digest", "target": "target_digest"}.get(kind)
+        if (field is None or kind != proposal.get("change_kind")
+                or review.get("before_sha256") != old.get(field)
+                or review.get("after_sha256") != plan.get(field)
+                or review.get("candidate_plan_digest") != plan.get("plan_digest")
+                or plan.get("plan_digest") == old.get("plan_digest")
+                or any(old.get(other) != plan.get(other) for other in
+                       ({"neutral_digest", "target_digest"} - {field}))):
+            raise Phase1ServiceError("metrics_replay_mismatch", target_id)
+        receipt = self._state_root / job_id / "receipt.json"
+        if not receipt.is_file() or receipt.is_symlink():
+            raise Phase1ServiceError("missing_metrics_execution", job_id)
+        admission = validate_fpga_replay(
+            proposal, old, original_receipt_path=receipt,
+            original_receipt_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest(),
+            reviewed_change=review, candidate_plan=plan)
+        status = start_planned_job(plan, prelaunch_receipts={
+            "metrics_inspection.json": candidate["inspection"],
+            "metrics_replay_admission.json": admission})
+        return {"original_job_id": job_id, "candidate_job_id": plan["job_id"],
+                "status": status}

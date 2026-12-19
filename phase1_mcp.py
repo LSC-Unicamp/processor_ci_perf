@@ -26,7 +26,10 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             raise ValueError("selection catalog changed")
         if operation not in {"inspect", "plan", "start", "status", "result", "repair",
                              "asic-inspect", "asic-plan", "asic-start", "asic-status",
-                             "asic-result", "asic-repair", "asic-replay"}:
+                             "asic-result", "asic-repair", "asic-replay",
+                             "metrics-inspect", "metrics-plan", "metrics-start",
+                             "metrics-status", "metrics-result", "metrics-repair",
+                             "metrics-replay"}:
             raise ValueError("unsupported operation")
         argv = [*prefix, "--catalog", catalog_path, operation]
         if operation in {"inspect", "plan", "start"}:
@@ -35,11 +38,12 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             if not target or len(target) > 128:
                 raise ValueError("invalid target")
             argv.extend(("--stage", stage, "--target", target))
-        elif operation in {"asic-inspect", "asic-plan", "asic-start"}:
+        elif operation in {"asic-inspect", "asic-plan", "asic-start",
+                           "metrics-inspect", "metrics-plan", "metrics-start"}:
             if not target or len(target) > 128:
                 raise ValueError("invalid target")
             argv.extend(("--target", target))
-        elif operation == "asic-replay":
+        elif operation in {"asic-replay", "metrics-replay"}:
             if not job_id or len(job_id) > 128 or not target or len(target) > 128:
                 raise ValueError("invalid replay selection")
             argv.extend(("--job-id", job_id, "--target", target))
@@ -119,6 +123,41 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     def replay_asic(job_id: str, target: str) -> str:
         """Start a catalogued, reviewed single-change candidate in new scratch."""
         return call("asic-replay", job_id=job_id, target=target)
+
+    @server.tool
+    def inspect_metrics(target: str) -> str:
+        """Inspect one pinned FPGA metrics source job and target without synthesis."""
+        return call("metrics-inspect", target=target)
+
+    @server.tool
+    def plan_metrics(target: str) -> str:
+        """Return the exact selected FPGA metrics plan without synthesis."""
+        return call("metrics-plan", target=target)
+
+    @server.tool
+    def start_metrics(target: str) -> str:
+        """Start one bounded FPGA metrics job with a saved inspection receipt."""
+        return call("metrics-start", target=target)
+
+    @server.tool
+    def status_metrics(job_id: str) -> str:
+        """Read durable status for one selected FPGA metrics job."""
+        return call("metrics-status", job_id=job_id)
+
+    @server.tool
+    def result_metrics(job_id: str) -> str:
+        """Read normalized FPGA metrics with pinned raw evidence."""
+        return call("metrics-result", job_id=job_id)
+
+    @server.tool
+    def repair_metrics(job_id: str) -> str:
+        """Classify an exact FPGA metrics failure without modifying inputs."""
+        return call("metrics-repair", job_id=job_id)
+
+    @server.tool
+    def replay_metrics(job_id: str, target: str) -> str:
+        """Start a separately catalogued and reviewed FPGA metrics candidate."""
+        return call("metrics-replay", job_id=job_id, target=target)
 
     return server
 

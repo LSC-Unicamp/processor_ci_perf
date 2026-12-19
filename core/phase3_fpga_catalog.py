@@ -19,6 +19,7 @@ _TARGET = "picorv32-ecp5-45f-ooc-clock25-v1"
 _EXPECTED = [
     "processor_ci_defines.vh",
     "reports/colorlight_i9_flow.json",
+    "reports/colorlight_i9_synthesis.log",
     "reports/colorlight_i9_place_route.json",
     "reports/colorlight_i9_report.csv",
     "build/colorlight_i9.synth.json",

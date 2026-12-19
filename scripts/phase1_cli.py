@@ -8,6 +8,7 @@ import sys
 
 from core.phase1_service import Phase1Service
 from core.phase2_asic_service import AsicService
+from core.phase3_fpga_service import FpgaMetricsService
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,19 +16,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--catalog", required=True,
                         help="Operator-owned fixed stage/target selection catalog")
     sub = parser.add_subparsers(dest="operation", required=True)
-    for name in ("inspect", "plan", "start", "asic-inspect", "asic-plan", "asic-start"):
+    for name in ("inspect", "plan", "start", "asic-inspect", "asic-plan", "asic-start",
+                 "metrics-inspect", "metrics-plan", "metrics-start"):
         action = sub.add_parser(name)
-        if not name.startswith("asic-"):
+        if not name.startswith(("asic-", "metrics-")):
             action.add_argument("--stage", required=True)
         action.add_argument("--target", required=True)
-    for name in ("status", "result", "repair", "asic-status", "asic-result", "asic-repair"):
+    for name in ("status", "result", "repair", "asic-status", "asic-result", "asic-repair",
+                 "metrics-status", "metrics-result", "metrics-repair"):
         action = sub.add_parser(name)
         action.add_argument("--job-id", required=True)
     replay = sub.add_parser("asic-replay")
     replay.add_argument("--job-id", required=True)
     replay.add_argument("--target", required=True)
+    metrics_replay = sub.add_parser("metrics-replay")
+    metrics_replay.add_argument("--job-id", required=True)
+    metrics_replay.add_argument("--target", required=True)
     args = parser.parse_args(argv)
-    service = AsicService.from_file(args.catalog) if args.operation.startswith("asic-") else Phase1Service.from_file(args.catalog)
+    service_type = (FpgaMetricsService if args.operation.startswith("metrics-") else
+                    AsicService if args.operation.startswith("asic-") else Phase1Service)
+    service = service_type.from_file(args.catalog)
     try:
         if args.operation == "inspect":
             result = service.inspect_job(args.stage, args.target)
@@ -43,16 +51,30 @@ def main(argv: list[str] | None = None) -> int:
             result = service.start_asic_job(args.target)
         elif args.operation == "asic-replay":
             result = service.replay_job(args.job_id, args.target)
+        elif args.operation == "metrics-inspect":
+            result = service.inspect_metrics_job(args.target)
+        elif args.operation == "metrics-plan":
+            result = service.plan_metrics(args.target)
+        elif args.operation == "metrics-start":
+            result = service.start_metrics_job(args.target)
+        elif args.operation == "metrics-replay":
+            result = service.replay_metrics_job(args.job_id, args.target)
         elif args.operation == "status":
             result = service.get_job(args.job_id)
         elif args.operation == "asic-status":
             result = service.status_asic(args.job_id)
+        elif args.operation == "metrics-status":
+            result = service.status_metrics(args.job_id)
         elif args.operation == "result":
             result = service.get_result(args.job_id)
         elif args.operation == "asic-result":
             result = service.get_asic_result(args.job_id)
+        elif args.operation == "metrics-result":
+            result = service.get_metrics_result(args.job_id)
         elif args.operation == "asic-repair":
             result = service.classify_job(args.job_id)
+        elif args.operation == "metrics-repair":
+            result = service.classify_metrics_job(args.job_id)
         else:
             result = service.get_repair(args.job_id)
     except Exception as exc:
