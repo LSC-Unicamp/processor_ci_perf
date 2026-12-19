@@ -105,6 +105,10 @@ def compare_measurements(
             if not (metric_kind == "power_w" and isinstance(levels, list)
                     and "activity_qualified_power" in levels):
                 reasons.append(f"{side}:qualification_level_insufficient")
+        preservation = profile.get("design_preservation")
+        if (not isinstance(preservation, Mapping)
+                or preservation.get("status") != "verified_structural"):
+            reasons.append(f"{side}:design_preservation_unverified")
     comparable = (
         "design_boundary", "implementation_stage", "backend", "target_digest",
         "target", "constraint_coverage", "memory_model_fidelity", "frontend",

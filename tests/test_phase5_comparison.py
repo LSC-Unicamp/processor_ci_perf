@@ -24,6 +24,8 @@ def _result(core: str = "pico") -> dict:
             "frontend": "read_verilog_sv", "mapping_method": "abc9",
             "tool_versions": {"yosys": "0.69", "nextpnr": "0.11"},
             "method": {"seed": 1, "effort": "default"},
+            "design_preservation": {"status": "verified_structural",
+                                    "evidence": "pinned-netlist"},
             "validity_reason": "placed_report_verified",
             "qualification_levels": ["area_only", "timing_qualified"],
         },
