@@ -201,20 +201,35 @@ def normalize_fpga_metrics(
                               "wns_ns": None, "timing_objective": "unavailable"}
     if report is not None:
         clock_name = clock_binding.get("port") if isinstance(clock_binding, Mapping) else None
+        clock_ports = clock_binding.get("ports") if isinstance(clock_binding, Mapping) else None
         bound = (clock_binding.get("source_verified") is True
                  and clock_binding.get("constraint_verified") is True)
         clocks = report["fmax"]
-        if (not bound or not isinstance(clock_name, str) or clock_name not in clocks):
+        if isinstance(clock_ports, list):
+            if (clock_name is not None or not clock_ports
+                    or any(not isinstance(port, str) or not port for port in clock_ports)
+                    or len(set(clock_ports)) != len(clock_ports)):
+                raise FpgaMetricsError("ambiguous_implementation_clock")
+            selected_ports = clock_ports
+        else:
+            selected_ports = [clock_name] if isinstance(clock_name, str) else []
+        if not bound or not selected_ports or not set(selected_ports).issubset(clocks):
             raise FpgaMetricsError("unbound_implementation_clock")
-        if len(clocks) != 1:
+        if set(clocks) != set(selected_ports):
             raise FpgaMetricsError("ambiguous_implementation_clock")
-        entry = clocks[clock_name]
-        if not isinstance(entry, Mapping):
-            raise FpgaMetricsError("invalid_implementation_report", "fmax")
-        achieved = _finite(entry.get("achieved"), "fmax", positive=True)
-        constrained = _finite(entry.get("constraint"), "constraint", positive=True)
-        if abs(constrained - requested) > 0.005:
-            raise FpgaMetricsError("target_clock_mismatch")
+        per_clock = {}
+        for port in selected_ports:
+            entry = clocks[port]
+            if not isinstance(entry, Mapping):
+                raise FpgaMetricsError("invalid_implementation_report", "fmax")
+            frequency = _finite(entry.get("achieved"), "fmax", positive=True)
+            constrained = _finite(entry.get("constraint"), "constraint", positive=True)
+            if abs(constrained - requested) > 0.005:
+                raise FpgaMetricsError("target_clock_mismatch")
+            per_clock[port] = {"achieved_fmax_mhz": frequency,
+                               "constraint_mhz": constrained,
+                               "timing_objective": "met" if frequency >= requested else "failed"}
+        achieved = min(item["achieved_fmax_mhz"] for item in per_clock.values())
         if legacy_fmax is not None:
             csv_target = _finite(legacy_fmax["Used"], "csv_target", positive=True)
             csv_fmax = _finite(legacy_fmax["Available"], "csv_fmax", positive=True)
@@ -230,7 +245,8 @@ def normalize_fpga_metrics(
                   "clock_target_mhz": requested, "fmax_mhz": achieved,
                   "wns_ns": None,
                   "timing_objective": "met" if achieved >= requested else "failed",
-                  "clock_port": clock_name}
+                  **({"clock_port": clock_name} if clock_name is not None else
+                     {"clock_ports": selected_ports, "per_clock": per_clock})}
     elif legacy_fmax is not None:
         # A synthesis-only CSV may contain an FMAX row from a stale report.
         # It must not become a timing measurement.

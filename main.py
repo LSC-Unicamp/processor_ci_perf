@@ -57,6 +57,8 @@ def main() -> None:
                         help='Bound nextpnr placement in seconds for metrics runs')
     parser.add_argument('--omit-pnr-json', action='store_true',
                         help='Omit optional post-placement JSON while keeping the placement report')
+    parser.add_argument('--normalize-record-ports', action='store_true',
+                        help='Escape VHDL record-field port labels in a copied nextpnr input')
     parser.add_argument('--fpga-frontend', choices=['synlig', 'yosys'],
                         default='synlig', help='FPGA RTL frontend')
     parser.add_argument('--fpga-slang-multi-unit', action='store_true',
@@ -265,6 +267,8 @@ def main() -> None:
             parser.error('--nextpnr-timeout must be a positive number of seconds')
         if args.omit_pnr_json and not args.no_bitstream:
             parser.error('--omit-pnr-json requires --no-bitstream')
+        if args.normalize_record_ports and not args.no_bitstream:
+            parser.error('--normalize-record-ports requires --no-bitstream')
         run_fpga_flow(
             args.technology,
             files,
@@ -280,6 +284,7 @@ def main() -> None:
             nextpnr_args=shlex.split(args.nextpnr_args),
             nextpnr_timeout=args.nextpnr_timeout,
             write_pnr_json=not args.omit_pnr_json,
+            normalize_record_ports=args.normalize_record_ports,
             frontend=args.fpga_frontend,
             slang_multi_unit=args.fpga_slang_multi_unit,
             slang_top_interface_ports=args.fpga_slang_top_interface_ports,
@@ -291,6 +296,8 @@ def main() -> None:
     else:
         if args.omit_pnr_json:
             parser.error('--omit-pnr-json is only supported by the FPGA flow')
+        if args.normalize_record_ports:
+            parser.error('--normalize-record-ports is only supported by the FPGA flow')
         run_asic_flow(
             args.technology,
             files,

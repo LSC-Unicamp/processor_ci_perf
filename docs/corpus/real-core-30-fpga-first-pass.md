@@ -169,3 +169,38 @@ The replay succeeded with `measured_ooc`. Raw MCP state and results are under
 `/home/gabcro/.cache/processorci-perf/mcp-repair-final-20261219/`. This validates
 the selected failure, proposal, review and replay path; ReonV itself needed no
 repair proposal after placement succeeded.
+
+## ReonV JSON export and source-backed timing
+
+The optional `--write` crash came from VHDL record-field labels in the mapped
+top ports, such as `ahbi[hgrant]`. The selected flow now offers
+`--normalize-record-ports`, which copies the mapped JSON, escapes only those
+symbolic port labels, and records the original and derived hashes plus the
+exact name map. The default flow is unchanged. The final ReonV run renamed
+104 ports; the corpus runner reversed that map and verified the *entire*
+original mapped JSON document, including its cell connections. Nextpnr then
+placed the core and exported a parseable 5,486,749-byte post-PNR JSON
+(SHA-256 `f40ea767c2ac4e16480d1eaeaf6962c04e392c077f87d935a3037caf14475e54`).
+
+The selected `leon3x.vhd` is pinned at SHA-256
+`92a2733214d6d9a7891809ffc443ce748dcd0021d5017f240c0c17fbc277f987`.
+The reference `leon3-terasic-de2-115` top (SHA-256
+`d9be5ed324a70e2f78bc4412a39621b5f8ee324c943c47992bb858b9a41eff9b`)
+feeds its 50 MHz input through the clock generator to `clkm` and connects
+`clk`, `gclk2`, `gfclk2`, and `clk2` to that net when `clk2x=0`. Its pinned
+configuration (SHA-256
+`f633c5f6ce628903d48d12182147371ba98b57d19bbff78337ea94d7860e37fc`)
+sets clock multiplier and divider to 5/5. The selected bare-core job applies
+50 MHz constraints to both active clock ports, `gclk2` and `clk2` (LPF SHA-256
+`37de8bbeb13be7f0635a45285186bcbf0c473bfc0889684ae4c9e78e54f4270f`).
+The pinned nextpnr report (SHA-256
+`26533b1fbac8077b984606c8547941b5738eea6d4922cde9c24c55c6b803c4b3`)
+reports 101.947 MHz and 171.233 MHz respectively, so both meet the selected
+target. The typed result retains both values and uses the slower 101.947 MHz
+as the out-of-context limit; its receipt is at
+`/home/gabcro/.cache/processorci-perf/corpus30-reon-json-clock-qualified-verified-20261219/runs/23-ReonV/result.json`
+(SHA-256 `0c8860c1a34ecfc176b087444ec52f199e922171e64366ccac19f7cbe1ecc50b`).
+This is source-backed, out-of-context timing for a bare core. The reference
+board ties the ports, but the selected core job leaves them as separate
+inputs; no Colorlight clock connection, I/O path coverage, bitstream, or
+physical hardware timing is qualified.

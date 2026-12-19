@@ -1,5 +1,6 @@
 # core/fpga.py
 import csv
+import hashlib
 import json
 import os
 import re
@@ -85,6 +86,54 @@ def _mapped_top_cell_count(path: str, top: str) -> int:
     if not isinstance(cells, dict):
         raise ValueError(f'missing_mapped_top: {top}')
     return len(cells)
+
+
+def _record_port_netlist(mapped_path: str, top: str, constraint_path: str,
+                         output_path: str, map_path: str) -> str:
+    """Copy a mapped netlist with only VHDL record-field port labels escaped.
+
+    Yosys connectivity uses bit IDs, so renaming top-level port keys leaves
+    the circuit unchanged. Some nextpnr JSON writers parse brackets in port
+    labels as numeric bus indices and abort on VHDL field names such as
+    ``ahbi[hgrant]``. Keep the original mapped netlist and an exact map.
+    """
+    with open(mapped_path, 'rb') as stream:
+        raw = stream.read()
+    document = json.loads(raw)
+    modules = document.get('modules')
+    module = modules.get(top) if isinstance(modules, dict) else None
+    ports = module.get('ports') if isinstance(module, dict) else None
+    if not isinstance(ports, dict):
+        raise ValueError(f'missing_mapped_top: {top}')
+    with open(constraint_path, encoding='utf-8') as stream:
+        constraint = stream.read()
+    renamed: dict[str, str] = {}
+    selected: dict[str, Any] = {}
+    for name, value in ports.items():
+        safe = re.sub(r'\[([A-Za-z_][A-Za-z0-9_]*)\]', r'__field_\1__', name)
+        if re.search(r'\[[^0-9\]]+\]', safe):
+            raise ValueError(f'unsupported_record_port: {name}')
+        if safe in selected:
+            raise ValueError(f'colliding_record_port: {name}')
+        if safe != name:
+            if name in constraint:
+                raise ValueError(f'constrained_record_port: {name}')
+            renamed[name] = safe
+        selected[safe] = value
+    if not renamed:
+        raise ValueError('no_record_ports_to_normalize')
+    module['ports'] = selected
+    encoded = (json.dumps(document, separators=(',', ':')) + '\n').encode()
+    with open(output_path, 'wb') as stream:
+        stream.write(encoded)
+    record = {'schema_version': 1, 'top': top,
+              'source_sha256': hashlib.sha256(raw).hexdigest(),
+              'normalized_sha256': hashlib.sha256(encoded).hexdigest(),
+              'port_names': renamed}
+    with open(map_path, 'w', encoding='utf-8') as stream:
+        json.dump(record, stream, indent=2, sort_keys=True)
+        stream.write('\n')
+    return output_path
 
 
 # -------------------------
@@ -705,10 +754,16 @@ class YosysFlow(ImplementationFlow):
         # In that mode nextpnr cannot emit a Trellis textcfg. The default
         # writes a post-PnR JSON, but metrics can omit that optional export
         # when the separate placement report is the required output.
+        nextpnr_input = mapped_path
+        if getattr(self, 'normalize_record_ports', False):
+            nextpnr_input = _record_port_netlist(
+                mapped_path, self.top_module, lpf_file,
+                f'build/{prefix}.nextpnr.json',
+                f'build/{prefix}.pnr_port_map.json')
         nextpnr_args = [
             nextpnr_bin,
             '--json',
-            f'build/{prefix}.synth.json',
+            nextpnr_input,
             '--lpf',
             lpf_file,
             YOSYS_BOARDS[self.technology]['option'],
@@ -826,9 +881,14 @@ class YosysFlow(ImplementationFlow):
             writer.writerow(['Resource', 'Used', 'Available', 'Utilization %'])
 
             # --- FMAX ---
-            for clk, values in fmax_info.items():
+            # The legacy CSV has only one FMAX key. A multi-clock job keeps
+            # each clock in the authoritative nextpnr JSON instead of writing
+            # duplicate CSV resource keys that cannot be normalized safely.
+            for clk, values in fmax_info.items() if len(fmax_info) == 1 else ():
                 achieved: float = values.get('achieved', 0.0)
                 constraint: float = values.get('constraint', 0.0)
+                if achieved <= 0:
+                    continue
                 writer.writerow(
                     [
                         'FMAX',
@@ -982,6 +1042,7 @@ def run_fpga_flow(
     vivado_systemverilog: bool = False,
     nextpnr_timeout: int | None = None,
     write_pnr_json: bool = True,
+    normalize_record_ports: bool = False,
 ) -> None:
     board_name = board_name.lower()
 
@@ -1013,6 +1074,7 @@ def run_fpga_flow(
     flow.nextpnr_args = nextpnr_args or []
     flow.nextpnr_timeout = nextpnr_timeout
     flow.write_pnr_json = write_pnr_json
+    flow.normalize_record_ports = normalize_record_ports
     flow.frontend = frontend
     flow.slang_multi_unit = slang_multi_unit
     flow.slang_top_interface_ports = slang_top_interface_ports

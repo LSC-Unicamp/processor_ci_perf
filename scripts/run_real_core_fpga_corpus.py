@@ -25,6 +25,12 @@ BENCH = PERF.parent / "RV-Bench"
 AUDIT = PERF / "docs/corpus/real_core_30_selection.csv"
 BENCH_REVISION = "bc479527debe00bee704f16a86b2ae739114adad"
 TOOLCHAIN = Path("/opt/oss-cad-suite")
+REON_BOARD = "designs/leon3-terasic-de2-115/leon3mp.vhd"
+REON_BOARD_SHA = "d9be5ed324a70e2f78bc4412a39621b5f8ee324c943c47992bb858b9a41eff9b"
+REON_CONFIG = "designs/leon3-terasic-de2-115/config.vhd"
+REON_CONFIG_SHA = "f633c5f6ce628903d48d12182147371ba98b57d19bbff78337ea94d7860e37fc"
+REON_TOP = "lib/gaisler/leon3v3/leon3x.vhd"
+REON_TOP_SHA = "92a2733214d6d9a7891809ffc443ce748dcd0021d5017f240c0c17fbc277f987"
 
 
 def sha(path: Path) -> str:
@@ -187,6 +193,44 @@ def convert_reon_vhdl(config: dict, config_path: Path, source: Path,
             "converted_sha256": sha(converted), "converted_path": str(converted)}
 
 
+def reon_clock_evidence(source: Path) -> dict:
+    """Bind a representative 50 MHz target to checked ReonV clock sources."""
+    pins = ((REON_BOARD, REON_BOARD_SHA), (REON_CONFIG, REON_CONFIG_SHA),
+            (REON_TOP, REON_TOP_SHA))
+    for name, expected in pins:
+        if sha(source / name) != expected:
+            raise ValueError("reon_clock_source_changed:" + name)
+    board = (source / REON_BOARD).read_text()
+    settings = (source / REON_CONFIG).read_text()
+    top = (source / REON_TOP).read_text()
+    instance = board.partition("leon3 : leon3x")[2].partition("end generate;")[0]
+    if not instance or not re.search(r"clk2x\s*=>\s*0\b", instance):
+        raise ValueError("reon_clock_generic_unbound")
+    if not re.search(r"clk\s*=>\s*clkm,\s*gclk2\s*=>\s*clkm,\s*"
+                     r"gfclk2\s*=>\s*clkm,\s*clk2\s*=>\s*clkm", instance):
+        raise ValueError("reon_clock_ports_unbound")
+    if not re.search(r"clkin\s*=>\s*clock_50.*?clk\s*=>\s*clkm", board, re.S):
+        raise ValueError("reon_clock_generator_unbound")
+    values = []
+    for name, text in (("BOARD_FREQ", board), ("CFG_CLKMUL", settings),
+                       ("CFG_CLKDIV", settings)):
+        match = re.search(rf"constant\s+{name}\s*:\s*integer\s*:=\s*\(?([0-9]+)\)?\s*;", text)
+        if not match:
+            raise ValueError("reon_clock_frequency_unbound:" + name)
+        values.append(int(match.group(1)))
+    if values != [50000, 5, 5]:
+        raise ValueError("unreviewed_reon_clock_frequency")
+    for name in ("gclk2", "clk2"):
+        if not re.search(rf"\b{name}\s*:\s*in\s+std_ulogic", top):
+            raise ValueError("reon_clock_top_port_unbound:" + name)
+    return {"board_source": REON_BOARD, "board_sha256": REON_BOARD_SHA,
+            "board_config": REON_CONFIG, "board_config_sha256": REON_CONFIG_SHA,
+            "selected_top_source": REON_TOP, "selected_top_sha256": REON_TOP_SHA,
+            "reference_tie": "clk=gclk2=gfclk2=clk2=clkm when clk2x=0",
+            "ooc_active_ports": ["gclk2", "clk2"], "target_mhz": 50.0,
+            "scope": "bare core ports remain separate; board tie is reference evidence"}
+
+
 def run_one(row: dict, root: Path) -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
@@ -252,9 +296,14 @@ def run_one(row: dict, root: Path) -> dict:
             raise ValueError("unsupported_define")
         constraint = output / "clock.lpf"
         clock = config.get("clock_port")
-        constraint.write_text(f'FREQUENCY PORT "{clock}" 25.0 MHz;\n'
-                              if isinstance(clock, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clock)
-                              else "# no source-backed clock port; resource metrics only\n")
+        if key == "ReonV":
+            receipt["clock_evidence"] = reon_clock_evidence(source)
+            constraint.write_text('FREQUENCY PORT "gclk2" 50.0 MHz;\n'
+                                  'FREQUENCY PORT "clk2" 50.0 MHz;\n')
+        else:
+            constraint.write_text(f'FREQUENCY PORT "{clock}" 25.0 MHz;\n'
+                                  if isinstance(clock, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clock)
+                                  else "# no source-backed clock port; resource metrics only\n")
         receipt["constraint_sha256"] = sha(constraint)
         argv = [sys.executable, str(PERF / "main.py"), "--flow", "fpga",
                 "--technology", "colorlight_i9", "--top", row["top_module"],
@@ -276,9 +325,7 @@ def run_one(row: dict, root: Path) -> dict:
         if config.get("synth_fpga_slang_args"):
             argv += ["--fpga-slang-args", " ".join(config["synth_fpga_slang_args"])]
         if key == "ReonV":
-            # Its placed report is valid, but this nextpnr build crashes while
-            # exporting the optional post-placement netlist JSON.
-            argv.append("--omit-pnr-json")
+            argv.append("--normalize-record-ports")
         image_refs = set()
         for name in names:
             text = (source / name).read_text(errors="ignore")
@@ -303,6 +350,64 @@ def run_one(row: dict, root: Path) -> dict:
         receipt["execution"] = execution
         reports = output / "reports"
         receipt["artifacts"] = {p.name: sha(p) for p in reports.glob("*") if p.is_file()}
+        if key == "ReonV":
+            receipt["derived_artifacts"] = {
+                name: sha(output / "build" / name)
+                for name in ("colorlight_i9.nextpnr.json", "colorlight_i9.pnr_port_map.json",
+                             "colorlight_i9.pnr.json")
+                if (output / "build" / name).is_file()}
+            report = reports / "colorlight_i9_place_route.json"
+            exported = output / "build" / "colorlight_i9.pnr.json"
+            normalized = output / "build" / "colorlight_i9.nextpnr.json"
+            mapping = output / "build" / "colorlight_i9.pnr_port_map.json"
+            if execution["exit_code"] == 0 and report.is_file():
+                sys.path.insert(0, str(PERF))
+                from core.backends.fpga.metrics_results import normalize_fpga_metrics
+
+                if not exported.is_file() or exported.stat().st_size == 0:
+                    raise ValueError("reon_missing_post_pnr_json")
+                json.loads(exported.read_text())
+                port_map = json.loads(mapping.read_text())
+                if port_map["normalized_sha256"] != sha(normalized):
+                    raise ValueError("reon_normalized_netlist_changed")
+                if not port_map["port_names"]:
+                    raise ValueError("reon_missing_record_port_mapping")
+                mapped = output / "build" / "colorlight_i9.synth.json"
+                if port_map["source_sha256"] != sha(mapped):
+                    raise ValueError("reon_mapped_netlist_changed")
+                reverse = {new: old for old, new in port_map["port_names"].items()}
+                if len(reverse) != len(port_map["port_names"]):
+                    raise ValueError("reon_record_port_collision")
+                reconstructed = json.loads(normalized.read_text())
+                ports = reconstructed["modules"][row["top_module"]]["ports"]
+                reconstructed["modules"][row["top_module"]]["ports"] = {
+                    reverse.get(name, name): value for name, value in ports.items()}
+                if reconstructed != json.loads(mapped.read_text()):
+                    raise ValueError("reon_record_port_reconstruction_mismatch")
+                receipt["record_port_reconstruction"] = "exact_document_match"
+                source_digest = hashlib.sha256(json.dumps(
+                    receipt["ordered_sources"], sort_keys=True).encode()).hexdigest()
+                target_digest = hashlib.sha256(json.dumps(
+                    {"technology": "colorlight_i9", "constraint_sha256": sha(constraint)},
+                    sort_keys=True).encode()).hexdigest()
+                csv_report = reports / "colorlight_i9_report.csv"
+                qualified = normalize_fpga_metrics(
+                    report_path=csv_report.resolve(), report_sha256=sha(csv_report),
+                    pnr_path=report.resolve(), pnr_sha256=sha(report),
+                    source_digest=source_digest, target_digest=target_digest,
+                    target_clock_mhz=50.0, last_stage="place",
+                    clock_binding={"ports": ["gclk2", "clk2"],
+                                   "source_verified": True,
+                                   "constraint_verified": True,
+                                   "source_sha256": REON_TOP_SHA,
+                                   "constraint_sha256": sha(constraint)})
+                receipt["clock_evidence"]["reported_clocks"] = json.loads(
+                    report.read_text())["fmax"]
+                receipt["qualified_timing"] = qualified["timing"]
+                qualified_path = output / "qualified_metrics.json"
+                qualified_path.write_text(
+                    json.dumps(qualified, indent=2, sort_keys=True) + "\n")
+                receipt["qualified_metrics_sha256"] = sha(qualified_path)
         if execution["exit_code"] == 0:
             receipt["status"] = ("placed" if
                 (reports / "colorlight_i9_place_route.json").is_file() else "synthesis_only")
@@ -314,7 +419,8 @@ def run_one(row: dict, root: Path) -> dict:
         else:
             receipt["status"] = "metrics_failed"
     except Exception as exc:
-        receipt["status"] = "preflight_blocked"
+        receipt["status"] = ("qualification_failed" if "execution" in receipt
+                             else "preflight_blocked")
         receipt["reason"] = str(exc)
     (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt

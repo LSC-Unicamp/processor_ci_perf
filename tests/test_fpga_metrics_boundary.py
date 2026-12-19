@@ -14,6 +14,7 @@ from core.backends.fpga.artifact_selection import HardwareArtifactError, select_
 from core.backends.fpga.metrics_repair import (FpgaRepairError, classify_fpga_failure,
                                     validate_fpga_replay)
 from core.backends.fpga.metrics_results import FpgaMetricsError, normalize_fpga_metrics
+from core.fpga import _record_port_netlist
 
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "docs/phase0/artifacts"
@@ -52,6 +53,55 @@ def test_actual_placed_report_keeps_fmax_out_of_resources(tmp_path: Path) -> Non
         normalize_fpga_metrics(**{**args, "clock_binding": {"port": "clk"}})
     with pytest.raises(FpgaMetricsError, match="changed_report"):
         normalize_fpga_metrics(**{**args, "report_sha256": "0" * 64})
+
+
+def test_two_source_bound_ooc_clocks_require_exact_report_coverage(tmp_path: Path) -> None:
+    args = _placed(tmp_path)
+    pnr = json.loads(args["pnr_path"].read_text())
+    pnr["fmax"] = {"gclk2": {"achieved": 102.0, "constraint": 50.0},
+                   "clk2": {"achieved": 171.0, "constraint": 50.0}}
+    report = tmp_path / "two_clocks.json"
+    report.write_text(json.dumps(pnr))
+    csv = args["report_path"]
+    csv.write_text("\n".join(line for line in csv.read_text().splitlines()
+                             if not line.startswith("FMAX,")) + "\n")
+    args.update(report_sha256=SHA(csv.read_bytes()), pnr_path=report,
+                pnr_sha256=SHA(report.read_bytes()), target_clock_mhz=50,
+                clock_binding={"ports": ["gclk2", "clk2"],
+                               "source_verified": True, "constraint_verified": True})
+    timing = normalize_fpga_metrics(**args)["timing"]
+    assert timing["achieved_fmax_mhz"] == 102
+    assert timing["per_clock"]["clk2"]["achieved_fmax_mhz"] == 171
+    assert timing["timing_objective"] == "met"
+    with pytest.raises(FpgaMetricsError, match="ambiguous_implementation_clock"):
+        normalize_fpga_metrics(**{**args, "clock_binding": {
+            **args["clock_binding"], "ports": ["gclk2"]}})
+    pnr["fmax"]["clk2"]["constraint"] = 25
+    report.write_text(json.dumps(pnr))
+    with pytest.raises(FpgaMetricsError, match="target_clock_mismatch"):
+        normalize_fpga_metrics(**{**args, "pnr_sha256": SHA(report.read_bytes())})
+
+
+def test_record_port_export_changes_only_top_labels(tmp_path: Path) -> None:
+    original = {"modules": {"top": {"ports": {
+        "clk": {"direction": "input", "bits": [1]},
+        "ahbi[hgrant]": {"direction": "input", "bits": [2]}},
+        "cells": {"u": {"type": "LUT4", "connections": {"A": [2]}}}}}}
+    source, target = tmp_path / "mapped.json", tmp_path / "nextpnr.json"
+    constraint, mapping = tmp_path / "clock.lpf", tmp_path / "map.json"
+    source.write_text(json.dumps(original))
+    constraint.write_text('FREQUENCY PORT "clk" 50.0 MHz;\n')
+    _record_port_netlist(str(source), "top", str(constraint), str(target), str(mapping))
+    derived = json.loads(target.read_text())
+    names = json.loads(mapping.read_text())["port_names"]
+    assert names == {"ahbi[hgrant]": "ahbi__field_hgrant__"}
+    derived["modules"]["top"]["ports"] = {
+        next((old for old, new in names.items() if new == name), name): value
+        for name, value in derived["modules"]["top"]["ports"].items()}
+    assert derived == original
+    constraint.write_text('FREQUENCY PORT "ahbi[hgrant]" 50.0 MHz;\n')
+    with pytest.raises(ValueError, match="constrained_record_port"):
+        _record_port_netlist(str(source), "top", str(constraint), str(target), str(mapping))
 
 
 def test_synthesis_only_keeps_resources_partial_and_timing_unavailable(tmp_path: Path) -> None:
