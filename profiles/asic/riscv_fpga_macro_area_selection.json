@@ -1,0 +1,103 @@
+{
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "inputs": {
+    "area_qualification": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/area-qualification.json",
+      "sha256": "035bf2cdcd507c8e4eab0e2e3e9d8363cf11c0898a7a21b2b503890f623ecfa8"
+    },
+    "candidate_patch": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/mandelbrot-front-end-candidate.patch",
+      "sha256": "c968df2203267388a67f11f3b4fecb9a0e9fbcf6ca622af47fcf6559ef7556b5"
+    },
+    "filelist": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/rtl.f",
+      "sha256": "83c322e09e2f2faecea3cbfac8007045c28c03a6a3da67473b31400e28f0fd93"
+    },
+    "handoff": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/handoff.json",
+      "sha256": "0d18fd7a77a984be4e980e6ce31a9310202678f3ba789e98e8305c165ad976f0"
+    },
+    "inventory": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/inventory.json",
+      "sha256": "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded"
+    },
+    "lef": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lef",
+      "sha256": "85ce599a9facd5e6739eb0a718f803b865fff94d81f451d245d6ff59ca41b862"
+    },
+    "liberty": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lib",
+      "sha256": "d25362533edba9f8eec72729267d393ce2d84b8d60f0ebabde4118593b077b32"
+    },
+    "makefile": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/openroad.mk",
+      "sha256": "e8ab3ae33c966587818b18c96dfc0b8f2623e7dd158b61066f44c68bbfe818a0"
+    },
+    "neutral_config": {
+      "path": "/home/gabcro/Code/Processor_CI/processor_ci_discover/published/core-config/perf/v1/riscv_fpga.json",
+      "sha256": "02e71d4b2c460b7208ae87ef3f0eba963819ef39648b41881a91225ba04df98d"
+    },
+    "preflight": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/synth-preflight.json",
+      "sha256": "34056ac7feaa9f8d8d8416f317cc07609bbf6e7f58611b2d97f6c2002b82ff72"
+    },
+    "reviewed_patch": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/reviewed.patch",
+      "sha256": "f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee"
+    },
+    "rom": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/rom.txt",
+      "sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86"
+    },
+    "script": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/run-reviewed-area-synth.sh",
+      "sha256": "0b18d040b425516d270ba7f00f57eff1ce868bab8d2721553a65e066c821e500"
+    },
+    "sdc": {
+      "path": "/home/gabcro/.cache/processorci-perf/worktrees/phase2-macro/constraints/openroad.sdc",
+      "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634"
+    },
+    "wrapper": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/memory_wrapper.v",
+      "sha256": "8a2f6e23edb71574191734cd850ada535ab4f0cd708c491d0e97d1b684bbd83a"
+    }
+  },
+  "kind": "perf-selected-asic-macro-catalog",
+  "outputs": {
+    "memdiag": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/post-synth-memdiag.json",
+      "sha256": "0b18ff90605153ed3fb8420c8262c9252c83c1821e7d188554f0ef97bbd2cd7a"
+    },
+    "netlist": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/results/asap7/riscv/base/1_2_yosys.v",
+      "sha256": "31651f4c068d5068082230c5d1509a4075a674d2061cb96d02c8643f8f92d3bb"
+    },
+    "odb": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/results/asap7/riscv/base/1_synth.odb",
+      "sha256": "a044fbdc63c165e3a39df39e5849d58aad759eea43968a8ce9fddd882ebd9b07"
+    },
+    "synth_check": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/reports/asap7/riscv/base/synth_check.txt",
+      "sha256": "29272e7bf1aefdc4115690b66d3446134f13dd5f3143143316e82c8e1981c567"
+    },
+    "synth_log": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/synth.log",
+      "sha256": "83e40f0b91d04de7b2fb8b2ad4053b2ded7a97703239daf022a2e65019b917ce"
+    },
+    "synth_stat": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/reports/asap7/riscv/base/synth_stat.txt",
+      "sha256": "8d1b8c98e0c0b80dbf67af00cb8b98f083bf09671784f3a10d6751dcce946588"
+    },
+    "synth_time": {
+      "path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/synth.time",
+      "sha256": "ce9f8f0ac134ef7eeee92e30faa4a9d987be8746d8bb6caf2945fe7600effc40"
+    }
+  },
+  "profile": "area_estimation_only",
+  "schema_version": "1.0.0",
+  "scratch": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "source_root": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source-clocked-candidate",
+  "target_id": "riscv-fpga-asap7-area",
+  "top": "riscv"
+}
