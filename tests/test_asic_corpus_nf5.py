@@ -13,6 +13,27 @@ import asic_corpus_nf5 as nf5  # noqa: E402
 
 
 class Nf5InputProfileTest(unittest.TestCase):
+    def test_external_interface_selects_only_pinned_core(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            core = source / "src/top/Core.v"
+            core.parent.mkdir(parents=True)
+            core.write_bytes(b"`ifdef SIMULATION\n" + b"\n".join(
+                (*nf5.EXTERNAL_MEMORY_PORTS, *nf5.EXTERNAL_MEMORY_BINDINGS)
+            ) + b"\n`endif\n`ifdef SIMULATION\n`endif\n")
+            selected = {"profile_status": "selected", "include_dirs": ["iverilog-project"],
+                        "defines": [], "slang_args": list(nf5.SLANG_ARGS), "image_staging": []}
+            with patch.object(nf5, "select_nf5_frontend_profile", return_value=selected), \
+                    patch.object(nf5, "CORE_SHA256", hashlib.sha256(core.read_bytes()).hexdigest()):
+                chosen = nf5.select_nf5_external_memory_profile({}, {}, source, [])
+                self.assertEqual(chosen["profile_status"], "selected")
+                self.assertEqual(chosen["defines"], ["SIMULATION"])
+                self.assertEqual(chosen["slang_args"], ["--single-unit"])
+                self.assertEqual(chosen["external_memory_interface"]["synth_memory_max_bits"], 8192)
+                core.write_bytes(core.read_bytes().replace(b"Fetch_NextPC", b"bad_address"))
+                rejected = nf5.select_nf5_external_memory_profile({}, {}, source, [])
+                self.assertEqual(rejected["profile_status"], "unsupported")
+
     def test_exact_source_loop_is_selected_and_mutations_reject(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)

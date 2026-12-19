@@ -22,6 +22,7 @@ from jinja2 import Environment, FileSystemLoader
 from asic_corpus_alternates import select_anfield_header, select_rv12_bridge
 from asic_corpus_frontend import REVIEWED_KEYS as FRONTEND_KEYS, select_frontend_profile
 from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
+from asic_corpus_nf5 import select_nf5_external_memory_profile
 from asic_corpus_native import REVIEWED_NATIVE_KEYS, select_native_frontend_profile
 from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
 from asic_published_riscuinho import prepare_published_riscuinho
@@ -122,7 +123,8 @@ def _synth_status(exit_code: int, synth: Path, check: Path, top: str) -> tuple[s
 
 def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = None,
             published_riscuinho_config: Path | None = None,
-            published_riscv_fpga_config: Path | None = None) -> dict:
+            published_riscv_fpga_config: Path | None = None,
+            nf5_external_memory_interface: bool = False) -> dict:
     output = root / "runs" / f'{int(row["rank"]):02d}-{row["config_key"]}'
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"result_directory_not_empty:{output}")
@@ -210,7 +212,12 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
         result["include_dirs"] = includes
         result["defines"] = defines
-        if published_profile and published_profile.get("frontend") == "native":
+        if nf5_external_memory_interface:
+            frontend_profile = select_nf5_external_memory_profile(
+                row, config, source, result["ordered_sources"])
+            result["nf5_external_memory_interface"] = frontend_profile.get(
+                "external_memory_interface")
+        elif published_profile and published_profile.get("frontend") == "native":
             frontend_profile = {
                 "profile_status": "selected", "frontend": "native",
                 "native_files": list(published_profile["native_files"]),
@@ -242,6 +249,11 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 raise ValueError("invalid_asic_include_override")
             includes = list(selected_includes)
             result["include_dirs"] = includes
+            if nf5_external_memory_interface:
+                if frontend_profile["defines"] != ["SIMULATION"] or defines:
+                    raise ValueError("invalid_nf5_external_memory_define")
+                defines = ["SIMULATION"]
+                result["defines"] = defines
             staged_images = list(result.get("staged_images", []))
             for image in frontend_profile["image_staging"]:
                 if (not isinstance(image, dict)
@@ -283,6 +295,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
             clock = memory_profile["clock_port"]
         if published_profile:
             clock = published_profile["clock_port"]
+        if nf5_external_memory_interface:
+            clock = frontend_profile["external_memory_interface"]["clock_port"]
         result["clock_port"] = clock if isinstance(clock, str) and IDENTIFIER.fullmatch(clock) else None
         (output / "rtl.f").write_text("".join(_filelist_path(name) + "\n"
                                                for name in filelist_names))
@@ -309,7 +323,9 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                    "core_margin": 2, "core_utilization": 5, "place_density": 0.10,
                    "synth_hdl_frontend": "" if native_mode else "slang",
                    "synth_mock_large_memories": "",
-                   "synth_memory_max_bits": (published_profile["synth_memory_max_bits"]
+                   "synth_memory_max_bits": (frontend_profile["external_memory_interface"]["synth_memory_max_bits"]
+                                             if nf5_external_memory_interface else
+                                             published_profile["synth_memory_max_bits"]
                                              if published_profile else
                                              memory_profile["synth_memory_max_bits"]
                                              if memory_profile else "")}
@@ -326,6 +342,7 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         if rv12_bridge:
             scripts_dir = output / "scripts"
             scripts_dir.mkdir()
+        if rv12_bridge:
             (output / "synlig.ys").write_text(rv12_bridge["synlig_script"])
             (scripts_dir / "synth_canonicalize.tcl").write_text(
                 rv12_bridge["canonicalize_script"])
@@ -420,6 +437,8 @@ def main() -> None:
                         help="explicit current published RISCuinho patch/profile replay; rank 2 only")
     parser.add_argument("--published-riscv-fpga-config", type=Path,
                         help="explicit current published riscv_fpga native replay; rank 3 only")
+    parser.add_argument("--nf5-external-memory-interface", action="store_true",
+                        help="select pinned NF5 Core external-memory ASIC interface; rank 18 only")
     args = parser.parse_args()
     if args.timeout < 1 or args.start < 1 or args.stop > 30 or args.start > args.stop:
         parser.error("invalid rank range or timeout")
@@ -429,6 +448,11 @@ def main() -> None:
         parser.error("published riscv_fpga replay requires --start 3 --stop 3")
     if args.published_riscuinho_config and args.published_riscv_fpga_config:
         parser.error("choose one published preparation")
+    if args.nf5_external_memory_interface and (
+        (args.start, args.stop) != (18, 18)
+        or args.published_riscuinho_config or args.published_riscv_fpga_config
+    ):
+        parser.error("NF5 external-memory interface requires --start 18 --stop 18")
     args.root.mkdir(parents=True, exist_ok=True)
     with AUDIT.open(newline="") as stream:
         rows = [row for row in csv.DictReader(stream)
@@ -436,7 +460,8 @@ def main() -> None:
     for row in rows:
         result = run_one(row, args.root, args.timeout, args.prepared_root,
                          args.published_riscuinho_config,
-                         args.published_riscv_fpga_config)
+                         args.published_riscv_fpga_config,
+                         args.nf5_external_memory_interface)
         print(f"{result['rank']:02d} {result['config_key']}: {result['status']} "
               f"{result.get('diagnostic', '')}", flush=True)
 
