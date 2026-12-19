@@ -27,7 +27,7 @@ _RULES: tuple[tuple[re.Pattern[str], str, str, str], ...] = (
      "frontend", "Perf", "same_stage_frontend_replay"),
     (re.compile(r"(?:memory|mem)\s+(?:size|bit|cell|array).*?(?:limit|exceed|too large)|(?:limit|exceed).*?(?:memory size|memory bits)|memory_map.*?(?:failed|limit)", re.I),
      "memory_size_limit", "Perf", "memory_organization_review"),
-    (re.compile(r"(?:missing|no|cannot find).*?(?:macro|memory view)|(?:macro|memory).*?(?:unbound|not bound|blackbox|black box|missing.*(?:liberty|lef))", re.I),
+    (re.compile(r"(?:missing|no|cannot find).*?(?:macro|memory view)|(?:macro|memory).*?(?:unbound|not bound|blackbox|black box|missing.*(?:liberty|lef))|LEF master.*(?:not found|missing)|Liberty cell.*has no LEF master", re.I),
      "missing_macro_binding", "Perf", "macro_binding_and_memdiag_replay"),
     (re.compile(r"(?:pdn|power grid|power strap|power ring).*?(?:error|fail|violation|missing)|(?:error|fail).*?(?:pdn|power grid)", re.I),
      "pdn", "Perf", "target_power_grid_review"),

@@ -52,6 +52,10 @@ def test_memory_size_and_missing_macro_are_distinct():
     assert binding["code"] == "missing_macro_binding"
     assert limit["repair_proposal"]["required_replay_gate"] == "memory_organization_review"
     assert binding["repair_proposal"]["required_replay_gate"] == "macro_binding_and_memdiag_replay"
+    no_lef = _classify(
+        b"[ERROR ORD-2013] instance memory_bus_0/ram_0/lane_0 "
+        b"LEF master fakeram7_1024x8 not found.\n")
+    assert no_lef["code"] == "missing_macro_binding"
 
 
 @pytest.mark.parametrize(("line", "code"), [
