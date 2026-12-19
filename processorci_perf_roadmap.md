@@ -637,47 +637,47 @@ board-test claim.
 
 ### 4A. Qualify the integration graph and board target
 
-- [ ] **P4A-01** Consume the accepted `fpga_hardware` source receipt, neutral
+- [x] **P4A-01** Consume the accepted `fpga_hardware` source receipt, neutral
   effective job and qualified Wrapper integration report. Pin Controller
   sources, generated assets and their hashes separately from core stage
   sources; reject a missing or mismatched integration report.
-- [ ] **P4A-02** Inspect the elaborated `fpga_top` graph under actual defines
+- [x] **P4A-02** Inspect the elaborated `fpga_top` graph under actual defines
   and parameters. Verify clock/reset, bus protocol, single/dual request roles,
   Controller-to-Wrapper connections, memory images and every board-facing
   port; route a bad Wrapper binding to Wrapper repair rather than masking it
   with a board constraint.
-- [ ] **P4A-03** Resolve the exact board/part, backend, clocks, pin constraints,
+- [x] **P4A-03** Resolve the exact board/part, backend, clocks, pin constraints,
   loader protocol, communication tools and execution limits from a versioned
   target profile. Reject missing, changed or unsafe assets and unsupported
   backend/board combinations before a hardware build.
 
 ### 4B. Build and identify the hardware artifact
 
-- [ ] **P4B-01** Make `inspect_fpga_hardware` and `plan_fpga_hardware` return
+- [x] **P4B-01** Make `inspect_fpga_hardware` and `plan_fpga_hardware` return
   the full source/asset graph, target checks and final planned commands without
   synthesis. Run `build_fpga_hardware` through the shared isolated runner and
   preserve the existing CLI route.
-- [ ] **P4B-02** Execute one selected hardware build through its required
+- [x] **P4B-02** Execute one selected hardware build through its required
   synthesis, place, route and bitstream stages. Capture actual frontend and
   fallback, tool versions, argv, raw reports and stage status; a failed or
   partial build must not publish a loadable artifact.
-- [ ] **P4B-03** Publish the successful bitstream with its content hash,
+- [x] **P4B-03** Publish the successful bitstream with its content hash,
   build ID, effective-job and target digests, source/asset hashes and board
   identity. Compare selected neutral and legacy final inputs/commands/outcome,
   recording reviewed differences or unavailable historical evidence.
 
 ### 4C. Hand off to the board and run the workload
 
-- [ ] **P4C-01** Extend RV-Bench `run-fpga` and the MCP board entry point to
+- [x] **P4C-01** Extend RV-Bench `run-fpga` and the MCP board entry point to
   select a successful artifact by explicit build ID and matching bitstream
   hash. Remove newest-file-by-mtime selection for the qualified route; reject
   stale, wrong-board, wrong-variant and hash-mismatched artifacts.
-- [ ] **P4C-02** Verify the pinned board lock and qualified volatile-loader
+- [x] **P4C-02** Verify the pinned board lock and qualified volatile-loader
   contract before any load. If the board is unavailable, record an explicit
   `unsupported` board receipt with the selected build and board identity;
   do not program hardware or claim board qualification. Keep `--no-load` as
   a separate diagnostic receipt that cannot claim programming.
-- [ ] **P4C-03** Select a nonempty ProcessorCI Tests workload for the pinned
+- [x] **P4C-03** Select a nonempty ProcessorCI Tests workload for the pinned
   artifact and verify the runner/Controller command and typed result parser
   with bounded source-only controls. If the board is unavailable, report
   test execution as `unsupported`, with zero executed tests and no serial
@@ -686,17 +686,17 @@ board-test claim.
 
 ### 4D. Qualify the hardware MCP route and release boundary
 
-- [ ] **P4D-01** Expose hardware-specific inspect, plan, start, status,
+- [x] **P4D-01** Expose hardware-specific inspect, plan, start, status,
   result, classify, propose and bounded replay through the shared MCP service.
   Compare selected CLI and MCP plans, final commands, artifact identity and
   the board handoff or `unsupported` receipt; the MCP adapter must not
   duplicate build or loader logic.
-- [ ] **P4D-02** Classify missing board/tools, bad Wrapper binding, unsafe
+- [x] **P4D-02** Classify missing board/tools, bad Wrapper binding, unsafe
   loader, wrong artifact, build-stage failure, board/programming failure and
   zero-test outcome with stable codes. Proposed fixes name the owner and
   failing digest; replay preserves original and revised receipts and cannot
   silently replace source, target or hardware identity.
-- [ ] **P4D-03** Independently review the selected build and board handoff
+- [x] **P4D-03** Independently review the selected build and board handoff
   or `unsupported` receipts plus fail-closed wrong-variant, stale-artifact,
   missing-board, unsafe-loader, bad-binding and zero-test controls. Confirm
   every handoff names the built hash, metrics-only results cannot enter this
@@ -707,6 +707,10 @@ with linked evidence, including a selected full bitstream build and an exact
 artifact handoff. On hosts without the board, a pinned `unsupported` board
 receipt and source-only workload controls replace the physical run for Phase
 4 closure; they do not qualify programming, communication or board tests.
+
+Closed for the amended build-and-handoff scope with per-check evidence in
+[the Phase 4 checkpoint](docs/phase4/closure_checkpoint.md). Physical board
+qualification remains unavailable.
 
 ## Measurement quality and comparability — Phase 5 (`PERF-QUALITY`)
 

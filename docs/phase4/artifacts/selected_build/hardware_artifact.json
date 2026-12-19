@@ -1,0 +1,112 @@
+{
+  "bitstream_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/colorlight_i9.bit",
+  "bitstream_sha256": "4a3a6a69adb9b8a2232967eb361d8edb9ffec5478276a5d2a33eabf2e6a5ccb0",
+  "board_id": "colorlight_i9",
+  "build_id": "181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48",
+  "config_key": "picorv32",
+  "execution_receipt_sha256": "2b93527da4678c3f1762fc85eda7b62144341054196d54858129fa55a8f8c456",
+  "kind": "perf-fpga-hardware-artifact",
+  "plan_digest": "f3e359042392b0ba700dccc70ce0c87c700bd9c32f6515fb66ec7215e7cf1ba0",
+  "schema_version": "1.0.0",
+  "source_and_asset_pins": [
+    {
+      "scratch_path": "hardware_sources/core/picorv32.v",
+      "source_path": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+      "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+    },
+    {
+      "scratch_path": "hardware_sources/overlay/picorv32/wrappers/picorv32.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/overlay/picorv32/wrappers/picorv32.sv",
+      "source_sha256": "094d95ed676e5989dc1d28146ecb569b14baedd1f392e6d957bb40bcf7ff0d58"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/modules/uart.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/modules/uart.sv",
+      "source_sha256": "68d5bcd8d926b1d3bf24f7ca19aa2aa2669899928c0af179faf203c368645f39"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/modules/UART/rtl/uart_rx.v",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/modules/UART/rtl/uart_rx.v",
+      "source_sha256": "0295dbde45729965fe0101b6be5299898d901ebe0d4d65a35952a49a2311b85e"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/modules/UART/rtl/uart_tx.v",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/modules/UART/rtl/uart_tx.v",
+      "source_sha256": "89801628609fd73cbb6e3eab0fe0e229c31545cfa66f5e361668f6e4ccc1162e"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/fifo.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/fifo.sv",
+      "source_sha256": "f6419e6980b96dc0be22ab5f77fb6b04ff04f82fa6469a04f5c626d517ddad9d"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/reset.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/reset.sv",
+      "source_sha256": "83618269fa0c1524163f0ff1e82058b9631c11a54487548ebef078cbd9be4161"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/clk_divider.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/clk_divider.sv",
+      "source_sha256": "80692e0860abb62fd8b82b3995df9e62aac2033952272e8bf23646fc78e0f695"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/memory.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/memory.sv",
+      "source_sha256": "04864fefd3d2a33876aedde5ff5217bff1af8510f821c96e6bb6051a48d35397"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/interpreter.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/interpreter.sv",
+      "source_sha256": "c35fc2d5e8cf4dbf9f08dbf7631ec640ef6740501b9761398d0ab11372729d21"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/controller.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/controller.sv",
+      "source_sha256": "6e11e1206a1a97da739f084f5bb83f1ae751fdb9582cce850eaf84aff0f94463"
+    },
+    {
+      "scratch_path": "hardware_sources/tools/controller/rtl/timer.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/tools/controller/rtl/timer.sv",
+      "source_sha256": "6f40841689a532ebdce406d7ac4d60cf6eee2329148e8e0e3ab94c3c96cef5e6"
+    },
+    {
+      "scratch_path": "hardware_sources/overlay/_shared/wrappers/fpga_top.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/overlay/_shared/wrappers/fpga_top.sv",
+      "source_sha256": "ce516241191fcec01d45715e5a76ec4a629185ecde96002587e7ea340a50c919"
+    },
+    {
+      "scratch_path": "hardware_sources/overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/overlay/_shared/wrappers/axi4_to_wishbone.sv",
+      "source_sha256": "2e8fc7718daee99fd3345074a195fd2fff2576834de33d0deb77bb25f41d5759"
+    },
+    {
+      "scratch_path": "hardware_sources/overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/overlay/_shared/wrappers/axi4lite_to_wishbone.sv",
+      "source_sha256": "0e890b1a3fa3211b8075834c4b85b132c8d59c4d680b7f471f31131ffff5522b"
+    },
+    {
+      "scratch_path": "hardware_sources/overlay/_shared/wrappers/ahblite_to_wishbone.sv",
+      "source_path": "/home/gabcro/.cache/processorci-perf/worktrees/phase4-rvbench/overlay/_shared/wrappers/ahblite_to_wishbone.sv",
+      "source_sha256": "1ed625a66972a185f62b0150b4fbcce1cab4a44918f085580683e59a965e039d"
+    },
+    {
+      "scratch_path": "target/colorlight_i9.lpf",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/colorlight_i9.lpf",
+      "source_sha256": "f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35"
+    },
+    {
+      "scratch_path": "source_pins/main.py",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+      "source_sha256": "e8d84d73ab7225dee44369c1bb0290d72601d5fececee5c7f7197825ec9341d0"
+    },
+    {
+      "scratch_path": "source_pins/core_fpga.py",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/core/fpga.py",
+      "source_sha256": "45aafa864bed306a5ac02c0114f9865ef42928a1dabb2b01793ad6148bfecdbb"
+    }
+  ],
+  "source_digest": "d13c1ace79c669ad06a8ed821129ec3588940e97402495d4996bece76a6ee016",
+  "status": "succeeded",
+  "target_digest": "ea2876a23738767cd11f8baf1dd7d3101eb424462442eae47660256b89248ba4",
+  "variant": "hardware"
+}

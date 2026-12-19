@@ -1,0 +1,14 @@
+{
+  "code": "missing_board",
+  "diagnostic": {
+    "sha256": "6c3e9fc9be2b62a3e4ca89fd0d9e04166fe9aa8c381036a89dbaf31d6d4f1a55",
+    "text": "Colorlight i9 unavailable: openFPGALoader --detect returned no USB backend available"
+  },
+  "failing_digest": "f3e359042392b0ba700dccc70ce0c87c700bd9c32f6515fb66ec7215e7cf1ba0",
+  "first_failing_stage": "prelaunch",
+  "kind": "perf-fpga-hardware-classification",
+  "original_receipt_sha256": "c070ed56d8e78fa5ef88ea9b22a377164acb4d4bd1c2e87ecfd2ebde089d21f3",
+  "owner": "board_operator",
+  "repair_proposal": null,
+  "schema_version": "1.0.0"
+}

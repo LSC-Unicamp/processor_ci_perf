@@ -1,0 +1,499 @@
+{
+  "artifact_receipt_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/hardware_artifact.json",
+  "artifact_receipt_sha256": "85fc07b9e93fb30aa779edaeee74c6e034dfc4712af6a7ea1a5ab7fcedeb1b8d",
+  "bitstream_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/colorlight_i9.bit",
+  "bitstream_sha256": "4a3a6a69adb9b8a2232967eb361d8edb9ffec5478276a5d2a33eabf2e6a5ccb0",
+  "board_id": "colorlight_i9",
+  "board_lock_path": "/home/gabcro/Code/Processor_CI/RV-Bench/work/locks/colorlight_i9--dev-ttyUSB0.lock",
+  "board_probe": {
+    "argv": [
+      "/usr/bin/openFPGALoader",
+      "-b",
+      "colorlight-i9",
+      "--detect"
+    ],
+    "return_code": 1,
+    "stderr_sha256": "6c3e9fc9be2b62a3e4ca89fd0d9e04166fe9aa8c381036a89dbaf31d6d4f1a55",
+    "stdout_sha256": "59485e1e204ae1b2703493785e60fb7721dc6f894c07951be38619a294abccf6"
+  },
+  "board_qualification": "unqualified",
+  "build_id": "181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48",
+  "config_key": "picorv32",
+  "empty_program_inputs": 3,
+  "executed_tests": 0,
+  "kind": "rv-bench-fpga-board-handoff",
+  "loader": {
+    "board_argument": "colorlight-i9",
+    "mode": "volatile_sram",
+    "path": "/usr/bin/openFPGALoader",
+    "planned_argv": [
+      "/usr/bin/openFPGALoader",
+      "-b",
+      "colorlight-i9",
+      "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/colorlight_i9.bit"
+    ],
+    "sha256": "c49629d1c284633b3646447c3f8725998197a9a49a3678c8118c5433235c910d"
+  },
+  "package": "RV32I",
+  "programming_status": "not_attempted",
+  "reason": "board_unavailable",
+  "runner_argv_if_board_available": [
+    "/home/gabcro/Code/Processor_CI/RV-Bench/.venv/bin/python",
+    "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/main.py",
+    "--port",
+    "/dev/ttyUSB0",
+    "--baudrate",
+    "115200",
+    "--serial-timeout",
+    "1",
+    "--config",
+    "{generated_config}",
+    "--march",
+    "rv32i",
+    "--extra-tests",
+    "",
+    "--key",
+    "",
+    "--timeout",
+    "1000"
+  ],
+  "schema_version": "1.0.0",
+  "selected_tests": [
+    {
+      "category": "basic",
+      "name": "000-addi.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/000-addi.hex",
+      "program_sha256": "1728bb265474fd75d29061ef71f8f22573b7f624e1200f9d44cbc7024200d463",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/000-addi.hex",
+      "reference_sha256": "9294ef4a2f92785dd933c51b99f2aabd0f8da54a2536349b46c708039eff4c9b"
+    },
+    {
+      "category": "basic",
+      "name": "001-sw.hex",
+      "program_bytes": 18,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/001-sw.hex",
+      "program_sha256": "f186eb8d7fc9348c638c5647796e4faeaa7297cbc74bbb345f332caf79da6956",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/001-sw.hex",
+      "reference_sha256": "669b8c516f74e268845eb1e0c096410b662364144feb453fdf099235f9034f55"
+    },
+    {
+      "category": "basic",
+      "name": "002-slti.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/002-slti.hex",
+      "program_sha256": "3fdda04dbf775804fb1c54d4ae274944ce0a94db2a7f00b672a4aa677e393ced",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/002-slti.hex",
+      "reference_sha256": "12170b97bb49f55612a3308f1d3b13bbcd70f1055fee1bec351cbfaea2cd0309"
+    },
+    {
+      "category": "basic",
+      "name": "003-sltiu.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/003-sltiu.hex",
+      "program_sha256": "5f562fc644a865da7108d99c02b47bebe2e5e35fb61447a4e201d6637a55a276",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/003-sltiu.hex",
+      "reference_sha256": "ae5ce162888ee3ebe974976cac5ab94a3f55049f8515884883d579fb3fa378d2"
+    },
+    {
+      "category": "basic",
+      "name": "004-xori.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/004-xori.hex",
+      "program_sha256": "3e904c434d6db817261d03e9e38150daf4dc3d909c01cf43ca3b7fe122567cc7",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/004-xori.hex",
+      "reference_sha256": "405391cdcba508299713f0df3491fc39ee8044c599aac506de3456b6b3dd79e6"
+    },
+    {
+      "category": "basic",
+      "name": "005-ori.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/005-ori.hex",
+      "program_sha256": "e8c81cdcade5c28b555e7322a01d14ebd92cbd089f07e6271982fac10a22479b",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/005-ori.hex",
+      "reference_sha256": "db36d895a408ea6c0440b0e316a85253a0aefdf21788c54d49652dd7dafdaf41"
+    },
+    {
+      "category": "basic",
+      "name": "006-andi.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/006-andi.hex",
+      "program_sha256": "c0687050a4906c4d32b6449dcc44c3be149b8eefe9ab0c6d185062115edb26f5",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/006-andi.hex",
+      "reference_sha256": "ae5ce162888ee3ebe974976cac5ab94a3f55049f8515884883d579fb3fa378d2"
+    },
+    {
+      "category": "basic",
+      "name": "007-slli.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/007-slli.hex",
+      "program_sha256": "5f591b920a7c5fc0313c0d2ad789f2ad990a184c87ce1cf5ebeb2e0d205ef827",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/007-slli.hex",
+      "reference_sha256": "f3e7abbeb6ac146724ce867c5b83e093f2059910f3293d8daca0ddc2e0ec7493"
+    },
+    {
+      "category": "basic",
+      "name": "008-srli.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/008-srli.hex",
+      "program_sha256": "b183f2ffcb76ecde2b1dec781e49749528c060e24f8b4d4767ff5a004a637b27",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/008-srli.hex",
+      "reference_sha256": "5c6bed0d94b9be8afbc5c8cac1e9d4be03f556917c2611ec56f4e6f341ef60d9"
+    },
+    {
+      "category": "basic",
+      "name": "009-srai.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/009-srai.hex",
+      "program_sha256": "6c75879bb7749259b5d0239f4ac8b106307d661ccba2f4642f8590f4f42e3fdb",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/009-srai.hex",
+      "reference_sha256": "bdd77372fdb1ab0fb28b85e6e94efe15f14157f544276a2932a7d481d9caa8c1"
+    },
+    {
+      "category": "basic",
+      "name": "010-lui.hex",
+      "program_bytes": 18,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/010-lui.hex",
+      "program_sha256": "6703eca0e4e32991f420844de927cdb5324d7e4670003fd97059367984800c19",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/010-lui.hex",
+      "reference_sha256": "e495e008108c34b8524c81cd2e2da25ce54cbb2563bcdcc608b00d5dc610419d"
+    },
+    {
+      "category": "basic",
+      "name": "011-auipc.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/011-auipc.hex",
+      "program_sha256": "96e6ef1bf970d1163e7d6948a797bc0af427df6bae15b16f70781f43d39e2b79",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/011-auipc.hex",
+      "reference_sha256": "ca285c64bcf380a350611c11682a55cd31a6690ca1a3dda41772e1752c236663"
+    },
+    {
+      "category": "basic",
+      "name": "012-jal.hex",
+      "program_bytes": 54,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/012-jal.hex",
+      "program_sha256": "e62ad8c0c665c80c03eeb275de4b756d5cf92909f31af0a5a2059fe25e79767f",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/012-jal.hex",
+      "reference_sha256": "669b8c516f74e268845eb1e0c096410b662364144feb453fdf099235f9034f55"
+    },
+    {
+      "category": "basic",
+      "name": "013-jalr.hex",
+      "program_bytes": 72,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/013-jalr.hex",
+      "program_sha256": "3904b9e2ebcbac0765241dfbf30b9c995fabb7ade147eb422922ca39cbb423f4",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/013-jalr.hex",
+      "reference_sha256": "db36d895a408ea6c0440b0e316a85253a0aefdf21788c54d49652dd7dafdaf41"
+    },
+    {
+      "category": "basic",
+      "name": "014-beq.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/014-beq.hex",
+      "program_sha256": "cbef42493ba041017b299140d104df4755cdefe8f0750aab7922ca70f628f48f",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/014-beq.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "015-bne.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/015-bne.hex",
+      "program_sha256": "f2d0bd44627f45c6dd133bcf1a57bbce3d9e397516bd226c93ed60393883d894",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/015-bne.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "016-blt.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/016-blt.hex",
+      "program_sha256": "70d117853b23d76e78bb797bbd2d101d88974d7ca5713f048b8565d4821f43bf",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/016-blt.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "017-bge.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/017-bge.hex",
+      "program_sha256": "b7a1bc8cac6ca2783c671dc5788a64618be0204a367ffcf58cfe5947968488c9",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/017-bge.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "018-bltu.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/018-bltu.hex",
+      "program_sha256": "095d43ad1ae47e01f15c90ba1372449fca88cbd953547a3f8bdb51e3ddd9d813",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/018-bltu.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "019-bgeu.hex",
+      "program_bytes": 126,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/019-bgeu.hex",
+      "program_sha256": "ea7a68ba2d597cb0d60e365f3a247c362826424b8d567ee5c085e81f45429edc",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/019-bgeu.hex",
+      "reference_sha256": "86c8f7aa535eb123dc1232f0d0d35fe0abd2d0a5412a11b042b46b8d384dab75"
+    },
+    {
+      "category": "basic",
+      "name": "020-lb.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/020-lb.hex",
+      "program_sha256": "d3df934a4d90bb2971cbd3e56c1b52b5cb893986ef10fe8fe7817642f580f895",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/020-lb.hex",
+      "reference_sha256": "bdd77372fdb1ab0fb28b85e6e94efe15f14157f544276a2932a7d481d9caa8c1"
+    },
+    {
+      "category": "basic",
+      "name": "021-lh.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/021-lh.hex",
+      "program_sha256": "9b593b4967cf9bb07c0bf778c433004b2183c155660bf01bf9ff3566d3e5e089",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/021-lh.hex",
+      "reference_sha256": "bdd77372fdb1ab0fb28b85e6e94efe15f14157f544276a2932a7d481d9caa8c1"
+    },
+    {
+      "category": "basic",
+      "name": "022-lw.hex",
+      "program_bytes": 54,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/022-lw.hex",
+      "program_sha256": "631a1523deba9377244028372e05d2a76ca1d91d2454f40c21dd261536009919",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/022-lw.hex",
+      "reference_sha256": "6701453474273cbc64815704246ce1538c1770bf588dba10324f68d6b8c46ea0"
+    },
+    {
+      "category": "basic",
+      "name": "023-lbu.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/023-lbu.hex",
+      "program_sha256": "dd95762cbbf3debc8cf421e94ec02825fc3aa6f5121fbb66ef655881168e86df",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/023-lbu.hex",
+      "reference_sha256": "8879acc7c577b50a588c42d2e9f60e583b303d9302229b236d55bc5302204b16"
+    },
+    {
+      "category": "basic",
+      "name": "024-lhu.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/024-lhu.hex",
+      "program_sha256": "0831321df81911caaafb551c579a1ebc7a4a46842f6519ce1ecb9869fd989c7d",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/024-lhu.hex",
+      "reference_sha256": "415417d13f95cfb0ba7e6060c2d4a95cd1d4a8ad414c8488c5716e3c7985710e"
+    },
+    {
+      "category": "basic",
+      "name": "025-sb.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/025-sb.hex",
+      "program_sha256": "3e293c23b83e248b2052acc9981b804ed9b463b45a57f91a4f3a708cc82fb85a",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/025-sb.hex",
+      "reference_sha256": "03f25ef1fecd8d31f160a9c99d1fe8b8404066f47fb2d453be2e04075dae0c17"
+    },
+    {
+      "category": "basic",
+      "name": "026-sh.hex",
+      "program_bytes": 45,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/026-sh.hex",
+      "program_sha256": "8fd5b0d53af53b4853a212935321ef7748ebe7a1cfaec9c6e95c51e00b9becb9",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/026-sh.hex",
+      "reference_sha256": "bf770c19ac26cfdde789abb1e72e3d0f9f3dc5cea4d6322fe5da8dd10396d3ac"
+    },
+    {
+      "category": "basic",
+      "name": "027-add.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/027-add.hex",
+      "program_sha256": "c93df9e98bcf4bc325944979be15a76ca9a57ce7bd55dd95858d0653539f989e",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/027-add.hex",
+      "reference_sha256": "669b8c516f74e268845eb1e0c096410b662364144feb453fdf099235f9034f55"
+    },
+    {
+      "category": "basic",
+      "name": "028-sub.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/028-sub.hex",
+      "program_sha256": "83dd867969f93ad0925012ebde424a741fe59554d561b3f724a9b7b29efb2902",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/028-sub.hex",
+      "reference_sha256": "669b8c516f74e268845eb1e0c096410b662364144feb453fdf099235f9034f55"
+    },
+    {
+      "category": "basic",
+      "name": "029-sll.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/029-sll.hex",
+      "program_sha256": "3b6298ec9acde4699e2c0c1a921383b70000ad66e54f5fbe7fd3de0be242a77c",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/029-sll.hex",
+      "reference_sha256": "f3e7abbeb6ac146724ce867c5b83e093f2059910f3293d8daca0ddc2e0ec7493"
+    },
+    {
+      "category": "basic",
+      "name": "030-slt.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/030-slt.hex",
+      "program_sha256": "118322ec82929cb22db150119ea8c64a5dd79d366e64eec003dfb542eb9afdcb",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/030-slt.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "031-sltu.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/031-sltu.hex",
+      "program_sha256": "a4d54767f259141841edda19b5da4d8ee94e6c6b33e7a4eea40834797aa6e204",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/031-sltu.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "032-xor.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/032-xor.hex",
+      "program_sha256": "42103eefe3aef145bfaed4969a2647dafc7a1c8de55189fb7a6b4e789e4635b3",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/032-xor.hex",
+      "reference_sha256": "405391cdcba508299713f0df3491fc39ee8044c599aac506de3456b6b3dd79e6"
+    },
+    {
+      "category": "basic",
+      "name": "033-srl.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/033-srl.hex",
+      "program_sha256": "45af7c4bd4d7f1052dbe84143f56680eaf7afb2a1d3792327d566df14fae7b89",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/033-srl.hex",
+      "reference_sha256": "5c6bed0d94b9be8afbc5c8cac1e9d4be03f556917c2611ec56f4e6f341ef60d9"
+    },
+    {
+      "category": "basic",
+      "name": "034-sra.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/034-sra.hex",
+      "program_sha256": "ae8be22bf99f6d5771222d4c49fa823b42fbc254dece26ee761d9209b7248ade",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/034-sra.hex",
+      "reference_sha256": "bdd77372fdb1ab0fb28b85e6e94efe15f14157f544276a2932a7d481d9caa8c1"
+    },
+    {
+      "category": "basic",
+      "name": "035-or.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/035-or.hex",
+      "program_sha256": "658a6aa2164bbab402167535013b1215a8c0f4215f16918edc9688572ef038cc",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/035-or.hex",
+      "reference_sha256": "db36d895a408ea6c0440b0e316a85253a0aefdf21788c54d49652dd7dafdaf41"
+    },
+    {
+      "category": "basic",
+      "name": "036-and.hex",
+      "program_bytes": 36,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/036-and.hex",
+      "program_sha256": "5b7570b0bf7220cc93a47c9ffdb8397ba36fd8cc3aaf22a0c6671b8bf3b56910",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/036-and.hex",
+      "reference_sha256": "ae5ce162888ee3ebe974976cac5ab94a3f55049f8515884883d579fb3fa378d2"
+    },
+    {
+      "category": "basic",
+      "name": "037-fence.hex",
+      "program_bytes": 0,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/037-fence.hex",
+      "program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/037-fence.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "038-ecall.hex",
+      "program_bytes": 0,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/038-ecall.hex",
+      "program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/038-ecall.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "039-ebreak.hex",
+      "program_bytes": 0,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/039-ebreak.hex",
+      "program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/039-ebreak.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "040-timeout.hex",
+      "program_bytes": 27,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/040-timeout.hex",
+      "program_sha256": "f3726f208ca36ce7a826ddb8c7f0d82fd1a87cd2cb28e612a7e5130ffa05970c",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/040-timeout.hex",
+      "reference_sha256": "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c"
+    },
+    {
+      "category": "basic",
+      "name": "041-forwarding.hex",
+      "program_bytes": 63,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/041-forwarding.hex",
+      "program_sha256": "811617ce11bdb622131b818af3d20e0eb699b50192b0181ab1511dd1ba3a6287",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/041-forwarding.hex",
+      "reference_sha256": "f5effb078ac029710d8bf2516efa13b184aa24f1c44e768bceb34d4c845a8633"
+    },
+    {
+      "category": "basic",
+      "name": "042-forwarding-lw.hex",
+      "program_bytes": 72,
+      "program_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/memory/042-forwarding-lw.hex",
+      "program_sha256": "0ea35f02a3c3839c4a13d82ecafc987867c04efa0d838794e4356f7d8a6aceee",
+      "reference_path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/tests/RV32I/basic/reference/042-forwarding-lw.hex",
+      "reference_sha256": "ed3c4439c672ea153fa2a5c957ca5c89db10b99919235d6fa253cbc7bca97097"
+    }
+  ],
+  "serial_port": "/dev/ttyUSB0",
+  "serial_result": null,
+  "source_digest": "d13c1ace79c669ad06a8ed821129ec3588940e97402495d4996bece76a6ee016",
+  "sources": {
+    "board_handoff": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/src/rv_bench/builtin_tools/board_handoff.py",
+      "sha256": "3e40366c39044e7006b431a8fe5b5720b2e1bf0f9b52ac9383362b244d346a27"
+    },
+    "board_lock": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/src/rv_bench/core/board_lock.py",
+      "sha256": "068012223f73abde0056d512a493095090f0d45a8ea653ee51135f1dd15ab755"
+    },
+    "communication_serial": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/communication/core/serial.py",
+      "sha256": "2fb6b98e4cdc8b4de4b6bc7961a329394a3eef44802df9d477f444a51b125156"
+    },
+    "core_config": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/config/cores/picorv32.json",
+      "sha256": "5d1ebde8a445dccafb619c42a8c10780b9bbcf96d79c13728da13091216d50d1"
+    },
+    "run_fpga": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/src/rv_bench/builtin_tools/run_fpga.py",
+      "sha256": "fbf28655e1e67cf619db22aa8c52e13664a421b28f14d1a8d829fabe7f20a0ae"
+    },
+    "runner_config": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/config.json",
+      "sha256": "e8013ada4f01522ca22a12ac8bad7b29a84ecbadce4d49939b36d1775c15b74e"
+    },
+    "runner_impl": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/riscv_test_runner/core/runner.py",
+      "sha256": "cb85e624698695102bd337364f39a67c37035fb7470432a766c3359a50fefd38"
+    },
+    "runner_main": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/tools/hw_tests/main.py",
+      "sha256": "382b08d2f29e02fd28040e927d46a7d492bfdbe06f6d96f3ae74c9906fea01a4"
+    },
+    "technology_catalog": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/config/technologies/colorlight_i9.json",
+      "sha256": "08cf3632979fa2fb6e3aab65b01c7072ed514d1c803325aeac2c19e609eec22c"
+    },
+    "workload_catalog": {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/config/workloads.json",
+      "sha256": "ae6a2ef85310de5db24ea4a1be19c474e98b4118365d075c3eaa8f4829a1e28c"
+    }
+  },
+  "status": "unsupported",
+  "target_digest": "ea2876a23738767cd11f8baf1dd7d3101eb424462442eae47660256b89248ba4",
+  "variant": "hardware",
+  "workload": "smoke"
+}

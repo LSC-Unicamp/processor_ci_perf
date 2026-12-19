@@ -1,0 +1,77 @@
+{
+  "build_id": "181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48",
+  "kind": "perf-fpga-hardware-build-archive",
+  "records": [
+    {
+      "archive": "processor_ci_defines.vh.gz",
+      "archive_sha256": "8cbefdd15f1f74a645916706a1ba0a9bf6159111656c6e148d73d0a92278bfe5",
+      "raw_bytes": 288,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/processor_ci_defines.vh",
+      "raw_sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+    },
+    {
+      "archive": "colorlight_i9_flow.json.gz",
+      "archive_sha256": "f4d798725b14c33b26364d4c270e74f6303edbad230e0195ac90ff6a1b02cdb5",
+      "raw_bytes": 545,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_flow.json",
+      "raw_sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+    },
+    {
+      "archive": "colorlight_i9_synthesis.log.gz",
+      "archive_sha256": "2191c200e0fef003c4da55bba7604dbcb5e5bd4105a24c17f72fc4888f2f2177",
+      "raw_bytes": 730462,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_synthesis.log",
+      "raw_sha256": "6cd131d5351a8e0298e99a9088804468f7d01303bcc363080a63485f45bec141"
+    },
+    {
+      "archive": "colorlight_i9_place_route.json.gz",
+      "archive_sha256": "114ee96e14bb5657e4dcc88a33d06ce6ae0d30f96953d46d1e90e868e7e0513f",
+      "raw_bytes": 46046,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_place_route.json",
+      "raw_sha256": "159da4a0ae19a8f79eea304d71a1e9cbaeb4133e3db3a558e1a6ba977428484a"
+    },
+    {
+      "archive": "colorlight_i9_report.csv.gz",
+      "archive_sha256": "5d38c7eb24c3f59254c2949c192c06b817426f8564a9f0abf91833078fe43054",
+      "raw_bytes": 581,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_report.csv",
+      "raw_sha256": "d7ea31c915b3499243dbad32f9b0c838c1ae7085a45a9f41a802a52ff8b4a50d"
+    },
+    {
+      "archive": "colorlight_i9.synth.json.gz",
+      "archive_sha256": "99fd967fcb56a9e03974d14b0a27c0f1953fe08036ec0bc6a1cb6f2bc66feb44",
+      "raw_bytes": 10172772,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/build/colorlight_i9.synth.json",
+      "raw_sha256": "553556080309a54ebbcb4727422ffe8a5eda94153f3d197159d9e386894da2d6"
+    },
+    {
+      "archive": "colorlight_i9.config.gz",
+      "archive_sha256": "adfabb4aa94581c62610bdcf4cd91e7f9fd23cee867cbf33950d5e7e60c70292",
+      "raw_bytes": 3074821,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/build/colorlight_i9.config",
+      "raw_sha256": "354e8edc665e736a5e18625dcd3f97f0c1175ef70173a6e05a178f1f08794636"
+    },
+    {
+      "archive": "colorlight_i9.bit.gz",
+      "archive_sha256": "cf65c08e68ef2867f6f7b52d9b8e3d1885dd0c88c4c10ab402c9471a09f31f9f",
+      "raw_bytes": 286809,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/colorlight_i9.bit",
+      "raw_sha256": "4a3a6a69adb9b8a2232967eb361d8edb9ffec5478276a5d2a33eabf2e6a5ccb0"
+    },
+    {
+      "archive": "stdout.log.gz",
+      "archive_sha256": "a22c556927c4c8a719c3d39375de35fb94497c0f58855712628fa0568d23335a",
+      "raw_bytes": 733571,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/stdout.log",
+      "raw_sha256": "e6aa97e95228e57421f0cc1322eb122c8e84a43c85fdb7d4f8c9a86e33824f36"
+    },
+    {
+      "archive": "stderr.log.gz",
+      "archive_sha256": "cc1f75442f22d8ecf3182502f16b31b32b7cbfa689d4b0e9a583d25d6038e68c",
+      "raw_bytes": 47557,
+      "raw_path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/stderr.log",
+      "raw_sha256": "b8a197252496456301095b9a82b45a3375b73c584ad83393f13c88c914a69244"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

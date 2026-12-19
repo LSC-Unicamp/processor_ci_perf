@@ -1,0 +1,54 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/processor_ci_defines.vh",
+      "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_flow.json",
+      "sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_synthesis.log",
+      "sha256": "6cd131d5351a8e0298e99a9088804468f7d01303bcc363080a63485f45bec141"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_place_route.json",
+      "sha256": "159da4a0ae19a8f79eea304d71a1e9cbaeb4133e3db3a558e1a6ba977428484a"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/reports/colorlight_i9_report.csv",
+      "sha256": "d7ea31c915b3499243dbad32f9b0c838c1ae7085a45a9f41a802a52ff8b4a50d"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/build/colorlight_i9.synth.json",
+      "sha256": "553556080309a54ebbcb4727422ffe8a5eda94153f3d197159d9e386894da2d6"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/build/colorlight_i9.config",
+      "sha256": "354e8edc665e736a5e18625dcd3f97f0c1175ef70173a6e05a178f1f08794636"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/colorlight_i9.bit",
+      "sha256": "4a3a6a69adb9b8a2232967eb361d8edb9ffec5478276a5d2a33eabf2e6a5ccb0"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797649387.0652528,
+  "job_id": "181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "f3e359042392b0ba700dccc70ce0c87c700bd9c32f6515fb66ec7215e7cf1ba0",
+  "schema_version": "1.0.0",
+  "started_at": 1797649355.442429,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/stderr.log",
+    "sha256": "b8a197252496456301095b9a82b45a3375b73c584ad83393f13c88c914a69244"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase4-selected/state/181610b10fc9906f3cd225c53ac99b34ff82a89c4c93c886a621b10a5d5e0f48/results/stdout.log",
+    "sha256": "e6aa97e95228e57421f0cc1322eb122c8e84a43c85fdb7d4f8c9a86e33824f36"
+  }
+}
