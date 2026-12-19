@@ -1,0 +1,121 @@
+{
+  "ancillary": {
+    "constraint_sha256": "a2fb7587696727c0dd202a49afa0a5d039a521e4991bcd4b506f741cef6b3c29",
+    "external_primitive_models": "none_required_for_selected_conversion",
+    "latch_policy": "error_default",
+    "read_mode_images": "none_in_selected_20_sources",
+    "trace_textio": "write_mode_output_only",
+    "vhdl_library": "neorv32",
+    "vhdl_standard": "08"
+  },
+  "artifact_sha256": {
+    "metrics_diagnostic_receipt.json": {
+      "bytes": 1124,
+      "sha256": "01139b76b1ad430a4d21e041e042d05c3874bb45055431f891015bca30488da6"
+    },
+    "metrics_inspection.json": {
+      "bytes": 16001,
+      "sha256": "5f87b7bf5d10a992b53bb505748d9ebf6047f419cf230664bcbda85c0b5716b9"
+    },
+    "metrics_result.json": {
+      "bytes": 26791,
+      "sha256": "9e00cc96d48e4c3d8d29551b72cfd03d748eca5ae631f0cf7445de044311b838"
+    },
+    "plan.json": {
+      "bytes": 26994,
+      "sha256": "808509c72428152d068f2aafe93e081273606f01006b4035006011b2f6a53566"
+    },
+    "receipt.json": {
+      "bytes": 3653,
+      "sha256": "0d0c274afbd57913d6925cc20a02d66cd9f44e721b7b9b10a118b8b1ddfce76e"
+    },
+    "result.json": {
+      "bytes": 5039,
+      "sha256": "cec214b0706d8f07889b89b81df8ee7bf9a82f2dc967a2c2ffe9a500ed104d54"
+    },
+    "results/build/colorlight_i9.pnr.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/build/colorlight_i9.synth.json": {
+      "bytes": 4469953,
+      "sha256": "8186c4d8edbe4dc8c3d2cad7f339614d13d9ce680a3b1a86fce1bcb267d97ab9"
+    },
+    "results/reports/colorlight_i9_flow.json": {
+      "bytes": 545,
+      "sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+    },
+    "results/reports/colorlight_i9_report.csv": {
+      "bytes": 92,
+      "sha256": "795d2c693e3a91ad6110cbcc691550838e6594e505dc0fea19b5e8d40ccac95a"
+    },
+    "results/stderr.log": {
+      "bytes": 114205,
+      "sha256": "15de92ce45dbd945f9264fe691bcca33d2a51b5ba4c6c63c46f1ca1a64e4e8e0"
+    },
+    "results/stdout.log": {
+      "bytes": 465040,
+      "sha256": "37abefff6368884466dbe4c0c2435381e48c667c9692b262f08918511603f796"
+    },
+    "results/vhdl_conversion.log": {
+      "bytes": 4444,
+      "sha256": "77e71b4ea18f2dc76a2c02474066a9565cf4d466e7a1bcc40f1a04cfc1e1eb93"
+    },
+    "results/vhdl_converted.v": {
+      "bytes": 623327,
+      "sha256": "650273ade7bc4fa08a70abb6ba30df440b10328235d94ea2f583a978b4b633ff"
+    },
+    "results/vhdl_execution_plan.json": {
+      "bytes": 5426,
+      "sha256": "3a0244c94e05bc77c3705fff26fae5a675f20cd8dc7a5f1bad5c934f7ba6f3ef"
+    }
+  },
+  "catalog_path": "/home/gabcro/.cache/processorci-perf/phase3-neorv32-service-catalog.json",
+  "job_id": "0cd0491e618f32d90319f8c5e2089e03cf2aeb162f7ecc70d3ac3ade88eda41c",
+  "kind": "phase3-neorv32-published-service-run",
+  "outer": {
+    "elapsed_seconds": 5.674,
+    "exit_code": 0,
+    "status": "succeeded"
+  },
+  "parity": {
+    "classification_canonical_sha256": "841548969cd33d3fca4243c0a3a560904d2d3dd55067095dd9ab91adbf23c1f6",
+    "direct_cli_mcp_equal": true,
+    "result_canonical_sha256": "7b1d4ef71cc392f70237b15a2fda1d929ebeb077c81438aa46c9d1708cafa587"
+  },
+  "plan_digest": "7f4a0909e75a648a1c2390c5e49de9c16af1a8777fc107660caa3ffcd6086709",
+  "prelaunch": {
+    "mem_available_bytes": 14612127744,
+    "scratch_free_bytes": 100322455552,
+    "tmpdir": "/home/gabcro/.cache/processorci-perf/phase3-neorv32-service-tmp",
+    "workers": 1
+  },
+  "raw_job_dir": "/home/gabcro/.cache/processorci-perf/phase3-neorv32-service/0cd0491e618f32d90319f8c5e2089e03cf2aeb162f7ecc70d3ac3ade88eda41c",
+  "schema_version": "1.0.0",
+  "support": {
+    "advertised": true,
+    "bitstream": false,
+    "board_qualified": false,
+    "build_capable": true,
+    "installed": true,
+    "metrics_capable": "partial_synthesis_only",
+    "placed_metrics": false,
+    "scope": "exact_published_neorv32_source_stage_and_45f_ooc_clock25_target"
+  },
+  "typed": {
+    "classification": "backend_crash",
+    "first_failing_stage": "route",
+    "measurement_status": "partial_or_failed",
+    "raw_diagnostic": {
+      "line": "terminate called after throwing an instance of 'std::invalid_argument'",
+      "line_number": 1039,
+      "sha256": "15de92ce45dbd945f9264fe691bcca33d2a51b5ba4c6c63c46f1ca1a64e4e8e0",
+      "stream": "stderr"
+    },
+    "timing_status": "unavailable",
+    "tool_stage": "synth",
+    "unreported_mapped_cells": {
+      "TRELLIS_DPR16X4": 41
+    }
+  }
+}

@@ -381,12 +381,29 @@ class FpgaMetricsService(Phase1Service):
                 failed_stage = "place"
             else:
                 failed_stage = "report"
-        return classify_fpga_failure(
+        classification = classify_fpga_failure(
             plan_digest=plan["plan_digest"], source_digest=plan["neutral_digest"],
             target_digest=plan["target_digest"], last_stage=failed_stage,
             stdout_path=Path(stdout["path"]), stdout_sha256=stdout["sha256"],
             stderr_path=Path(stderr["path"]), stderr_sha256=stderr["sha256"],
             execution_status=execution["status"], backend_failed=backend_failed)
+        receipt_path = self._state_root / job_id / "receipt.json"
+        if receipt_path.is_symlink() or not receipt_path.is_file():
+            raise Phase1ServiceError("missing_metrics_execution", job_id)
+        receipt_raw = receipt_path.read_bytes()
+        if json.loads(receipt_raw) != dict(execution):
+            raise Phase1ServiceError("metrics_execution_changed", job_id)
+        _save_derived(self._state_root, job_id, "metrics_diagnostic_receipt.json", {
+            "kind": "perf-fpga-diagnostic-receipt", "schema_version": "1.0.0",
+            "job_id": job_id, "plan_digest": plan["plan_digest"],
+            "execution_receipt_sha256": hashlib.sha256(receipt_raw).hexdigest(),
+            "outer_execution_status": execution["status"],
+            "outer_exit_code": execution.get("exit_code"),
+            "first_failing_stage": classification["first_failing_stage"],
+            "first_diagnostic": classification["first_diagnostic"],
+            "classification": classification,
+        })
+        return classification
 
     def replay_metrics_job(self, job_id: str, target_id: str) -> dict[str, Any]:
         """Admit a reviewed candidate in a new job directory without editing inputs."""
