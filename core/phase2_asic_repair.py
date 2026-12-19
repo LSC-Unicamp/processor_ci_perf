@@ -23,7 +23,7 @@ class AsicRepairError(ValueError):
 _RULES: tuple[tuple[re.Pattern[str], str, str, str], ...] = (
     (re.compile(r"(?:cannot|can not|could not|failed to)\s+(?:open|read|find)\s+(?:source|file|include)|unknown\s+module|missing\s+(?:module|package)|duplicate\s+(?:module|definition)", re.I),
      "source_closure", "Discover", "publish_and_replay_neutral_source"),
-    (re.compile(r"(?:syntax|parse|elaboration)\s+error|unsupported\s+(?:syntax|construct)|cannot\s+synthesize", re.I),
+    (re.compile(r"(?:syntax|parse|elaboration)\s+error|unsupported\s+(?:syntax|construct)|cannot\s+synthesize|blocking assignment.*not supported after previous non-blocking assignment", re.I),
      "frontend", "Perf", "same_stage_frontend_replay"),
     (re.compile(r"(?:memory|mem)\s+(?:size|bit|cell|array).*?(?:limit|exceed|too large)|(?:limit|exceed).*?(?:memory size|memory bits)|memory_map.*?(?:failed|limit)", re.I),
      "memory_size_limit", "Perf", "memory_organization_review"),

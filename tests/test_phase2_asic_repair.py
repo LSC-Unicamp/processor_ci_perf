@@ -30,6 +30,10 @@ def test_saved_frontend_and_environment_failures_keep_owners():
     missing_tool = (ARTIFACTS / "picorv32_asic_final_attempt.stderr").read_bytes()
     missing_image = gzip.open(ARTIFACTS / "riscuinho_asic_frontend_stderr.log.gz", "rb").read()
     assert _classify(frontend)["code"] == "frontend"
+    macro_frontend = (b"../source/src/mandelbrot.v:66: ERROR: blocking assignment "
+                      b"to variable 'state' is not supported after previous "
+                      b"non-blocking assignment\n")
+    assert _classify(macro_frontend)["code"] == "frontend"
     assert (_classify(missing_image)["code"], _classify(missing_image)["owner"]) == (
         "source_closure", "Discover")
     environment = _classify(missing_tool)
