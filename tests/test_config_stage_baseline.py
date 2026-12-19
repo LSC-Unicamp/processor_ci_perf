@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import BaselineError, adapt_discover_input, probe_stage_baselines
-from core.config_stage_candidates import CandidateIndexError, index_config_candidates
+from core.discovery.baseline import BaselineError, adapt_discover_input, probe_stage_baselines
+from core.discovery.candidates import CandidateIndexError, index_config_candidates
 
 
 def _fixture(root: Path) -> tuple[dict, dict]:

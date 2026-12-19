@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from core.frontend_input_capture import capture_frontend_inputs
-from core.verilog_source_discovery import SourceDiscoveryError
+from core.discovery.frontend_inputs import capture_frontend_inputs
+from core.discovery.verilog import SourceDiscoveryError
 
 
 def test_yosys_preprocessor_receipt_hashes_raw_output(tmp_path: Path) -> None:

@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_inputs import resolve_inputs
-from core.phase1_jobs import plan_job
-from core.phase3_fpga_inspect import FpgaInspectError, inspect_fpga_metrics
+from core.jobs.inputs import resolve_inputs
+from core.jobs.runner import plan_job
+from core.backends.fpga.metrics_inspect import FpgaInspectError, inspect_fpga_metrics
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -7,9 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from core.checked_job_source_pools import build_discovery_spec_from_checked_jobs
-from core.frontend_input_capture import capture_frontend_inputs, compare_compile_inputs
-from core.verilog_source_discovery import (
+from core.discovery.checked_jobs import build_discovery_spec_from_checked_jobs
+from core.discovery.frontend_inputs import capture_frontend_inputs, compare_compile_inputs
+from core.discovery.verilog import (
     SourceDiscoveryError, derive_stage_file_deltas, discover_verilog_sources,
     verify_candidate_hashes,
 )

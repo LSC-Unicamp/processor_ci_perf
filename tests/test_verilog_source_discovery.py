@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from core.verilog_source_discovery import (
+from core.discovery.verilog import (
     SourceDiscoveryError, discover_verilog_sources,
 )
-from core.frontend_input_capture import capture_frontend_inputs
+from core.discovery.frontend_inputs import capture_frontend_inputs
 from scripts.discover_verilog_stage_deltas import discover
 
 
@@ -213,7 +213,7 @@ def test_slang_ast_maps_providers_when_yosys_plugin_fails(
             return subprocess.CompletedProcess(argv, 1, b"", b"plugin unavailable")
         return original_run(argv, **kwargs)
 
-    monkeypatch.setattr("core.verilog_source_discovery.subprocess.run", without_plugin)
+    monkeypatch.setattr("core.discovery.verilog.subprocess.run", without_plugin)
     receipt = discover_verilog_sources(
         source_root=tmp_path,
         candidate_files=["types.sv", "helper.sv", "top.sv", "unused.sv"],

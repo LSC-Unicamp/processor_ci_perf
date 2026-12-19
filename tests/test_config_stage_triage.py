@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import adapt_discover_input, probe_stage_baselines
+from core.discovery.baseline import adapt_discover_input, probe_stage_baselines
 
 
 def test_missing_stage_provider_is_search_candidate_only(tmp_path: Path) -> None:

@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from core.source_receipt import (SourceReceiptError, capture_source_snapshot,
+from core.jobs.source_receipt import (SourceReceiptError, capture_source_snapshot,
                                  verify_source_snapshot)
-from core.selected_stage_launch import capture_selected_launch, run_selected_launch
+from core.jobs.selected_stage_launch import capture_selected_launch, run_selected_launch
 
 
 def _stage_digest(job):

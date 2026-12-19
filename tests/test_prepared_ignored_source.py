@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import BaselineError, _check_revision
+from core.discovery.baseline import BaselineError, _check_revision
 
 
 def _git(root: Path, *args: str, env: dict[str, str] | None = None) -> bytes:

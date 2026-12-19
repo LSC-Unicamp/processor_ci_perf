@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase5_vivado_2024_results import (
+from core.measurement.parsers.vivado_2024 import (
     Vivado2024ReportError,
     normalize_selected_vivado_2024,
 )

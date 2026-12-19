@@ -18,7 +18,7 @@ ranking is released.
 | P5C-01 | Complete within labeled clock scopes | [Clock and path-coverage methodology](methodology_checkpoint.md); board and full-path timing unqualified |
 | P5C-02 | Complete for selected reports | [Separate area categories and unavailable power/memory limits](methodology_checkpoint.md) |
 | P5C-03 | Complete for pinned method identity | [Exact argv, selected mapping and attempt provenance](methodology_checkpoint.md); unset numeric defaults stay `tool_default_unrecorded` and cannot support broader method claims |
-| P5D-01 | Complete | [Typed fail-closed comparator](../../core/phase5_comparison.py) and [focused controls](../../tests/test_phase5_comparison.py) |
+| P5D-01 | Complete | [Typed fail-closed comparator](../../core/measurement/comparison.py) and [focused controls](../../tests/test_phase5_comparison.py) |
 | P5D-02 | Complete | [Two fresh selected, directly comparable Pico ECP5 results and mutation controls](comparison_checkpoint.md) |
 | P5D-03 | Complete | [Independent raw ASIC/FPGA, archive, source/target and historical-drift review](comparison_checkpoint.md) |
 

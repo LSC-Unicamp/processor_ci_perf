@@ -8,10 +8,10 @@ import pytest
 
 from processor_ci_configuration_contracts import canonical_digest
 
-from core.source_proposal import (
+from core.discovery.proposal import (
     ChangeEvidence, OrderEvidence, ProposalError, propose_stage_delta,
 )
-from core.stage_candidate_resolution import (
+from core.discovery.resolution import (
     CandidateResolutionError, resolve_stage_candidate,
 )
 

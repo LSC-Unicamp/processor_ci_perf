@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_results import AsicReportError, normalize_ordinary_asic
-from core.phase3_fpga_results import FpgaMetricsError, normalize_fpga_metrics
-from core.phase5_vivado_results import VivadoReportError, normalize_vivado_optimized_utilization
+from core.backends.asic.results import AsicReportError, normalize_ordinary_asic
+from core.backends.fpga.metrics_results import FpgaMetricsError, normalize_fpga_metrics
+from core.measurement.parsers.vivado_2021 import VivadoReportError, normalize_vivado_optimized_utilization
 
 
 ROOT = Path(__file__).resolve().parents[1]

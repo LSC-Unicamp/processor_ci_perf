@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import adapt_discover_input
-from core.config_stage_candidates import (
+from core.discovery.baseline import adapt_discover_input
+from core.discovery.candidates import (
     CandidateIndexError, index_config_candidates, lookup_candidates,
     verify_candidate_index,
 )

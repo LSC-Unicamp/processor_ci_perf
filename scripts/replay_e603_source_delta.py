@@ -9,8 +9,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from core.frontend_input_capture import capture_frontend_inputs, compare_compile_inputs
-from core.verilog_source_discovery import (
+from core.discovery.frontend_inputs import capture_frontend_inputs, compare_compile_inputs
+from core.discovery.verilog import (
     SourceDiscoveryError,
     discover_verilog_sources,
     verify_candidate_hashes,

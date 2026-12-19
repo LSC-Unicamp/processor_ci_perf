@@ -7,8 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from core.config_stage_candidates import index_config_candidates
-from core.config_stage_diagnostics import classify_stage_diagnostics
+from core.discovery.candidates import index_config_candidates
+from core.discovery.diagnostics import classify_stage_diagnostics
 
 
 def main() -> None:

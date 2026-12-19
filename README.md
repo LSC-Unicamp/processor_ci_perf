@@ -1,7 +1,10 @@
 # ProcessorCI Perf
 
-The [Perf roadmap](processorci_perf_roadmap.md) covers neutral job consumption,
-ASIC synthesis, FPGA core metrics, FPGA hardware, and their MCP workflows.
+Perf consumes checked Discover inputs, qualifies ASIC and FPGA source selections,
+and runs selected synthesis jobs through a CLI and optional MCP server. Start
+with the [documentation index](docs/README.md) for the source layout, commands,
+and evidence. The [frozen roadmap](processorci_perf_roadmap.md) records the
+qualification checks.
 
 [![Pylint](https://github.com/LSC-Unicamp/processor_ci_perf/actions/workflows/pylint.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci_perf/actions/workflows/pylint.yml)  
 [![Python Code Format Check](https://github.com/LSC-Unicamp/processor_ci_perf/actions/workflows/blue.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci_perf/actions/workflows/blue.yml)  

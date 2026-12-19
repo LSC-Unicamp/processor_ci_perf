@@ -6,8 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
-from core.e603_exact_delta import ARTIFACTS, prove_e603_exact_delta
-from core.e603_target_qualification import qualify_e603_asic_target
+from core.qualification.e603_delta import ARTIFACTS, prove_e603_exact_delta
+from core.qualification.e603_target import qualify_e603_asic_target
 
 
 def main() -> None:

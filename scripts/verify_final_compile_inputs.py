@@ -15,9 +15,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from core.frontend_input_capture import verify_frontend_input_receipt
-from core.source_receipt import capture_source_snapshot
-from core.verilog_source_discovery import SourceDiscoveryError
+from core.discovery.frontend_inputs import verify_frontend_input_receipt
+from core.jobs.source_receipt import capture_source_snapshot
+from core.discovery.verilog import SourceDiscoveryError
 from scripts.discover_verilog_stage_deltas import discover_checked_jobs
 
 

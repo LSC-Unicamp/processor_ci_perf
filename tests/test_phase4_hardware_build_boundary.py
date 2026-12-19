@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_service import Phase1Service
-from core.phase4_hardware_catalog import build_picorv32_hardware_catalog
-from core.phase4_hardware_service import normalize_hardware_build
+from core.jobs.service import Phase1Service
+from core.backends.fpga.hardware_catalog import build_picorv32_hardware_catalog
+from core.backends.fpga.hardware_service import normalize_hardware_build
 
 
 def _sha(raw: bytes) -> str:

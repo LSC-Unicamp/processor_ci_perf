@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_service import Phase1Service, Phase1ServiceError
+from core.jobs.service import Phase1Service, Phase1ServiceError
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_ROOT = ROOT / "tests" / "fixtures" / "phase1"

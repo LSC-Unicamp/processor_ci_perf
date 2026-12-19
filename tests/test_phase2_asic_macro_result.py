@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_service import (_pinned_relative_artifact,
+from core.backends.asic.service import (_pinned_relative_artifact,
                                       _selected_macro_area)
-from core.phase1_service import Phase1ServiceError
+from core.jobs.service import Phase1ServiceError
 
 
 def test_selected_macro_area_and_exact_artifact(tmp_path: Path) -> None:

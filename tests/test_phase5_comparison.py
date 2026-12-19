@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from core.phase5_comparison import compare_measurements
+from core.measurement.comparison import compare_measurements
 
 
 def _result(core: str = "pico") -> dict:

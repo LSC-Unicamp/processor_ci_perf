@@ -9,7 +9,7 @@ import pytest
 
 from processor_ci_configuration_contracts import canonical_digest, load_core, resolve_job
 
-from core.hardware_target import HardwareTargetError, project_yosys_hardware
+from core.backends.fpga.target import HardwareTargetError, project_yosys_hardware
 
 
 def _pin(path):

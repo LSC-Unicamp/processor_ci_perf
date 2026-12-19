@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from core.phase3_vhdl_catalog import _accepted_source_receipt
-from core.phase3_vhdl_catalog import build_neorv32_published_catalog
-from core.phase3_fpga_service import FpgaMetricsService
-from core.phase1_service import Phase1ServiceError
+from core.backends.fpga.vhdl_catalog import _accepted_source_receipt
+from core.backends.fpga.vhdl_catalog import build_neorv32_published_catalog
+from core.backends.fpga.metrics_service import FpgaMetricsService
+from core.jobs.service import Phase1ServiceError
 from scripts.phase3_vhdl_metrics_job import make_plan
 
 

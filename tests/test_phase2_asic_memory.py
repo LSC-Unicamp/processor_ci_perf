@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_memory import (
+from core.backends.asic.memory import (
     MemoryBoundaryError, diagnose_macro_netlist, inventory_memory_netlist,
     materialize_macro_handoff, qualify_riscv_fpga_area_inventory,
     diagnose_riscv_fpga_area_macro_netlist,

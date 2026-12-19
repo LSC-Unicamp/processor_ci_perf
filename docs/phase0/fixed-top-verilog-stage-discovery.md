@@ -10,7 +10,7 @@ The [runner](../../scripts/discover_verilog_stage_deltas.py) accepts the
 original pinned candidate universe and SHA-256 map. Each stage may name a
 subset as `candidate_files` so two same-name implementations need not enter
 one Yosys compilation unit. It runs the existing
-[module-provider backend](../../core/verilog_source_discovery.py) once per
+[module-provider backend](../../core/discovery/verilog.py) once per
 stage with the shared core top, checks the entire candidate universe before
 and after the graph passes, and returns reachable source lists. Even a file
 ineligible for every stage must retain its pinned bytes. When `base_files`

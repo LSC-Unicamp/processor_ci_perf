@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase5_measurement_profile import (
+from core.measurement.profile import (
     MeasurementProfileError, build_measurement_profile,
     load_capability_matrix, metric_capability,
 )

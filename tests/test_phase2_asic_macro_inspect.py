@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_macro_inspect import (
+from core.backends.asic.macro_inspect import (
     MacroInspectError, inspect_selected_macro_handoff, macro_clock_binding,
 )
 

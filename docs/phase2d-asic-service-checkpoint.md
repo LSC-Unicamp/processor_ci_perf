@@ -6,7 +6,7 @@ launched with the Phase 1 runner before the ASIC facade existed; the selected
 macro job was also run through the shared ASIC CLI/MCP service after its
 private-input plan was admitted.
 
-The [ASIC service](../core/phase2_asic_service.py) extends the shared Phase 1
+The [ASIC service](../core/backends/asic/service.py) extends the shared Phase 1
 job service. Its [CLI](../scripts/phase1_cli.py) and [MCP facade](../phase1_mcp.py)
 offer inspect, plan, start, status, result, failure classification and reviewed
 replay for an operator-selected target. The [Pico catalog recipe](../scripts/phase2_asic_catalog.py)
@@ -26,7 +26,7 @@ inspection; it must be reviewed offline from the immutable Phase 2A receipt
 and its own output hashes. This checkpoint does not portray it as an
 ASIC-service-launched job.
 
-The [classifier](../core/phase2_asic_repair.py) preserves the first matching
+The [classifier](../core/backends/asic/repair.py) preserves the first matching
 saved-log line, source log hash, owner, failed plan digest and one permitted
 change kind. Actual archived e603 frontend and memory-size-limit logs,
 RISCuinho missing-image and Pico missing-tool logs exercised the owner split.

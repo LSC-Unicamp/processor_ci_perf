@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_results import AsicReportError, normalize_ordinary_asic
+from core.backends.asic.results import AsicReportError, normalize_ordinary_asic
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "docs" / "phase0" / "artifacts"

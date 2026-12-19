@@ -9,7 +9,7 @@ The older pinned candidate-list input remains accepted without that flag.
 Each stage entry has `effective_job` and `source_snapshot` objects; the runner
 accepts no manually supplied stage `top` or file pool in this mode.
 
-The [checked-job adapter](../../core/checked_job_source_pools.py) verifies
+The [checked-job adapter](../../core/discovery/checked_jobs.py) verifies
 each snapshot against the effective job and prepared source tree before Yosys
 runs. It derives each eligible pool from the job's ordered `rtl_files`, its
 defines from `tool_options.defines`, and its include directories from

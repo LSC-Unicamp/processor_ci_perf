@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from core.e603_exact_delta import (
+from core.qualification.e603_delta import (
     ARTIFACTS, E603DeltaError, HEADER, prove_e603_exact_delta,
 )
 

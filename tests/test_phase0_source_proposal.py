@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from core.source_proposal import (
+from core.discovery.proposal import (
     ChangeEvidence, OrderEvidence, ProposalError, propose_stage_delta,
 )
 

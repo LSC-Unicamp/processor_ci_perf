@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_repair import (
+from core.backends.asic.repair import (
     AsicRepairError, classify_asic_failure, validate_replay,
 )
 

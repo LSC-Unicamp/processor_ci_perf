@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase5_methodology import (
+from core.measurement.methodology import (
     MethodologyError,
     derive_methodology,
     qualify_neorv32_fpga_preservation,

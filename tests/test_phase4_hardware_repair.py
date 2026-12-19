@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase4_hardware_repair import (
+from core.backends.fpga.hardware_repair import (
     HardwareRepairError, classify_hardware_failure, validate_hardware_replay,
 )
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_diagnostics import DiagnosticError, classify_stage_diagnostics
+from core.discovery.diagnostics import DiagnosticError, classify_stage_diagnostics
 
 
 _SAVED = Path(__file__).resolve().parents[1] / "docs/phase0/artifacts/picorv32_config_stage_baseline_receipt.json"

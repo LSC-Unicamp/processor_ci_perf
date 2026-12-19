@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.phase1_service import Phase1ServiceError
-from core.phase4_hardware_inspect import (
+from core.jobs.service import Phase1ServiceError
+from core.backends.fpga.hardware_inspect import (
     _pinned, _wrapper_admission, _split_reset_contract, _RESET_EVIDENCE,
 )
 

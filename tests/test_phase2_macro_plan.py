@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_inputs import resolve_inputs
-from core.phase1_jobs import plan_job
-from core.phase2_macro_plan import (TARGET_ID, MacroPlanError, build_selected_catalog,
+from core.jobs.inputs import resolve_inputs
+from core.jobs.runner import plan_job
+from core.backends.asic.macro_plan import (TARGET_ID, MacroPlanError, build_selected_catalog,
                                     inspect_selected_macro_plan)
 from scripts.run_selected_macro_asic import SelectedMacroError, prepare
 

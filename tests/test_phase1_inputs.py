@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_inputs import Phase1InputError, resolve_inputs, verify_inputs
+from core.jobs.inputs import Phase1InputError, resolve_inputs, verify_inputs
 
 
 PROFILE_ROOT = Path(__file__).parent / "fixtures" / "phase1"

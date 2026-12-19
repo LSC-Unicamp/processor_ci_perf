@@ -7,10 +7,10 @@ import pytest
 
 from processor_ci_configuration_contracts import load_core, resolve_job
 
-from core.metrics_prelaunch import (MetricsPrelaunchError,
+from core.jobs.metrics_prelaunch import (MetricsPrelaunchError,
                                     capture_metrics_prelaunch,
                                     verify_metrics_prelaunch)
-from core.source_receipt import SourceReceiptError
+from core.jobs.source_receipt import SourceReceiptError
 
 
 def _sha(path):

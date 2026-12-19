@@ -10,9 +10,9 @@ from pathlib import Path
 
 from processor_ci_configuration_contracts import canonical_digest
 
-from core.phase1_inputs import resolve_inputs
-from core.phase1_jobs import plan_job
-from core.phase2_asic_inspect import inspect_asic_job
+from core.jobs.inputs import resolve_inputs
+from core.jobs.runner import plan_job
+from core.backends.asic.inspect import inspect_asic_job
 
 
 def _sha(raw: bytes) -> str:

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_macro_service import MacroServiceError, SelectedMacroService
+from core.backends.asic.macro_service import MacroServiceError, SelectedMacroService
 
 
 CATALOG = (Path(__file__).resolve().parents[1] / "profiles" / "asic"

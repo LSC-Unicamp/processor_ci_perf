@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_results import ResultError, normalize_result
+from core.jobs.results import ResultError, normalize_result
 
 
 def _sha(raw: bytes) -> str:

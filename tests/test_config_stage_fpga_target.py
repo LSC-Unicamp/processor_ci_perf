@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import adapt_discover_input, probe_stage_baselines
-from core.config_stage_candidate_proof import prove_candidate
-from core.config_stage_candidates import index_config_candidates
-from core.config_stage_diagnostics import classify_stage_diagnostics
-from core.config_stage_fpga_target import (
+from core.discovery.baseline import adapt_discover_input, probe_stage_baselines
+from core.discovery.proof import prove_candidate
+from core.discovery.candidates import index_config_candidates
+from core.discovery.diagnostics import classify_stage_diagnostics
+from core.discovery.fpga_target import (
     TargetReplayError, _classified_warnings, _executable, replay_fpga_target,
 )
-from core.config_stage_qualification import qualify_stage_candidate
+from core.discovery.qualification import qualify_stage_candidate
 
 
 def _sha(path: Path) -> str:

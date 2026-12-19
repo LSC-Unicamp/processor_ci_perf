@@ -12,7 +12,7 @@ candidate RTL files, their SHA-256 bytes, top `RISCuin`, include directory
 patch SHA-256 `9367176813345ebb526e619dbdf2d828898bd995133bf41242cce1e957b820b7`.
 The selected stage modes are no define for ASIC and `SIMULATION` for FPGA
 metrics. The candidate universe and modes are inputs; file membership is the
-discovered output. The [backend](../../core/verilog_source_discovery.py) runs
+discovered output. The [backend](../../core/discovery/verilog.py) runs
 Yosys `read_verilog -defer`, `hierarchy -check -top RISCuin`, `proc`, and
 `write_json` for each mode, then maps each retained module's `src` attribute
 back to one checked candidate file. A missing provider, unsafe path or changed

@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from core.config_stage_baseline import adapt_discover_input, probe_stage_baselines
-from core.config_stage_candidates import CandidateIndexError, index_config_candidates
-from core.config_stage_diagnostics import classify_stage_diagnostics
-from core.config_stage_candidate_proof import prove_candidate
+from core.discovery.baseline import adapt_discover_input, probe_stage_baselines
+from core.discovery.candidates import CandidateIndexError, index_config_candidates
+from core.discovery.diagnostics import classify_stage_diagnostics
+from core.discovery.proof import prove_candidate
 
 
 def test_active_stage_module_interface_and_pin(tmp_path: Path) -> None:

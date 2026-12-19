@@ -11,8 +11,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from core.frontend_input_capture import capture_frontend_inputs, compare_compile_inputs
-from core.verilog_source_discovery import SourceDiscoveryError
+from core.discovery.frontend_inputs import capture_frontend_inputs, compare_compile_inputs
+from core.discovery.verilog import SourceDiscoveryError
 from scripts.discover_verilog_stage_deltas import discover
 from scripts.verify_final_compile_inputs import PREAMBLE_SHA, CANONICALIZE_SHA
 

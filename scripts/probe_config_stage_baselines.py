@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from core.config_stage_baseline import adapt_discover_input, probe_stage_baselines
+from core.discovery.baseline import adapt_discover_input, probe_stage_baselines
 
 
 def main() -> None:

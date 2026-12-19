@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from core.fpga_artifact_selection import HardwareArtifactError, select_hardware_bitstream
+from core.backends.fpga.artifact_selection import HardwareArtifactError, select_hardware_bitstream
 
-from core.phase3_fpga_repair import (FpgaRepairError, classify_fpga_failure,
+from core.backends.fpga.metrics_repair import (FpgaRepairError, classify_fpga_failure,
                                     validate_fpga_replay)
-from core.phase3_fpga_results import FpgaMetricsError, normalize_fpga_metrics
+from core.backends.fpga.metrics_results import FpgaMetricsError, normalize_fpga_metrics
 
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "docs/phase0/artifacts"

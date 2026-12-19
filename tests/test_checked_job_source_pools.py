@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from core.source_receipt import capture_source_snapshot
-from core.frontend_input_capture import verify_frontend_input_receipt
-from core.verilog_source_discovery import SourceDiscoveryError
+from core.jobs.source_receipt import capture_source_snapshot
+from core.discovery.frontend_inputs import verify_frontend_input_receipt
+from core.discovery.verilog import SourceDiscoveryError
 from scripts.discover_verilog_stage_deltas import discover_checked_jobs
 
 

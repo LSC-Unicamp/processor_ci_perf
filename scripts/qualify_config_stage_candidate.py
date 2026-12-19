@@ -7,9 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from core.config_stage_candidate_proof import prove_candidate
-from core.config_stage_candidates import verify_candidate_index
-from core.config_stage_qualification import qualify_stage_candidate
+from core.discovery.proof import prove_candidate
+from core.discovery.candidates import verify_candidate_index
+from core.discovery.qualification import qualify_stage_candidate
 
 
 def _digest(data: bytes) -> str:

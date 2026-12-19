@@ -91,12 +91,12 @@ defines the next implementation path. It extends the selected Phase 0 source
 checks into a reusable path from a Discover config to ASIC and FPGA jobs. This
 section guides implementation; it does **not** change a frozen check, ID,
 denominator, or completed representative result. The first
-[Discover input and baseline probe slice](docs/config-to-stage-baseline.md)
-and [candidate/diagnostic triage](docs/config-stage-triage.md) have executable
-Yosys/Slang evidence. One [exact candidate proof](docs/config-stage-candidate-proof.md)
-and [generic frontend replay](docs/config-stage-candidate-review.md) now cover
+[Discover input and baseline probe slice](docs/discovery/config-to-stage-baseline.md)
+and [candidate/diagnostic triage](docs/discovery/config-stage-triage.md) have executable
+Yosys/Slang evidence. One [exact candidate proof](docs/discovery/config-stage-candidate-proof.md)
+and [generic frontend replay](docs/discovery/config-stage-candidate-review.md) now cover
 a bounded stage-only module addition. One synthetic candidate also passed an
-independently reviewed [ECP5 target replay](docs/config-stage-fpga-target.md).
+independently reviewed [ECP5 target replay](docs/discovery/config-stage-fpga-target.md).
 The pinned [e603 ASIC case](docs/phase0/e603-target-qualification-checkpoint.md)
 proved an active ASIC RAM relative to the selected FPGA graph and pinned an
 inactive target-library member. A later

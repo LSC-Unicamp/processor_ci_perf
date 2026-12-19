@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from core.phase2_asic_service import AsicService
+from core.backends.asic.service import AsicService
 
 
 class FixtureAsicService(AsicService):

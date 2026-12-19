@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from core.phase3_fpga_catalog import build_picorv32_catalog
+from core.backends.fpga.metrics_catalog import build_picorv32_catalog
 
 
 def test_selected_catalog_is_fixed_and_carries_inspection_evidence(tmp_path: Path) -> None:

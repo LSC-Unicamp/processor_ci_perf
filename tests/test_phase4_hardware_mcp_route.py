@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_service import Phase1ServiceError
-from core.phase4_hardware_service import FpgaHardwareService, _axis_digest
+from core.jobs.service import Phase1ServiceError
+from core.backends.fpga.hardware_service import FpgaHardwareService, _axis_digest
 
 
 def _write(path: Path, value: dict) -> str:
@@ -87,7 +87,7 @@ def test_terminal_failure_and_reviewed_source_replay(tmp_path: Path, monkeypatch
     monkeypatch.setattr(service, "classify_hardware_job", lambda _: classified)
     monkeypatch.setattr(service, "plan_hardware", lambda _: {
         "inspection": {"status": "supported"}, "plan": candidate_plan})
-    monkeypatch.setattr("core.phase4_hardware_service.start_planned_job",
+    monkeypatch.setattr("core.backends.fpga.hardware_service.start_planned_job",
                         lambda _plan, prelaunch_receipts: {
                             "status": "queued", "receipts": prelaunch_receipts})
     replay = service.replay_hardware_job(old_id, "candidate")

@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from core.phase3_fpga_results import normalize_fpga_metrics
+from core.backends.fpga.metrics_results import normalize_fpga_metrics
 
 
 ARTIFACTS = (Path(__file__).resolve().parents[1]

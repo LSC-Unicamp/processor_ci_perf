@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from core.phase1_jobs import JobError, _run_worker, get_job, plan_job, start_job
-from core.phase1_inputs import resolve_inputs
-from core.phase1_results import normalize_result
+from core.jobs.runner import JobError, _run_worker, get_job, plan_job, start_job
+from core.jobs.inputs import resolve_inputs
+from core.jobs.results import normalize_result
 
 
 def fixture_inputs(root: Path):
@@ -213,7 +213,7 @@ def test_process_group_memory_cap_stops_bounded_job(monkeypatch):
             "job_id": plan["job_id"], "plan_digest": plan["plan_digest"],
             "status": "queued", "last_stage": "queued", "receipt": None,
         }))
-        monkeypatch.setattr("core.phase1_jobs._process_group_rss",
+        monkeypatch.setattr("core.jobs.runner._process_group_rss",
                             lambda _pid: plan["limits"]["memory_bytes"] + 1)
         _run_worker(directory / "plan.json")
         terminal = get_job(plan["job_id"], state_root=store)
