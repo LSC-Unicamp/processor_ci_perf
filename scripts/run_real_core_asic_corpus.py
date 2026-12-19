@@ -133,8 +133,31 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
             result["frontend_profile"] = frontend_profile
             if frontend_profile["profile_status"] != "selected":
                 raise ValueError(f"unsupported_asic_frontend_profile:{frontend_profile['reason']}")
-            if frontend_profile["image_staging"]:
-                raise ValueError("unsupported_asic_image_staging")
+            staged_images = []
+            for image in frontend_profile["image_staging"]:
+                if (not isinstance(image, dict)
+                        or set(image) != {"source", "destination", "sha256"}
+                        or not isinstance(image["source"], str)
+                        or Path(image["source"]).is_absolute()
+                        or ".." in Path(image["source"]).parts
+                        or not isinstance(image["destination"], str)
+                        or Path(image["destination"]).name != image["destination"]
+                        or not isinstance(image["sha256"], str)
+                        or not re.fullmatch(r"[0-9a-f]{64}", image["sha256"])):
+                    raise ValueError("invalid_asic_image_staging")
+                image_source = source / image["source"]
+                image_output = output / image["destination"]
+                if (not image_source.is_file() or image_source.is_symlink()
+                        or image_output.exists() or image_output.is_symlink()):
+                    raise ValueError("missing_or_existing_asic_image")
+                raw = image_source.read_bytes()
+                if hashlib.sha256(raw).hexdigest() != image["sha256"]:
+                    raise ValueError("asic_image_source_drift")
+                image_output.write_bytes(raw)
+                if sha(image_output) != image["sha256"]:
+                    raise ValueError("asic_image_stage_drift")
+                staged_images.append(image)
+            result["staged_images"] = staged_images
         if conversion:
             filelist_names = ["/work/vhdl_converted.v"]
         else:
