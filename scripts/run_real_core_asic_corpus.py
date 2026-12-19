@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import time
@@ -25,6 +26,7 @@ from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profil
 from asic_corpus_nf5 import select_nf5_external_memory_profile
 from asic_corpus_native import REVIEWED_NATIVE_KEYS, select_native_frontend_profile
 from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
+from asic_synthesis_stages import capture_synthesis_stages
 from asic_published_riscuinho import prepare_published_riscuinho
 from asic_published_riscv_fpga import prepare_published_riscv_fpga
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
@@ -379,20 +381,32 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
             argv.extend(["--mount", "type=bind,source="
                          f"{published_profile['image_mount_source']},"
                          f"target={published_profile['image_mount_target']},readonly"])
-        if rv12_bridge:
-            command = (
-                "for file in /rv-bench/toolchain/openroad-flow-scripts/flow/scripts/*; do "
-                "name=${file##*/}; "
-                "if [ \"$name\" != synth_canonicalize.tcl ] && "
-                "[ ! -e \"/work/scripts/$name\" ]; then "
-                "ln -s \"$file\" \"/work/scripts/$name\"; fi; done; "
-                f"timeout {timeout} make -j1 --file={MAKEFILE} "
-                "DESIGN_CONFIG=/work/openroad.mk SCRIPTS_DIR=/work/scripts "
-                "check-yosys check-openroad synth"
-            )
-        else:
-            command = (f"timeout {timeout} make -j1 --file={MAKEFILE} "
-                       "DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth")
+        top = row["top_module"]
+        if not isinstance(top, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", top):
+            raise ValueError("unsupported_asic_top_name")
+        canonical_rel = f"results/asap7/{top}/base/1_1_yosys_canonicalize.rtlil"
+        canonical = f"/work/{canonical_rel}"
+        make_base = (f"make -j1 --file={MAKEFILE} DESIGN_CONFIG=/work/openroad.mk"
+                     + (" SCRIPTS_DIR=/work/scripts" if rv12_bridge else ""))
+        yosys_script = f"read_rtlil {canonical}; synth -top {top} -noabc; check; stat"
+        pipeline = (
+            f"{make_base} check-yosys check-openroad {canonical_rel} && "
+            "/rv-bench/toolchain/oss-cad-suite/bin/yosys "
+            f"-p {shlex.quote(yosys_script)} > /work/live_design.log 2>&1 && "
+            "/usr/bin/python3 /perf/scripts/asic_live_design.py "
+            f"--log /work/live_design.log --rtlil {canonical} "
+            f"--top {top} --output /work/live_design.json && "
+            f"{make_base} synth"
+        )
+        prefix = (
+            "for file in /rv-bench/toolchain/openroad-flow-scripts/flow/scripts/*; do "
+            "name=${file##*/}; "
+            "if [ \"$name\" != synth_canonicalize.tcl ] && "
+            "[ ! -e \"/work/scripts/$name\" ]; then "
+            "ln -s \"$file\" \"/work/scripts/$name\"; fi; done; "
+            if rv12_bridge else ""
+        )
+        command = f"{prefix}timeout {timeout} bash -c {shlex.quote(pipeline)}"
         argv.extend(["--workdir", "/work", IMAGE, "bash", "-c", command])
         result["argv"] = argv
         started = time.monotonic()
@@ -421,6 +435,28 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
     except Exception as exc:
         result["status"] = "preflight_blocked"
         result["diagnostic"] = str(exc)
+    try:
+        stage_receipt = capture_synthesis_stages(
+            output, "asap7", row["top_module"], result.get("exit_code"))
+        result["synthesis_stages"] = stage_receipt
+        live_path = output / "live_design.json"
+        if live_path.is_file() and not live_path.is_symlink():
+            result["live_design"] = json.loads(live_path.read_text())
+        live_stage = stage_receipt["stages"]["live_design"]
+        if live_stage["status"] == "rejected":
+            result["status"] = "non_live_design"
+            result["diagnostic"] = live_stage["reason"]
+        elif result["status"] == "synthesis_completed" and any(
+            stage["status"] != "completed"
+            for stage in stage_receipt["stages"].values()
+        ):
+            result["status"] = "synthesis_failed"
+            result["diagnostic"] = "incomplete_synthesis_stage_evidence"
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        result["synthesis_stages"] = {"status": "invalid", "reason": str(exc)}
+        if result["status"] == "synthesis_completed":
+            result["status"] = "synthesis_failed"
+            result["diagnostic"] = "invalid_synthesis_stage_evidence"
     (output / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
 

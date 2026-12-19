@@ -10,6 +10,8 @@ The prepared, reviewed `src/top/Core.v` (SHA-256 `80b13ea83904b5355e0818dd98cee8
 
 The selected interface passed Slang read and hierarchy. Its canonical RTLIL SHA-256 is `70ab8c7d6271737780b64c9938fe8e5c4d1803a9be7a59ce9173e02c1847a54b` and declares exactly nine top ports: `clk`, `rst_n`, and the seven `sim_*` ports. A bounded Yosys `synth -top Core -noabc; check; stat` on that canonical input completed with **25,303 generic cells including submodules** and zero reported structural problems. The raw log is `/home/gabcro/.cache/processorci-perf/nf5-external-memory-review/generic-synth.log`, SHA-256 `17ca0b02bd54deb1516a3f733e605a6fbd934d6550eabc6b6121f42d1f6d7c5c`. A separate generic ABC mapping with `strash; map` also completed; it does not establish ASAP7 cell mapping.
 
+The later [early live-design gate](real-core-30-asic-live-stage-gate.md) now records this nonempty generic result automatically in the corpus runner and rejects the default two-input empty top before cell mapping.
+
 Fresh ORFS/ASAP7 runs in `/home/gabcro/.cache/processorci-perf/nf5-external-memory-review/` preserved the exact input and command in each `result.json`:
 
 | Run root | Outcome | Raw log SHA-256 |
