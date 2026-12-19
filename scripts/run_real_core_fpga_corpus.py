@@ -275,6 +275,10 @@ def run_one(row: dict, root: Path) -> dict:
             argv.append("--fpga-slang-top-interface-ports")
         if config.get("synth_fpga_slang_args"):
             argv += ["--fpga-slang-args", " ".join(config["synth_fpga_slang_args"])]
+        if key == "ReonV":
+            # Its placed report is valid, but this nextpnr build crashes while
+            # exporting the optional post-placement netlist JSON.
+            argv.append("--omit-pnr-json")
         image_refs = set()
         for name in names:
             text = (source / name).read_text(errors="ignore")

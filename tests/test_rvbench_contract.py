@@ -522,6 +522,25 @@ def test_fpga_rejects_empty_selected_top_before_placement(tmp_path, monkeypatch)
     assert len(commands) == 1
 
 
+def test_metrics_can_keep_placement_report_without_post_pnr_netlist(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    commands = []
+    monkeypatch.setattr('core.fpga.run_cmd', lambda argv, **_kwargs: commands.append(argv))
+    monkeypatch.setenv('YOSYS_EXE', '/locked/yosys')
+    flow = YosysFlow(
+        technology='colorlight_i9', project_files=['/src/core.v'],
+        constraint_file='default', top_module='Core',
+        include_dirs=[], env=_environment(),
+    )
+    flow.frontend = 'yosys'
+    flow.bitstream = False
+    flow.write_pnr_json = False
+    flow.generate_project()
+    flow.run_tool()
+    assert commands[1][commands[1].index('--report') + 1] == 'reports/colorlight_i9_place_route.json'
+    assert '--write' not in commands[1]
+
+
 def test_synlig_internal_top_fallback_records_actual_parser(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv('SYNLIG_EXE', '/locked/synlig')

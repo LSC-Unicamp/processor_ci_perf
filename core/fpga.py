@@ -702,8 +702,9 @@ class YosysFlow(ImplementationFlow):
         # nextpnr's `--out-of-context` mode skips IO buffer insertion and
         # global promotion entirely, which is exactly what a utilisation and
         # timing estimate needs; the board variant still places IO.
-        # In that mode nextpnr cannot emit a Trellis textcfg, so it writes the
-        # post-PnR JSON instead (--write), and the bitstream pack is skipped.
+        # In that mode nextpnr cannot emit a Trellis textcfg. The default
+        # writes a post-PnR JSON, but metrics can omit that optional export
+        # when the separate placement report is the required output.
         nextpnr_args = [
             nextpnr_bin,
             '--json',
@@ -725,9 +726,9 @@ class YosysFlow(ImplementationFlow):
                 '--out-of-context',
                 '--ignore-loops',
                 '--timing-allow-fail',
-                '--write',
-                f'build/{prefix}.pnr.json',
             ]
+            if getattr(self, 'write_pnr_json', True):
+                nextpnr_args += ['--write', f'build/{prefix}.pnr.json']
         else:
             nextpnr_args += ['--textcfg', f'build/{prefix}.config']
 
@@ -980,6 +981,7 @@ def run_fpga_flow(
     bitstream: bool = True,
     vivado_systemverilog: bool = False,
     nextpnr_timeout: int | None = None,
+    write_pnr_json: bool = True,
 ) -> None:
     board_name = board_name.lower()
 
@@ -1010,6 +1012,7 @@ def run_fpga_flow(
     flow.fpga_latches = fpga_latches
     flow.nextpnr_args = nextpnr_args or []
     flow.nextpnr_timeout = nextpnr_timeout
+    flow.write_pnr_json = write_pnr_json
     flow.frontend = frontend
     flow.slang_multi_unit = slang_multi_unit
     flow.slang_top_interface_ports = slang_top_interface_ports

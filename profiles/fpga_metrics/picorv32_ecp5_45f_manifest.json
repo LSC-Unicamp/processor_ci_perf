@@ -21,8 +21,8 @@
   "platform": "colorlight_i9",
   "frontend": "read_verilog_sv",
   "mapping": "abc9",
-  "driver_sha256": "e8d84d73ab7225dee44369c1bb0290d72601d5fececee5c7f7197825ec9341d0",
-  "flow_engine_sha256": "0d162e1c2009644e7a478597fa35a79cd45ec0644d6eb1d248f01a370917bfa0",
+  "driver_sha256": "8a2ea84caef2ab78ecbb1f4088ab9f573bbf4dff8478bf7b7e6ff4e077dba864",
+  "flow_engine_sha256": "c070bc2168e1630c85798e2c9f6b2e5dc97de1af8e891d7b5a753b7511468ade",
   "tool_files": [
     {
       "role": "yosys",

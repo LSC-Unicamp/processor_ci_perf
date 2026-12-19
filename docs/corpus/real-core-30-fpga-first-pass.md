@@ -132,3 +132,40 @@ Nextpnr still terminates with `std::invalid_argument: stoi`, so the launcher
 now records this run as `synthesis_only`; it makes no placed timing claim.
 Other VHDL corpus entries still require their separately reviewed conversion
 paths. The first-pass receipts remain unchanged.
+
+## ReonV placement and MCP repair follow-up
+
+The ReonV nextpnr failure was isolated to optional post-placement JSON export:
+the same mapped input completed with `--report` alone, producing a valid
+19,105-byte report, while `--write` left a zero-byte JSON and threw `stoi`
+after placement and timing. Perf now offers `--omit-pnr-json` for metrics jobs;
+the corpus runner selects it only for ReonV. The default command and the
+existing selected PicoRV32 profiles still write the post-placement JSON.
+
+The fresh ReonV run at
+`/home/gabcro/.cache/processorci-perf/corpus30-reon-placement-final-20261219/runs/23-ReonV/result.json`
+(receipt SHA-256 `b83e06c5baea0b6c7ca6bd03ec0bd0784c4be599edcf28f5e6efd3509ca5785d`)
+exited zero with status `placed`. Its report SHA-256 is
+`d672490e1a5c4981fb05b2b9d536d1dde07c0bdd34b95f876aeb043eaf46b7c4`;
+it records 1,498 placed TRELLIS_COMB, 579 TRELLIS_FF and 2 DP16KD cells.
+The report has `clk2` and `gclk2` timing entries, each against nextpnr's
+12 MHz unconstrained default. Neither is a reviewed source-backed target
+clock, so this is an exploratory placement result, not qualified timing or
+hardware evidence. The optional post-placement JSON remains absent.
+
+I exercised the actual FastMCP facade on the separate selected PicoRV32
+diagnostic target. The failed job
+`4701810c55e6c1259596dae3547d9e64fdfe4706ba8ad2de9f515151d953be25`
+reached synthesis and produced `partial_synthesis`; MCP classified the
+deliberately invalid nextpnr option as `backend_option_rejected` and proposed
+one reviewed target change. A pinned review receipt (SHA-256
+`77d2b123b860ed2f2ca281c9860a9756ecdf3d448e2e9c4993e77a9b78e0d279`)
+verified the source digest and all other argv tokens stayed equal. MCP admitted
+a new disposable replay job
+`aed377be598a17926461c9cc0dddeb79b2e995e89f96ca953c598da015e516db`;
+its admission receipt SHA-256 is
+`42c25f55a80333d0a45349521c4caab6dc6bfcd69d45d9e6922bb6bd8962b752`.
+The replay succeeded with `measured_ooc`. Raw MCP state and results are under
+`/home/gabcro/.cache/processorci-perf/mcp-repair-final-20261219/`. This validates
+the selected failure, proposal, review and replay path; ReonV itself needed no
+repair proposal after placement succeeded.
