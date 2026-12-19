@@ -430,20 +430,30 @@ its terminal receipt pins the 19-byte file and final source order.
 
 ### 2B. Execute and qualify ordinary synthesis
 
-- [ ] **P2B-01** Execute one pinned ordinary ASIC job in isolated scratch with
+- [x] **P2B-01** Execute one pinned ordinary ASIC job in isolated scratch with
   bounded resources. Save the final Yosys/OpenROAD argv, environment, tool
   versions, stage log, raw reports and source/target digests in its receipt.
-- [ ] **P2B-02** Normalize area, timing and power independently with units,
+- [x] **P2B-02** Normalize area, timing and power independently with units,
   backend stage and validity. Reject empty, placeholder, nonfinite, zero-area
   or unbound-clock claims; preserve a reached synthesis stage and its partial
   report when placement or routing fails. Keep standard-cell, sequential-cell,
   macro and physical footprint area distinct, including filler/tap overhead
   where reported. Power requires stated voltage, corner and vectorless
   assumptions or pinned VCD/SAIF activity; otherwise mark it unavailable.
-- [ ] **P2B-03** Compare the selected existing CLI/RV-Bench job with the
+- [x] **P2B-03** Compare the selected existing CLI/RV-Bench job with the
   neutral CLI and MCP job at final source order, options, command and measured
   outcome. Record intentional drift and keep legacy commands usable until the
   selected neutral route passes its comparison gate.
+
+P2B-01 through P2B-03 evidence: the
+[ordinary ASIC checkpoint](docs/phase2b-ordinary-asic-checkpoint.md),
+[execution receipt](docs/phase2b/artifacts/picorv32_execution.json),
+[typed result](docs/phase2b/artifacts/picorv32_normalized.json), and
+[legacy comparison](docs/phase2b/artifacts/picorv32_comparison.json).
+The isolated run finished with the same saved reports and final filelist;
+the 10 ps timing objective failed and power is unqualified. The archived
+full image/PDK identity was incomplete and is recorded as unavailable rather
+than asserted equal. The current MCP and CLI plan digests agree.
 
 ### 2C. Bind and verify ASIC memory macros
 
