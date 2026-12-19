@@ -1,0 +1,6 @@
+rank,config_key,baseline_class,followup_profile,status,source_count,total_luts,ffs,wall_seconds,receipt_root,receipt_sha256
+9,Pequeno-Risco-5,empty_mapped_top,authored_fpga_image,routed,10,20,18,63.023,corpus30-vivado-repairs-a-20261219,f48dcf04bf022375e2c348204d891073ed99d22ff993a1b7eb7f4433ba599793
+18,NF5,empty_mapped_top,external_memory_interface,routed,29,3881,2084,84.026,corpus30-vivado-repairs-nf5-20261219,f60348aa63b4d23e2a85a5cd29cb113b618af6b16c175bf349e0a06ad12b7b01
+19,Anfield,source_rtl_output_connection,systemverilog_dialect,routed,43,11098,7155,87.031,corpus30-vivado-repairs-i-20261219,cbea38f79ed1a19ab57b6a8ad9aae3765025cbebc2b50f41d7aa8096eeeb247c
+22,NOEL-V,simulation_transactor_in_selected_sources,synthesis_source_and_bus_width,routed,108,40296,17946,316.099,corpus30-vivado-repairs-noel-final-20261219,1adff1dd6a19c46eb2316e5c98c83232d3a0d3989ed9bd6acb8c14c5f1dc52e5
+23,ReonV,simulation_transactor_in_selected_sources,pinned_ghdl_conversion,routed,1,2711,1445,60.02,corpus30-vivado-repairs-reon-final-20261219,b6ebedc2833c86bbc22a8d4a2f00fbc3bce4e076eb312e559edd7671c3b1e28e

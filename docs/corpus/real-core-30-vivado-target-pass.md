@@ -12,6 +12,10 @@ The Yosys first pass recorded 14 placements, two synthesis-only results,
 10 flow failures, three timeouts, and one conversion blocker; its later
 ReonV placement is documented in that pass's checkpoint.
 
+The five source/configuration failures in this historical pass have a
+[separate checked rerun](real-core-30-vivado-source-repair-followup.md); this
+document and its original receipts retain their first-pass classifications.
+
 The Vivado launcher is pinned by SHA-256
 `3b15c02533ef5b5bab4a09617086bd431b14aa296e6ea5a29811fe269cf8deb5`.
 Each run rechecks its audited config, source revision, every selected source
