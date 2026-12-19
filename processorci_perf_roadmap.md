@@ -450,7 +450,7 @@ ordinary job finishes.
   memory-bearing core. Compare the actual width, depth, ports and instance
   count with any existing catalog; classify no arrays, hidden arrays,
   unsupported interfaces and incomplete bindings explicitly.
-- [ ] **P2C-02** Produce a source-bound replacement proposal and generate the
+- [x] **P2C-02** Produce a source-bound replacement proposal and generate the
   required FakeRAM LEF/Liberty views and scratch-only synthesis wrapper. Pin
   the generator, platform, memory shape, view hashes, wrapper hash and final
   filelist. Do not modify the prepared source tree.
@@ -464,6 +464,12 @@ ordinary job finishes.
   deviations of the chosen model in the result. The existing FakeRAM
   full-word-write substitution for byte-enabled writes qualifies an area
   estimation profile only; its result cannot claim functional equivalence.
+
+P2C-02 evidence: the [memory handoff checkpoint](docs/phase2c-memory-checkpoint.md)
+and [independent macro inspection](docs/phase2c-macro-inspect-checkpoint.md)
+pin Discover's reviewed source preparation, the eight-lane scratch wrapper,
+FakeRAM generator and views, ROM, ordered final filelist and corrected ASIC
+clock command. Inventory and measured macro synthesis remain open.
 
 ### 2D. Expose the ASIC repair loop through MCP
 
