@@ -238,3 +238,76 @@ error. These are distinct from the record-port JSON issue. A placement report
 alone does not establish a source-backed clock target for the other cores;
 no 30-core timing leaderboard or hardware qualification follows from this
 corpus.
+
+## Workflow-gap correction and failure attribution
+
+The pinned PipyV `src/riscv_top.v` (SHA-256
+`efcd120548eea98714c9c42dbc7df8f349156acc59e429dde289f805282222bc`)
+connects its `EXCLK` directly to the selected CPU's `clk_in`; its pinned
+`src/Basys-3-Master.xdc` (SHA-256
+`ab68b68cda8f85dc6708e746a4714960bc1b933f23d3ab36ee67cf25a14925bd`)
+specifies a 10 ns clock. A new bare-core ECP5 run used a source-bound 100 MHz
+reference target, with the longer bounded placement budget. Nextpnr completed
+placement and reported 50.528 MHz. The first typed normalization correctly
+exposed a Perf parser defect: the CSV's 197.91% **Fmax target ratio** was
+mistakenly rejected by the 100% **resource utilization** limit. The parser
+now permits ratios above 100% only for Fmax. Pure replay of the pinned raw
+reports and a fresh end-to-end run both return `placed` with
+`timing_objective=failed`, rather than discarding the measured failure. The
+final receipt is at
+`/home/gabcro/.cache/processorci-perf/corpus30-pipyv-clock100-final-20261219/runs/12-PipyV/result.json`
+(SHA-256 `fb3c2d1f135e8f4d97062a9e8e40c86ce94a801a8da46c271f2938de3e218b85`).
+The Basys3 clock is reference evidence for the selected CPU port; the ECP5
+bare-core run does not qualify that board or its I/O paths.
+
+The corpus runner now has a read-only `--classify-existing` mode. It reads
+the 30 original receipts and raw logs without rewriting them, identifies the
+stage and owner of each observed boundary, and keeps a placed report distinct
+from an outer process that merely exited zero. Its saved 30-row output is at
+`/home/gabcro/.cache/processorci-perf/corpus30-prepared/classification-20261219.json`
+(SHA-256 `75f0cac5ec4646bbdf9d48b761ba3c2e5e36ec356feabf22a393a5cf2aeda6f9`).
+The archived rows classify as 13 placed, five latch rejections, three
+execution timeouts, two frontend incompatibilities, and one each of empty
+mapping, incomplete placement, frontend unroll limit, unavailable
+implementation, VHDL conversion index error, unresolved converted module,
+and unbound top interface. The newer follow-ups supersede the original
+PipyV, NEORV32, and ReonV outcomes; they do not erase them.
+
+RV12 and Ibex remain unsupported by the selected Yosys/Surelog/Slang
+synthesis frontends. VeeR-EL2's selected bare top has an unbound interface;
+the source-backed `--allow-toplevel-iface-ports` candidate passed parsing
+but reached a very large ABC9 mapping problem without a complete result.
+Neither is evidence that the core RTL is wrong. The five inferred-latch
+cases, NF5's oversized reset loop, NOEL-V's indexed VHDL function, and the
+remaining longer syntheses need separate source/target review. Perf keeps these
+as finite repair or support decisions instead of silently changing RTL,
+frontend, latch policy, memory implementation, or target capacity.
+
+An extended, bounded e603 run resolved one of those timeouts without changing
+the source list. Yosys completed synthesis, then nextpnr rejected the mapped
+design because the ECP5 45k target has no `TRELLIS_COMB` sites left. The
+report counts 135,158 used against 43,848 available (308%); the run took
+287.698 seconds and ended `synthesis_only`, with no timing claim. The saved
+receipt is
+`/home/gabcro/.cache/processorci-perf/corpus30-e603-extended-20261219/runs/05-e603_hbird/result.json`
+(SHA-256 `6c3b3d95c201fb0ce08f23a7296e9f8b5f1497190c111f694101dc5ff61cf2e4`).
+The failure classifier calls this `target_capacity_exceeded`, owned by the
+target profile, rather than a synthesis, source-list, or parser failure. A
+larger FPGA target or an approved smaller e603 implementation is needed for
+placement; changing the timeout cannot make this mapped design fit. The
+production metrics service now also recognizes nextpnr's `Unable to place`
+diagnostic after successful synthesis, so its existing failure API returns
+`no_fit` at the attempted place stage instead of a false `none` result.
+
+A bounded RV32IC retry likewise kept the pinned source set. It reached
+`RTL/Memory/Memory.v`, whose 4,096 byte array uses variable-index reads and
+writes. Yosys reported that it was replacing the memory with registers;
+its process grew to about 17 GiB RSS before a safe operator stop at 82.624
+seconds. The new receipt is
+`/home/gabcro/.cache/processorci-perf/corpus30-rv32ic-extended-20261219/runs/15-RV32IC-CPU/result.json`
+(SHA-256 `f1759e75b2267210429ed7301acfdef01b551b407979ed7326c3876fc46e4913`).
+It records exit code -15 and no mapped or placed result. The classifier
+labels this `execution_interrupted`; the source log and memory usage explain
+why it was stopped. A source-backed synthesizable memory profile or an
+approved memory rewrite is needed before a meaningful FPGA implementation
+claim. This run does not show a missing file or a Perf parser defect.

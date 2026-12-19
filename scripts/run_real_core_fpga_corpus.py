@@ -36,6 +36,9 @@ NEORV_MANIFEST_SHA = "91e0f5302e0666d41bf86800342d46b8a92274c5a6d03245a26ae15291
 NEORV_CLOCK = PERF / "profiles/fpga_metrics/neorv32_core_clock25.lpf"
 NEORV_CLOCK_SHA = "a2fb7587696727c0dd202a49afa0a5d039a521e4991bcd4b506f741cef6b3c29"
 NEORV_CONVERTED_SHA = "099d71fc4c790b21b5f1b8e8444bc9939ae465be7bce5803b3d1969ab42d5898"
+PIPY_TOP_SHA = "efcd120548eea98714c9c42dbc7df8f349156acc59e429dde289f805282222bc"
+PIPY_XDC_SHA = "ab68b68cda8f85dc6708e746a4714960bc1b933f23d3ab36ee67cf25a14925bd"
+PIPY_CPU_SHA = "bc27d7b6d26ac37559e8d72f964ec8822e4ed690156e3dbae416b26d818d9977"
 
 
 def sha(path: Path) -> str:
@@ -277,6 +280,33 @@ def reon_clock_evidence(source: Path) -> dict:
             "scope": "bare core ports remain separate; board tie is reference evidence"}
 
 
+def pipyv_clock_evidence(source: Path) -> dict:
+    """Bind the selected CPU input to the pinned Basys3 reference clock."""
+    top = source / "src/riscv_top.v"
+    xdc = source / "src/Basys-3-Master.xdc"
+    cpu = source / "src/cpu.v"
+    if (sha(top) != PIPY_TOP_SHA or sha(xdc) != PIPY_XDC_SHA
+            or sha(cpu) != PIPY_CPU_SHA):
+        raise ValueError("pipyv_clock_source_changed")
+    if not re.search(r"\bassign\s+clk\s*=\s*EXCLK\s*;", top.read_text()):
+        raise ValueError("pipyv_board_clock_unbound")
+    if not re.search(r"\bcpu\s+cpu0\s*\(\s*\.clk_in\(clk\)", top.read_text()):
+        raise ValueError("pipyv_cpu_clock_unbound")
+    if not re.search(r"create_clock\s+-add\s+-name\s+sys_clk_pin\s+"
+                     r"-period\s+10\.00\s+.*?\[get_ports\s+EXCLK\]", xdc.read_text()):
+        raise ValueError("pipyv_reference_period_unbound")
+    if not re.search(r"\binput\s+wire\s+clk_in\b", cpu.read_text()):
+        raise ValueError("pipyv_selected_clock_port_unbound")
+    return {"board_source": str(top.relative_to(source)),
+            "board_sha256": PIPY_TOP_SHA,
+            "board_constraint": str(xdc.relative_to(source)),
+            "board_constraint_sha256": PIPY_XDC_SHA,
+            "selected_top_source": str(cpu.relative_to(source)),
+            "selected_top_sha256": PIPY_CPU_SHA,
+            "ooc_active_ports": ["clk_in"], "target_mhz": 100.0,
+            "scope": "Basys3 source reference on a bare core ECP5 estimate"}
+
+
 def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
             wall_timeout: int | None = None) -> dict:
     key = row["config_key"]
@@ -361,6 +391,9 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
                 "ooc_active_ports": ["clk_i"], "target_mhz": 25.0,
                 "scope": "bare core internal clock only; board IO paths unqualified"}
             constraint.write_bytes(NEORV_CLOCK.read_bytes())
+        elif key == "PipyV":
+            receipt["clock_evidence"] = pipyv_clock_evidence(source)
+            constraint.write_text('FREQUENCY PORT "clk_in" 100.0 MHz;\n')
         else:
             constraint.write_text(f'FREQUENCY PORT "{clock}" 25.0 MHz;\n'
                                   if isinstance(clock, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clock)
@@ -474,6 +507,31 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
                 qualified_path.write_text(
                     json.dumps(qualified, indent=2, sort_keys=True) + "\n")
                 receipt["qualified_metrics_sha256"] = sha(qualified_path)
+        if key == "PipyV" and execution["exit_code"] == 0:
+            report = reports / "colorlight_i9_place_route.json"
+            csv_report = reports / "colorlight_i9_report.csv"
+            if report.is_file():
+                sys.path.insert(0, str(PERF))
+                from core.backends.fpga.metrics_results import normalize_fpga_metrics
+
+                source_digest = hashlib.sha256(json.dumps(
+                    receipt["ordered_sources"], sort_keys=True).encode()).hexdigest()
+                target_digest = hashlib.sha256(json.dumps(
+                    {"technology": "colorlight_i9", "constraint_sha256": sha(constraint)},
+                    sort_keys=True).encode()).hexdigest()
+                qualified = normalize_fpga_metrics(
+                    report_path=csv_report.resolve(), report_sha256=sha(csv_report),
+                    pnr_path=report.resolve(), pnr_sha256=sha(report),
+                    source_digest=source_digest, target_digest=target_digest,
+                    target_clock_mhz=100.0, last_stage="place",
+                    clock_binding={"port": "clk_in", "source_verified": True,
+                                   "constraint_verified": True,
+                                   "source_sha256": PIPY_CPU_SHA,
+                                   "constraint_sha256": sha(constraint)})
+                receipt["qualified_timing"] = qualified["timing"]
+                qualified_path = output / "qualified_metrics.json"
+                qualified_path.write_text(json.dumps(qualified, indent=2, sort_keys=True) + "\n")
+                receipt["qualified_metrics_sha256"] = sha(qualified_path)
         if execution["exit_code"] == 0:
             receipt["status"] = ("placed" if
                 (reports / "colorlight_i9_place_route.json").is_file() else "synthesis_only")
@@ -492,6 +550,83 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
     return receipt
 
 
+def classify_saved_run(output: Path) -> dict:
+    """Classify a saved corpus attempt without changing its immutable receipt."""
+    receipt_path = output / "result.json"
+    receipt = json.loads(receipt_path.read_text())
+    log = output / "run.log"
+    conversion = output / "vhdl_conversion.log"
+    if not conversion.is_file():
+        conversion = output / "vhdl_synth.log"
+    evidence = log if log.is_file() else conversion if conversion.is_file() else None
+    lines = evidence.read_text(errors="replace").splitlines() if evidence else []
+    flow_path = output / "reports/colorlight_i9_flow.json"
+    flow = json.loads(flow_path.read_text()) if flow_path.is_file() else {}
+    attempts = flow.get("attempts", [])
+    read_completed = any(item.get("read_completed") is True for item in attempts)
+    report = output / "reports/colorlight_i9_place_route.json"
+    mapped = output / "build/colorlight_i9.synth.json"
+
+    def result(code: str, owner: str, stage: str, pattern: str | None = None) -> dict:
+        selected = next(((index, line.strip()) for index, line in enumerate(lines, 1)
+                         if pattern and re.search(pattern, line, re.I)), None)
+        return {"code": code, "owner": owner, "stage": stage,
+                "receipt_sha256": sha(receipt_path),
+                "evidence": ({"path": str(evidence), "sha256": sha(evidence),
+                              "line_number": selected[0], "line": selected[1]}
+                             if evidence and selected else None)}
+
+    if mapped.is_file():
+        document = json.loads(mapped.read_text())
+        module = document.get("modules", {}).get(receipt.get("top"), {})
+        if isinstance(module.get("cells"), dict) and not module["cells"]:
+            return result("empty_mapped_top", "source_profile", "synthesis")
+    if receipt.get("execution", {}).get("timed_out") or receipt.get("status") == "timeout":
+        return result("execution_timeout", "execution_profile",
+                      "synthesis" if (output / "build/rvbench_read_ok").is_file()
+                      else "frontend")
+    if receipt.get("execution", {}).get("exit_code", 0) < 0:
+        return result("execution_interrupted", "execution_profile", "frontend",
+                      r"Replacing memory|ERROR:")
+    if receipt.get("status") == "preflight_blocked":
+        if conversion.is_file():
+            return result("vhdl_conversion_index" if any(re.search(
+                r"index.*out of bounds", line, re.I) for line in lines) else
+                "vhdl_conversion_failed", "source_or_backend_review",
+                "conversion", r"index.*out of bounds|error:")
+        return result("input_preflight_failed", "input_profile", "preflight")
+    if "converted Verilog references missing" in receipt.get("reason", ""):
+        return result("unresolved_converted_module", "conversion_profile",
+                      "conversion")
+    if report.is_file() and report.stat().st_size:
+        return result("none", "none", "placed")
+    if any("std::invalid_argument" in line for line in lines):
+        return result("backend_export_crash", "backend", "place",
+                      r"std::invalid_argument")
+    if any("no BELs remaining to implement cell type" in line for line in lines):
+        return result("target_capacity_exceeded", "target_profile", "place",
+                      r"no BELs remaining to implement cell type")
+    if any("nextpnr did not complete" in line for line in lines):
+        return result("placement_incomplete", "execution_or_target_review", "place",
+                      r"nextpnr did not complete")
+    if any(re.search(r"Latch inferred", line, re.I) for line in lines) and read_completed:
+        return result("latch_rejected", "source_or_target_review", "synthesis",
+                      r"ERROR: Latch inferred")
+    if any("unconnected interface port" in line for line in lines):
+        return result("unbound_top_interface", "source_profile", "frontend",
+                      r"unconnected interface port")
+    if any("unroll limit" in line for line in lines):
+        return result("frontend_unroll_limit", "source_or_frontend_review",
+                      "frontend", r"unroll limit")
+    if attempts and not read_completed:
+        return result("frontend_incompatible", "frontend_profile", "frontend",
+                      r"Internal frontend error|ERROR: syntax error|ERROR: reading net state")
+    if receipt.get("status") in {"metrics_pass", "synthesis_only"}:
+        return result("implementation_unavailable", "backend", "place")
+    return result("synthesis_failed", "source_or_backend_review", "synthesis",
+                  r"ERROR:")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -499,12 +634,25 @@ def main() -> None:
     parser.add_argument("--stop", type=int, default=30)
     parser.add_argument("--nextpnr-timeout", type=int, default=60)
     parser.add_argument("--wall-timeout", type=int)
+    parser.add_argument("--classify-existing", action="store_true",
+                        help="Classify saved run receipts without executing tools")
     args = parser.parse_args()
     if args.nextpnr_timeout <= 0 or (args.wall_timeout is not None and args.wall_timeout <= 0):
         parser.error("timeouts must be positive")
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(AUDIT.open(newline="")))
+    if args.classify_existing:
+        classifications = {}
+        for row in rows:
+            rank = int(row["rank"])
+            if args.start <= rank <= args.stop:
+                output = root / "runs" / f'{rank:02d}-{row["config_key"]}'
+                if not (output / "result.json").is_file():
+                    parser.error("missing saved receipt: " + str(output))
+                classifications[row["config_key"]] = classify_saved_run(output)
+        print(json.dumps(classifications, indent=2))
+        return
     for row in rows:
         rank = int(row["rank"])
         if args.start <= rank <= args.stop:

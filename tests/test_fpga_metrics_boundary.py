@@ -14,6 +14,7 @@ from core.backends.fpga.artifact_selection import HardwareArtifactError, select_
 from core.backends.fpga.metrics_repair import (FpgaRepairError, classify_fpga_failure,
                                     validate_fpga_replay)
 from core.backends.fpga.metrics_results import FpgaMetricsError, normalize_fpga_metrics
+from core.backends.fpga.metrics_service import _implementation_evidence
 from core.fpga import _record_port_netlist
 
 
@@ -53,6 +54,43 @@ def test_actual_placed_report_keeps_fmax_out_of_resources(tmp_path: Path) -> Non
         normalize_fpga_metrics(**{**args, "clock_binding": {"port": "clk"}})
     with pytest.raises(FpgaMetricsError, match="changed_report"):
         normalize_fpga_metrics(**{**args, "report_sha256": "0" * 64})
+
+
+def test_missed_clock_target_accepts_fmax_ratio_above_100_percent(tmp_path: Path) -> None:
+    args = _placed(tmp_path)
+    report = json.loads(args["pnr_path"].read_text())
+    report["fmax"]["clk"] = {"achieved": 50.0, "constraint": 100.0}
+    pnr = tmp_path / "missed_target.json"
+    pnr.write_text(json.dumps(report))
+    csv = args["report_path"]
+    csv.write_text("\n".join("FMAX,100.00,50.00,200.00%" if line.startswith("FMAX,")
+                             else line for line in csv.read_text().splitlines()) + "\n")
+    result = normalize_fpga_metrics(**{**args,
+        "report_sha256": SHA(csv.read_bytes()), "pnr_path": pnr,
+        "pnr_sha256": SHA(pnr.read_bytes()), "target_clock_mhz": 100})
+    assert result["timing"]["timing_objective"] == "failed"
+    assert result["timing"]["achieved_fmax_mhz"] == 50
+
+
+def test_completed_synthesis_with_no_placeable_cells_is_classified(tmp_path: Path) -> None:
+    stdout = tmp_path / "stdout.log"
+    stderr = tmp_path / "stderr.log"
+    stdout.write_text("ERROR: Unable to place cell 'x', no BELs remaining to implement cell type 'TRELLIS_COMB'\n")
+    stderr.write_text("")
+    execution = {name: {"path": str(path.resolve()), "sha256": SHA(path.read_bytes())}
+                 for name, path in (("stdout", stdout), ("stderr", stderr))}
+    evidence = _implementation_evidence(execution, pnr_present=False,
+                                         flow={"attempts": [{"read_completed": True}]},
+                                         synth_present=True)
+    assert evidence["last_qualified_stage"] == "synth"
+    assert evidence["attempted_stage"] == "place"
+    assert evidence["first_diagnostic"]["line_number"] == 1
+    classified = classify_fpga_failure(
+        plan_digest="a" * 64, source_digest="b" * 64, target_digest="c" * 64,
+        execution_status="succeeded", last_stage="place", backend_failed=True,
+        stdout_path=stdout, stdout_sha256=execution["stdout"]["sha256"],
+        stderr_path=stderr, stderr_sha256=execution["stderr"]["sha256"])
+    assert (classified["code"], classified["owner"]) == ("no_fit", "design_result")
 
 
 def test_two_source_bound_ooc_clocks_require_exact_report_coverage(tmp_path: Path) -> None:

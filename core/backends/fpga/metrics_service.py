@@ -160,7 +160,7 @@ def _implementation_evidence(execution: Mapping[str, Any],
                 "attempted_stage": "route" if routed else "place",
                 "first_diagnostic": None}
     pattern = re.compile(r"unrecognised option|std::invalid_argument|timed? out|"
-                         r"failed to (?:place|route)|ERROR:.*nextpnr", re.I)
+                         r"(?:failed|unable) to (?:place|route)|ERROR:.*nextpnr", re.I)
     diagnostic = None
     for label, digest, lines in streams:
         for index, line in enumerate(lines, 1):

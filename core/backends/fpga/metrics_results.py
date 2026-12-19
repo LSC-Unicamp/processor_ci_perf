@@ -56,11 +56,11 @@ def _integer(value: Any, label: str) -> int:
     return int(text)
 
 
-def _percent(value: str, label: str) -> float:
+def _percent(value: str, label: str, *, bounded: bool = True) -> float:
     if not isinstance(value, str) or re.fullmatch(r"[0-9]+(?:\.[0-9]+)?%", value) is None:
         raise FpgaMetricsError("invalid_metric", label)
     number = _finite(value[:-1], label)
-    if number > 100:
+    if bounded and number > 100:
         raise FpgaMetricsError("invalid_metric", label)
     return number
 
@@ -233,7 +233,8 @@ def normalize_fpga_metrics(
         if legacy_fmax is not None:
             csv_target = _finite(legacy_fmax["Used"], "csv_target", positive=True)
             csv_fmax = _finite(legacy_fmax["Available"], "csv_fmax", positive=True)
-            csv_ratio = _percent(legacy_fmax["Utilization %"], "csv_fmax_percent")
+            csv_ratio = _percent(legacy_fmax["Utilization %"], "csv_fmax_percent",
+                                 bounded=False)
             if abs(csv_target - requested) > 0.005 or abs(csv_fmax - achieved) > 0.005:
                 raise FpgaMetricsError("fmax_report_mismatch")
             if abs(csv_ratio - (100 * csv_target / csv_fmax)) > 0.02:
@@ -252,7 +253,7 @@ def normalize_fpga_metrics(
         # It must not become a timing measurement.
         _finite(legacy_fmax["Used"], "csv_target", positive=True)
         _finite(legacy_fmax["Available"], "csv_fmax", positive=True)
-        _percent(legacy_fmax["Utilization %"], "csv_fmax_percent")
+        _percent(legacy_fmax["Utilization %"], "csv_fmax_percent", bounded=False)
     return {"kind": "perf-fpga-core-metrics", "schema_version": "1.0.0",
             "source_stage": "fpga_metrics", "tool_stage": last_stage,
             "backend": backend, "source_digest": source_digest,
