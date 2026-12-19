@@ -1,0 +1,80 @@
+# Thirty real cores: first Perf FPGA metrics pass
+
+This is an exploratory execution of the [audited selection](real-core-30-audit.md),
+in its CSV order, against the current Perf checkout. The input list is fixed at
+RV-Bench release `bc479527debe00bee704f16a86b2ae739114adad`. The
+[result table](real-core-30-fpga-first-pass.csv) has one row per config. The
+[compressed receipts](real-core-30-fpga-receipts.json.gz) contain each source
+file hash, preparation record, exact Perf argv, run status, and output hashes;
+decode with `gzip -dc`. Full generated projects and raw logs remain under
+`/home/gabcro/.cache/processorci-perf/corpus30-prepared/runs/`.
+The compressed receipt SHA-256 is
+`b0a290ba6f663d1b086c1b4dac1eaa0f7b4e085568bf70085334d018c4672490`.
+
+## Dependency preparation
+
+- **VeeR-EL2:** an isolated worktree at pinned commit
+  `aefefae20b77fa61ba306bff36a72f42ae4cc028` ran the config's exact
+  `RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config
+  -set=build_ahb_lite=1 -unset=assert_on` command. Its missing
+  `config/common_defines.vh` was generated with SHA-256
+  `cedcd7fd23f21803bc27a3f6d3c19cc2f447990a5b715f35626cc7e919af40a9`.
+  All 55 configured files were then present and hashed before the Perf run.
+- **CVA6:** an isolated worktree at pinned commit
+  `c62515de1a624d0c10a8bf4592028464dfe76b83` applied the release's
+  reviewed patch, ran `bender checkout`, and initialized the `core/cvfpu`
+  and `core/cache_subsystem/hpdcache` submodules recursively. The
+  `Bender.lock` SHA-256 is
+  `a3ddd18d5d0dee785f86e3a419aa05ded4b6208646355b456bb84874cc810735`;
+  the two direct submodules are pinned at `58ca3c376beb914b2b80b811d4b270c063d4e6f7`
+  and `04de80896981527c34fbbd35d7b1ef787a082d7c`. The original 160
+  missing configured files became zero; all 319 selected files were hashed.
+- Other lock-recorded patches were read from the frozen RV-Bench release and
+  applied only to private worktrees. This matters because the live RV-Bench
+  checkout has newer patch bytes. VexRiscv's SBT generator initially failed
+  under the host Java 27; the exact generator command succeeded with the
+  installed Java 17, and the resulting RTL was hashed before its Perf run.
+
+## Result
+
+| Outcome | Count | Meaning |
+| --- | ---: | --- |
+| Placed | 14 | Perf synthesis and nextpnr completed and wrote a place-and-route report. |
+| Synthesis only | 2 | PipyV and NEORV32 produced utilization, but no completed nextpnr report or timing. |
+| Flow failed | 10 | The frontend, conversion output, or selected target rejected the input; exact errors are retained. |
+| Timed out | 3 | e603_hbird, RV32IC-CPU, and CVA6 reached their bounded wall limits. |
+| Conversion blocked | 1 | NOEL-V's 108 ordered VHDL files analyzed, but GHDL synthesis failed on an out-of-bounds index. |
+
+NEORV32 used its existing pinned VHDL-to-Verilog route, then Perf; it is one
+of the synthesis-only rows. ReonV's 109 ordered VHDL files converted, but
+Perf rejected an unresolved `clk2xsync` module in the generated Verilog.
+VeeR-EL2's prepared source reached the Slang frontend, which rejected an
+unconnected top interface port. A separate candidate enabling Slang's top
+interface-port option reached ABC9 mapping but timed out after 120 seconds;
+it is not counted as a passing metrics run. The original failure remains in
+the result table.
+
+The repeated failures are informative: five selected jobs hit inferred-latch
+rejection, two SystemVerilog package parsing, one loop-unroll limit, and the
+VHDL jobs exposed a conversion error and missing technology binding. These
+are distinct from the two prepared-dependency gaps and from time limits.
+
+## Limits and next qualification boundary
+
+Every job used the core's fixed top and Perf's core-only ECP5-45F
+`colorlight_i9` metrics path with `--no-bitstream`. A 25 MHz constraint was
+emitted only when the audited config named a clock port; otherwise the run is
+an unconstrained resource probe. The 14 placed reports therefore cannot be
+compared as a common timing leaderboard. The first pass did not replay
+simulation lint for every config, prove active source/include closure for all
+30, or review a target profile for each core. A passing tool exit is **not** a
+certified stage job, core-correctness result, or approval of a repair.
+
+The base Verilog/SystemVerilog sweep launcher is
+`python scripts/run_real_core_fpga_corpus.py ROOT --start 1 --stop 30`.
+It hashes the frozen config and patch bytes, prepares private source trees,
+uses published Discover FPGA selections where available, runs Perf in a
+separate directory per core, and retains failures. The VHDL conversion and
+follow-up commands are recorded separately in the compressed receipt. The
+two manually prepared large dependency trees must exist at
+`ROOT/Cores-VeeR-EL2` and `ROOT/cva6`.

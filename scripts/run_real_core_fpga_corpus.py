@@ -1,0 +1,269 @@
+"""Run the audited real-core corpus through Perf's exploratory FPGA metrics route.
+
+Receipts and generated projects stay outside the repository. This is a corpus
+diagnostic, not admission to a certified target profile.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+PERF = Path(__file__).resolve().parents[1]
+BENCH = PERF.parent / "RV-Bench"
+AUDIT = PERF / "docs/corpus/real_core_30_selection.csv"
+BENCH_REVISION = "bc479527debe00bee704f16a86b2ae739114adad"
+TOOLCHAIN = Path("/opt/oss-cad-suite")
+
+
+def sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def command(argv: list[str], *, cwd: Path, timeout: int, log: Path,
+            env: dict[str, str] | None = None) -> dict:
+    started = time.monotonic()
+    with log.open("wb") as output:
+        process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=output,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            code = process.wait(timeout=timeout)
+            timed_out = False
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            code, timed_out = 124, True
+    return {"argv": argv, "exit_code": code, "timed_out": timed_out,
+            "wall_seconds": round(time.monotonic() - started, 3),
+            "log_sha256": sha(log)}
+
+
+def prepare(row: dict, config: dict, root: Path, output: Path) -> dict:
+    source = BENCH / "cores" / row["source_folder"]
+    revision = subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"],
+                                       text=True).strip()
+    if revision != row["source_revision"]:
+        raise ValueError("locked_source_revision_mismatch")
+    patch_name = row["patch_file"]
+    needs_private = bool(patch_name or config.get("pre_script"))
+    if needs_private:
+        selected = (root / row["config_key"] if key_in_prepared_pair(row["config_key"])
+                    else root / "prepared" / row["config_key"])
+        if key_in_prepared_pair(row["config_key"]) and not selected.is_dir():
+            raise ValueError("missing_prepared_dependency_tree")
+        if not selected.exists():
+            selected.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "-C", str(source), "worktree", "add", "--detach",
+                            str(selected), revision], check=True, stdout=subprocess.DEVNULL)
+    else:
+        selected = source
+    preparation: list[dict] = []
+    if patch_name:
+        patch = root / "release-patches" / row["config_key"] / "patch.diff"
+        if not patch.exists():
+            patch.parent.mkdir(parents=True, exist_ok=True)
+            with patch.open("wb") as stream:
+                subprocess.run(["git", "-C", str(BENCH), "show",
+                                f"{BENCH_REVISION}:{patch_name}"], stdout=stream,
+                               check=True)
+        if sha(patch) != row["patch_sha256"]:
+            raise ValueError("locked_patch_changed")
+        reverse = subprocess.run(["git", "-C", str(selected), "apply", "--reverse",
+                                  "--check", str(patch)], capture_output=True)
+        if reverse.returncode:
+            subprocess.run(["git", "-C", str(selected), "apply", "--check", str(patch)],
+                           check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(selected), "apply", str(patch)], check=True)
+        preparation.append({"operation": "locked_patch", "path": patch_name,
+                            "sha256": sha(patch)})
+    if config.get("pre_script"):
+        if row["config_key"] in {"Cores-VeeR-EL2", "cva6"}:
+            # Prepared by the audited exact commands before this corpus run.
+            if row["config_key"] == "cva6":
+                preparation.append({"operation": "bender checkout and recursive submodules",
+                                    "bender_lock_sha256": sha(selected / "Bender.lock"),
+                                    "submodule_status": subprocess.check_output(
+                                        ["git", "-C", str(selected), "submodule", "status",
+                                         "--recursive"], text=True).splitlines()})
+            else:
+                generated = ("common_defines.vh", "defines.h", "pd_defines.vh",
+                             "el2_pdef.vh", "whisper.json", "perl_configs.pl",
+                             "link.ld")
+                preparation.append({"operation": config["pre_script"],
+                                    "generated_sha256": {
+                                        f"config/{name}": sha(selected / "config" / name)
+                                        for name in generated if (selected / "config" / name).is_file()}})
+        elif row["config_key"] == "VexRiscv":
+            generated = selected / "VexRiscv.v"
+            if not generated.is_file():
+                java17 = Path("/usr/lib/jvm/java-17-openjdk")
+                env = dict(os.environ, JAVA_HOME=str(java17),
+                           PATH=str(java17 / "bin") + os.pathsep + os.environ["PATH"])
+                result = command(["bash", "-c", config["pre_script"]], cwd=selected,
+                                 timeout=600, log=output / "prepare.log", env=env)
+                preparation.append({"operation": config["pre_script"], **result})
+                if result["exit_code"]:
+                    raise ValueError("generator_failed")
+            else:
+                preparation.append({"operation": "existing_generated_output",
+                                    "sha256": sha(generated)})
+        else:
+            raise ValueError("unreviewed_generator")
+    return {"source_root": str(selected), "source_revision": revision,
+            "preparation": preparation}
+
+
+def key_in_prepared_pair(key: str) -> bool:
+    return key in {"Cores-VeeR-EL2", "cva6"}
+
+
+def run_one(row: dict, root: Path) -> dict:
+    key = row["config_key"]
+    output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
+    output.mkdir(parents=True, exist_ok=True)
+    config_path = BENCH / row["config_path"]
+    if sha(config_path) != row["config_sha256"]:
+        config_path = root / "release-configs" / f"{key}.json"
+        if not config_path.exists():
+            config_path.parent.mkdir(parents=True, exist_ok=True)
+            with config_path.open("wb") as stream:
+                subprocess.run(["git", "-C", str(BENCH), "show",
+                                f'{BENCH_REVISION}:{row["config_path"]}'],
+                               stdout=stream, check=True)
+        if sha(config_path) != row["config_sha256"]:
+            raise ValueError("audited_config_changed")
+    config = json.loads(config_path.read_text())
+    receipt = {"rank": int(row["rank"]), "config_key": key,
+               "config_sha256": sha(config_path), "top": row["top_module"],
+               "status": "unstarted"}
+    try:
+        receipt.update(prepare(row, config, root, output))
+        source = Path(receipt["source_root"])
+        published = PERF.parent / "processor_ci_discover/published/core-config/perf/v1" / f"{key.lower()}.json"
+        if published.is_file():
+            neutral = json.loads(published.read_text())
+            if neutral.get("source_revision") != row["source_revision"]:
+                raise ValueError("published_source_revision_mismatch")
+            sources = neutral["source_sets"]
+            stage = sources.get("stages", {}).get("fpga_metrics", {})
+            override = stage.get("ordered_override", {}).get("files")
+            names = override or [name for name in
+                                 [*sources["files"], *stage.get("include", [])]
+                                 if name not in set(stage.get("exclude", []))]
+            receipt["published_neutral_sha256"] = sha(published)
+        else:
+            entries = config["files"]
+            names = [item if isinstance(item, str) else item["file"] for item in entries]
+            excludes = set(config.get("synth_fpga_metrics_exclude_files") or [])
+            names = [name for name in names if name not in excludes]
+        missing = [name for name in names if not (source / name).is_file()]
+        if missing:
+            raise ValueError("missing_configured_files:" + ",".join(missing[:4]))
+        receipt["ordered_sources"] = [{"path": name, "sha256": sha(source / name)}
+                                      for name in names]
+        includes = (sources.get("include_dirs", []) if published.is_file()
+                    else config.get("include_dirs") or [])
+        receipt["include_dirs"] = includes
+        for name in includes:
+            if not (source / name).is_dir():
+                raise ValueError("missing_include_dir:" + name)
+        if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
+            raise ValueError("vhdl_requires_reviewed_conversion")
+        defines = (neutral.get("tool_options", {}).get("fpga_metrics", {}).get("defines", [])
+                   if published.is_file() else
+                   [*(config.get("defines") or []),
+                    *(config.get("synth_fpga_metrics_defines") or [])])
+        if any(not isinstance(d, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_.+\-]+)?", d)
+               for d in defines):
+            raise ValueError("unsupported_define")
+        constraint = output / "clock.lpf"
+        clock = config.get("clock_port")
+        constraint.write_text(f'FREQUENCY PORT "{clock}" 25.0 MHz;\n'
+                              if isinstance(clock, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clock)
+                              else "# no source-backed clock port; resource metrics only\n")
+        receipt["constraint_sha256"] = sha(constraint)
+        argv = [sys.executable, str(PERF / "main.py"), "--flow", "fpga",
+                "--technology", "colorlight_i9", "--top", row["top_module"],
+                "--files", *(str(source / name) for name in names),
+                "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
+                str(constraint), "--reports", "--report-path", "reports",
+                "--nextpnr-timeout", "60"]
+        if includes:
+            argv += ["--include-dirs", *(str(source / name) for name in includes)]
+        if defines:
+            argv += ["--defines", *defines]
+        if config.get("synth_fpga_latches") == "warn":
+            argv += ["--fpga-latches", "warn"]
+        if config.get("synth_fpga_slang_multi_unit"):
+            argv.append("--fpga-slang-multi-unit")
+        if config.get("synth_fpga_slang_top_interface_ports"):
+            argv.append("--fpga-slang-top-interface-ports")
+        if config.get("synth_fpga_slang_args"):
+            argv += ["--fpga-slang-args", " ".join(config["synth_fpga_slang_args"])]
+        image_refs = set()
+        for name in names:
+            text = (source / name).read_text(errors="ignore")
+            image_refs.update(re.findall(r'\$readmem[hb]\s*\(\s*"([^"]+)"', text))
+        images = {}
+        for reference in sorted(image_refs):
+            if Path(reference).name != reference:
+                continue
+            declared = (config.get("synth_memory_images") or {}).get(reference)
+            for candidate in ([source / declared] if declared else
+                              [source / reference, source / "src" / reference]):
+                if candidate.is_file():
+                    shutil.copy2(candidate, output / reference)
+                    images[reference] = sha(output / reference)
+                    break
+        receipt["staged_images"] = images
+        env = dict(os.environ, YOSYS_EXE=str(TOOLCHAIN / "bin/yosys"),
+                   NEXTPNR_ECP5_EXE=str(TOOLCHAIN / "bin/nextpnr-ecp5"),
+                   RVBENCH_TOOLCHAIN_DIR=str(TOOLCHAIN))
+        execution = command(argv, cwd=output, timeout=180 if key == "cva6" else 120,
+                            log=output / "run.log", env=env)
+        receipt["execution"] = execution
+        reports = output / "reports"
+        receipt["artifacts"] = {p.name: sha(p) for p in reports.glob("*") if p.is_file()}
+        receipt["status"] = "metrics_pass" if execution["exit_code"] == 0 else (
+            "timeout" if execution["timed_out"] else "metrics_failed")
+    except Exception as exc:
+        receipt["status"] = "preflight_blocked"
+        receipt["reason"] = str(exc)
+    (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    return receipt
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--start", type=int, default=1)
+    parser.add_argument("--stop", type=int, default=30)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    rows = list(csv.DictReader(AUDIT.open(newline="")))
+    for row in rows:
+        rank = int(row["rank"])
+        if args.start <= rank <= args.stop:
+            result = run_one(row, root)
+            print(f'{rank:02d} {row["config_key"]}: {result["status"]} '
+                  f'{result.get("reason", "")}', flush=True)
+
+
+if __name__ == "__main__":
+    main()
