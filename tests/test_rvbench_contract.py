@@ -30,13 +30,17 @@ def test_cli_routes_declared_defines(kind, monkeypatch):
     captured = []
     monkeypatch.setattr(perf_main, "run_fpga_flow", lambda *a, **kw: captured.append(kw))
     monkeypatch.setattr(perf_main, "run_asic_flow", lambda *a, **kw: captured.append(kw))
-    monkeypatch.setattr(sys, "argv", ["main.py", "--flow", kind, "--technology",
-                                  "colorlight_i9" if kind == "fpga" else "asap7",
-                                  "--files", "/src/top.v", "--defines", "FEATURE", "DEPTH=64"])
+    argv = ["main.py", "--flow", kind, "--technology",
+            "colorlight_i9" if kind == "fpga" else "asap7",
+            "--files", "/src/top.v", "--defines", "FEATURE", "DEPTH=64"]
+    if kind == "fpga":
+        argv.extend(["--constraint", "/tmp/core-clock-only.lpf"])
+    monkeypatch.setattr(sys, "argv", argv)
     perf_main.main()
     assert len(captured) == 1
     if kind == "fpga":
         assert captured[0]["defines"] == ["FEATURE", "DEPTH=64"]
+        assert captured[0]["constraint_file"] == "/tmp/core-clock-only.lpf"
     else:
         assert captured[0]["slang_args"] == ["-DFEATURE", "-DDEPTH=64"]
 

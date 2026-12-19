@@ -80,3 +80,10 @@ def test_selected_pico_inspection_and_fail_closed_mutations(tmp_path):
                                     phase0_receipt_path=ARCHIVE)
     assert rejected["status"] == "unsupported"
     assert rejected["reason"] == "unbound_final_input"
+
+    injected = copy.deepcopy(plan)
+    injected["argv"].extend(["--defines", "UNREVIEWED=1"])
+    injected["plan_digest"] = canonical_digest({k: v for k, v in injected.items()
+                                                  if k != "plan_digest"})
+    assert inspect_fpga_metrics(inputs, injected, manifest_path=MANIFEST,
+                                phase0_receipt_path=ARCHIVE)["reason"] == "unbound_final_input"

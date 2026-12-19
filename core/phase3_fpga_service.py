@@ -271,6 +271,8 @@ class FpgaMetricsService(Phase1Service):
         synth_log = _artifact(plan, execution, "reports/colorlight_i9_synthesis.log")
         report = _artifact(plan, execution, "reports/colorlight_i9_report.csv")
         pnr = _artifact(plan, execution, "reports/colorlight_i9_place_route.json")
+        synth_json = (_artifact(plan, execution, "build/colorlight_i9.synth.json")
+                      if pnr is None else None)
         nextpnr = _nextpnr_command(plan, execution, inspection)
         implementation = _implementation_evidence(
             execution, pnr_present=pnr is not None,
@@ -295,6 +297,9 @@ class FpgaMetricsService(Phase1Service):
             last_stage=implementation["last_qualified_stage"],
             pnr_path=pnr[0] if pnr else None,
             pnr_sha256=pnr[1] if pnr else None,
+            synth_json_path=synth_json[0] if synth_json else None,
+            synth_json_sha256=synth_json[1] if synth_json else None,
+            mapped_top=plan["top"] if synth_json else None,
             backend="ecp5-nextpnr",
         )
         qualified = (execution.get("status") == "succeeded" and pnr is not None

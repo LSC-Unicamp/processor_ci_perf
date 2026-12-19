@@ -87,6 +87,28 @@ def test_neorv32_partial_csv_does_not_turn_missing_memory_into_zero(tmp_path: Pa
     assert result["timing"]["achieved_fmax_mhz"] is None
 
 
+def test_synthesis_json_identifies_mapped_memory_omitted_by_csv(tmp_path: Path):
+    report = tmp_path / "report.csv"
+    report.write_text("Resource,Used,Available,Utilization %\n"
+                      "TRELLIS_COMB,1,100,1%\nTRELLIS_FF,1,100,1%\n")
+    synth = tmp_path / "synth.json"
+    synth.write_text(json.dumps({"modules": {"top": {"cells": {
+        "lut": {"type": "LUT4"}, "ff": {"type": "TRELLIS_FF"},
+        "ram": {"type": "TRELLIS_DPR16X4"}}}}}))
+    args = {"report_path": report.resolve(), "report_sha256": SHA(report.read_bytes()),
+            "synth_json_path": synth.resolve(), "synth_json_sha256": SHA(synth.read_bytes()),
+            "mapped_top": "top", "source_digest": "a" * 64,
+            "target_digest": "b" * 64, "target_clock_mhz": 25,
+            "clock_binding": {}, "last_stage": "synth"}
+    result = normalize_fpga_metrics(**args)
+    assert result["unreported_mapped_cells"] == {"TRELLIS_DPR16X4": 1}
+    assert result["unsupported_resources"] == ["TRELLIS_DPR16X4"]
+    assert result["summary"]["block_ram"]["status"] == "unavailable"
+    synth.write_text(synth.read_text().replace('"LUT4"', '"TRELLIS_FF"'))
+    with pytest.raises(FpgaMetricsError, match="synthesis_accounting_mismatch"):
+        normalize_fpga_metrics(**{**args, "synth_json_sha256": SHA(synth.read_bytes())})
+
+
 def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None:
     stdout = tmp_path / "stdout.log"
     stderr = tmp_path / "stderr.log"

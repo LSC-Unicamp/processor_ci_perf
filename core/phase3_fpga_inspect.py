@@ -149,7 +149,20 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
         return _unsupported(plan, "unsupported_ancillary_assets", manifest_sha)
     argv = plan.get("argv", [])
     source_path = str(Path(inputs["source_root"]) / source[0]["path"])
+    injection = manifest.get("intentional_failure_injection")
+    expected_argv = [
+        plan.get("frontend", {}).get("path"),
+        str(Path(__file__).resolve().parents[1] / "main.py"),
+        "--flow", "fpga", "--technology", profile["platform"],
+        "--top", job["top"], "--files", source_path,
+        "--fpga-frontend", "yosys", "--no-bitstream",
+        "--constraint", str(constraint), "--reports", "--report-path", "reports",
+        "--nextpnr-timeout", "60",
+    ]
+    if isinstance(injection, Mapping) and isinstance(injection.get("argv_flag"), str):
+        expected_argv.append("--nextpnr-args=" + injection["argv_flag"])
     if (not isinstance(argv, list)
+            or argv != expected_argv
             or len(argv) < 2
             or argv[0] != plan.get("frontend", {}).get("path")
             or Path(argv[1]).resolve() != Path(__file__).resolve().parents[1] / "main.py"
@@ -164,7 +177,6 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
             or "--no-bitstream" not in argv
             or any(flag in argv for flag in ("--filelist", "--image", "--top-parameters"))):
         return _unsupported(plan, "unbound_final_input", manifest_sha)
-    injection = manifest.get("intentional_failure_injection")
     nextpnr_flags = [arg for arg in argv if arg.startswith("--nextpnr-args")]
     if injection is None:
         if nextpnr_flags:

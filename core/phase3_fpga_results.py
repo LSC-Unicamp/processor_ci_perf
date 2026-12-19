@@ -13,6 +13,7 @@ import io
 import json
 import math
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -99,6 +100,8 @@ def normalize_fpga_metrics(
     *, report_path: Path, report_sha256: str, source_digest: str,
     target_digest: str, target_clock_mhz: float, clock_binding: Mapping[str, Any],
     last_stage: str, pnr_path: Path | None = None, pnr_sha256: str | None = None,
+    synth_json_path: Path | None = None, synth_json_sha256: str | None = None,
+    mapped_top: str | None = None,
     backend: str = "ecp5-nextpnr",
 ) -> dict[str, Any]:
     """Normalize one pinned selected ECP5 core-metrics report.
@@ -148,6 +151,34 @@ def normalize_fpga_metrics(
         raise FpgaMetricsError("missing_implementation_evidence")
     if last_stage == "synth" and report is not None:
         raise FpgaMetricsError("stage_report_mismatch")
+    mapped_cells: dict[str, int] = {}
+    unreported_cells: dict[str, int] = {}
+    if synth_json_path is not None or synth_json_sha256 is not None:
+        if last_stage != "synth" or not isinstance(mapped_top, str) or not mapped_top:
+            raise FpgaMetricsError("invalid_synthesis_context")
+        try:
+            synth = json.loads(_pinned(synth_json_path, synth_json_sha256, "synth_json"))
+        except (UnicodeError, ValueError) as exc:
+            raise FpgaMetricsError("invalid_synthesis_report") from exc
+        modules = synth.get("modules") if isinstance(synth, dict) else None
+        selected = modules.get(mapped_top) if isinstance(modules, dict) else None
+        cells = selected.get("cells") if isinstance(selected, dict) else None
+        if not isinstance(cells, dict) or not cells:
+            raise FpgaMetricsError("missing_mapped_top", mapped_top)
+        counts = Counter(cell.get("type") for cell in cells.values()
+                         if isinstance(cell, dict))
+        if (not all(isinstance(name, str) for name in counts)
+                or ("TRELLIS_COMB" in resources
+                    and counts.get("LUT4", 0) != resources["TRELLIS_COMB"]["used"])
+                or ("TRELLIS_FF" in resources
+                    and counts.get("TRELLIS_FF", 0) != resources["TRELLIS_FF"]["used"])):
+            raise FpgaMetricsError("synthesis_accounting_mismatch")
+        mapped_cells = {name: int(counts[name]) for name in
+                        ("LUT4", "TRELLIS_FF", "DP16KD", "TRELLIS_DPR16X4")
+                        if counts.get(name, 0) > 0}
+        for name in ("DP16KD", "TRELLIS_DPR16X4"):
+            if counts.get(name, 0) > 0 and name not in resources:
+                unreported_cells[name] = int(counts[name])
     # ECP5 RAMW are distributed RAM write ports; DP16KD is block RAM.
     groups = {"lut": "TRELLIS_COMB", "register": "TRELLIS_FF",
               "block_ram": "DP16KD", "distributed_ram_write": "TRELLIS_RAMW"}
@@ -163,6 +194,7 @@ def normalize_fpga_metrics(
                                          "TRELLIS_COMB", "TRELLIS_ECLKBUF", "TRELLIS_FF",
                                          "TRELLIS_IO", "TRELLIS_RAMW", "USRMCLK", "VCC"}
                          and item["used"] > 0)
+    unsupported = sorted(set(unsupported) | set(unreported_cells))
     timing: dict[str, Any] = {"status": "unavailable", "reason": "implementation_not_reached",
                               "requested_clock_mhz": requested, "achieved_fmax_mhz": None,
                               "wns_ns": None, "timing_objective": "unavailable"}
@@ -209,7 +241,10 @@ def normalize_fpga_metrics(
                                 else "implementation_not_reached"),
             "resources": resources, "summary": summary,
             "unsupported_resources": unsupported, "timing": timing,
+            "mapped_synthesis_cells": mapped_cells,
+            "unreported_mapped_cells": unreported_cells,
             "power": {"status": "unavailable", "reason": "no_qualified_power_report"},
             "bitstream": {"status": "unavailable", "reason": "core_metrics_only"},
             "raw_reports": {"csv_sha256": report_sha256,
-                            "pnr_sha256": pnr_sha256 if report else None}}
+                            "pnr_sha256": pnr_sha256 if report else None,
+                            "synth_json_sha256": synth_json_sha256 if mapped_cells else None}}
