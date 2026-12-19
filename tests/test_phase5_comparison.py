@@ -23,6 +23,7 @@ def _result(core: str = "pico") -> dict:
             "activity_source": None, "memory_model_fidelity": "rtl_exact",
             "frontend": "read_verilog_sv", "mapping_method": "abc9",
             "tool_versions": {"yosys": "0.69", "nextpnr": "0.11"},
+            "report_parser": {"name": "ecp5-normalizer", "version": "1.0"},
             "method": {"seed": 1, "effort": "default"},
             "design_preservation": {"status": "verified_structural",
                                     "evidence": "pinned-netlist"},

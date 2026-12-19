@@ -109,10 +109,15 @@ def compare_measurements(
         if (not isinstance(preservation, Mapping)
                 or preservation.get("status") != "verified_structural"):
             reasons.append(f"{side}:design_preservation_unverified")
+        versions = profile.get("tool_versions")
+        if (not isinstance(versions, Mapping) or not versions
+                or any(not isinstance(version, str) or not version
+                       for version in versions.values())):
+            reasons.append(f"{side}:tool_versions_unqualified")
     comparable = (
         "design_boundary", "implementation_stage", "backend", "target_digest",
         "target", "constraint_coverage", "memory_model_fidelity", "frontend",
-        "mapping_method", "method", "tool_versions",
+        "mapping_method", "method", "tool_versions", "report_parser",
     )
     for key in comparable:
         values = [profile.get(key) for profile in profiles]
