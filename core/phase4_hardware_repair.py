@@ -73,15 +73,18 @@ def _pinned_json(path: Path, digest: str) -> dict[str, Any]:
 
 def classify_hardware_failure(
     *, code: str, stage: str, plan_digest: str, source_digest: str,
-    target_digest: str, hardware_digest: str, original_receipt_sha256: str,
+    target_digest: str, hardware_digest: str | None,
+    original_receipt_sha256: str,
     diagnostic: Mapping[str, Any] | None,
 ) -> dict[str, Any]:
     """Classify one explicit failing boundary and name its responsible owner."""
     if code not in _FAILURES or stage not in _STAGES or stage not in _CODE_STAGES[code]:
         raise HardwareRepairError("unsupported_hardware_failure")
     for value in (plan_digest, source_digest, target_digest,
-                  hardware_digest, original_receipt_sha256):
+                  original_receipt_sha256):
         _digest(value)
+    if hardware_digest is not None:
+        _digest(hardware_digest)
     if diagnostic is not None:
         if (not isinstance(diagnostic, Mapping)
                 or diagnostic.get("sha256") is None
@@ -90,6 +93,8 @@ def classify_hardware_failure(
             raise HardwareRepairError("invalid_hardware_diagnostic")
         _digest(diagnostic["sha256"])
     owner, axis = _FAILURES[code]
+    if axis == "hardware" and hardware_digest is None:
+        raise HardwareRepairError("missing_hardware_identity")
     failing_digest = {"source": source_digest, "target": target_digest,
                       "hardware": hardware_digest}.get(axis, plan_digest)
     proposal = ({"kind": "perf-fpga-hardware-repair-proposal", "schema_version": "1.0.0",
