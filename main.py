@@ -264,6 +264,7 @@ def main() -> None:
         run_fpga_flow(
             args.technology,
             files,
+            constraint_file=args.constraint,
             top_module=top_module,
             get_reports=args.reports,
             clean=args.clean,

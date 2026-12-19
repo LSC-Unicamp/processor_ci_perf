@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import shlex
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -76,6 +78,61 @@ def _flow_record(plan: Mapping[str, Any], execution: Mapping[str, Any]) -> dict[
     return {"path": str(pinned[0]), "sha256": pinned[1],
             "requested_frontend": flow["requested_frontend"],
             "attempts": flow["attempts"], "selected": selected}
+
+
+def _bound_frontend_flow(flow: dict[str, Any] | None,
+                         inspection: Mapping[str, Any]) -> dict[str, Any] | None:
+    if flow is None:
+        return None
+    versions = {item["path"]: item["version"] for item in inspection["tool_files"]
+                if item["role"] == "yosys"}
+    attempts = []
+    for row in flow["attempts"]:
+        version = versions.get(row["executable"])
+        if version is None:
+            raise Phase1ServiceError("unreviewed_frontend_executable", row["executable"])
+        attempts.append({**row, "tool_version": version,
+                         "failure_stage": (None if row["return_code"] == 0 else
+                                           "mapping" if row["read_completed"] else "frontend")})
+    reason = None
+    if flow["selected"] is not None and len(attempts) > 1:
+        failed = [row for row in attempts if row["return_code"] != 0]
+        if failed:
+            reason = failed[-1]["failure_stage"] + "_failure"
+    return {**flow, "attempts": attempts, "fallback_reason": reason}
+
+
+def _nextpnr_command(plan: Mapping[str, Any], execution: Mapping[str, Any],
+                     inspection: Mapping[str, Any]) -> dict[str, Any] | None:
+    stdout = execution.get("stdout")
+    if not isinstance(stdout, Mapping):
+        raise Phase1ServiceError("missing_metrics_stdout", plan["job_id"])
+    raw = _pinned_file(Path(stdout["path"]), stdout["sha256"], "stdout")
+    lines = re.sub(rb"\x1b\[[0-9;]*m", b"", raw).decode("utf-8", "replace").splitlines()
+    commands = []
+    for line in lines:
+        if "Running command:" in line and "nextpnr-ecp5" in line:
+            commands.append(shlex.split(line.split("Running command:", 1)[1].strip()))
+    if not commands:
+        return None
+    if len(commands) != 1:
+        raise Phase1ServiceError("ambiguous_nextpnr_command", plan["job_id"])
+    argv = commands[0]
+    actual = {key: [argv[i + 1] for i, item in enumerate(argv[:-1]) if item == key]
+              for key in ("--lpf", "--package", "--speed", "--json", "--report")}
+    expected_lpf = plan["input_receipt"]["target_assets"]["constraint"]
+    expected_tool = [item["path"] for item in inspection["tool_files"]
+                     if item["role"] == "nextpnr-ecp5"]
+    target = inspection["target"]
+    if (len(expected_tool) != 1 or argv[0] != expected_tool[0]
+            or actual["--lpf"] != [expected_lpf]
+            or actual["--package"] != [target["package"]]
+            or actual["--speed"] != [target["speed"]]
+            or actual["--json"] != ["build/colorlight_i9.synth.json"]
+            or actual["--report"] != ["reports/colorlight_i9_place_route.json"]
+            or "--out-of-context" not in argv or "--45k" not in argv):
+        raise Phase1ServiceError("effective_nextpnr_target_mismatch", plan["job_id"])
+    return {"argv": argv, "stdout_sha256": stdout["sha256"]}
 
 
 class FpgaMetricsService(Phase1Service):
@@ -148,18 +205,20 @@ class FpgaMetricsService(Phase1Service):
 
         neutral = self.get_result(job_id)
         _, plan, execution, inspection = self._verified_state(job_id)
-        flow = _flow_record(plan, execution)
+        flow = _bound_frontend_flow(_flow_record(plan, execution), inspection)
         synth_log = _artifact(plan, execution, "reports/colorlight_i9_synthesis.log")
         report = _artifact(plan, execution, "reports/colorlight_i9_report.csv")
         pnr = _artifact(plan, execution, "reports/colorlight_i9_place_route.json")
+        nextpnr = _nextpnr_command(plan, execution, inspection)
         if execution.get("status") == "succeeded" and (flow is None or synth_log is None
-                                                      or flow["selected"] is None):
+                                                      or flow["selected"] is None
+                                                      or nextpnr is None):
             raise Phase1ServiceError("missing_metrics_synthesis_evidence", job_id)
         if report is None:
             return {"job": neutral, "fpga_metrics": None,
                     "measurement_status": "partial_or_failed",
                     "reason": "missing_metrics_report", "inspection": dict(inspection),
-                    "frontend_flow": flow}
+                    "frontend_flow": flow, "effective_nextpnr": nextpnr}
         measured = normalize_fpga_metrics(
             report_path=report[0], report_sha256=report[1],
             source_digest=plan["neutral_digest"],
@@ -172,10 +231,15 @@ class FpgaMetricsService(Phase1Service):
             backend="ecp5-nextpnr",
         )
         qualified = execution.get("status") == "succeeded" and pnr is not None
+        partial_reason = ("reviewed_nextpnr_rejection_after_synthesis"
+                          if pnr is None and inspection.get("intentional_failure_injection")
+                          else "implementation_report_missing" if pnr is None else None)
         return {"job": neutral, "fpga_metrics": measured,
                 "measurement_status": ("qualified_stage_result" if qualified
                                        else "partial_or_failed"),
+                "partial_reason": partial_reason,
                 "inspection": dict(inspection), "frontend_flow": flow,
+                "effective_nextpnr": nextpnr,
                 "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
                                   if synth_log else None)}
 

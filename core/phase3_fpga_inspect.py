@@ -7,6 +7,7 @@ change is visible in the inspection receipt and is not historical equality.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -161,6 +162,45 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
             or "--no-bitstream" not in argv
             or any(flag in argv for flag in ("--filelist", "--image", "--top-parameters"))):
         return _unsupported(plan, "unbound_final_input", manifest_sha)
+    injection = manifest.get("intentional_failure_injection")
+    nextpnr_flags = [arg for arg in argv if arg.startswith("--nextpnr-args")]
+    if injection is None:
+        if nextpnr_flags:
+            return _unsupported(plan, "unreviewed_nextpnr_option", manifest_sha)
+    elif (not isinstance(injection, Mapping)
+          or injection.get("tool") != "nextpnr-ecp5"
+          or injection.get("expected") != "nonzero_after_successful_yosys_synthesis"
+          or injection.get("allowed_claim") != "synthesis_utilization_only"
+          or nextpnr_flags != ["--nextpnr-args=" + injection.get("argv_flag", "")]):
+        return _unsupported(plan, "unreviewed_nextpnr_option", manifest_sha)
+    driver = Path(argv[1])
+    if (manifest.get("driver_sha256") != _sha(driver)):
+        raise FpgaInspectError("driver_changed", str(driver))
+    engine = Path(__file__).resolve().with_name("fpga.py")
+    if manifest.get("flow_engine_sha256") != _sha(engine):
+        raise FpgaInspectError("flow_engine_changed", str(engine))
+    staged = plan.get("staged_inputs", [])
+    if staged != [
+        {"source_path": str(driver), "source_sha256": manifest["driver_sha256"],
+         "scratch_path": "source_pins/main.py"},
+        {"source_path": str(engine), "source_sha256": manifest["flow_engine_sha256"],
+         "scratch_path": "source_pins/core_fpga.py"},
+    ]:
+        raise FpgaInspectError("unbound_driver_snapshot", "staged_inputs")
+    try:
+        tree = ast.parse(driver.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError) as exc:
+        raise FpgaInspectError("invalid_driver", str(driver)) from exc
+    fpga_calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                  and isinstance(node.func, ast.Name) and node.func.id == "run_fpga_flow"]
+    if (len(fpga_calls) != 1
+            or not any(keyword.arg == "constraint_file"
+                       and isinstance(keyword.value, ast.Attribute)
+                       and isinstance(keyword.value.value, ast.Name)
+                       and keyword.value.value.id == "args"
+                       and keyword.value.attr == "constraint"
+                       for keyword in fpga_calls[0].keywords)):
+        raise FpgaInspectError("unforwarded_constraint", str(driver))
     observed_tools = []
     tools = manifest.get("tool_files")
     if (not isinstance(tools, list) or len(tools) != 2
@@ -192,6 +232,8 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
             "effective_job_digest": inputs["effective_job_digest"],
             "target_profile_digest": inputs["target_profile_digest"],
             "manifest_sha256": manifest_sha, "phase0_receipt_sha256": archive_sha,
+            "driver_sha256": manifest["driver_sha256"],
+            "flow_engine_sha256": manifest["flow_engine_sha256"],
             "top": job["top"], "ordered_rtl": source,
             "include_dirs": job["include_dirs"], "defines": job["tool_options"]["defines"],
             "parameters": job["design"]["verilog_params"], "vhdl_libraries": {},
@@ -210,4 +252,6 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
             "tool_files": observed_tools, "support": manifest["support"],
             "limits": manifest["limits"],
             "phase0_target_comparison": "intentional_clock_only_constraint_drift",
-            "argv": argv, "environment": env}
+            "argv": argv, "environment": env,
+            **({"intentional_failure_injection": dict(injection)}
+               if injection is not None else {})}

@@ -55,6 +55,8 @@ def build_picorv32_catalog(
         "--no-bitstream", "--constraint", str(constraint),
         "--reports", "--report-path", "reports", "--nextpnr-timeout", "60",
     ]
+    driver = perf / "main.py"
+    engine = perf / "core/fpga.py"
     return {
         "kind": "perf-phase1-catalog",
         "schema_version": "1.0.0",
@@ -78,6 +80,14 @@ def build_picorv32_catalog(
                 },
                 "expected_outputs": list(_EXPECTED),
                 "expected_metrics": [],
+                "staged_inputs": [
+                    {"source_path": str(driver),
+                     "source_sha256": hashlib.sha256(driver.read_bytes()).hexdigest(),
+                     "scratch_path": "source_pins/main.py"},
+                    {"source_path": str(engine),
+                     "source_sha256": hashlib.sha256(engine.read_bytes()).hexdigest(),
+                     "scratch_path": "source_pins/core_fpga.py"},
+                ],
                 "fpga_manifest": str(manifest),
                 "fpga_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
                 "phase0_receipt": str(receipt),

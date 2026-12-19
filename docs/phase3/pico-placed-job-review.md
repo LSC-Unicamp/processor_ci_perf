@@ -35,9 +35,9 @@ hashes match the manifest pins. The current LPF contains only
 `FREQUENCY PORT "clk" 25.0 MHz;` and has SHA-256
 `d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c`.
 
-The exact planned command invokes current Perf `main.py` with
+The exact planned command invokes Perf `main.py` with
 `--flow fpga --technology colorlight_i9 --top picorv32`, the one absolute
-source path, `--fpga-frontend yosys --no-bitstream`, the current clock LPF,
+source path, `--fpga-frontend yosys --no-bitstream`, the intended clock LPF,
 `--reports --report-path reports --nextpnr-timeout 60`. It runs in its own
 scratch root with one worker and pinned OSS CAD Suite tools. The saved flow
 record has one successful `read_verilog_sv`/`abc9` Yosys attempt, with no
@@ -61,13 +61,19 @@ old `RV-Bench/work/picorv32/src/` versus current `RV-Bench/cores/picorv32/`
 path. The current report is therefore a matching measured result, while
 the raw PNR report, synthesis log and netlists are different bytes. The
 Phase 0 receipt used a different constraint hash (`f7847f29c6ae76357ac2511c23625c02e90124c4f29eaf494d664135e678cc35`)
-and older candidate/config and Perf paths. The current clock-only target is
-an intentional change, so exact historical final-job equality is unavailable.
+and older candidate/config and Perf paths. The clock-only target was an
+intentional change, so exact historical final-job equality is unavailable.
+Subsequent review of the raw stdout found that `main.py` did not forward
+`--constraint`: the actual nextpnr command used the built-in board LPF. This
+first run cannot qualify the selected clock-only target. Its matching report
+values remain diagnostic only.
 
-At capture time, `result.json` still said `partial` with
+The generic Phase 1 `result.json` says `partial` with
 `no_backend_observations` and `last_stage=process`; the execution receipt
 itself says `succeeded`. The saved backend reports and logs independently
 establish synthesis, placement and routing, and the typed normalizer can
-represent the placed measurement. The service must attach that normalized
-result before the public result can claim measured metrics. This review does
-not revise the frozen checklist or qualify other targets.
+represent the placed measurement. The Phase 3 `metrics-result` CLI and MCP
+route initially attached that typed report; the subsequent driver pin and
+effective-command check rejects this stale run. They do not change the
+generic Phase 1 receipt. This review does not revise the frozen checklist or
+qualify other targets.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -37,7 +38,15 @@ def _selected():
     plan = plan_job(inputs, tool_path=python, argv=argv,
                     environment={"YOSYS_EXE": str(TOOLS / "yosys"),
                                  "NEXTPNR_ECP5_EXE": str(TOOLS / "nextpnr-ecp5")},
-                    expected_outputs=[], state_root=Path("/tmp/perf-phase3-inspection-test"))
+                    expected_outputs=[], state_root=Path("/tmp/perf-phase3-inspection-test"),
+                    staged_inputs=[
+                        {"source_path": str(ROOT / "main.py"),
+                         "source_sha256": hashlib.sha256((ROOT / "main.py").read_bytes()).hexdigest(),
+                         "scratch_path": "source_pins/main.py"},
+                        {"source_path": str(ROOT / "core/fpga.py"),
+                         "source_sha256": hashlib.sha256((ROOT / "core/fpga.py").read_bytes()).hexdigest(),
+                         "scratch_path": "source_pins/core_fpga.py"},
+                    ])
     return inputs, plan
 
 
@@ -51,6 +60,7 @@ def test_selected_pico_inspection_and_fail_closed_mutations(tmp_path):
     assert accepted["clock_binding"]["board_pin_binding"] is False
     assert accepted["clock_binding"]["provenance"] == "out_of_context_name_inferred"
     assert accepted["phase0_target_comparison"] == "intentional_clock_only_constraint_drift"
+    assert accepted["driver_sha256"] == json.loads(MANIFEST.read_text())["driver_sha256"]
 
     wrong_source = json.loads(MANIFEST.read_text())
     wrong_source["ordered_sources"][0]["sha256"] = "0" * 64

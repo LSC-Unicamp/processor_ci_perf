@@ -37,8 +37,10 @@ def build_partial_catalog(*, perf_root: Path, discover_root: Path, source_root: 
         "processor_ci_defines.vh",
         "reports/colorlight_i9_flow.json",
         "reports/colorlight_i9_synthesis.log",
+        "reports/colorlight_i9_place_route.json",
         "reports/colorlight_i9_report.csv",
         "build/colorlight_i9.synth.json",
+        "build/colorlight_i9.pnr.json",
     ]
     base["selections"] = {f"fpga_metrics:{TARGET_ID}": selection}
     return base

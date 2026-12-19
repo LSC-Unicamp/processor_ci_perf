@@ -26,6 +26,9 @@ def main(argv: list[str] | None = None) -> int:
                  "metrics-status", "metrics-result", "metrics-repair"):
         action = sub.add_parser(name)
         action.add_argument("--job-id", required=True)
+    for name in ("metrics-classify", "metrics-propose"):
+        action = sub.add_parser(name)
+        action.add_argument("--job-id", required=True)
     replay = sub.add_parser("asic-replay")
     replay.add_argument("--job-id", required=True)
     replay.add_argument("--target", required=True)
@@ -73,8 +76,10 @@ def main(argv: list[str] | None = None) -> int:
             result = service.get_metrics_result(args.job_id)
         elif args.operation == "asic-repair":
             result = service.classify_job(args.job_id)
-        elif args.operation == "metrics-repair":
+        elif args.operation in {"metrics-repair", "metrics-classify"}:
             result = service.classify_metrics_job(args.job_id)
+        elif args.operation == "metrics-propose":
+            result = service.classify_metrics_job(args.job_id).get("repair_proposal")
         else:
             result = service.get_repair(args.job_id)
     except Exception as exc:

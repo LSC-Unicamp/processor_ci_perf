@@ -7,6 +7,9 @@ def test_selected_catalog_is_fixed_and_carries_inspection_evidence(tmp_path: Pat
     perf = tmp_path / "perf"
     profiles = perf / "profiles/fpga_metrics"
     profiles.mkdir(parents=True)
+    (perf / "main.py").write_text("# pinned driver\n")
+    (perf / "core").mkdir()
+    (perf / "core/fpga.py").write_text("# pinned engine\n")
     (profiles / "picorv32_ecp5_45f_manifest.json").write_text("manifest\n")
     receipt = perf / "docs/phase0/artifacts/picorv32_metrics_final_receipt.json"
     receipt.parent.mkdir(parents=True)
@@ -33,3 +36,4 @@ def test_selected_catalog_is_fixed_and_carries_inspection_evidence(tmp_path: Pat
     assert "--no-bitstream" in selected["argv"]
     assert "build/colorlight_i9.pnr.json" in selected["expected_outputs"]
     assert selected["fpga_manifest_sha256"] != selected["phase0_receipt_sha256"]
+    assert len(selected["staged_inputs"]) == 2

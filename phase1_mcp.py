@@ -29,7 +29,7 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
                              "asic-result", "asic-repair", "asic-replay",
                              "metrics-inspect", "metrics-plan", "metrics-start",
                              "metrics-status", "metrics-result", "metrics-repair",
-                             "metrics-replay"}:
+                             "metrics-classify", "metrics-propose", "metrics-replay"}:
             raise ValueError("unsupported operation")
         argv = [*prefix, "--catalog", catalog_path, operation]
         if operation in {"inspect", "plan", "start"}:
@@ -153,6 +153,16 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     def repair_metrics(job_id: str) -> str:
         """Classify an exact FPGA metrics failure without modifying inputs."""
         return call("metrics-repair", job_id=job_id)
+
+    @server.tool
+    def classify_metrics(job_id: str) -> str:
+        """Return the first attributed FPGA metrics failure and owner."""
+        return call("metrics-classify", job_id=job_id)
+
+    @server.tool
+    def propose_metrics(job_id: str) -> str:
+        """Return a bounded review-only FPGA metrics repair proposal."""
+        return call("metrics-propose", job_id=job_id)
 
     @server.tool
     def replay_metrics(job_id: str, target: str) -> str:

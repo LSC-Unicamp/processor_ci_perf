@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from core.fpga_artifact_selection import HardwareArtifactError, select_hardware_bitstream
+
 from core.phase3_fpga_repair import (FpgaRepairError, classify_fpga_failure,
                                     validate_fpga_replay)
 from core.phase3_fpga_results import FpgaMetricsError, normalize_fpga_metrics
@@ -135,3 +137,11 @@ def test_reviewed_replay_pins_original_and_one_axis(tmp_path: Path) -> None:
         validate_fpga_replay(proposal, original,
                              **{**kwargs, "candidate_plan": {**candidate,
                                 "neutral_digest": "8" * 64}})
+
+
+def test_metrics_result_cannot_select_hardware_bitstream():
+    with pytest.raises(HardwareArtifactError, match="not_qualified_hardware_result"):
+        select_hardware_bitstream({"kind": "perf-job-result", "stage": "fpga_metrics",
+                                   "execution_status": "succeeded", "raw": {
+                                       "artifacts": [{"path": "/tmp/not-a-bitstream.bit",
+                                                      "sha256": "0" * 64}]}})
