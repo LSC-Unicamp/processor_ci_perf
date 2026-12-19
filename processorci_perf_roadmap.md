@@ -510,10 +510,20 @@ jobs.
   proposal and bounded replay through the shared MCP service. Every proposal
   names the failing job digest and one target/source/memory change; replay
   runs in disposable scratch and retains both the original and new receipts.
-- [ ] **P2D-03** Independently review one ordinary and one macro-bound
+- [x] **P2D-03** Independently review one ordinary and one macro-bound
   measured ASIC job, including a fail-closed missing-binding control and a
   failed or unbound clock control. Confirm both qualified jobs have final-job
   and report evidence and that the existing CLI route still works.
+
+P2D-03 evidence: the independent review in the
+[ASIC service checkpoint](docs/phase2d-asic-service-checkpoint.md) rehashed
+the [ordinary receipt](docs/phase2b/artifacts/picorv32_execution.json) and
+the [macro synthesis evidence](docs/phase2c-memory-checkpoint.md), including
+the archived [macro logs and reports](docs/phase2c/artifacts). The preceding
+missing-LEF-master failure and the bounded unbound-clock control remain
+failed controls. Ordinary finish metrics and macro synthesis area have
+distinct qualifications; the macro job was not launched through the current
+ASIC MCP service.
 
 **Phase 2 closure:** All 13 checks from P2A-01 through P2D-03 are marked with
 linked evidence. The ordinary and macro-bound jobs have valid stage-specific

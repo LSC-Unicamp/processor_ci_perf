@@ -1,9 +1,10 @@
 # Phase 2D selected ASIC service checkpoint
 
-Status: **Open**. The selected ASIC interface is implemented and source-only
-checked; the running ordinary ASIC job was launched with the Phase 1 runner
-before this interface existed, and the macro job has not run. Their measured
-results still need independent review under the frozen P2D checks.
+Status: **Open for P2D-02**. The selected ordinary ASIC interface is implemented
+and source-only checked. The ordinary job was launched with the Phase 1 runner
+before this interface existed; the macro job was run from a pinned scratch
+script outside the service. Both measured jobs have now been independently
+reviewed under P2D-03.
 
 The [ASIC service](../core/phase2_asic_service.py) extends the shared Phase 1
 job service. Its [CLI](../scripts/phase1_cli.py) and [MCP facade](../phase1_mcp.py)
@@ -45,6 +46,33 @@ needs a separate source-transform inspection before it can be served by this
 MCP route. A memory-only replay is rejected until a memory-profile digest is
 part of a selected plan. The actual ordinary and macro results, failure
 controls and independent review determine P2D closure.
+
+## Independent ordinary and macro result review
+
+The ordinary [execution receipt](phase2b/artifacts/picorv32_execution.json),
+its emitted `rtl.f`, `openroad.mk`, area CSV, finish report, synthesis check and
+stdout were independently rehashed. The successful command, exact final
+filelist and reports match the Phase 2A inspection and saved Phase 2B result.
+The corrected 10 ps timing target failed; vectorless power is not qualified.
+The selected legacy Perf CLI executed that final ordinary job, and the new
+CLI and FastMCP inspect/plan calls agree on its plan digest.
+
+The macro [area checkpoint](phase2c-memory-checkpoint.md) was independently
+checked against the original scratch files. Its script, preflight, nine-line
+filelist, zero-exit synthesis log/time record, netlist, memdiag, ODB, Yosys
+area report and OpenROAD synthesis log match their published hashes. Compact
+raw [logs and reports](phase2c/artifacts) are archived here with unchanged
+hashes. OpenROAD loaded the named LEF master and wrote the ODB; the netlist
+contains eight selected macro instances and four other classified arrays.
+The earlier `ORD-2013` run is the actual missing-binding control. A pinned
+SDC sourced with `CLK_PORT` unset failed in the documented source-only probe;
+the pure mutated-clock control returns `unbound_area_only`. The latter Tcl
+failure has no archived raw log, so it is not a measured synthesis run.
+
+P2D-03 is supported for ordinary finish metrics and macro synthesis area only.
+The macro result does not claim timing or behavioral equivalence. The macro
+job did not use the ASIC MCP service, and the service cannot currently inspect
+or normalize its nine-source plan. P2D-02 remains Open.
 
 Focused verification: the Phase 2 inspection, ASIC service/repair, report and
 directly implicated Phase 1 suites passed; syntax and diff checks were clean.

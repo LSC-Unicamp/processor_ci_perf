@@ -1,0 +1,52 @@
+{
+  "disposition": "area_structure_candidate",
+  "inventory_sha256": "dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded",
+  "limits": [
+    "Pre-mapping structure only; physical synthesis must complete",
+    "Area estimation only; no functional or timing equivalence"
+  ],
+  "macro_instances": [
+    "riscv/memory_bus_0/ram_0/lane_0",
+    "riscv/memory_bus_0/ram_0/lane_1",
+    "riscv/memory_bus_0/ram_0/lane_2",
+    "riscv/memory_bus_0/ram_0/lane_3",
+    "riscv/memory_bus_0/ram_1/lane_0",
+    "riscv/memory_bus_0/ram_1/lane_1",
+    "riscv/memory_bus_0/ram_1/lane_2",
+    "riscv/memory_bus_0/ram_1/lane_3"
+  ],
+  "macro_name": "fakeram7_1024x8",
+  "netlist_sha256": "e9d500c30b7b5e00a39bd6d8a2b109ee98820b246277a24a0147e127dfab8633",
+  "top": "riscv",
+  "unbound_arrays": [
+    {
+      "instance": "riscv/eeprom_holding",
+      "read_ports": 4,
+      "width": 8,
+      "words": 4,
+      "write_ports": 1
+    },
+    {
+      "instance": "riscv/memory_bus_0/peripherals_0/$auto$proc_rom.cc:155:do_switch$4235",
+      "read_ports": 1,
+      "width": 16,
+      "words": 128,
+      "write_ports": 0
+    },
+    {
+      "instance": "riscv/memory_bus_0/rom_0/memory",
+      "read_ports": 1,
+      "width": 30,
+      "words": 1024,
+      "write_ports": 0
+    },
+    {
+      "instance": "riscv/registers",
+      "read_ports": 3,
+      "width": 32,
+      "words": 32,
+      "write_ports": 1
+    }
+  ],
+  "unexpected_blackboxes": []
+}
