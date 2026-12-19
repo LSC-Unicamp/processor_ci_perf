@@ -28,9 +28,13 @@ ASIC-service-launched job.
 The [classifier](../core/phase2_asic_repair.py) preserves the first matching
 saved-log line, source log hash, owner, failed plan digest and one permitted
 change kind. Actual archived e603 frontend and memory-size-limit logs,
-RISCuinho missing-image and Pico missing-tool logs exercised the owner split;
-bounded artificial controls cover absent macro, PDN, floorplan, route and
-resource categories. A replay needs a fixed catalog choice, one change digest,
+RISCuinho missing-image and Pico missing-tool logs exercised the owner split.
+The riscv_fpga macro attempts added an actual Slang mixed-assignment frontend
+error and an OpenROAD `ORD-2013` missing-LEF-master error; both now classify
+to the specific frontend and macro-binding paths. Bounded artificial controls
+cover PDN, floorplan, route and resource categories, for which selected jobs
+did not produce real failures. A replay needs a fixed catalog choice, one
+change digest,
 a hash-verified independent review receipt binding the complete candidate
 plan digest, and a separate scratch job. Both job receipt paths are returned.
 It cannot silently edit source, target or memory files.

@@ -487,10 +487,17 @@ area-only candidate; measured macro synthesis remains open.
 
 ### 2D. Expose the ASIC repair loop through MCP
 
-- [ ] **P2D-01** Classify actual failure logs by source closure, frontend,
+- [x] **P2D-01** Classify actual failure logs by source closure, frontend,
   memory-size limit, missing macro binding, PDN, floorplan, CTS/route,
   resource limit or execution environment. Route source and Wrapper failures
   to their owners, and distinguish a memory-size limit from an absent macro.
+
+P2D-01 evidence: the [ASIC repair classifier](core/phase2_asic_repair.py) and
+[service checkpoint](docs/phase2d-asic-service-checkpoint.md) attribute saved
+e603, RISCuinho, Pico and riscv_fpga failure lines to source, frontend,
+memory-size, macro-binding and execution owners. Physical-stage and resource
+rules have bounded controls; those failures did not occur in the selected
+jobs.
 - [ ] **P2D-02** Expose ASIC inspect, plan, start, status, result, repair
   proposal and bounded replay through the shared MCP service. Every proposal
   names the failing job digest and one target/source/memory change; replay
