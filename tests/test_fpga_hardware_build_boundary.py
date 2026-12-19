@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -75,6 +76,27 @@ def test_partial_outer_success_cannot_publish_unqualified_bitstream(tmp_path: Pa
     assert result["measurement_status"] == "partial_or_failed"
     assert result["artifact"] is None
     assert all(value == "unavailable" for value in result["stages"].values())
+    flow = results / "reports/colorlight_i9_flow.json"
+    flow.parent.mkdir()
+    flow.write_text(json.dumps({"requested_frontend": "yosys", "selected": None,
+                                "attempts": [{"executable": "/pinned/yosys",
+                                              "return_code": 1}]}) + "\n")
+    failed_execution = {**execution, "status": "failed", "exit_code": 1,
+                        "artifacts": [*execution["artifacts"],
+                                      {"path": str(flow),
+                                       "sha256": _sha(flow.read_bytes())}]}
+    failed_inspection = {**inspection, "tool_files": [
+        {"role": "yosys", "path": "/pinned/yosys"}]}
+    failed_result = normalize_hardware_build(
+        plan, failed_execution, failed_inspection,
+        execution_receipt_sha256="5" * 64)
+    assert failed_result["measurement_status"] == "partial_or_failed"
+    assert failed_result["frontend"] is None
+    assert failed_result["artifact"] is None
+    with pytest.raises(ValueError, match="unbound_hardware_flow"):
+        normalize_hardware_build(
+            plan, {**failed_execution, "status": "succeeded", "exit_code": 0},
+            failed_inspection, execution_receipt_sha256="5" * 64)
     bitstream.write_bytes(b"changed")
     with pytest.raises(ValueError, match="changed_hardware_evidence"):
         normalize_hardware_build(

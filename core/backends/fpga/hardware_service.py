@@ -147,15 +147,23 @@ def normalize_hardware_build(plan: Mapping[str, Any], execution: Mapping[str, An
             raise Phase1ServiceError("invalid_hardware_flow", str(flow[0])) from exc
         attempts = parsed.get("attempts") if isinstance(parsed, dict) else None
         selected_flow = parsed.get("selected") if isinstance(parsed, dict) else None
-        if (not isinstance(attempts, list) or not isinstance(selected_flow, dict)
+        if (not isinstance(attempts, list) or not attempts
                 or parsed.get("requested_frontend") != "yosys"
-                or selected_flow.get("executable") != tool_files.get("yosys", {}).get("path")
-                or selected_flow.get("mapping") not in {"abc9", "abc"}
-                or selected_flow.get("parser") not in {"read_verilog_sv", "read_verilog_2005"}
-                or not any(item.get("return_code") == 0 and
-                           all(item.get(key) == selected_flow.get(key)
-                               for key in ("parser", "mapping", "executable", "script"))
-                           for item in attempts if isinstance(item, dict))):
+                or (selected_flow is None and
+                    (execution.get("status") != "failed"
+                     or any(not isinstance(item, dict)
+                            or item.get("return_code") == 0
+                            or item.get("executable") != tool_files.get("yosys", {}).get("path")
+                            for item in attempts)))
+                or (selected_flow is not None and
+                    (not isinstance(selected_flow, dict)
+                     or selected_flow.get("executable") != tool_files.get("yosys", {}).get("path")
+                     or selected_flow.get("mapping") not in {"abc9", "abc"}
+                     or selected_flow.get("parser") not in {"read_verilog_sv", "read_verilog_2005"}
+                     or not any(item.get("return_code") == 0 and
+                                all(item.get(key) == selected_flow.get(key)
+                                    for key in ("parser", "mapping", "executable", "script"))
+                                for item in attempts if isinstance(item, dict))))):
             raise Phase1ServiceError("unbound_hardware_flow", str(flow[0]))
     names = {role: [command for command in commands if command and
                     command[0] == item["path"]]
@@ -233,10 +241,13 @@ class FpgaHardwareService(Phase1Service):
 
     def inspect_hardware_job(self, target_id: str) -> dict[str, Any]:
         from core.backends.fpga.hardware_inspect import inspect_picorv32_hardware
+        from core.backends.fpga.hardware_probe_inspect import inspect_vexriscv_hardware_probe
 
         record = self._selection("fpga_hardware", target_id)
         inputs = self._resolve_inputs("fpga_hardware", target_id)
         plan = self.plan_job("fpga_hardware", target_id)
+        if target_id == "vexriscv-colorlight-i9-hardware-probe-v1":
+            return inspect_vexriscv_hardware_probe(record, inputs, plan)
         return inspect_picorv32_hardware(record, inputs, plan)
 
     def plan_hardware(self, target_id: str) -> dict[str, Any]:
