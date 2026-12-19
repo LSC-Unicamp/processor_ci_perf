@@ -46,7 +46,8 @@ def make_plan(
     yosys_sha256: str, plugin_sha256: str, nextpnr: Path,
     nextpnr_sha256: str, python: Path, perf_main: Path,
     perf_main_sha256: str, constraint: Path, constraint_sha256: str,
-    scratch: Path,
+    scratch: Path, source_receipt_path: Path | None = None,
+    source_receipt_sha256: str | None = None,
 ) -> dict:
     """Check every source/tool byte and return both exact subprocess argv."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -55,6 +56,18 @@ def make_plan(
             or manifest.get("standard") != "08"
             or len(manifest.get("ordered_sources", [])) != 20):
         raise ValueError("invalid_vhdl_manifest")
+    if (source_receipt_path is None) != (source_receipt_sha256 is None):
+        raise ValueError("incomplete_source_receipt")
+    if source_receipt_path is not None:
+        receipt_path = _checked(source_receipt_path, source_receipt_sha256)
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if (receipt.get("kind") != "discover-perf-neorv32-fpga-source-stage-receipt"
+                or receipt.get("status") != "accepted_source_stage_only"
+                or receipt.get("stage") != "fpga_metrics"
+                or receipt.get("source_revision") != manifest["source_revision"]
+                or receipt.get("top") != manifest["top"]
+                or receipt.get("ordered_sources") != manifest["ordered_sources"]):
+            raise ValueError("source_receipt_mismatch")
     root = source_root.resolve(strict=True)
     if subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                       capture_output=True, text=True, check=True).stdout.strip() != manifest["source_revision"]:
@@ -101,6 +114,7 @@ def make_plan(
             "nextpnr_sha256": nextpnr_sha256,
             "perf_main_sha256": perf_main_sha256,
         },
+        "source_receipt_sha256": source_receipt_sha256,
     }
 
 
@@ -109,6 +123,8 @@ def main() -> int:
     for name in ("manifest", "source-root", "yosys", "nextpnr", "python",
                  "perf-main", "constraint"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--source-receipt", type=Path)
+    parser.add_argument("--source-receipt-sha256")
     for name in ("yosys", "plugin", "nextpnr", "perf-main", "constraint"):
         parser.add_argument("--" + name + "-sha256", required=True)
     action = parser.add_mutually_exclusive_group(required=True)
@@ -124,7 +140,8 @@ def main() -> int:
             nextpnr_sha256=args.nextpnr_sha256, python=args.python,
             perf_main=args.perf_main, perf_main_sha256=args.perf_main_sha256,
             constraint=args.constraint, constraint_sha256=args.constraint_sha256,
-            scratch=scratch,
+            scratch=scratch, source_receipt_path=args.source_receipt,
+            source_receipt_sha256=args.source_receipt_sha256,
         )
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print(f"preflight_failed: {exc}", file=sys.stderr)

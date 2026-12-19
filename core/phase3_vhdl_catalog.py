@@ -7,6 +7,7 @@ until its source stage and converter outcome have been independently reviewed.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +22,27 @@ _YOSYS_SHA = "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
 _NEXTPNR_SHA = "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836"
 _PLUGIN_SHA = "27f9f681707a69c2383ff6f85368060fc00ed4ef0b59a2ed7c1876c55ef0123c"
 _CONSTRAINT_SHA = "a2fb7587696727c0dd202a49afa0a5d039a521e4991bcd4b506f741cef6b3c29"
+_SOURCE_RECEIPT_SHA = "8ee334d5afc9e4bc39664ab3a664262cbc6a2c82873b8c3bac4e9da05ba4769b"
 
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _accepted_source_receipt(receipt: dict[str, Any], manifest: dict[str, Any]) -> bool:
+    """Require the exact reviewed source selection, independent of target."""
+    return (
+        receipt.get("kind") == "discover-perf-neorv32-fpga-source-stage-receipt"
+        and receipt.get("status") == "accepted_source_stage_only"
+        and receipt.get("stage") == "fpga_metrics"
+        and receipt.get("published_config_sha256") == _CONFIG_SHA
+        and receipt.get("candidate_manifest_sha256") == _MANIFEST_SHA
+        and receipt.get("source_revision") == manifest.get("source_revision")
+        and receipt.get("top") == manifest.get("top")
+        and receipt.get("ordered_sources") == manifest.get("ordered_sources")
+        and receipt.get("source_list_digest")
+        == "2e353585640bad803a8513bcc0373fc22506294249143f7e86d19ba3817ff9f3"
+    )
 
 
 def build_neorv32_candidate_catalog(
@@ -125,3 +143,68 @@ def inspect_neorv32_candidate(**paths: Path) -> dict[str, Any]:
     )
     return {"phase1_plan": plan, "nested_plan": nested,
             "qualification_status": "candidate_unreviewed_vhdl_conversion"}
+
+
+def build_neorv32_published_catalog(
+    *, discover_root: Path, **paths: Path,
+) -> dict[str, Any]:
+    """Select Discover's accepted source stage and stage its exact receipt."""
+    catalog = build_neorv32_candidate_catalog(**paths)
+    selected = catalog["selections"]["fpga_metrics:" + _TARGET]
+    discover = discover_root.resolve(strict=True)
+    config = discover / "published/core-config/perf/v1/neorv32.json"
+    receipt_path = discover / "docs/evidence/perf-neorv32-fpga-source-stage-receipt.json"
+    if _sha(config) != _CONFIG_SHA or _sha(receipt_path) != _SOURCE_RECEIPT_SHA:
+        raise ValueError("published_source_stage_changed")
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    manifest = json.loads(Path(selected["staged_inputs"][1]["source_path"]).read_text(encoding="utf-8"))
+    if not _accepted_source_receipt(receipt, manifest):
+        raise ValueError("published_source_stage_mismatch")
+    selected["config"] = str(config)
+    selected["source_stage_receipt"] = str(receipt_path)
+    selected["source_stage_receipt_sha256"] = _SOURCE_RECEIPT_SHA
+    selected["staged_inputs"].append({
+        "source_path": str(receipt_path),
+        "source_sha256": _SOURCE_RECEIPT_SHA,
+        "scratch_path": "neorv32_source_receipt.json",
+    })
+    position = selected["argv"].index("--source-root")
+    selected["argv"][position:position] = [
+        "--source-receipt", "{scratch}/neorv32_source_receipt.json",
+        "--source-receipt-sha256", _SOURCE_RECEIPT_SHA,
+    ]
+    return catalog
+
+
+def inspect_neorv32_published(**paths: Path) -> dict[str, Any]:
+    """Return the accepted source stage's plan and nested exact argv only."""
+    catalog = build_neorv32_published_catalog(**paths)
+    selected = catalog["selections"]["fpga_metrics:" + _TARGET]
+    plan = Phase1Service(catalog).inspect_job("fpga_metrics", _TARGET)
+    source = plan["input_receipt"]["source_snapshot"]["ordered_rtl"]
+    receipt = json.loads(Path(selected["source_stage_receipt"]).read_text(encoding="utf-8"))
+    if ([(item["path"], item["sha256"], item["size"])
+         for item in source]
+            != [(item["path"], item["sha256"], item["size"])
+                for item in receipt["ordered_sources"]]
+            or plan["input_receipt"]["effective_job"]["source_list_digest"] != receipt["source_list_digest"]
+            or plan["input_receipt"]["effective_job"]["vhdl_libraries"]
+            != {item["path"]: item["library"] for item in receipt["ordered_sources"]}):
+        raise ValueError("published_effective_job_mismatch")
+    nested = make_plan(
+        manifest_path=Path(selected["staged_inputs"][1]["source_path"]),
+        source_receipt_path=Path(selected["source_stage_receipt"]),
+        source_receipt_sha256=_SOURCE_RECEIPT_SHA,
+        source_root=Path(selected["source_root"]),
+        yosys=Path(selected["environment"]["YOSYS_EXE"]),
+        yosys_sha256=_YOSYS_SHA, plugin_sha256=_PLUGIN_SHA,
+        nextpnr=Path(selected["environment"]["NEXTPNR_ECP5_EXE"]),
+        nextpnr_sha256=_NEXTPNR_SHA,
+        python=Path(selected["tool_path"]),
+        perf_main=Path(paths["perf_root"]) / "main.py",
+        perf_main_sha256=selected["argv"][selected["argv"].index("--perf-main-sha256") + 1],
+        constraint=Path(paths["perf_root"]) / "profiles/fpga_metrics/neorv32_core_clock25.lpf",
+        constraint_sha256=_CONSTRAINT_SHA, scratch=Path(plan["cwd"]),
+    )
+    return {"phase1_plan": plan, "nested_plan": nested,
+            "qualification_status": "accepted_source_stage_target_candidate"}

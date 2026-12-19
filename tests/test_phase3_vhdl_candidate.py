@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from core.phase3_vhdl_catalog import _accepted_source_receipt
 from scripts.phase3_vhdl_metrics_job import make_plan
 
 
@@ -55,6 +56,38 @@ def test_vhdl_plan_pins_ordered_sources_and_rejects_drift(tmp_path: Path) -> Non
     assert plan["ordered_sources"] == [str(root / item["path"]) for item in records]
     assert plan["conversion_argv"][1:3] == ["-m", "ghdl"]
     assert "--no-bitstream" in plan["metrics_argv"]
+    receipt_path = tmp_path / "source_receipt.json"
+    receipt = {"kind": "discover-perf-neorv32-fpga-source-stage-receipt",
+               "status": "accepted_source_stage_only", "stage": "fpga_metrics",
+               "source_revision": revision, "top": "neorv32_cpu",
+               "ordered_sources": records}
+    receipt_path.write_text(json.dumps(receipt))
+    selected = {**kwargs, "source_receipt_path": receipt_path,
+                "source_receipt_sha256": _sha(receipt_path)}
+    assert make_plan(**selected)["source_receipt_sha256"] == _sha(receipt_path)
+    receipt_path.write_text(json.dumps({**receipt, "ordered_sources": list(reversed(records))}))
+    selected["source_receipt_sha256"] = _sha(receipt_path)
+    with pytest.raises(ValueError, match="source_receipt_mismatch"):
+        make_plan(**selected)
     (root / "unit_10.vhd").write_text("-- changed\n")
     with pytest.raises(ValueError, match="input_changed"):
         make_plan(**kwargs)
+
+
+def test_published_source_receipt_rejects_library_drift() -> None:
+    selected = [{"path": "unit.vhd", "sha256": "a" * 64,
+                 "size": 12, "library": "neorv32"}]
+    manifest = {"source_revision": "revision", "top": "neorv32_cpu",
+                "ordered_sources": selected}
+    receipt = {
+        "kind": "discover-perf-neorv32-fpga-source-stage-receipt",
+        "status": "accepted_source_stage_only", "stage": "fpga_metrics",
+        "published_config_sha256": "9c94af894d38db97b54ca880addd4b4b2d638c81ab7f72b6926887b123a11d6c",
+        "candidate_manifest_sha256": "91e0f5302e0666d41bf86800342d46b8a92274c5a6d03245a26ae152915ab007",
+        "source_revision": "revision", "top": "neorv32_cpu",
+        "ordered_sources": selected,
+        "source_list_digest": "2e353585640bad803a8513bcc0373fc22506294249143f7e86d19ba3817ff9f3",
+    }
+    assert _accepted_source_receipt(receipt, manifest)
+    changed = {**receipt, "ordered_sources": [{**selected[0], "library": "work"}]}
+    assert not _accepted_source_receipt(changed, manifest)
