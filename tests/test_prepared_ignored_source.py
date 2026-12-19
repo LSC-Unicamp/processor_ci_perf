@@ -49,9 +49,12 @@ def test_ignored_new_rom_is_pinned_without_changing_checkout_index(tmp_path: Pat
     with pytest.raises(BaselineError, match="prepared_source_changed"):
         _check_revision(root, head, pin)
     (root / "rom.txt").write_text("1234\n")
+    (root / ".git" / "info" / "exclude").write_text("extra.tmp\n")
     (root / "extra.tmp").write_text("unreviewed\n")
+    _check_revision(root, head, pin)  # Unselected build artifact remains compatible.
+    selected_extra = {**pin, "consumed_headers": ["extra.tmp"]}
     with pytest.raises(BaselineError, match="prepared_source_incomplete"):
-        _check_revision(root, head, pin)
+        _check_revision(root, head, selected_extra)
 
 
 def test_published_riscv_fpga_patch_and_mutated_rom(tmp_path: Path) -> None:
