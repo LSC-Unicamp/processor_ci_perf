@@ -1,0 +1,55 @@
+{
+  "area": {
+    "cell_row_count": 51,
+    "filler_tap_area": null,
+    "macro_area": null,
+    "physical_footprint_area": null,
+    "sequential_cell_area": 582.1065,
+    "standard_cell_area": 1529.52948,
+    "status": "measured",
+    "unit": "library_area_unit"
+  },
+  "assumptions": {
+    "clock_period_ps": 10,
+    "core_margin_um": 2,
+    "core_utilization_percent": 5,
+    "corner": "BC",
+    "input_delay_ps": 0.46,
+    "lib_model": "NLDM",
+    "liberty_time_unit": "1ps",
+    "output_delay_ps": 0.11,
+    "place_density": 0.1,
+    "primary_vt": "RVT",
+    "voltage_v": 0.77
+  },
+  "kind": "perf-ordinary-asic-result",
+  "power": {
+    "raw_reported_value_w": 1.02,
+    "reason": "voltage_corner_or_activity_unpinned",
+    "status": "unavailable",
+    "value_w": null
+  },
+  "raw": {
+    "area_csv_sha256": "703323eeb86f586a971d0b5160fac33f03dedc85e58c4ef29c7be41b4a05baa8",
+    "finish_report_sha256": "404c3f6357f96b8d8db5ba728b58c3dbe7c46c4c9918903120dc378d00c312ee"
+  },
+  "schema_version": "1.0.0",
+  "source_digest": "8804cb08d07df049915d4a9451b0d6aa2de59987cb24eb1cd912d7395a6de35a",
+  "target_digest": "efd00196ce5b8ca52f8bfa780b32c72b49ca924b970151b7c5bd9ab1b728c2f5",
+  "timing": {
+    "achieved_fmax_mhz": 1135.66,
+    "clock_name": "main_clk",
+    "hold_violations": 0,
+    "minimum_period": 880.54,
+    "period_unit": "ps",
+    "requested_period": 10.0,
+    "requested_period_ns": 0.01,
+    "setup_violations": 1597,
+    "source_port": "clk",
+    "status": "measured",
+    "timing_objective": "failed",
+    "tool_stage": "finish",
+    "wns": -870.54
+  },
+  "tool_stage": "finish"
+}

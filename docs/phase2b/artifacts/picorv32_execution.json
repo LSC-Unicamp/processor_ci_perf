@@ -1,0 +1,46 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/rtl.f",
+      "sha256": "f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/openroad.mk",
+      "sha256": "b04f371ed0da6a029c8250df0b31669cd7ed73236961b257f257d4b632ddaf2c"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/time.txt",
+      "sha256": "9d33e4485e222b32cf4b7721594a438cf8641fd19aa4ea8880334458220c57d9"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/reports/asap7_report.csv",
+      "sha256": "703323eeb86f586a971d0b5160fac33f03dedc85e58c4ef29c7be41b4a05baa8"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/reports/asap7/picorv32/base/6_finish.rpt",
+      "sha256": "404c3f6357f96b8d8db5ba728b58c3dbe7c46c4c9918903120dc378d00c312ee"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/reports/asap7/picorv32/base/synth_check.txt",
+      "sha256": "969e25d2051039d5e66eaf2dbc03f3f0bdbab99abf0af325ac2638b0e291296d"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797639440.3452513,
+  "job_id": "29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "c5d0c33ab54a923c588268b3f678f77ed6612c387ace24b266351d2e0786e0e6",
+  "schema_version": "1.0.0",
+  "started_at": 1797637873.6817803,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase2-ordinary-run/state/29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed/results/stdout.log",
+    "sha256": "3f84cefdeb01f8d87e93f250270cdef3ac411bd0abbf78ddb2d5f5a57bfdf59c"
+  }
+}

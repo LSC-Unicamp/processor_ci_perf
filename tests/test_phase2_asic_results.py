@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import re
 from pathlib import Path
 
 import pytest
@@ -43,10 +44,19 @@ def test_real_finish_separates_area_timing_and_unqualified_power(tmp_path: Path)
                                          assumptions={"voltage_v": 0.77, "corner": "FF",
                                                       "activity": {"kind": "vectorless"}})
     assert weak_power["power"]["status"] == "unavailable"
+    no_power = tmp_path / "no_power.rpt"
+    no_power.write_text(re.sub(r"^Total\s+.*100\.0%\s*$", "", FINISH.read_text(), flags=re.M))
+    missing_power = normalize_ordinary_asic(_area(tmp_path), no_power,
+                                            source_digest=SHA, target_digest=SHA,
+                                            clock_binding=CLOCK, assumptions={})
+    assert missing_power["power"]["reason"] == "power_report_missing"
 
 
 def test_missing_finish_preserves_partial_area_and_unbound_clock(tmp_path: Path) -> None:
     area = _area(tmp_path)
+    with pytest.raises(AsicReportError, match="missing_final_report"):
+        normalize_ordinary_asic(area, None, source_digest=SHA,
+                                target_digest=SHA, clock_binding=CLOCK, assumptions={})
     partial = normalize_ordinary_asic(area, None, source_digest=SHA,
                                       target_digest=SHA, clock_binding=CLOCK,
                                       assumptions={}, last_stage="synth")

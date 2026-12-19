@@ -128,6 +128,8 @@ def normalize_ordinary_asic(
         raise AsicReportError("invalid_stage", last_stage)
     csv_bytes = Path(area_csv).read_bytes() if area_csv is not None else None
     finish_bytes = Path(finish_report).read_bytes() if finish_report is not None else None
+    if last_stage == "finish" and finish_bytes is None:
+        raise AsicReportError("missing_final_report", "finish")
     if finish_bytes is not None and last_stage != "finish":
         raise AsicReportError("contradictory_stage", last_stage)
     try:
@@ -140,8 +142,11 @@ def normalize_ordinary_asic(
               {"status": "unavailable", "reason": "finish_not_reached", "wns": None})
     raw_power_w = None
     if finish_text is not None:
-        raw_power = _one(_POWER, finish_text, "power summary")
-        raw_power_w = _number(raw_power.group(4), label="power")
+        power_matches = list(_POWER.finditer(finish_text))
+        if len(power_matches) > 1:
+            raise AsicReportError("missing_or_ambiguous_measurement", "power summary")
+        if power_matches:
+            raw_power_w = _number(power_matches[0].group(4), label="power")
     pins = {key: assumptions.get(key) for key in ("voltage_v", "corner", "activity")}
     power_qualified = (_number(pins["voltage_v"], label="voltage", positive=True)
                        if pins["voltage_v"] is not None else None)
@@ -152,7 +157,8 @@ def normalize_ordinary_asic(
                       and bool(re.fullmatch(r"[0-9a-f]{64}", activity["sha256"])))
     if (raw_power_w is None or power_qualified is None or not isinstance(pins["corner"], str) or not pins["corner"]
             or not activity_valid):
-        power = {"status": "unavailable", "reason": ("finish_not_reached" if raw_power_w is None
+        power = {"status": "unavailable", "reason": ("finish_not_reached" if finish_text is None
+                 else "power_report_missing" if raw_power_w is None
                  else "voltage_corner_or_activity_unpinned"),
                  "value_w": None, "raw_reported_value_w": raw_power_w}
     else:
