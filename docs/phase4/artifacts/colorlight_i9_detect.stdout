@@ -1,0 +1,3 @@
+cmsisDAP: failed to find compatible CMSIS-DAP v2 device
+cmsisDAP v2: try USB bulk init but failed
+cmsisDAP v1: try HID init but failed

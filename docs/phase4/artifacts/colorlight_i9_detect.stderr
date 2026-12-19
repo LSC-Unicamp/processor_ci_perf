@@ -1,0 +1,2 @@
+cmsisDAP: No CMSIS-DAP v1 device found
+JTAG init failed with: Error: no USB backend available
