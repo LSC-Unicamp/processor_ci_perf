@@ -44,10 +44,24 @@ The published neutral config has an embedded approved patch against upstream
 `def2d90ed133fc0c052478dcbe6663295cdf8c21`. Discover's bounded
 materializer applied it in an isolated tree and rechecked the nine selected
 source hashes and staged `rom.txt` hash `5fbc9a32…`. This confirms a
-prepared-input mismatch in the archived corpus, but the reviewed published
-source still contains the clocked `mandelbrot.v` mixed assignment that the
-previous ORFS Slang run rejected. A separate private diagnostic changed that
-assignment and synthesized, but the edit is not in the reviewed publication
-and is not selected here. An independently checked nine-file native-Yosys
-`synth -noabc` is evidence for a possible alternative frontend profile; an
-ORFS final-job run under that profile must be evaluated separately.
+prepared-input mismatch in the archived corpus. The reviewed source still
+contains the clocked `mandelbrot.v` mixed assignment rejected by ORFS Slang.
+A separate private diagnostic changed that assignment and synthesized, but
+the edit is not in the reviewed publication and is not selected here.
+
+The exact nine-file source and ROM admit an **opt-in native Yosys frontend**
+without changing RTL. A fresh ORFS/ASAP7 run set `VERILOG_FILES` to those
+ordered `/source` paths and left `SYNTH_HDL_FRONTEND` empty; the pinned ORFS
+preamble then uses `read_verilog -defer -sv`. It used the prior candidate's
+65,536-bit memory limit, the source-backed `raw_clk` input, `make -j1`, a
+12 GiB/24 GiB container cap and a 120-second wall cap. The one run exited 0
+in 69.175 seconds, reported zero structural problems, and mapped the `riscv`
+top with 13,344 local cells. Its log, final statistics and final check SHA-256 values are
+`f58193258527f0148d1b9325df143b7dfbf70bd3d438ff68eaf1841e31dfc996`,
+`f25d032152ed9c103163fb7d9147eff498d36685de74b77bec64d7c1cf86a538`
+and `45925c2a332cbcdc25ef3ebe90950d483aefc3201e74efc0cb4a024610ad077d`.
+The full source, Makefile, tool argv and resource preflight are retained in
+`/home/gabcro/.cache/processorci-perf/asic-supported-review/riscv-fpga-native-orfs/result.json`
+at SHA-256 `6ba5d67babf0e13533c135372851d18572dea04460369a819269b6e436cc3dd8`.
+This is a separate current-patch exploratory synthesis profile, not a
+revision of the archived Slang failure or physical ASIC qualification.
