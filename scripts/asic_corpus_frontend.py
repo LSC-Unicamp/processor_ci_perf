@@ -94,7 +94,8 @@ _PINNED = {
         "b3ae6dd5c1ff57efa31d02a8407e03823dff38c478ce1095ecd0e340fafe2018",
         "aefefae20b77fa61ba306bff36a72f42ae4cc028",
         "738cd28aef46b34bfc480d42d6328aadc0222ed3bd8b01135fc7921ae790f74a",
-        "unsupported", (), "top_interface_branch_elaborates_but_has_conflicting_drivers",
+        "selected", ("--single-unit", "--allow-toplevel-iface-ports"),
+        "source_backed_top_interface_frontend_only",
     ),
 }
 
@@ -150,9 +151,15 @@ def select_frontend_profile(
     result["profile_status"] = status
     result["reason"] = reason
     if status == "selected":
-        # These flags are authored in the exact audited config. No inferred
-        # frontend switches are promoted into the public stage job.
-        if config.get("synth_slang_args") != list(flags):
+        # RS5 and e203 flags are authored in their audited configs. VeeR's
+        # exact top declares two interface ports and its pinned ASIC run
+        # passed canonicalization before timing out during ABC mapping.
+        authored = config.get("synth_slang_args")
+        flags_match = (
+            authored in (None, []) if key == "Cores-VeeR-EL2"
+            else authored == list(flags)
+        )
+        if not flags_match:
             result["profile_status"] = "unsupported"
             result["reason"] = "authored_frontend_flags_mismatch"
         else:

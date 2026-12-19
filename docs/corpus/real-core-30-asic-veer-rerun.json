@@ -1,0 +1,273 @@
+{
+  "prepared": {
+    "config_key": "Cores-VeeR-EL2",
+    "config_sha256": "b3ae6dd5c1ff57efa31d02a8407e03823dff38c478ce1095ecd0e340fafe2018",
+    "source_revision": "aefefae20b77fa61ba306bff36a72f42ae4cc028",
+    "source_root": "/home/gabcro/.cache/processorci-perf/corpus30-asic-20261219/Cores-VeeR-EL2",
+    "ordered_sources": [
+      {
+        "path": "config/common_defines.vh",
+        "sha256": "cedcd7fd23f21803bc27a3f6d3c19cc2f447990a5b715f35626cc7e919af40a9"
+      },
+      {
+        "path": "design/include/el2_def.sv",
+        "sha256": "3cd80efbf48788104ecc3f1d2c0c69ed9433e36a85e2f9a0a21a8ac2abeb9dc6"
+      },
+      {
+        "path": "design/el2_lockstep_pkg.sv",
+        "sha256": "07dafcb9f86b9487400b2aec7a51dfd290e18b1a4691bfe3552fdecc28e4b4d5"
+      },
+      {
+        "path": "design/lib/el2_assert.sv",
+        "sha256": "5821bb9acf071409f752f776505329686fd502334cb1db9078fa1051f26c462c"
+      },
+      {
+        "path": "design/el2_mubi_pkg.sv",
+        "sha256": "f2eb46fe315592765af76179871db00e62c08e980974e46d4e5e3ec96e4455c7"
+      },
+      {
+        "path": "design/el2_veer_wrapper.sv",
+        "sha256": "61ff0e5656757d7dc0e84e245c5f385f6ecc0273139b11d2114820f0e4f4a2c4"
+      },
+      {
+        "path": "design/el2_veer_lockstep.sv",
+        "sha256": "7115f911923edc704cc681832dec4ebdea16f7bb63242853a9e73d6ffd86b53f"
+      },
+      {
+        "path": "design/el2_mem.sv",
+        "sha256": "407e49ac960503befbc02fd5eb7aad283e938ae27f546f2089a44246bea46016"
+      },
+      {
+        "path": "design/el2_pic_ctrl.sv",
+        "sha256": "1dd6b90a3c50a5e0c9f6dc7b8f10f9dc0283e573c27421a526bd8e0f91a6d3cc"
+      },
+      {
+        "path": "design/el2_veer.sv",
+        "sha256": "3c1df18fbb7c0c753ed51cd842c9d58c7b04c9d485d8ec9d79177885afd610e7"
+      },
+      {
+        "path": "design/el2_dma_ctrl.sv",
+        "sha256": "d11485a16ce5f5037f383f604af7a668ffeed9ce257a596feb27481eea15c614"
+      },
+      {
+        "path": "design/el2_pmp.sv",
+        "sha256": "a520a697ccbe6413781298905f2a5e97e3c91a4243d820eb665e43149838f5b9"
+      },
+      {
+        "path": "design/ifu/el2_ifu_aln_ctl.sv",
+        "sha256": "7930b686dcd61a3076e22e03dfa96173ab642d3e0ec08daa0db2384996326218"
+      },
+      {
+        "path": "design/ifu/el2_ifu_compress_ctl.sv",
+        "sha256": "be4cfb11f0a8958db436e607025a7e96736ee1112615bbe5fbfcf1333f00c99f"
+      },
+      {
+        "path": "design/ifu/el2_ifu_ifc_ctl.sv",
+        "sha256": "f0085e3288f3e4ed54dfaa45c386c16daf6a2298c3ae39721726a168f07576f8"
+      },
+      {
+        "path": "design/ifu/el2_ifu_bp_ctl.sv",
+        "sha256": "9b7065201916511b3e1fb6d0b8415ce74b4caf3afbd913b39d005c4db0bdf611"
+      },
+      {
+        "path": "design/ifu/el2_ifu_ic_mem.sv",
+        "sha256": "d40029dd544aad109a6572ddeb8e7bfd0bb877f94ac94f9292c34275b1b87289"
+      },
+      {
+        "path": "design/ifu/el2_ifu_mem_ctl.sv",
+        "sha256": "d797e774880d3d0a0d0ce454c371085f7f12092522456080d180440884f1f835"
+      },
+      {
+        "path": "design/ifu/el2_ifu_iccm_mem.sv",
+        "sha256": "45c2a87ca6eab5aab3f98e5c785d59ac93e15d62810e8e08c1e2c1635165e444"
+      },
+      {
+        "path": "design/ifu/el2_ifu.sv",
+        "sha256": "f7300e7a2f0e4e530f1dba8c8298d045e4dcb20071f00f3f326ecb3c53cb3113"
+      },
+      {
+        "path": "design/dec/el2_dec_decode_ctl.sv",
+        "sha256": "d9aa32a9512b55755685351fdfa0681a6b645becea0ee6a5beeef92f4bb2ab56"
+      },
+      {
+        "path": "design/dec/el2_dec_gpr_ctl.sv",
+        "sha256": "35d69d835e2db454cdd5f8fdda251344fa0520e1f66c4b244aaf4278c3e93aca"
+      },
+      {
+        "path": "design/dec/el2_dec_ib_ctl.sv",
+        "sha256": "e5aea85a31b90ff591460e6114c0c81c48936a0f99ec4f95e0f62b7cb2e66fb0"
+      },
+      {
+        "path": "design/dec/el2_dec_pmp_ctl.sv",
+        "sha256": "63537fb664ffdc290e67bb9f161d76725bb727ab8b50908ed7c38ab640645f95"
+      },
+      {
+        "path": "design/dec/el2_dec_tlu_ctl.sv",
+        "sha256": "242ed4667d0e849aac636b0646bc3750aa1e9afc8a19a95a82b4e97f8e6f22fc"
+      },
+      {
+        "path": "design/dec/el2_dec_trigger.sv",
+        "sha256": "a81301f1fdfe715d1b459a4ff954cc01ee65a30e8a081b84682edd1c09c4c07d"
+      },
+      {
+        "path": "design/dec/el2_dec.sv",
+        "sha256": "e8c378100293edfd140fb064cf6f1cb00c8886f12ffc4c7c5a4c2a527af271ba"
+      },
+      {
+        "path": "design/exu/el2_exu_alu_ctl.sv",
+        "sha256": "0f8e5cbbeb9c04757362ce655ec021db2a029d8b6e8550941893594383c5059d"
+      },
+      {
+        "path": "design/exu/el2_exu_mul_ctl.sv",
+        "sha256": "04a8b491350e27d19b0140e3a303f1d5038cf115cd4067dafedebd7e75ff538d"
+      },
+      {
+        "path": "design/exu/el2_exu_div_ctl.sv",
+        "sha256": "80bf0b3cb3b2585341fc98194dea410550fb604ad66ac2047afb086f835343b4"
+      },
+      {
+        "path": "design/exu/el2_exu.sv",
+        "sha256": "84d25ee8c0550ef38a6a15d6ae5788d0c0bb13785bb19c5e9e1911ce05fd07af"
+      },
+      {
+        "path": "design/lsu/el2_lsu.sv",
+        "sha256": "58690ecff8b23840f372b8b2594fa7e2c9a64b8ad1c51f379c36d618d60a343f"
+      },
+      {
+        "path": "design/lsu/el2_lsu_clkdomain.sv",
+        "sha256": "b697d897d2922e27533be1b9d9feac3bdbf4c9b033920e9e87434f002544005e"
+      },
+      {
+        "path": "design/lsu/el2_lsu_addrcheck.sv",
+        "sha256": "3fe66d70ff9da1de31e7ca98b818c3c3c62516511636da114e2af79351f480f0"
+      },
+      {
+        "path": "design/lsu/el2_lsu_lsc_ctl.sv",
+        "sha256": "df2b2ff5c14742d40e67becc6b3f2043e2bf9b987edfac6406cfa384543e0109"
+      },
+      {
+        "path": "design/lsu/el2_lsu_stbuf.sv",
+        "sha256": "b4433646f8b49b0b108969cbd7e31d1d5290eab6f150e85b722acef84207367b"
+      },
+      {
+        "path": "design/lsu/el2_lsu_bus_buffer.sv",
+        "sha256": "fc1a654fa9fb37543586db710a54f2e3027b9abf35f58d0c1f23c5fdb33526b0"
+      },
+      {
+        "path": "design/lsu/el2_lsu_bus_intf.sv",
+        "sha256": "767aeb9febe8ce529c9aa3cf71750cb52fe0b540ff08fd2d0cd8d36d3f48ec24"
+      },
+      {
+        "path": "design/lsu/el2_lsu_ecc.sv",
+        "sha256": "02f0a45f4d7c509850a9025fc2aa430cc2f8fcd7be66d467fe59218fefe4ed67"
+      },
+      {
+        "path": "design/lsu/el2_lsu_dccm_mem.sv",
+        "sha256": "ab1ac2d02eef9c646f51c73bc96626eec732b9b48db1e5e77331637a1a7b21e1"
+      },
+      {
+        "path": "design/lsu/el2_lsu_dccm_ctl.sv",
+        "sha256": "fe5243f5b70db1b6ce76f9bff97f929f330f71b050054b0dee9e3070ebe792d8"
+      },
+      {
+        "path": "design/lsu/el2_lsu_trigger.sv",
+        "sha256": "646a7b45823ec42b9efa5e92138374713260f30a46b8b9fadcc535f6bd4aac4e"
+      },
+      {
+        "path": "design/dbg/el2_dbg.sv",
+        "sha256": "b68928eb9a34f23bcb54163543ecbf54b41ce2e27596a9a1763ad5a638303dc7"
+      },
+      {
+        "path": "design/dmi/dmi_mux.v",
+        "sha256": "83ea180322a62782cabd36a12a762dde260dbe8b88de6a43f0f7a991c8ecec7b"
+      },
+      {
+        "path": "design/dmi/dmi_wrapper.v",
+        "sha256": "92897cf6d2aea3818e0710f0c45749871fa67b85b6d8f58b442ccb1f39950ee5"
+      },
+      {
+        "path": "design/dmi/dmi_jtag_to_core_sync.v",
+        "sha256": "1ba8a7792820fcdc2d5a0245a1bc1551cfc00e0eac045c0363fc65daf8e34fe8"
+      },
+      {
+        "path": "design/dmi/rvjtag_tap.v",
+        "sha256": "74c97dd515e121aca8ec05b3ecc225a051a10116c0f82017a8b0d42648719aa4"
+      },
+      {
+        "path": "design/lib/el2_lib.sv",
+        "sha256": "54f7fa4953f2e3350d91fe986d2a50ea9d934953695f4a72e4e171dc37741ca7"
+      },
+      {
+        "path": "design/lib/el2_mem_if.sv",
+        "sha256": "7badcf1dedd812a056d87160727350bd4fafc6e03952db84ee7e65fb4d3867c9"
+      },
+      {
+        "path": "design/lib/el2_prim_generic_buf.sv",
+        "sha256": "b0c32894b0e7b6c66ab78e1243c22c8b76f7d4e167a34c44a874cc9890d2288b"
+      },
+      {
+        "path": "design/lib/el2_prim_buf.sv",
+        "sha256": "1a32c64fa57b6eebd073257b3e9583b2d0122b5798feef59df4054fa37be4e6a"
+      },
+      {
+        "path": "design/lib/beh_lib.sv",
+        "sha256": "e8ee31b4883c3e3d5f9bac003183e74344af604eed918be3f0c73b223ffcc41d"
+      },
+      {
+        "path": "design/lib/mem_lib.sv",
+        "sha256": "a72a54780581748f725a249cebaae4ac30f74d88e631ec2c476a95ff4011f318"
+      },
+      {
+        "path": "design/lib/ahb_to_axi4.sv",
+        "sha256": "f54824fd95443014aa1e379472e8770a502dda4c55a07da844310e8a2fe25ab5"
+      },
+      {
+        "path": "design/lib/axi4_to_ahb.sv",
+        "sha256": "0dd95bb7ded6632924c831bb63e0f02d546f84a846953a9b334d04a407ebde79"
+      }
+    ],
+    "filelist_sha256": "3744f5b0db3f9ab917034f4e599545393c310ace86c87c5dd8e6ab1a79c935ed",
+    "makefile_sha256": "113f6e59e50bc1e309119d7354861c1d51ff168abd8d6f8263f0f52ac420ff6f",
+    "status": "prepared_not_executed"
+  },
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--memory=12g",
+    "--memory-swap=24g",
+    "--cpus=2",
+    "--user=1000:1000",
+    "--env",
+    "HOME=/work/home",
+    "--env",
+    "XDG_CACHE_HOME=/work/cache",
+    "--env",
+    "NUM_CORES=1",
+    "--env",
+    "CLK_PORT=clk",
+    "--env",
+    "MAKEFLAGS=-j1",
+    "--mount",
+    "type=bind,source=/home/gabcro/.cache/processorci-perf/asic-frontend-rerun-20261219/Cores-VeeR-EL2,target=/work",
+    "--mount",
+    "type=bind,source=/home/gabcro/.cache/processorci-perf/corpus30-asic-20261219/Cores-VeeR-EL2,target=/source,readonly",
+    "--mount",
+    "type=bind,source=/home/gabcro/Code/Processor_CI/processor_ci_perf,target=/perf,readonly",
+    "--workdir",
+    "/work",
+    "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+    "bash",
+    "-c",
+    "timeout 180 make -j1 --file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth"
+  ],
+  "memavailable_kib": 23617720,
+  "status": "failed",
+  "exit_code": 124,
+  "wall_seconds": 180.528,
+  "log_sha256": "f7221433d0afc25cabb70f7afee15c132d53bd25bddc83bf3bd5c4d11eaa4649",
+  "synth_stat_sha256": null,
+  "synth_check_sha256": null,
+  "synth_check_clean": false
+}

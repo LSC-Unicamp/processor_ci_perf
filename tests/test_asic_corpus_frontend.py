@@ -56,6 +56,30 @@ class FrontendSelectorTest(unittest.TestCase):
         self.assertEqual(result["profile_status"], "unsupported")
         self.assertEqual(result["reason"], "unreviewed_asic_frontend_profile")
 
+    def test_source_backed_veer_exception_rejects_authored_override(self):
+        ordered = [{"path": "design/top.sv", "sha256": "d" * 64}]
+        digest = hashlib.sha256(json.dumps(
+            ordered, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        row = {"config_key": "Cores-VeeR-EL2", "config_sha256": "e" * 64,
+               "source_revision": "f" * 40, "top_module": "el2_veer_wrapper"}
+        config = {"name": "Cores-VeeR-EL2", "top_module": "el2_veer_wrapper"}
+        pinned = ("e" * 64, "f" * 40, digest, "selected",
+                  ("--single-unit", "--allow-toplevel-iface-ports"),
+                  "source_backed_top_interface_frontend_only")
+        with patch.dict(_PINNED, {"Cores-VeeR-EL2": pinned}):
+            result = select_frontend_profile(
+                row, config, Path("source"), ordered, Path("output")
+            )
+            self.assertEqual(result["profile_status"], "selected")
+            self.assertEqual(result["slang_args"], list(pinned[4]))
+            changed = {**config, "synth_slang_args": ["--ignore-timing"]}
+            result = select_frontend_profile(
+                row, changed, Path("source"), ordered, Path("output")
+            )
+            self.assertEqual(result["profile_status"], "unsupported")
+            self.assertEqual(result["slang_args"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

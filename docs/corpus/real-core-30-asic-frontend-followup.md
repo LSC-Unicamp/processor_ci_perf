@@ -18,7 +18,7 @@ The tool image is `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a
 | NF5 | `--single-unit` resolves the header macros. | The 9,216-entry Dcache reset loop exceeds Slang's 4,000 iteration limit. Raising the limit or using the FPGA `SIMULATION` bypass changes the memory/profile decision and is not automatic. |
 | Anfield | Prepended pinned `vsrc/defines.v` and tried `--single-unit`. | Slang then hit a procedural internal assertion. The header is absent from the authored selected source list, so neither profile nor header addition is admitted. |
 | Aquila | `--single-unit` resolves the shared macros. | `distri_ram.v` initialization is unsupported and `uartboot.mem` is missing from the source-root runtime view. |
-| Cores-VeeR-EL2 | `--single-unit --allow-toplevel-iface-ports` reads and elaborates this prepared source. | Direct structural check reports 14 conflicting or undriven nets, including `ifu_axi_*` and grouped clocks. Do not treat the interface switch as a qualified synthesis profile. |
+| Cores-VeeR-EL2 | Its two pinned top interface ports support `--single-unit --allow-toplevel-iface-ports`. Select these exact frontend flags for this prepared source only. | ORFS canonicalization passed; the sole bounded run timed out in ABC mapping without a final synthesis check. ASIC completion remains unqualified. |
 
 ## Fresh selected runs
 
@@ -29,4 +29,4 @@ The immutable local receipts and raw artifacts are under `/home/gabcro/.cache/pr
 | RS5 | 12.361 s | `210e2c77f0ce25dd3f3aa8f3f23fe65f8c358f3af8ae851921eea3c79f7174fb` | `61d1d59469bb020c5636e2fe774dda0b4ec4a756170823f0e7842a41e0c63190` | `adc9f9aeb90a3b4d3a55767cebe32a5d707d4e3e3b47336fb73cc4d26df32d62` |
 | e203_hbirdv2 | 18.730 s | `8dfbf62989aca4c777cd83d439249fc171fddc34728279510e851c4d80450edc` | `7c612e49fede7345928e7ed3613605db50078b73cac7dcf69cd838d3bfdc612a` | `81c67635161d3704efb40e2c914d25c032dbad954548f54a11e018312f74a3a5` |
 
-The selector returns `profile_status="unsupported"` on unreviewed keys, missing or changed pins, unauthored switches, and the eleven remaining pinned cores. It never stages images or rewrites RTL. The production stage workflow can consume the two selected switches after independent review; the exploratory runner itself is unchanged here.
+The selector returns `profile_status="unsupported"` on unreviewed keys, missing or changed pins, unexpected authored switches, and the ten remaining pinned cores. It never stages images or rewrites RTL. The production stage workflow can consume the RS5/e203 flags and VeeR's source-backed frontend flags after independent review; the exploratory runner itself is unchanged here. VeeR's frontend selection must remain distinct from its incomplete ASIC synthesis.
