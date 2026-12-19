@@ -106,6 +106,7 @@ def select_rv12_bridge(
         "canonicalize_script_sha256": _sha(_CANONICALIZE.encode()),
         "tool_image": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
         "synlig_sha256": "88f7805ccdadeee0f0bc770af0cf3eee29ec7671ca0f38e2cae4cad5dee32b3c",
+        "rtlil_sha256": "4a0c6c2e856383e20953753da0519f8e789b725a8c016bcbf74a65c3b946485b",
         "original_orfs_canonicalize_sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
     }
 

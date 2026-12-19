@@ -19,10 +19,13 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+from asic_corpus_alternates import select_anfield_header, select_rv12_bridge
 from asic_corpus_frontend import REVIEWED_KEYS as FRONTEND_KEYS, select_frontend_profile
 from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
+from asic_corpus_native import REVIEWED_NATIVE_KEYS, select_native_frontend_profile
 from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
 from asic_published_riscuinho import prepare_published_riscuinho
+from asic_published_riscv_fpga import prepare_published_riscv_fpga
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
                                        key_in_prepared_pair, prepare, sha)
 
@@ -85,8 +88,41 @@ def _filelist_path(path: str) -> str:
     return f'"{path}"' if any(char.isspace() for char in path) else path
 
 
+def _mapped_cell_count(synth: Path, top: str) -> int | None:
+    """Read the mapped hierarchy total, or the exact single-module top.
+
+    A clean Yosys check can coexist with an empty optimized processor, so a
+    missing or zero cell total cannot qualify exploratory synthesis.
+    """
+    if not synth.is_file():
+        return None
+    sections = dict(re.findall(
+        r"(?ms)^=== (.+?) ===\s*\n(.*?)(?=^=== |\Z)",
+        synth.read_text(errors="replace"),
+    ))
+    section = sections.get("design hierarchy", sections.get(top))
+    if section is None:
+        return None
+    counts = re.findall(r"(?m)^\s*(\d+)\s+(?:\S+\s+)?cells\s*$", section)
+    return int(counts[-1]) if counts else 0
+
+
+def _synth_status(exit_code: int, synth: Path, check: Path, top: str) -> tuple[str, int | None]:
+    cells = _mapped_cell_count(synth, top)
+    clean_check = (check.is_file() and
+                   "Found and reported 0 problems." in check.read_text(errors="replace"))
+    if exit_code == 124:
+        return "timeout", cells
+    if exit_code == 0 and clean_check and cells == 0:
+        return "empty_mapped_top", cells
+    if exit_code == 0 and clean_check and cells is not None and cells > 0:
+        return "synthesis_completed", cells
+    return "synthesis_failed", cells
+
+
 def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = None,
-            published_riscuinho_config: Path | None = None) -> dict:
+            published_riscuinho_config: Path | None = None,
+            published_riscv_fpga_config: Path | None = None) -> dict:
     output = root / "runs" / f'{int(row["rank"]):02d}-{row["config_key"]}'
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"result_directory_not_empty:{output}")
@@ -103,6 +139,12 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 PERF / "docs/phase0/artifacts", output)
             prepared = {key: published_profile[key]
                         for key in ("source_root", "source_revision", "preparation")}
+        elif published_riscv_fpga_config is not None:
+            published_profile = prepare_published_riscv_fpga(
+                row, BENCH, published_riscv_fpga_config,
+                PERF / "docs/phase0/artifacts", output)
+            prepared = {key: published_profile[key]
+                        for key in ("source_root", "source_revision", "preparation")}
         else:
             published_profile = None
             prep_base = prepared_root if prepared_root and key_in_prepared_pair(row["config_key"]) else root
@@ -114,11 +156,15 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
             includes = published_profile["include_dirs"]
             defines = published_profile["defines"]
             published_sha = published_profile["published_neutral_sha256"]
-            result["published_riscuinho_profile"] = {
+            profile_key = ("published_riscv_fpga_profile" if published_riscv_fpga_config
+                           else "published_riscuinho_profile")
+            result[profile_key] = {
                 "synth_memory_max_bits": published_profile["synth_memory_max_bits"],
                 "clock_port": published_profile["clock_port"],
                 "staged_image": published_profile["staged_image"],
             }
+            if published_riscv_fpga_config:
+                result[profile_key]["frontend"] = "native"
             result["staged_images"] = [published_profile["staged_image"]]
         else:
             names, includes, defines, published_sha = _sources(row, config, source)
@@ -145,16 +191,48 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         if memory_profile:
             result["memory_profile"] = memory_profile
             names = memory_profile["final_ordered_sources"]
+        audited_sources = [{"path": name, "sha256": sha(source / name)} for name in names]
+        anfield_profile = (select_anfield_header(row, config, source, audited_sources)
+                           if row["config_key"] == "Anfield" else None)
+        rv12_bridge = (select_rv12_bridge(row, config, source, audited_sources)
+                       if row["config_key"] == "RV12" else None)
+        if anfield_profile:
+            names = [item["path"] for item in anfield_profile["ordered_sources"]]
+            result["anfield_header_profile"] = {
+                "header_sha256": anfield_profile["header_sha256"],
+                "authored_source_count": len(audited_sources),
+            }
+        if rv12_bridge:
+            result["rv12_bridge"] = {
+                key: value for key, value in rv12_bridge.items()
+                if key not in {"synlig_script", "canonicalize_script"}
+            }
         result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
         result["include_dirs"] = includes
         result["defines"] = defines
-        frontend_profile = (select_frontend_profile(row, config, source,
-                                                    result["ordered_sources"], output)
-                            if row["config_key"] in FRONTEND_KEYS and not published_profile
-                            else None)
+        if published_profile and published_profile.get("frontend") == "native":
+            frontend_profile = {
+                "profile_status": "selected", "frontend": "native",
+                "native_files": list(published_profile["native_files"]),
+                "include_dirs": includes, "defines": defines,
+                "slang_args": [], "image_staging": [],
+            }
+        elif anfield_profile:
+            frontend_profile = {**anfield_profile, "include_dirs": includes,
+                                "image_staging": []}
+        elif rv12_bridge:
+            frontend_profile = None
+        elif row["config_key"] in REVIEWED_NATIVE_KEYS and not published_profile:
+            frontend_profile = select_native_frontend_profile(
+                row, config, source, result["ordered_sources"])
+        elif row["config_key"] in FRONTEND_KEYS and not published_profile:
+            frontend_profile = select_frontend_profile(
+                row, config, source, result["ordered_sources"], output)
+        else:
+            frontend_profile = None
         if frontend_profile:
             result["frontend_profile"] = frontend_profile
-            if frontend_profile["profile_status"] != "selected":
+            if frontend_profile["profile_status"] not in {"selected", "selected_input_only"}:
                 raise ValueError(f"unsupported_asic_frontend_profile:{frontend_profile['reason']}")
             selected_includes = frontend_profile["include_dirs"]
             if (not isinstance(selected_includes, list)
@@ -164,7 +242,7 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 raise ValueError("invalid_asic_include_override")
             includes = list(selected_includes)
             result["include_dirs"] = includes
-            staged_images = []
+            staged_images = list(result.get("staged_images", []))
             for image in frontend_profile["image_staging"]:
                 if (not isinstance(image, dict)
                         or set(image) != {"source", "destination", "sha256"}
@@ -210,10 +288,18 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                                                for name in filelist_names))
         env = Environment(loader=FileSystemLoader(str(PERF / "templates")),
                           trim_blocks=True, lstrip_blocks=True)
+        native_mode = bool(frontend_profile and frontend_profile.get("frontend") == "native")
+        native_files = (frontend_profile.get("native_files", []) if native_mode else [])
+        if native_mode and (native_files != names or any(
+            not re.fullmatch(r"[A-Za-z0-9_./-]+", name) or ".." in Path(name).parts
+            for name in native_files
+        )):
+            raise ValueError("invalid_native_file_selection")
         context = {"design_name": row["top_module"], "design_nickname": row["top_module"],
                    "platform": "asap7", "synth_hierarchical": True,
                    "synth_min_keep_size": 10, "include_dirs": [f"/source/{name}" for name in includes],
-                   "verilog_files_file": "/work/rtl.f", "verilog_files": [],
+                   "verilog_files_file": "" if native_mode else "/work/rtl.f",
+                   "verilog_files": [f"/source/{name}" for name in native_files],
                    "sdc_file": "/perf/constraints/openroad.sdc",
                    "synth_slang_args": " ".join([*(f"-D {value}" for value in defines),
                                                  *(frontend_profile["slang_args"]
@@ -221,7 +307,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                    "slang_diag_json": "", "verilog_top_params": [],
                    "additional_lefs": False, "additional_libs": False,
                    "core_margin": 2, "core_utilization": 5, "place_density": 0.10,
-                   "synth_hdl_frontend": "slang", "synth_mock_large_memories": "",
+                   "synth_hdl_frontend": "" if native_mode else "slang",
+                   "synth_mock_large_memories": "",
                    "synth_memory_max_bits": (published_profile["synth_memory_max_bits"]
                                              if published_profile else
                                              memory_profile["synth_memory_max_bits"]
@@ -236,6 +323,34 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                            if line.startswith("MemAvailable:")))
         if mem_kib < 12 * 1024 * 1024 or shutil.disk_usage(output).free < 4 * 1024**3:
             raise ValueError("insufficient_resources_for_asic_synthesis")
+        if rv12_bridge:
+            scripts_dir = output / "scripts"
+            scripts_dir.mkdir()
+            (output / "synlig.ys").write_text(rv12_bridge["synlig_script"])
+            (scripts_dir / "synth_canonicalize.tcl").write_text(
+                rv12_bridge["canonicalize_script"])
+            if (sha(output / "synlig.ys") != rv12_bridge["synlig_script_sha256"]
+                or sha(scripts_dir / "synth_canonicalize.tcl")
+                    != rv12_bridge["canonicalize_script_sha256"]):
+                raise ValueError("rv12_bridge_script_drift")
+            synlig_argv = [
+                "docker", "run", "--rm", "--init", "--memory=4g", "--cpus=2",
+                "--user=1000:1000", "--mount", f"type=bind,source={output},target=/work",
+                "--mount", f"type=bind,source={source},target=/source,readonly",
+                "--workdir", "/work", "--entrypoint", "bash", IMAGE, "-lc",
+                "timeout 60 /rv-bench/toolchain/synlig/synlig -s /work/synlig.ys",
+            ]
+            result["synlig_argv"] = synlig_argv
+            with (output / "synlig.log").open("wb") as log:
+                synlig_run = subprocess.run(synlig_argv, stdout=log,
+                                            stderr=subprocess.STDOUT, timeout=75)
+            result["synlig_exit_code"] = synlig_run.returncode
+            result["synlig_log_sha256"] = sha(output / "synlig.log")
+            rtlil = output / "rv12.rtlil"
+            result["rtlil_sha256"] = sha(rtlil) if rtlil.is_file() else None
+            if (synlig_run.returncode or rtlil.is_symlink()
+                or result["rtlil_sha256"] != rv12_bridge["rtlil_sha256"]):
+                raise ValueError("rv12_synlig_checkpoint_mismatch")
         argv = ["docker", "run", "--rm", "--init", "--memory=12g", "--memory-swap=24g",
                 "--cpus=2", "--user=1000:1000", "--env", "HOME=/work/home",
                 "--env", "XDG_CACHE_HOME=/work/cache", "--env", "NUM_CORES=1",
@@ -243,13 +358,25 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 "--env", "MAKEFLAGS=-j1", "--mount", f"type=bind,source={output},target=/work",
                 "--mount", f"type=bind,source={source},target=/source,readonly",
                 "--mount", f"type=bind,source={PERF},target=/perf,readonly"]
-        if published_profile:
+        if published_profile and published_profile.get("image_mount_source"):
             argv.extend(["--mount", "type=bind,source="
                          f"{published_profile['image_mount_source']},"
                          f"target={published_profile['image_mount_target']},readonly"])
-        argv.extend(["--workdir", "/work", IMAGE, "bash", "-c",
-                     f"timeout {timeout} make -j1 --file={MAKEFILE} "
-                     "DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth"])
+        if rv12_bridge:
+            command = (
+                "for file in /rv-bench/toolchain/openroad-flow-scripts/flow/scripts/*; do "
+                "name=${file##*/}; "
+                "if [ \"$name\" != synth_canonicalize.tcl ] && "
+                "[ ! -e \"/work/scripts/$name\" ]; then "
+                "ln -s \"$file\" \"/work/scripts/$name\"; fi; done; "
+                f"timeout {timeout} make -j1 --file={MAKEFILE} "
+                "DESIGN_CONFIG=/work/openroad.mk SCRIPTS_DIR=/work/scripts "
+                "check-yosys check-openroad synth"
+            )
+        else:
+            command = (f"timeout {timeout} make -j1 --file={MAKEFILE} "
+                       "DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth")
+        argv.extend(["--workdir", "/work", IMAGE, "bash", "-c", command])
         result["argv"] = argv
         started = time.monotonic()
         with (output / "run.log").open("wb") as log:
@@ -265,11 +392,10 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         check = synth.with_name("synth_check.txt")
         result["synth_stat_sha256"] = sha(synth) if synth.is_file() else None
         result["synth_check_sha256"] = sha(check) if check.is_file() else None
-        clean_check = (check.is_file() and
-                       "Found and reported 0 problems." in check.read_text(errors="replace"))
-        result["status"] = ("synthesis_completed" if result["exit_code"] == 0 and
-                            result["synth_stat_sha256"] and clean_check
-                            else "timeout" if result["exit_code"] == 124 else "synthesis_failed")
+        result["status"], result["mapped_cells"] = _synth_status(
+            result["exit_code"], synth, check, row["top_module"])
+        if result["status"] == "empty_mapped_top":
+            result["diagnostic"] = "zero mapped cells in selected top"
         if result["status"] == "synthesis_failed":
             lines = (output / "run.log").read_text(errors="replace").splitlines()
             result["diagnostic"] = next((line.strip()[:600] for line in reversed(lines)
@@ -292,18 +418,25 @@ def main() -> None:
                         help="existing pinned VeeR-EL2 and CVA6 dependency preparation")
     parser.add_argument("--published-riscuinho-config", type=Path,
                         help="explicit current published RISCuinho patch/profile replay; rank 2 only")
+    parser.add_argument("--published-riscv-fpga-config", type=Path,
+                        help="explicit current published riscv_fpga native replay; rank 3 only")
     args = parser.parse_args()
     if args.timeout < 1 or args.start < 1 or args.stop > 30 or args.start > args.stop:
         parser.error("invalid rank range or timeout")
     if args.published_riscuinho_config and (args.start, args.stop) != (2, 2):
         parser.error("published RISCuinho replay requires --start 2 --stop 2")
+    if args.published_riscv_fpga_config and (args.start, args.stop) != (3, 3):
+        parser.error("published riscv_fpga replay requires --start 3 --stop 3")
+    if args.published_riscuinho_config and args.published_riscv_fpga_config:
+        parser.error("choose one published preparation")
     args.root.mkdir(parents=True, exist_ok=True)
     with AUDIT.open(newline="") as stream:
         rows = [row for row in csv.DictReader(stream)
                 if args.start <= int(row["rank"]) <= args.stop]
     for row in rows:
         result = run_one(row, args.root, args.timeout, args.prepared_root,
-                         args.published_riscuinho_config)
+                         args.published_riscuinho_config,
+                         args.published_riscv_fpga_config)
         print(f"{result['rank']:02d} {result['config_key']}: {result['status']} "
               f"{result.get('diagnostic', '')}", flush=True)
 

@@ -1,4 +1,4 @@
-"""Source identity gates for the two native-Yosys ASIC candidates."""
+"""Native-Yosys source gates and mapped-top qualification boundary."""
 
 import hashlib
 import json
@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from asic_corpus_native import _PINS, select_native_frontend_profile  # noqa: E402
+from run_real_core_asic_corpus import _synth_status  # noqa: E402
 
 
 class NativeCandidateTest(unittest.TestCase):
@@ -54,6 +55,21 @@ class NativeCandidateTest(unittest.TestCase):
                         )
                         self.assertEqual(rejected["reason"], "pinned_native_source_drift")
                         files[1].write_bytes(b"module register; endmodule\n")
+
+    def test_zero_cell_core_is_not_completed_synthesis(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            synth, check = root / "synth_stat.txt", root / "synth_check.txt"
+            check.write_text("Found and reported 0 problems.\n")
+            synth.write_text("=== Core ===\n\n  2 ports\n  2 port bits\n")
+            self.assertEqual(_synth_status(0, synth, check, "Core"),
+                             ("empty_mapped_top", 0))
+            synth.write_text("=== Core ===\n  1 cells\n=== design hierarchy ===\n"
+                             "  105  12.4 cells\n")
+            self.assertEqual(_synth_status(0, synth, check, "Core"),
+                             ("synthesis_completed", 105))
+            self.assertEqual(_synth_status(124, synth, check, "Core"),
+                             ("timeout", 105))
 
 
 if __name__ == "__main__":

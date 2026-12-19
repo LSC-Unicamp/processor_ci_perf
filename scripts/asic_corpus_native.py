@@ -26,6 +26,8 @@ _PINS = {
     ),
 }
 
+REVIEWED_NATIVE_KEYS = frozenset(_PINS)
+
 
 def select_native_frontend_profile(
     row: dict, config: dict, source: Path, ordered_sources: list[dict],
