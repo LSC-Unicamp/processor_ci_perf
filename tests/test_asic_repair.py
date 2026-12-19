@@ -35,10 +35,34 @@ def test_saved_frontend_and_environment_failures_keep_owners():
                       b"non-blocking assignment\n")
     assert _classify(macro_frontend)["code"] == "frontend"
     assert (_classify(missing_image)["code"], _classify(missing_image)["owner"]) == (
-        "source_closure", "Discover")
+        "readmem_image", "Perf")
+    assert _classify(missing_image)["repair_proposal"]["required_replay_gate"] == (
+        "stage_pinned_image_and_replay")
     environment = _classify(missing_tool)
     assert (environment["code"], environment["owner"]) == ("environment", "execution_profile")
     assert environment["repair_proposal"]["failing_plan_digest"] == "a" * 64
+
+
+@pytest.mark.parametrize(("line", "code", "gate"), [
+    (b"../source/rtl/pkg.sv:26: ERROR: duplicate definition of 'RS5_pkg'\n",
+     "frontend_profile", "review_compilation_unit_and_source_profile"),
+    (b"../source/rtl/top.v:32: ERROR: unknown macro or compiler directive '`BR_BEQ'\n",
+     "frontend_profile", "review_compilation_unit_and_source_profile"),
+    (b"ERROR: '/source/RTL/Other': No such file or directory\n",
+     "filelist_encoding", "quote_filelist_path_and_replay"),
+    (b"../source/regfile.v:23: ERROR: non-blocking assignments unsupported in design initialization\n",
+     "frontend", "same_stage_frontend_replay"),
+    (b"../source/cache.v:364: ERROR: non-blocking assignment to variable 'next_state' is not supported after previous blocking assignment\n",
+     "frontend", "same_stage_frontend_replay"),
+    (b"ERROR: Internal frontend error at slang_frontend.cc:3562\n",
+     "frontend", "same_stage_frontend_replay"),
+    (b"../source/dffs.v:195: ERROR: unsynthesizable timing control (ignore with '--ignore-timing')\n",
+     "frontend", "same_stage_frontend_replay"),
+])
+def test_corpus_frontend_failures_route_to_profile_review(line, code, gate):
+    result = _classify(line)
+    assert result["code"] == code
+    assert result["repair_proposal"]["required_replay_gate"] == gate
 
 
 def test_memory_size_and_missing_macro_are_distinct():

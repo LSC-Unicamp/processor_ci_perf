@@ -21,9 +21,15 @@ class AsicRepairError(ValueError):
 
 
 _RULES: tuple[tuple[re.Pattern[str], str, str, str], ...] = (
+    (re.compile(r"(?:can\s*not|cannot|failed to)\s+open\s+file.*\$(?:readmemh|readmemb)|\$(?:readmemh|readmemb).*?(?:missing|not found|no such file)", re.I),
+     "readmem_image", "Perf", "stage_pinned_image_and_replay"),
+    (re.compile(r"(?:unknown macro or compiler directive|duplicate definition of .*_pkg|top-level module .*unconnected interface port)", re.I),
+     "frontend_profile", "Perf", "review_compilation_unit_and_source_profile"),
+    (re.compile(r"['\"]/source/.*?['\"]:\s+No such file or directory", re.I),
+     "filelist_encoding", "Perf", "quote_filelist_path_and_replay"),
     (re.compile(r"(?:cannot|can not|could not|failed to)\s+(?:open|read|find)\s+(?:source|file|include)|unknown\s+module|missing\s+(?:module|package)|duplicate\s+(?:module|definition)", re.I),
      "source_closure", "Discover", "publish_and_replay_neutral_source"),
-    (re.compile(r"(?:syntax|parse|elaboration)\s+error|unsupported\s+(?:syntax|construct)|cannot\s+synthesize|blocking assignment.*not supported after previous non-blocking assignment", re.I),
+    (re.compile(r"(?:syntax|parse|elaboration)\s+error|unsupported\s+(?:syntax|construct)|cannot\s+synthesize|(?:non-)?blocking assignment.*not supported after previous (?:non-)?blocking assignment|non-blocking assignments unsupported in design initialization|internal frontend error|unsynthesizable timing control", re.I),
      "frontend", "Perf", "same_stage_frontend_replay"),
     (re.compile(r"(?:memory|mem)\s+(?:size|bit|cell|array).*?(?:limit|exceed|too large)|(?:limit|exceed).*?(?:memory size|memory bits)|memory_map.*?(?:failed|limit)", re.I),
      "memory_size_limit", "Perf", "memory_organization_review"),
@@ -44,7 +50,9 @@ _RULES: tuple[tuple[re.Pattern[str], str, str, str], ...] = (
 )
 
 _CHANGE_KIND = {"source_closure": "source", "integration": "source",
-                "frontend": "target", "memory_size_limit": "memory",
+                "readmem_image": "target", "filelist_encoding": "target",
+                "frontend_profile": "target", "frontend": "target",
+                "memory_size_limit": "memory",
                 "missing_macro_binding": "memory", "pdn": "target",
                 "floorplan": "target", "cts_or_route": "target",
                 "resource": "target", "environment": "target"}
