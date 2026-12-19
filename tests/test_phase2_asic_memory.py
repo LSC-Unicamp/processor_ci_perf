@@ -10,7 +10,7 @@ import pytest
 
 from core.phase2_asic_memory import (
     MemoryBoundaryError, diagnose_macro_netlist, inventory_memory_netlist,
-    materialize_macro_handoff,
+    materialize_macro_handoff, qualify_riscv_fpga_area_inventory,
 )
 
 
@@ -122,3 +122,37 @@ def test_macro_netlist_requires_exact_instances_and_no_leftovers(tmp_path: Path)
                                     macro_name="fakeram7_1024x8", expected_instances=8)
     assert result["disposition"] == "incomplete_binding"
     assert len(result["remaining_memories"]) == 2
+
+
+def test_area_only_gate_requires_exact_arrays_and_output_hold_boundary(tmp_path: Path) -> None:
+    modules = {"riscv": {"cells": {"memory_bus_0": {"type": "memory_bus"},
+                                    "eeprom_holding": _mem(width=8, size=4, rd=4, clock="0000"),
+                                    "registers": _mem(width=32, size=32, rd=3, clock="000")}},
+               "memory_bus": {"cells": {"ram_0": {"type": "ram$riscv.memory_bus_0.ram_0"},
+                                        "ram_1": {"type": "ram$riscv.memory_bus_0.ram_1"},
+                                        "rom_0": {"type": "rom"},
+                                        "peripherals_0": {"type": "peripherals"}}},
+               "rom": {"cells": {"memory": _mem(width=30, size=1024, wr=0, clock="0")}},
+               "peripherals": {"cells": {
+                   "$auto$proc_rom.cc:155:do_switch$2": _mem(width=16, size=128, wr=0, clock="0")}}}
+    for bank in range(2):
+        q, d, reads = list(range(200, 232)), list(range(300, 332)), list(range(100, 132))
+        cells = {f"storage_{lane}": _mem(width=8, size=1024, clock="0")
+                 for lane in range(4)}
+        for lane in range(4):
+            cells[f"storage_{lane}"]["connections"] = {"RD_DATA": reads[lane * 8:(lane + 1) * 8]}
+        cells["$driver$data_out"] = {"type": "$dff", "parameters": {"WIDTH": format(32, "b")},
+                                     "connections": {"CLK": [1], "Q": q, "D": d}}
+        cells["read_hold"] = {"type": "$mux", "connections": {
+            "A": reads, "B": q, "S": [2], "Y": d}}
+        modules[f"ram$riscv.memory_bus_0.ram_{bank}"] = {
+            "cells": cells, "ports": {"clk": {"bits": [1]},
+                                     "write_enable": {"bits": [2]},
+                                     "data_out": {"bits": q}}}
+    path = tmp_path / "inventory.json"
+    digest = _write(path, {"modules": modules})
+    assert qualify_riscv_fpga_area_inventory(path, sha256=digest)["disposition"] == "area_only_candidate"
+    modules["ram$riscv.memory_bus_0.ram_0"]["cells"]["read_hold"]["connections"]["S"] = [9]
+    digest = _write(path, {"modules": modules})
+    with pytest.raises(MemoryBoundaryError, match="unreviewed_output_boundary"):
+        qualify_riscv_fpga_area_inventory(path, sha256=digest)

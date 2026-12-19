@@ -34,8 +34,9 @@ the normalized result is
 the log is `23249ba43c5c427eb93b0a976e0ff6b9a53ba1b85c3ae446a05fa531d4ed17bf`,
 and GNU Time is
 `616c729390952ec824193adef12ad29006f108a1395d6ea860f74317f30f3107`.
-It found eight 1,024 × 8 RAM lanes, **each with `RD_CLK_ENABLE=0`** (one read,
-one write port), and four additional organizations: a 1,024 × 30 initialized
+It found **12 arrays total**: eight 1,024 × 8 RAM lanes, each with
+`RD_CLK_ENABLE=0` (one read, one write port), and four additional organizations:
+a 1,024 × 30 initialized
 ROM, a 128 × 16 peripheral ROM, 32 × 32 processor registers with three read
 ports, and 4 × 8 EEPROM holding storage with four read ports. There were no
 unresolved hierarchy cells. The Yosys memory cell's asynchronous read
@@ -55,6 +56,29 @@ and preflight receipt is
 `17710cc8949090d3d6994d1263c87cf09d9ec7ac7509ef452bb215e863cc2955`.
 These are retained for review, not authorization to bypass the failed
 interface check.
+
+The subsequent source-only area review checked both elaborated `ram` module
+instances. Each has four asynchronous-read `$mem_v2` lanes and one 32-bit
+`$dff` on the `data_out` port. A 32-bit mux feeds the DFF's D input from the
+four lane read-data buses or the prior Q value, with `write_enable` as select;
+the DFF clock is the module `clk`. This is the separate registered-output and
+write-hold boundary seen in the source. It permits a **candidate area-only**
+macro substitution under the reviewed scope, while leaving the FakeRAM's
+latency, unknown behavior, and functional equivalence unqualified. The new
+`qualify_riscv_fpga_area_inventory` guard requires the exact eight RAM paths,
+the four other arrays and both FF/mux structures; a changed lane, control,
+count or hierarchy rejects.
+
+A new synth-only command is prepared and has not been launched. Its
+`run-reviewed-area-synth.sh` SHA-256 is
+`2a6a5e61b467bc4000606780fd79b54daf9ac0f1b31db5dc2f7bbe90da343f35`;
+`synth-preflight.json` is
+`511bf01453fe59004a93e64b94d85013c5b42582853f5ec84ede7be7c19eca87`,
+and the pure saved-inventory qualification is
+`035bf2cdcd507c8e4eab0e2e3e9d8363cf11c0898a7a21b2b503890f623ecfa8`.
+The command rechecks all source, view, clock, script and inventory pins plus
+the resource gates, then invokes one ORFS synthesis without repeating the
+inventory probe. It remains pending independent command review.
 
 ## Selected published job and organization
 

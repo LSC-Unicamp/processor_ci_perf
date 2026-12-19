@@ -284,3 +284,67 @@ def riscv_fpga_8lane_wrapper(*, ram_source: Path, ram_sha256: str) -> bytes:
         "",
     ])
     return "\n".join(lines).encode("utf-8")
+
+
+def qualify_riscv_fpga_area_inventory(path: Path, *, sha256: str) -> dict[str, Any]:
+    """Admit only the measured riscv_fpga area-estimation memory boundary.
+
+    Yosys presents asynchronous reads on eight byte arrays. A separate
+    source-bound output DFF and write-hold mux implement the external clocked
+    read. This structural check does not assert FakeRAM functional equivalence.
+    """
+    receipt = inventory_memory_netlist(path, sha256=sha256, top="riscv")
+    ram_paths = {f"riscv/memory_bus_0/ram_{bank}/storage_{lane}"
+                 for bank in range(2) for lane in range(4)}
+    observed = {a["instance"]: a for a in receipt["arrays"]}
+    other = {
+        "riscv/eeprom_holding": (4, 8, 4, 1, "0000"),
+        "riscv/memory_bus_0/peripherals_0/$auto$proc_rom.cc:155:do_switch$2":
+            (128, 16, 1, 0, "0"),
+        "riscv/memory_bus_0/rom_0/memory": (1024, 30, 1, 0, "0"),
+        "riscv/registers": (32, 32, 3, 1, "000"),
+    }
+    if (set(observed) != ram_paths | set(other)
+            or receipt["unresolved_cells"]):
+        raise MemoryBoundaryError("unreviewed_memory_shape", "array paths or hierarchy")
+    shape = lambda a: (a["words"], a["width"], a["read_ports"],
+                       a["write_ports"], a["read_clock_enable"])
+    if any(shape(observed[name]) != (1024, 8, 1, 1, "0") for name in ram_paths):
+        raise MemoryBoundaryError("unreviewed_memory_shape", "RAM lane ports")
+    if any(shape(observed[name]) != expected for name, expected in other.items()):
+        raise MemoryBoundaryError("unreviewed_memory_shape", "other arrays")
+    document = json.loads(_pinned_file(path, sha256))
+    for bank in range(2):
+        owner = observed[f"riscv/memory_bus_0/ram_{bank}/storage_0"]["owner_module"]
+        cells = document["modules"][owner]["cells"]
+        ports = document["modules"][owner]["ports"]
+        if any(observed[f"riscv/memory_bus_0/ram_{bank}/storage_{lane}"]["owner_module"] != owner
+               for lane in range(4)):
+            raise MemoryBoundaryError("unreviewed_output_boundary", "lane owners")
+        dff = cells.get("$driver$data_out")
+        if not isinstance(dff, dict) or dff.get("type") != "$dff" or _uint(
+                dff.get("parameters", {}).get("WIDTH"), "DFF WIDTH") != 32:
+            raise MemoryBoundaryError("unreviewed_output_boundary", "data_out DFF")
+        con = dff["connections"]
+        if (con["CLK"] != ports["clk"]["bits"]
+                or con["Q"] != ports["data_out"]["bits"]
+                or len(con["Q"]) != 32):
+            raise MemoryBoundaryError("unreviewed_output_boundary", "clock or output")
+        reads = [bit for lane in range(4)
+                 for bit in cells[f"storage_{lane}"]["connections"]["RD_DATA"]]
+        matches = [cell for cell in cells.values()
+                   if cell.get("type") == "$mux"
+                   and cell.get("connections", {}).get("A") == reads
+                   and cell["connections"].get("B") == con["Q"]
+                   and cell["connections"].get("S") == ports["write_enable"]["bits"]
+                   and cell["connections"].get("Y") == con["D"]]
+        if len(matches) != 1:
+            raise MemoryBoundaryError("unreviewed_output_boundary", "read/hold mux")
+    return {"disposition": "area_only_candidate", "top": "riscv",
+            "netlist_sha256": sha256, "ram_instances": sorted(ram_paths),
+            "macro_name": "fakeram7_1024x8", "expected_macro_instances": 8,
+            "other_arrays": sorted(other), "output_registers": 2,
+            "source_memory_read_clock_enable": "0",
+            "limits": ["Macro substitution is for area estimation only",
+                       "Unknown/X and physical timing behavior remain unproved",
+                       "Other arrays and ROM remain unbound"]}
