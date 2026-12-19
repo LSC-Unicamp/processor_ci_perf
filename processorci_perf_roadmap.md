@@ -408,7 +408,7 @@ input to adapt and verify against the current Perf and neutral job contract.
   versioned profile. Check installed tools, cell libraries, platform files and
   resource limits before launch. An unknown or unimplemented selection returns
   `unsupported`; the MCP does not silently choose another PDK or backend.
-- [ ] **P2A-02** `inspect_asic_job` and `plan_asic` show the Phase 0 ASIC
+- [x] **P2A-02** `inspect_asic_job` and `plan_asic` show the Phase 0 ASIC
   source receipt, effective top/parameters, ordered files, includes, defines,
   SLANG or VHDL conversion path, target assets, exact command and hashes.
   Verify the plan matches the selected actual input rather than a flat config
@@ -419,13 +419,14 @@ input to adapt and verify against the current Perf and neutral job contract.
   `CLK_PORT=clk` alone cannot qualify timing. Record platform utilization,
   placement density, corner and timing margins as measurement assumptions.
 
-P2A-01 and P2A-03 evidence: the pinned
+P2A-01 through P2A-03 evidence: the pinned
 [ASIC inspection checkpoint](docs/phase2a-asic-inspect-checkpoint.md) and
 [inspection receipt](docs/phase2/artifacts/picorv32_asic_inspection.json)
 verify the installed ASAP7/ORFS image, tools, platform and cell libraries,
-source-bound `clk`, SDC binding, 10 ps unit and unbound-clock control.
-P2A-02 remains open until the emitted filelist has been checked after the
-ordinary job finishes.
+source-bound `clk`, SDC binding, 10 ps unit and unbound-clock control. The
+completed ordinary job emitted the exact planned `rtl.f` SHA-256
+`f572baadd701f47d287ed01baaa2d87b90aaeb92be5722ada9ffba150bbd0cff`;
+its terminal receipt pins the 19-byte file and final source order.
 
 ### 2B. Execute and qualify ordinary synthesis
 
