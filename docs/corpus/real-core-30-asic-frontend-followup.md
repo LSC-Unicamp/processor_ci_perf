@@ -1,0 +1,32 @@
+# ASIC frontend follow-up for the 30-core corpus
+
+This follow-up uses the exact selected inputs from the [first ASIC pass](real-core-30-asic-first-pass.md). `scripts/asic_corpus_frontend.py` supplies a read-only, fail-closed frontend selector. It checks the audited config hash and revision, the parsed top and name, and a digest of every prepared source path, order, and SHA-256. Only authored frontend switches from those pinned configs are selected. A selected switch permits a new run; it does not certify a core, timing, or a physical ASIC job.
+
+The tool image is `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c`. Direct probes used this image's `read_slang`, then `hierarchy -check`; selected cases were replayed through the same ORFS/ASAP7 `check-yosys check-openroad synth` target with one process, a 12 GiB container limit and isolated roots. No core RTL was edited.
+
+| Core | Input-profile conclusion | Remaining boundary |
+| --- | --- | --- |
+| RS5 | Authored `synth_slang_args=["--single-unit"]` was dropped by the exploratory ASIC runner. Select it. | Fresh ORFS synthesis passed, final check reports zero problems. This is synthesis only. |
+| e203_hbirdv2 | Authored `synth_slang_args=["--ignore-timing"]` was likewise dropped. Select it. | Fresh ORFS synthesis passed with zero final check problems. A direct pre-optimization `check -assert` reported 96 drivers; final synthesis resolved them. |
+| RISCuinho | No generic frontend switch. | Selected prepared source has nonblocking design initialization and missing `memory/prog_32.hex`. A later, differently pinned patch and staged image cannot be silently applied to this release receipt. |
+| riscv_fpga | No generic frontend switch. | Selected source has mixed blocking/nonblocking assignment in `mandelbrot.v` and missing `rom.txt`; later patch/image evidence has different bytes. |
+| Stardusten_riscv | No generic frontend switch. | `regfile.v` contains unsupported design initialization and mixed assignments. |
+| PipyV | `--std 1364-2005 --single-unit` resolves macro scope in a direct probe. | Yosys Slang lowering then rejects mixed blocking/nonblocking assignments in `regfiles.v:36`; do not promote the switch as a synthesis profile. |
+| RV12 | `--single-unit` was tried. | Yosys Slang still reports an internal frontend error; the independent Synlig FPGA result does not qualify this ORFS route. |
+| RV32IC-CPU | Quoted filelist paths and direct `--std 1364-2005 --single-unit` pass read and hierarchy. | The structural check was capped after more than 55 seconds, and the source uses a Windows absolute `readmemh` path. Neither a clean synth nor portable image input was shown. |
+| Evensgn_RISC-V-CPU | `--single-unit` was tried for textual-include provenance. | `cache.v:364` has mixed blocking/nonblocking assignments. |
+| NF5 | `--single-unit` resolves the header macros. | The 9,216-entry Dcache reset loop exceeds Slang's 4,000 iteration limit. Raising the limit or using the FPGA `SIMULATION` bypass changes the memory/profile decision and is not automatic. |
+| Anfield | Prepended pinned `vsrc/defines.v` and tried `--single-unit`. | Slang then hit a procedural internal assertion. The header is absent from the authored selected source list, so neither profile nor header addition is admitted. |
+| Aquila | `--single-unit` resolves the shared macros. | `distri_ram.v` initialization is unsupported and `uartboot.mem` is missing from the source-root runtime view. |
+| Cores-VeeR-EL2 | `--single-unit --allow-toplevel-iface-ports` reads and elaborates this prepared source. | Direct structural check reports 14 conflicting or undriven nets, including `ifu_axi_*` and grouped clocks. Do not treat the interface switch as a qualified synthesis profile. |
+
+## Fresh selected runs
+
+The immutable local receipts and raw artifacts are under `/home/gabcro/.cache/processorci-perf/asic-frontend-rerun-20261219`. Each result JSON records full argv, source hashes and source root. Both runs used the original ordered filelist, source mount, template, and target, changing only the selected frontend switch.
+
+| Core | Elapsed | Log SHA-256 | Final `synth_stat.txt` SHA-256 | Final `synth_check.txt` SHA-256 |
+| --- | ---: | --- | --- | --- |
+| RS5 | 12.361 s | `210e2c77f0ce25dd3f3aa8f3f23fe65f8c358f3af8ae851921eea3c79f7174fb` | `61d1d59469bb020c5636e2fe774dda0b4ec4a756170823f0e7842a41e0c63190` | `adc9f9aeb90a3b4d3a55767cebe32a5d707d4e3e3b47336fb73cc4d26df32d62` |
+| e203_hbirdv2 | 18.730 s | `8dfbf62989aca4c777cd83d439249fc171fddc34728279510e851c4d80450edc` | `7c612e49fede7345928e7ed3613605db50078b73cac7dcf69cd838d3bfdc612a` | `81c67635161d3704efb40e2c914d25c032dbad954548f54a11e018312f74a3a5` |
+
+The selector returns `profile_status="unsupported"` on unreviewed keys, missing or changed pins, unauthored switches, and the eleven remaining pinned cores. It never stages images or rewrites RTL. The production stage workflow can consume the two selected switches after independent review; the exploratory runner itself is unchanged here.
