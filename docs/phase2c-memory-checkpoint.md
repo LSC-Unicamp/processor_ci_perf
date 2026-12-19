@@ -265,3 +265,53 @@ resource gates. Mixed Liberty time units still prevent timing qualification.
 
 The focused pure suite now passes 5/5, including one synthetic exact-count and
 missing-macro negative check for the targeted post-synthesis diagnostic.
+
+## One reviewed LEF retry: synthesis completed
+
+Independent source review accepted the repinned retry after the helper was
+committed at `9c3df6d42a5a5175a754bc0eefbfe6a852507d03` (module SHA-256
+`f246bdddf0750923c93e50925faae4d8a5de18e57bece3cdd6929bc13454e29c`).
+The scratch `synth-preflight.json` SHA-256 was
+`34056ac7feaa9f8d8d8416f317cc07609bbf6e7f58611b2d97f6c2002b82ff72`;
+the reviewed script SHA-256 was
+`0b18d040b425516d270ba7f00f57eff1ce868bab8d2721553a65e066c821e500`.
+The source-only preflight passed. At launch, `MemAvailable` was 13,475,116
+KiB and the selected `/home` scratch filesystem had 100,515,209,216 free
+bytes, exceeding the 12 GiB/4 GiB gates. The single `make -j1 ...
+check-yosys check-openroad synth` invocation in the pinned image exited zero.
+No further heavy run is planned.
+
+ORFS `synth.log` (SHA-256
+`83e40f0b91d04de7b2fb8b2ad4053b2ded7a97703239daf022a2e65019b917ce`)
+shows the generated Liberty and exact macro LEF read; OpenROAD reports one
+library cell created from that LEF, links `riscv`, and writes `1_synth.odb`.
+The ODB SHA-256 is
+`a044fbdc63c165e3a39df39e5849d58aad759eea43968a8ce9fddd882ebd9b07`
+(9,690,395 bytes). The saved `1_2_yosys.v` remains SHA-256
+`31651f4c068d5068082230c5d1509a4075a674d2061cb96d02c8643f8f92d3bb`.
+The `mem.json` SHA-256 remains
+`e9d500c30b7b5e00a39bd6d8a2b109ee98820b246277a24a0147e127dfab8633`.
+The targeted `post-synth-memdiag.json` SHA-256
+`0b18ff90605153ed3fb8420c8262c9252c83c1821e7d188554f0ef97bbd2cd7a`
+reports all eight expected `fakeram7_1024x8` lane instances, separately
+classifies the four expected non-target arrays, and finds no unexpected
+black-box type. It is a pre-mapping structural diagnosis and does not itself
+prove behavior.
+
+The raw Yosys `synth_stat.txt` SHA-256
+`8d1b8c98e0c0b80dbf67af00cb8b98f083bf09671784f3a10d6751dcce946588`
+reports `Chip area for top module '\riscv': 5056.135216` in its own area
+units and counts eight macro cells in the hierarchy. This is a **single
+macro-enabled area-estimation metric**, with no paired ordinary area delta in
+this checkpoint. GNU Time `synth.time` SHA-256
+`ce9f8f0ac134ef7eeee92e30faa4a9d987be8746d8bb6caf2945fe7600effc40`
+records 12.47 seconds wall time and 243,096 KiB maximum process RSS for the
+bounded make command. The 1_synth OpenROAD log SHA-256 is
+`1a64f3b37889536f3167b9b875e4eec60b561be83086a433d54048e0023baac4`.
+
+The one-token scratch Mandelbrot change, asynchronous internal RAM read,
+write-hold output FF boundary, unbound ROM/other arrays, and mixed Liberty
+time units remain explicit limitations. The result does not qualify functional
+equivalence, timing, route, general macro generation, or the Phase 2D service
+catalog. The original failed synthesis receipt and outputs remain preserved in
+the separate `handoff-clocked-candidate` scratch root.
