@@ -75,6 +75,18 @@ def test_identity_drift_rejected_and_missing_metric_cannot_qualify() -> None:
     assert missing["validity_reason"] == "missing_typed_metric"
 
 
+def test_asic_profile_uses_verified_synthesis_stage_over_runner_process() -> None:
+    plan, inspection, result, execution, method = _selected()
+    plan = {**plan, "stage": "asic"}
+    result = {**result, "backend": "orfs", "stage": "synth"}
+    result.pop("tool_stage")
+    execution = {**execution, "last_stage": "process"}
+    profile = build_measurement_profile(
+        plan=plan, inspection=inspection, result=result,
+        execution=execution, methodology=method)
+    assert profile["implementation_stage"] == "synth"
+
+
 def test_versioned_capabilities_distinguish_installed_from_reported() -> None:
     matrix = load_capability_matrix(
         ROOT / "profiles/measurement_capabilities/v1.json")

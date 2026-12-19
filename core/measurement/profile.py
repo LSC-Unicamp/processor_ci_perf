@@ -140,6 +140,10 @@ def build_measurement_profile(
     if not backend:
         raise MeasurementProfileError("missing_backend")
     impl_stage = (_text(result.get("tool_stage")) if result is not None else None)
+    if impl_stage is None and stage == "asic" and result is not None:
+        reported_stage = _text(result.get("stage"))
+        if reported_stage in {"synth", "floorplan", "place", "cts", "route", "finish"}:
+            impl_stage = reported_stage
     impl_stage = impl_stage or _text(execution.get("last_stage"))
     coverage = method.get("constraint_coverage")
     if coverage is not None and not isinstance(coverage, Mapping):
