@@ -26,6 +26,9 @@ class HardwareInspectionBoundaryTest(unittest.TestCase):
             record[key + "_sha256"] = digest
         selected = _split_reset_contract(record, graph, perf)
         self.assertEqual(selected["status"], "source_and_directed_probe_qualified")
+        archived = {**record, "reset_probe_fixture": str(
+            perf / "tests/fixtures/phase4_picorv32_reset_latched_tb.sv")}
+        self.assertEqual(_split_reset_contract(archived, graph, perf), selected)
         self.assertEqual(selected["observed"]["processor_reset_edges_during_board_reset"], 0)
         self.assertFalse(selected["board_reset_asserts_processor_reset"])
         self.assertEqual(selected["post_board_reset_execution_test"], "not_executed")

@@ -53,7 +53,7 @@ _WRAPPER_VERIFIER_SOURCE_SHA = {
 _RESET_EVIDENCE = {
     "reset_probe_log": ("docs/phase4/artifacts/picorv32_split_reset_run.stdout",
                         "d8b7b2b86c1074a5ff51063f7e2838c75f3000d134c1fdc156a6fa3636a75ea1"),
-    "reset_probe_fixture": ("tests/fixtures/phase4_picorv32_reset_latched_tb.sv",
+    "reset_probe_fixture": ("tests/fixtures/picorv32_reset_latched_tb.sv",
                             "b94b70b677ed5f00273ec9a8a599f22b2c0c7907f5011aedfa68ad76f0ce9030"),
     "reset_probe_sources": ("docs/phase4/artifacts/picorv32_split_reset_sources.f",
                             "d61877b89f8af248c012d465f69ddae0ed37357668add655801f9c4043a98de7"),
@@ -62,6 +62,7 @@ _RESET_EVIDENCE = {
     "reset_communication_source": ("docs/phase4/artifacts/picorv32_split_reset_serial.py",
                                    "2fb6b98e4cdc8b4de4b6bc7961a329394a3eef44802df9d477f444a51b125156"),
 }
+_ARCHIVED_RESET_FIXTURE_PATH = "tests/fixtures/phase4_picorv32_reset_latched_tb.sv"
 _RESET_SOURCE_SHA = {
     "overlay/picorv32/wrappers/picorv32.sv": _WRAPPER_SHA,
     "tools/controller/rtl/controller.sv": "6e11e1206a1a97da739f084f5bb83f1ae751fdb9582cce850eaf84aff0f94463",
@@ -227,7 +228,10 @@ def _split_reset_contract(record: Mapping[str, Any], graph: Mapping[str, Any],
     checked: dict[str, bytes] = {}
     for key, (relative, digest) in _RESET_EVIDENCE.items():
         expected_path = perf_root / relative
-        if (record.get(key) != str(expected_path)
+        accepted_paths = {str(expected_path)}
+        if key == "reset_probe_fixture":
+            accepted_paths.add(str(perf_root / _ARCHIVED_RESET_FIXTURE_PATH))
+        if (record.get(key) not in accepted_paths
                 or record.get(key + "_sha256") != digest):
             raise Phase1ServiceError("unreviewed_split_reset_evidence", key)
         checked[key] = _pinned(expected_path, digest, key)
