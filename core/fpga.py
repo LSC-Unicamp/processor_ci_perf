@@ -226,6 +226,19 @@ class VivadoFlow(ImplementationFlow):
     def generate_project(self) -> None:
         print_blue(f"Running Vivado flow for board: '{self.technology}'")
 
+        shared_verilog_unit = getattr(self, 'vivado_shared_verilog_unit', False)
+        vhdl_libraries = getattr(self, 'vivado_vhdl_libraries', None)
+        vhdl_standard = getattr(self, 'vivado_vhdl_standard', '08')
+        merged_path = None
+        if shared_verilog_unit:
+            merged_path = os.path.abspath('vivado_merged.sv')
+            for path in self.project_files:
+                if any(char in path for char in ('"', '\\', '\n', '\r')):
+                    raise ValueError('unsupported Vivado merged source path')
+            with open(merged_path, 'w', encoding='utf-8') as stream:
+                for path in self.project_files:
+                    stream.write(f'`include "{os.path.abspath(path)}"\n')
+
         constraints: str = (
             f'{CONSTRAINTS_DIR}/{self.technology}.xdc'
             if self.constraint_file == 'default'
@@ -234,15 +247,21 @@ class VivadoFlow(ImplementationFlow):
 
         context: Dict[str, Any] = {
             'sources': [
-                {'path': _tcl_word(path), 'extension': os.path.splitext(path)[1].lower()}
+                {'path': _tcl_word(path), 'extension': os.path.splitext(path)[1].lower(),
+                 'library': _tcl_word(vhdl_libraries[os.path.abspath(path)])
+                 if vhdl_libraries and os.path.splitext(path)[1].lower() in {'.vhd', '.vhdl'}
+                 else None}
                 for path in self.project_files
             ],
+            'shared_verilog_unit': shared_verilog_unit,
+            'shared_verilog_path': _tcl_word(merged_path) if merged_path else None,
             'constraints': _tcl_word(constraints),
             'top_module': _tcl_word(self.top_module),
             'fpga_part': _tcl_word(VIVADO_BOARDS[self.technology]['part']),
             'prefix': VIVADO_BOARDS[self.technology]['prefix'],
             'include_dirs': [_tcl_word(path) for path in self.include_dirs],
             'systemverilog': self.vivado_systemverilog,
+            'vhdl2008': vhdl_standard == '08',
             'defines': [_tcl_word(item) for item in getattr(self, 'defines', [])],
             'top_params': [_tcl_word(item) for item in getattr(self, 'top_params', [])],
             # RV-Bench local patch: metrics-only runs skip the bitstream step.
@@ -1040,6 +1059,9 @@ def run_fpga_flow(
     defines: list[str] | None = None,
     bitstream: bool = True,
     vivado_systemverilog: bool = False,
+    vivado_vhdl_libraries: dict[str, str] | None = None,
+    vivado_vhdl_standard: str = '08',
+    vivado_shared_verilog_unit: bool = False,
     nextpnr_timeout: int | None = None,
     write_pnr_json: bool = True,
     normalize_record_ports: bool = False,
@@ -1048,6 +1070,26 @@ def run_fpga_flow(
 
     if board_name not in SUPPORTED_BOARDS:
         raise ValueError(f"Board '{board_name}' is not supported.")
+
+    if vivado_vhdl_libraries is not None:
+        if board_name not in VIVADO_BOARDS or not isinstance(vivado_vhdl_libraries, dict):
+            raise ValueError('Vivado VHDL library map requires a Vivado target and JSON object')
+        selected = {os.path.abspath(path) for path in project_files
+                    if os.path.splitext(path)[1].lower() in {'.vhd', '.vhdl'}}
+        if (set(vivado_vhdl_libraries) != selected
+                or any(not isinstance(name, str) or
+                       re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) is None
+                       for name in vivado_vhdl_libraries.values())):
+            raise ValueError('Vivado VHDL library map must cover exactly the selected VHDL files')
+    if vivado_vhdl_standard not in {'93', '08'} or (vivado_vhdl_standard != '08'
+                                                     and board_name not in VIVADO_BOARDS):
+        raise ValueError('unsupported Vivado VHDL standard')
+    if vivado_shared_verilog_unit and (board_name not in VIVADO_BOARDS
+            or not all(os.path.splitext(path)[1].lower() in {'.v', '.sv', '.vh', '.h'}
+                       for path in project_files)
+            or not any(os.path.splitext(path)[1].lower() in {'.vh', '.h'}
+                       for path in project_files)):
+        raise ValueError('shared Vivado Verilog unit requires selected Verilog and a header')
 
     write_defines(board_name)
 
@@ -1084,6 +1126,9 @@ def run_fpga_flow(
     # RV-Bench local patch: metrics-only runs skip the bitstream step.
     flow.bitstream = bitstream
     flow.vivado_systemverilog = vivado_systemverilog
+    flow.vivado_vhdl_libraries = vivado_vhdl_libraries
+    flow.vivado_vhdl_standard = vivado_vhdl_standard
+    flow.vivado_shared_verilog_unit = vivado_shared_verilog_unit
     flow.run()
 
     if get_reports:

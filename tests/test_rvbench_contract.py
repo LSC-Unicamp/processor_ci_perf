@@ -225,12 +225,46 @@ def test_vivado_reads_v_files_in_declared_language(tmp_path, monkeypatch, system
     flow.vivado_systemverilog = systemverilog
     flow.generate_project()
     script = (tmp_path / "vivado_project.tcl").read_text()
-    expected = 'read_verilog -sv "/src/top.v"' if systemverilog else 'read_verilog "/src/top.v"'
+    expected = ('read_verilog -sv [list "/src/top.v"]' if systemverilog
+                else 'read_verilog [list "/src/top.v"]')
     assert expected in script
-    assert 'read_verilog -sv "/src/package.sv"' in script
-    assert 'read_verilog -sv "/src/cpu_cfig.h"' in script
-    assert 'read_verilog -sv "/src/common_defines.vh"' in script
+    assert 'read_verilog -sv [list "/src/package.sv"]' in script
+    assert 'read_verilog -sv [list "/src/cpu_cfig.h"]' in script
+    assert 'read_verilog -sv [list "/src/common_defines.vh"]' in script
     assert script.index("/src/cpu_cfig.h") < script.index("/src/top.v")
+
+
+def test_vivado_uses_selected_vhdl_library_and_standard(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = str(tmp_path / "VHDL files/cpu.vhd")
+    flow = VivadoFlow(
+        technology="digilent_nexys4_ddr", project_files=[source],
+        constraint_file="default", top_module="cpu", include_dirs=[],
+        env=_environment(),
+    )
+    flow.vivado_vhdl_libraries = {source: "neorv32"}
+    flow.vivado_vhdl_standard = "93"
+    flow.generate_project()
+    script = (tmp_path / "vivado_project.tcl").read_text()
+    assert f'read_vhdl -library "neorv32" [list "{source}"]' in script
+    assert "-vhdl2008" not in script
+
+
+def test_vivado_shared_macro_unit_keeps_selected_order(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    header = tmp_path / "common_defines.vh"
+    source = tmp_path / "beh_lib.sv"
+    flow = VivadoFlow(
+        technology="digilent_nexys4_ddr", project_files=[str(header), str(source)],
+        constraint_file="default", top_module="cpu", include_dirs=[],
+        env=_environment(),
+    )
+    flow.vivado_shared_verilog_unit = True
+    flow.generate_project()
+    merged = tmp_path / "vivado_merged.sv"
+    assert merged.read_text().splitlines() == [f'`include "{header}"',
+                                               f'`include "{source}"']
+    assert f'read_verilog -sv [list "{merged}"]' in (tmp_path / "vivado_project.tcl").read_text()
 
 
 def test_vivado_tcl_preserves_paths_and_applies_named_parameters(tmp_path, monkeypatch):
@@ -254,11 +288,12 @@ def test_vivado_tcl_preserves_paths_and_applies_named_parameters(tmp_path, monke
     stub = r'''
 proc get_filesets {args} {return sources_1}
 proc set_property {args} {puts "PROPERTY:[lindex $args 1]"}
-proc read_verilog {args} {puts "SOURCE:[llength $args]:[lindex $args end]"}
+proc read_verilog {args} {puts "SOURCE:[llength $args]:[lindex [lindex $args end] 0]"}
 proc synth_design {args} {
     puts "GENERIC:[lindex $args [expr {[lsearch $args -generic] + 1}]]"
     puts "INCLUDE:[lindex $args [expr {[lsearch $args -include_dirs] + 1}]]"
 }
+proc get_cells {args} {return {mapped_cell}}
 proc report_utilization {args} {
     set index [lsearch $args -file]
     set handle [open [lindex $args [expr {$index + 1}]] w]
@@ -293,7 +328,7 @@ def test_vivado_hardware_quotes_constraint_path(tmp_path, monkeypatch):
     )
     flow.generate_project()
     script = (tmp_path / "vivado_project.tcl").read_text()
-    assert 'read_verilog -sv "/src/Other Units/top.sv"' in script
+    assert 'read_verilog -sv [list "/src/Other Units/top.sv"]' in script
     assert r'read_xdc "' + str(constraint).replace('$', r'\$').replace('[', r'\[') + '"' in script
     assert r'get_files "' + str(constraint).replace('$', r'\$').replace('[', r'\[') + '"' in script
     if shutil.which("tclsh") is not None:
@@ -387,6 +422,7 @@ proc read_xdc {args} {}
 proc get_files {args} {return source}
 proc set_property {args} {}
 proc synth_design {args} {}
+proc get_cells {args} {return {mapped_cell}}
 proc opt_design {} {}
 proc place_design {} {error "pin pressure"}
 if {[catch {source vivado_project.tcl} reason]} {
@@ -398,6 +434,34 @@ if {[catch {source vivado_project.tcl} reason]} {
                                capture_output=True, cwd=tmp_path)
     assert completed.returncode == 8
     assert "pin pressure" in completed.stderr
+
+
+def test_vivado_rejects_empty_mapped_core_before_placement(tmp_path, monkeypatch):
+    if shutil.which("tclsh") is None:
+        pytest.skip("Tcl interpreter unavailable")
+    monkeypatch.chdir(tmp_path)
+    flow = VivadoFlow(
+        technology="digilent_nexys4_ddr", project_files=["/src/top.v"],
+        constraint_file="default", top_module="Core", include_dirs=[],
+        env=_environment(),
+    )
+    flow.bitstream = False
+    flow.generate_project()
+    assert 'PRIMITIVE_GROUP == CLB' in (tmp_path / 'vivado_project.tcl').read_text()
+    stub = r'''
+proc read_verilog {args} {}
+proc synth_design {args} {}
+proc get_cells {args} {return {}}
+if {[catch {source vivado_project.tcl} reason]} {
+    puts stderr $reason
+    exit 8
+}
+'''
+    completed = subprocess.run(["tclsh"], input=stub, text=True,
+                               capture_output=True, cwd=tmp_path)
+    assert completed.returncode == 8
+    assert "empty_mapped_top: Core" in completed.stderr
+    assert not (tmp_path / "reports/digilent_nexys4_ddr_synthesis_utilization.rpt").exists()
 
 
 def test_yosys_fallbacks_keep_source_paths_with_spaces_as_one_argument(tmp_path, monkeypatch):

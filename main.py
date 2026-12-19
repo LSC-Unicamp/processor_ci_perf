@@ -67,6 +67,12 @@ def main() -> None:
                         help='Allow interface ports on the declared FPGA SLANG fallback top')
     parser.add_argument('--vivado-systemverilog', action='store_true',
                         help='Read .v sources as SystemVerilog in Vivado')
+    parser.add_argument('--vivado-vhdl-library-map',
+                        help='JSON object mapping selected absolute VHDL paths to authored Vivado libraries')
+    parser.add_argument('--vivado-vhdl-standard', choices=['93', '08'], default='08',
+                        help='VHDL standard for Vivado source reads (default: 08)')
+    parser.add_argument('--vivado-shared-verilog-unit', action='store_true',
+                        help='Read the selected Verilog files in one ordered Vivado compilation unit')
     parser.add_argument('--top-params', nargs='+', default=[],
                         help='Top-module overrides as NAME=VALUE tokens')
     parser.add_argument('--defines', nargs='+', default=[],
@@ -269,6 +275,13 @@ def main() -> None:
             parser.error('--omit-pnr-json requires --no-bitstream')
         if args.normalize_record_ports and not args.no_bitstream:
             parser.error('--normalize-record-ports requires --no-bitstream')
+        vhdl_libraries = None
+        if args.vivado_vhdl_library_map:
+            try:
+                with open(args.vivado_vhdl_library_map, encoding='utf-8') as stream:
+                    vhdl_libraries = json.load(stream)
+            except (OSError, ValueError) as exc:
+                parser.error(f'invalid Vivado VHDL library map: {exc}')
         run_fpga_flow(
             args.technology,
             files,
@@ -289,11 +302,17 @@ def main() -> None:
             slang_multi_unit=args.fpga_slang_multi_unit,
             slang_top_interface_ports=args.fpga_slang_top_interface_ports,
             vivado_systemverilog=args.vivado_systemverilog,
+            vivado_vhdl_libraries=vhdl_libraries,
+            vivado_vhdl_standard=args.vivado_vhdl_standard,
+            vivado_shared_verilog_unit=args.vivado_shared_verilog_unit,
             top_params=args.top_params,
             defines=args.defines,
             bitstream=not args.no_bitstream,
         )
     else:
+        if (args.vivado_vhdl_library_map or args.vivado_vhdl_standard != '08'
+                or args.vivado_shared_verilog_unit):
+            parser.error('Vivado VHDL options are only supported by the FPGA flow')
         if args.omit_pnr_json:
             parser.error('--omit-pnr-json is only supported by the FPGA flow')
         if args.normalize_record_ports:

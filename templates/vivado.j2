@@ -3,17 +3,21 @@
 set rvbench_include_dirs [list {{ include_dirs | join(' ') }}]
 
 # Declared headers precede RTL, preserving the configured source order.
+{% if shared_verilog_unit %}
+read_verilog -sv [list {{ shared_verilog_path }}]
+{% else %}
 {% for source in sources %}
 {% if source.extension in [".sv", ".vh", ".h"] -%}
-read_verilog -sv {{ source.path }}
+read_verilog -sv [list {{ source.path }}]
 {% elif source.extension == ".v" -%}
-read_verilog {% if systemverilog %}-sv {% endif %}{{ source.path }}
+read_verilog {% if systemverilog %}-sv {% endif %}[list {{ source.path }}]
 {% elif source.extension in [".vhdl", ".vhd"] -%}
-read_vhdl -vhdl2008 {{ source.path }}
+read_vhdl{% if vhdl2008 %} -vhdl2008{% endif %}{% if source.library %} -library {{ source.library }}{% endif %} [list {{ source.path }}]
 {% else -%}
 # Unrecognized source extension: {{ source.path }}
 {% endif %}
 {% endfor %}
+{% endif %}
 
 {% if include_dirs %}
 set_property include_dirs $rvbench_include_dirs [get_filesets sources_1]
@@ -30,6 +34,11 @@ set_property PROCESSING_ORDER EARLY [get_files {{ constraints }}]
 # rejects named parameter presets for the fixed hardware wrapper, so these
 # options apply only when the chosen core is itself the synthesis top.
 synth_design -top {{ top_module }} -part {{ fpga_part }}{% if not bitstream %} -mode out_of_context{% endif %}{% if include_dirs %} -include_dirs $rvbench_include_dirs{% endif %}{% for define in defines %} -verilog_define {{ define }}{% endfor %}{% for parameter in top_params %} -generic {{ parameter }}{% endfor %}
+
+# A successful synthesis of an empty top is not a usable hardware metric.
+if {[llength [get_cells -hierarchical -quiet -filter {PRIMITIVE_GROUP == CLB || PRIMITIVE_GROUP == FLOP_LATCH || PRIMITIVE_GROUP == BLOCKRAM || PRIMITIVE_GROUP == ARITHMETIC}]] == 0} {
+    error [format {empty_mapped_top: %s} {{ top_module }}]
+}
 
 {% if not bitstream %}
 # Save synthesis utilization before implementation. A core may elaborate and
