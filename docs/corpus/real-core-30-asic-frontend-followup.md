@@ -1,6 +1,6 @@
 # ASIC frontend follow-up for the 30-core corpus
 
-This follow-up uses the exact selected inputs from the [first ASIC pass](real-core-30-asic-first-pass.md). `scripts/asic_corpus_frontend.py` supplies a read-only, fail-closed frontend selector. It checks the audited config hash and revision, the parsed top and name, and a digest of every prepared source path, order, and SHA-256. Only authored frontend switches from those pinned configs are selected. A selected switch permits a new run; it does not certify a core, timing, or a physical ASIC job.
+This follow-up uses the exact selected inputs from the [first ASIC pass](real-core-30-asic-first-pass.md). `scripts/asic_corpus_frontend.py` supplies a read-only, fail-closed frontend selector. It checks the audited config hash and revision, the parsed top and name, and a digest of every prepared source path, order, and SHA-256. Selected switches come from an exact authored option or a reviewed, source-backed finite profile. A selected switch permits a new run; it does not certify a core, timing, or a physical ASIC job.
 
 The tool image is `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c`. Direct probes used this image's `read_slang`, then `hierarchy -check`; selected cases were replayed through the same ORFS/ASAP7 `check-yosys check-openroad synth` target with one process, a 12 GiB container limit and isolated roots. No core RTL was edited.
 
@@ -22,11 +22,11 @@ The tool image is `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a
 
 ## Fresh selected runs
 
-The immutable local receipts and raw artifacts are under `/home/gabcro/.cache/processorci-perf/asic-frontend-rerun-20261219`. Each result JSON records full argv, source hashes and source root. Both runs used the original ordered filelist, source mount, template, and target, changing only the selected frontend switch.
+The immutable local receipts and raw artifacts are under `/home/gabcro/.cache/processorci-perf/asic-frontend-rerun-20261219`. Each result JSON records full argv, source hashes and source root. The RS5 and e203 runs used the original ordered filelist, source mount, template, and target, changing only the selected frontend switch.
 
 | Core | Elapsed | Log SHA-256 | Final `synth_stat.txt` SHA-256 | Final `synth_check.txt` SHA-256 |
 | --- | ---: | --- | --- | --- |
 | RS5 | 12.361 s | `210e2c77f0ce25dd3f3aa8f3f23fe65f8c358f3af8ae851921eea3c79f7174fb` | `61d1d59469bb020c5636e2fe774dda0b4ec4a756170823f0e7842a41e0c63190` | `adc9f9aeb90a3b4d3a55767cebe32a5d707d4e3e3b47336fb73cc4d26df32d62` |
 | e203_hbirdv2 | 18.730 s | `8dfbf62989aca4c777cd83d439249fc171fddc34728279510e851c4d80450edc` | `7c612e49fede7345928e7ed3613605db50078b73cac7dcf69cd838d3bfdc612a` | `81c67635161d3704efb40e2c914d25c032dbad954548f54a11e018312f74a3a5` |
 
-The selector returns `profile_status="unsupported"` on unreviewed keys, missing or changed pins, unexpected authored switches, and the seven remaining pinned cores. It never stages images or rewrites RTL. The production stage workflow can consume the six finite selected input profiles after independent review; the exploratory runner itself is unchanged here. Input selection must remain distinct from completed ASIC synthesis.
+The selector returns `profile_status="unsupported"` on unreviewed keys, missing or changed pins, unexpected authored switches, and the seven remaining pinned cores. It never rewrites RTL; the runner stages only Aquila's exact declared image after a byte check. The exploratory runner applies the six finite input profiles. Input selection remains distinct from completed ASIC synthesis and does not expand the production ASIC service catalog.
