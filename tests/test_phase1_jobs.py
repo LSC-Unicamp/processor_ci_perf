@@ -96,6 +96,22 @@ def test_changed_source_fails_before_queue():
         assert not store.exists()
 
 
+def test_optional_memory_profile_changes_identity_without_changing_legacy_plan(tmp_path: Path):
+    inputs = fixture_inputs(tmp_path)
+    tool = Path(sys.executable).resolve()
+    kwargs = dict(tool_path=tool, argv=[str(tool), "-c", "print('selected')"],
+                  environment={}, expected_outputs=[], state_root=tmp_path / "jobs")
+    legacy = plan_job(inputs, **kwargs)
+    assert legacy == plan_job(inputs, memory_profile_digest=None, **kwargs)
+    assert "memory_profile_digest" not in legacy
+    reviewed = plan_job(inputs, memory_profile_digest="a" * 64, **kwargs)
+    assert reviewed["memory_profile_digest"] == "a" * 64
+    assert reviewed["job_id"] != legacy["job_id"]
+    assert reviewed["plan_digest"] != legacy["plan_digest"]
+    with pytest.raises(JobError, match="invalid_memory_profile_digest"):
+        plan_job(inputs, memory_profile_digest="unreviewed", **kwargs)
+
+
 def test_queued_worker_rechecks_inputs_before_tool_launch():
     cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
     cache.mkdir(parents=True, exist_ok=True)

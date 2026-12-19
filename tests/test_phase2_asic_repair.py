@@ -97,3 +97,34 @@ def test_replay_requires_one_reviewed_digest_delta(tmp_path: Path):
     review_path.write_text(review_path.read_text() + "\n")
     with pytest.raises(AsicRepairError, match="changed_review_receipt"):
         validate_replay(proposal, plan, reviewed_change=change, candidate_plan=candidate)
+
+
+def test_memory_replay_requires_only_reviewed_memory_identity_change(tmp_path: Path):
+    proposal = _classify(b"ERROR: Liberty cell fakeram has no LEF master\n")["repair_proposal"]
+    assert proposal["change_kind"] == "memory"
+    original = {"stage": "asic", "job_id": "original", "plan_digest": "a" * 64,
+                "neutral_digest": "b" * 64, "target_digest": "c" * 64,
+                "memory_profile_digest": "d" * 64}
+    candidate = {**original, "job_id": "candidate", "plan_digest": "f" * 64,
+                 "memory_profile_digest": "e" * 64}
+    review_path = tmp_path / "memory-review.json"
+    review_path.write_text(json.dumps({
+        "kind": "perf-asic-reviewed-change", "failing_plan_digest": "a" * 64,
+        "change_kind": "memory", "before_sha256": "d" * 64,
+        "after_sha256": "e" * 64, "candidate_plan_digest": "f" * 64,
+    }))
+    change = {"kind": "memory", "before_sha256": "d" * 64,
+              "after_sha256": "e" * 64, "candidate_plan_digest": "f" * 64,
+              "review_receipt": str(review_path),
+              "review_sha256": hashlib.sha256(review_path.read_bytes()).hexdigest()}
+    assert validate_replay(proposal, original, reviewed_change=change,
+                           candidate_plan=candidate)["status"] == "admitted_for_disposable_replay"
+    with pytest.raises(AsicRepairError, match="multiple_changes"):
+        validate_replay(proposal, original, reviewed_change=change,
+                        candidate_plan={**candidate, "target_digest": "9" * 64})
+    with pytest.raises(AsicRepairError, match="multiple_changes"):
+        validate_replay(proposal, original, reviewed_change=change,
+                        candidate_plan={**candidate, "neutral_digest": "9" * 64})
+    with pytest.raises(AsicRepairError, match="candidate_change_mismatch"):
+        validate_replay(proposal, original, reviewed_change=change,
+                        candidate_plan={**candidate, "memory_profile_digest": "8" * 64})

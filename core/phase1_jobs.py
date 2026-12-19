@@ -175,16 +175,23 @@ def _plan_data(plan: Mapping[str, Any]) -> dict[str, Any]:
         raise JobError("plan_digest_mismatch", "plan")
     if not isinstance(plan.get("job_id"), str) or not _HEX.fullmatch(plan["job_id"]):
         raise JobError("invalid_job_id", str(plan.get("job_id")))
+    if "memory_profile_digest" in plan and (not isinstance(plan["memory_profile_digest"], str)
+                                            or not _HEX.fullmatch(plan["memory_profile_digest"])):
+        raise JobError("invalid_memory_profile_digest", "plan")
     return payload
 
 
 def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
              argv: Sequence[str], environment: Mapping[str, str],
              expected_outputs: Sequence[str], state_root: Path,
-             expected_metrics: Sequence[str] = ()) -> dict[str, Any]:
+             expected_metrics: Sequence[str] = (),
+             memory_profile_digest: str | None = None) -> dict[str, Any]:
     """Return an exact plan without launching synthesis or creating state."""
     job, profile = _receipt_inputs(inputs)
     _verify_input_bytes(inputs)
+    if memory_profile_digest is not None and (not isinstance(memory_profile_digest, str)
+                                              or not _HEX.fullmatch(memory_profile_digest)):
+        raise JobError("invalid_memory_profile_digest", str(memory_profile_digest))
     target = profile.get("frontend", {})
     limits = profile.get("execution_limits", {})
     clock = profile.get("clock", {})
@@ -232,6 +239,8 @@ def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
                 "environment": env, "expected_outputs": outputs,
                 "expected_metrics": list(expected_metrics), "state_root": str(store),
                 "input_receipt_digest": _sha(_canonical(inputs))}
+    if memory_profile_digest is not None:
+        identity["memory_profile_digest"] = memory_profile_digest
     job_id = _sha(_canonical(identity))
     cwd = store / job_id / "scratch"
     results = store / job_id / "results"
@@ -249,6 +258,8 @@ def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
             "results_dir": str(results), "state_root": str(store),
             "limits": dict(limits), "expected_outputs": outputs,
             "expected_metrics": list(expected_metrics)}
+    if memory_profile_digest is not None:
+        plan["memory_profile_digest"] = memory_profile_digest
     plan["plan_digest"] = _sha(_canonical(plan))
     return plan
 

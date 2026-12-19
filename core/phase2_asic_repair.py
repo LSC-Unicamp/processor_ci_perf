@@ -146,6 +146,14 @@ def validate_replay(proposal: Mapping[str, Any], original_plan: Mapping[str, Any
     if (reviewed_change["before_sha256"] != expected_before
             or not re.fullmatch(r"[0-9a-f]{64}", reviewed_change["after_sha256"])):
         raise AsicRepairError("change_digest_mismatch", reviewed_change["kind"])
+    fields = {"target": "target_digest", "source": "neutral_digest",
+              "memory": "memory_profile_digest"}
+    selected = fields[reviewed_change["kind"]]
+    if candidate_plan.get(selected) != reviewed_change["after_sha256"]:
+        raise AsicRepairError("candidate_change_mismatch", selected)
+    for kind, field in fields.items():
+        if kind != reviewed_change["kind"] and candidate_plan.get(field) != original_plan.get(field):
+            raise AsicRepairError("multiple_changes", field)
     review_path = Path(reviewed_change["review_receipt"])
     if (not review_path.is_absolute() or review_path.is_symlink()
             or not review_path.is_file()
