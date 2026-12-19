@@ -103,7 +103,11 @@ The preflight must reverify all pinned hashes, `MemAvailable >= 12 GiB` and
 94 GiB free, but available memory fell to 1.6 GiB during preparation, so no run was launched. The job's exact argv, source and
 generated-view hashes, logs, and resource use must be recorded.
 The disposable gated script `run-bounded-p2c.sh` has SHA-256
-`4c75249ca4ded742f1a03bb7a788ef05ecf042895ae13de0bc1f0495495ad0e8`.
+`b0655348c4329a3414b6c2b49fe955b1b559d31315443a69dff4cff4bfcf4ac5`.
+The enhanced `job-preflight.json` receipt has SHA-256
+`2e608fbbfcf33778e17e1f0947809213b3afcdd8ffea44e7b768608c4e37f342`
+and records that script digest, the selected clock port and SDC hash
+`c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634`.
 It supports a pin-only preflight that launches no HDL tool; the actual job
 refuses to run without coordinator slot release, repeats the hash and
 resource preflight, invokes the pinned image's Yosys with
@@ -111,6 +115,13 @@ resource preflight, invokes the pinned image's Yosys with
 and requires exactly eight 1,024 × 8 synchronous 1RW arrays plus one
 1,024 × 32 unsupported ROM before the one ORFS synthesis. Any other count,
 port shape, missing hierarchy, or changed pin stops before the macro run.
+The source top has `raw_clk`, so the ORFS command passes `CLK_PORT=raw_clk`
+to the pinned SDC. This binds a clock name for the synthesis environment;
+the planned job does not claim timing qualification.
+A source-only negative control sourced the pinned SDC with `CLK_PORT` unset
+in Tcl and got `can't read "::env(CLK_PORT)": no such variable` before any
+`get_ports` call. This confirms that omitting the binding is a configuration
+failure; it does not replace a tool run.
 Independent review must match the saved inventory and synthesis log hashes,
 the final top and ordered source list, eight instantiated macro cells,
 remaining memory cells and black boxes, and the fact that ROM stays unbound.
