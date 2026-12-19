@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     metrics_replay = sub.add_parser("metrics-replay")
     metrics_replay.add_argument("--job-id", required=True)
     metrics_replay.add_argument("--target", required=True)
+    metrics_replay.add_argument("--candidate-catalog")
     hardware_replay = sub.add_parser("hardware-replay")
     hardware_replay.add_argument("--job-id", required=True)
     hardware_replay.add_argument("--target", required=True)
@@ -74,7 +75,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.operation == "metrics-start":
             result = service.start_metrics_job(args.target)
         elif args.operation == "metrics-replay":
-            result = service.replay_metrics_job(args.job_id, args.target)
+            result = service.replay_metrics_job(
+                args.job_id, args.target, candidate_catalog=args.candidate_catalog)
         elif args.operation == "hardware-inspect":
             result = service.inspect_hardware_job(args.target)
         elif args.operation == "hardware-plan":

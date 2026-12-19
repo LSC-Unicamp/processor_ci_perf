@@ -43,21 +43,51 @@ This is out-of-context metrics evidence, with no board timing or bitstream.
 
 ## Deliberately faulty core source
 
-A disposable PicoRV32 checkout was committed at
-`39b539657aed429fe78f4341093080ec08ad426b` with the extra invalid line
-`INVALID_CORE_SYNTAX_FOR_MCP_PROBE`. Its `picorv32.v` SHA-256 is
-`79e64f1d84ab467b5eb53f0dd290dae04e3bfb59732a8c7d67051641bba8825e`.
-The disposable neutral config and metrics manifest were repinned to that
-checkout, so the input revision and byte checks passed. MCP `plan_metrics`
-and `inspect_metrics` both returned `phase0_source_mismatch` before synthesis:
-the Pico inspector still requires source identity with its original Phase 0
-receipt. This is a fail-closed result, but it prevents exercising a source
-repair loop on a deliberately faulty core through the current selected
-metrics profile. No faulty RTL was synthesized or repaired in this probe.
+A first disposable checkout with invalid syntax was repinned to its own
+revision and source SHA-256. MCP rejected it with `phase0_source_mismatch`
+before synthesis because the original Pico inspection profile requires the
+historical Phase 0 source. This rejection is retained in `fault-catalog.json`.
 
-The next source-repair test needs a separate, reviewed source-candidate
-inspection profile that admits a deliberately changed checkout without
-presenting it as the historical Phase 0 source. It should retain exact
-source, revision, tool, target, and reviewer receipts, then replay one source
-axis change and verify the corrected metrics. No frozen roadmap check or
-production source was changed by this probe.
+For a real source-axis repair run, a second disposable PicoRV32 checkout
+(`ab346fa994b07881339d7f48f1666a7f8ea1c306`) was made deliberately
+wrong: line 163 reads `processorci_missing_image.hex`, which does not exist.
+Its source SHA-256 is
+`7e6bf0e1daf5a6bb7522d86f010b77d5075e7404555b79f33aaa1eac8b612b72`.
+The new, explicitly selected `picorv32-reviewed-source-probe-v1` inspection
+profile checks the baseline Phase 0 revision and hash, the separate candidate
+revision and hash, the exact missing-image injection, the neutral config,
+target, tools and final argv. It leaves the standard historical profile's
+source equality rule intact. The source-probe manifest SHA-256 is
+`36feaa45b0d6c22cc4f51f3f43b0ccd61ceff87359d79aaa800739165bf85d8c`.
+
+MCP admitted and started the faulty source job
+`f2d95d451dae32be83e5e083c2934539411e9541290ea0a41673c4d07353bf54`.
+Yosys failed at the frontend on its raw stderr line `ERROR:Can not open file
+\`processorci_missing_image.hex\` for $readmemh.` The classifier was extended
+to recognize Yosys's `Can not open` spelling; it returned `missing_image`,
+`source_owner`, and a candidate-only source repair proposal. The failing
+execution and diagnostic receipt SHA-256 values are
+`094e290cff706e15891328d63e35db2405085685ad46e3a84795b4a305b07db2`
+and `7741616dc1d07a8f299c5235f8174864dbdde9ed57f8061a4e3e5533db6280d9`.
+
+The reviewed source change restores the original pinned PicoRV32 source;
+its review receipt SHA-256 is
+`b21a716106ec4deb80fed8c048ba1f68a38c896ce7655eae8152812ecb8a8710`.
+The target digest stayed
+`5844551bef113ba0297ee0bb61ea219b958d53e7c034b1c556a2b9a6f534eb38`.
+Since source variants share one target ID, `replay_metrics` now accepts a
+separate candidate catalog while the original catalog verifies the failed
+job. Both catalogs use the same isolated state root; the service still
+requires a pinned review receipt and exactly one changed digest axis.
+The replay admission receipt SHA-256 is
+`4d8091db93e78dee795f98c0b97f7135bfd4c3e1c53d707200b8258a2d67e49a`.
+
+The repaired job
+`779491ec657c69c889d58473632fe935aa59dc2f1bbca10dcd6e43783f93d32b`
+reached route with `measured_ooc`, 1,826 LUTs and 101.55 MHz internal-clock
+Fmax. Its execution receipt SHA-256 is
+`399fa6a2315b7f62a198b28c64c0f66b2762452d9cb6b7a7aad70f0f828ffe2c`.
+The original failed job and its raw reports remain separate. This validates
+the repair mechanism for this deliberately faulty source and reviewed replay;
+it does not establish automatic source repair, board timing or generic-core
+source admission. No frozen roadmap check or production core source changed.

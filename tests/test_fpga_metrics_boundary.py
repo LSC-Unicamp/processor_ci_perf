@@ -216,6 +216,8 @@ def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None
     assert result["repair_proposal"] is None
     for line, expected, owner in (
         ("ERROR: readmemh rom.hex: No such file", "missing_image", "source_owner"),
+        ("picorv32.v:163: ERROR:Can not open file `program.hex` for $readmemh.",
+         "missing_image", "source_owner"),
         ("ERROR: failed to meet timing", "timing_failure", "design_result"),
         ("ERROR: design does not fit", "no_fit", "design_result"),
         ("ERROR: out of memory", "resource_exhaustion", "execution_profile"),

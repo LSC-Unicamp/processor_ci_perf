@@ -21,7 +21,8 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     server = FastMCP("ProcessorCI Perf selected jobs")
 
     def call(operation: str, *, stage: str | None = None,
-             target: str | None = None, job_id: str | None = None) -> str:
+             target: str | None = None, job_id: str | None = None,
+             candidate_catalog: str | None = None) -> str:
         if hashlib.sha256(Path(catalog_path).read_bytes()).hexdigest() != catalog_sha256:
             raise ValueError("selection catalog changed")
         if operation not in {"inspect", "plan", "start", "status", "result", "repair",
@@ -52,6 +53,9 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             if not job_id or len(job_id) > 128 or not target or len(target) > 128:
                 raise ValueError("invalid replay selection")
             argv.extend(("--job-id", job_id, "--target", target))
+            if operation == "metrics-replay" and candidate_catalog is not None:
+                argv.extend(("--candidate-catalog",
+                             str(Path(candidate_catalog).resolve(strict=True))))
         else:
             if not job_id or len(job_id) > 128:
                 raise ValueError("invalid job ID")
@@ -170,9 +174,11 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
         return call("metrics-propose", job_id=job_id)
 
     @server.tool
-    def replay_metrics(job_id: str, target: str) -> str:
+    def replay_metrics(job_id: str, target: str,
+                       candidate_catalog: str | None = None) -> str:
         """Start a separately catalogued and reviewed FPGA metrics candidate."""
-        return call("metrics-replay", job_id=job_id, target=target)
+        return call("metrics-replay", job_id=job_id, target=target,
+                    candidate_catalog=candidate_catalog)
 
     @server.tool
     def inspect_fpga_hardware(target: str) -> str:

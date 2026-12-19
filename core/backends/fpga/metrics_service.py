@@ -254,6 +254,9 @@ class FpgaMetricsService(Phase1Service):
             inputs, plan,
             manifest_path=_path(record["fpga_manifest"], "fpga_manifest"),
             phase0_receipt_path=_path(record["phase0_receipt"], "phase0_receipt"),
+            reviewed_source_probe=(
+                record.get("metrics_inspection_profile") == "picorv32-reviewed-source-probe-v1"
+            ),
         )
 
     def plan_metrics(self, target_id: str) -> dict[str, Any]:
@@ -438,7 +441,8 @@ class FpgaMetricsService(Phase1Service):
         })
         return classification
 
-    def replay_metrics_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+    def replay_metrics_job(self, job_id: str, target_id: str, *,
+                           candidate_catalog: str | Path | None = None) -> dict[str, Any]:
         """Admit a reviewed candidate in a new job directory without editing inputs."""
         from core.backends.fpga.metrics_repair import validate_fpga_replay
 
@@ -449,11 +453,15 @@ class FpgaMetricsService(Phase1Service):
         proposal = self.classify_metrics_job(job_id).get("repair_proposal")
         if not isinstance(proposal, Mapping):
             raise Phase1ServiceError("no_metrics_repair_proposal", job_id)
-        record = self._selection("fpga_metrics", target_id)
+        candidate_service = (self if candidate_catalog is None else
+                             type(self).from_file(candidate_catalog))
+        if candidate_service._state_root != self._state_root:
+            raise Phase1ServiceError("metrics_replay_state_mismatch", target_id)
+        record = candidate_service._selection("fpga_metrics", target_id)
         review = record.get("reviewed_change")
         if record.get("replay_of") != job_id or not isinstance(review, Mapping):
             raise Phase1ServiceError("unreviewed_metrics_replay", target_id)
-        candidate = self.plan_metrics(target_id)
+        candidate = candidate_service.plan_metrics(target_id)
         plan = candidate["plan"]
         kind = review.get("kind")
         field = {"source": "neutral_digest", "target": "target_digest"}.get(kind)

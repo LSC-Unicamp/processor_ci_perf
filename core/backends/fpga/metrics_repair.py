@@ -18,7 +18,7 @@ class FpgaRepairError(ValueError):
 _RULES: tuple[tuple[str, str, str | None, re.Pattern[str]], ...] = (
     ("missing_image", "source_owner", "source", re.compile(
         r"(?:readmem[hb]|rom|image).*(?:No such file|not found|failed to open|cannot open)|"
-        r"(?:No such file|not found|failed to open|cannot open).*(?:\.hex|\.mem|\.bin)", re.I)),
+        r"(?:No such file|not found|failed to open|cannot open|can not open).*(?:\.hex|\.mem|\.bin)", re.I)),
     ("missing_model", "target_owner", "target", re.compile(
         r"(?:primitive|device|simulation model).*(?:not found|missing|cannot open)|"
         r"(?:not found|missing).*(?:cells_sim|unisim|simprim)", re.I)),

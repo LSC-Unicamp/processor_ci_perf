@@ -64,7 +64,8 @@ def _unsupported(plan: Mapping[str, Any], reason: str, manifest_sha: str) -> dic
 
 def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
                          manifest_path: str | Path,
-                         phase0_receipt_path: str | Path) -> dict[str, Any]:
+                         phase0_receipt_path: str | Path,
+                         reviewed_source_probe: bool = False) -> dict[str, Any]:
     """Return pinned source, target, asset and support evidence; no synthesis."""
     if (inputs.get("kind") != "perf-phase1-inputs" or inputs.get("stage") != "fpga_metrics"
             or plan.get("kind") != "perf-job-plan" or plan.get("stage") != "fpga_metrics"
@@ -99,14 +100,31 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
             != [(s.get("path"), s.get("sha256")) for s in source]):
         raise FpgaInspectError("manifest_source_mismatch", str(manifest_path))
     old = archive.get("effective_job", {})
-    if (archive.get("source_revision") != manifest["source_revision"]
+    candidate = manifest.get("reviewed_source_probe")
+    if reviewed_source_probe:
+        if (not isinstance(candidate, Mapping)
+                or set(candidate) != {"baseline_revision", "baseline_sha256",
+                                      "candidate_revision", "candidate_sha256",
+                                      "missing_image"}
+                or candidate["baseline_revision"] != archive.get("source_revision")
+                or candidate["baseline_sha256"] != archive.get("hashes", {}).get("source")
+                or candidate["candidate_revision"] != job.get("source_revision")
+                or candidate["candidate_sha256"] != source[0]["sha256"]
+                or candidate["missing_image"] != "processorci_missing_image.hex"):
+            raise FpgaInspectError("unreviewed_source_probe", str(manifest_path))
+    elif candidate is not None:
+        raise FpgaInspectError("unreviewed_source_probe", str(manifest_path))
+    if ((not reviewed_source_probe
+         and archive.get("source_revision") != manifest["source_revision"])
             or old.get("top") != job["top"]
             or old.get("rtl_files") != [r["path"] for r in source]
-            or old.get("source_list_digest") != job.get("source_list_digest")
+            or (not reviewed_source_probe
+                and old.get("source_list_digest") != job.get("source_list_digest"))
             or old.get("include_dirs") != job.get("include_dirs")
             or old.get("tool_options") != {"defines": job.get("tool_options", {}).get("defines", []),
                                                 "flags": job.get("tool_options", {}).get("flags", [])}
-            or archive.get("hashes", {}).get("source") != source[0]["sha256"]
+            or (not reviewed_source_probe
+                and archive.get("hashes", {}).get("source") != source[0]["sha256"])
             or job.get("design", {}).get("verilog_params") != {}
             or job.get("vhdl_libraries") != {}
             or inputs["source_snapshot"].get("generated_files")
@@ -134,7 +152,12 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
                                          "board_pin_binding": False}):
         raise FpgaInspectError("unbound_clock_constraint", str(constraint))
     source_text = (Path(inputs["source_root"]) / source[0]["path"]).read_text(encoding="utf-8")
-    if re.search(r"\$readmem[hb]\b|`include\b", source_text):
+    if reviewed_source_probe:
+        if (len(re.findall(r"\$readmem[hb]\b", source_text)) != 1
+                or '$readmemh("processorci_missing_image.hex", processorci_missing_image_probe)' not in source_text
+                or "`include" in source_text):
+            return _unsupported(plan, "unreviewed_source_probe", manifest_sha)
+    elif re.search(r"\$readmem[hb]\b|`include\b", source_text):
         return _unsupported(plan, "unreviewed_source_asset", manifest_sha)
     header = source_text.partition("module picorv32")[2].partition(");")[0]
     if not re.search(r"\binput\s+clk\b", header):
