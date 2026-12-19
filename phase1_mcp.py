@@ -31,7 +31,9 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
                              "metrics-status", "metrics-result", "metrics-repair",
                              "metrics-classify", "metrics-propose", "metrics-replay",
                              "hardware-inspect", "hardware-plan", "hardware-start",
-                             "hardware-status", "hardware-result"}:
+                             "hardware-status", "hardware-result",
+                             "hardware-classify", "hardware-propose",
+                             "hardware-replay"}:
             raise ValueError("unsupported operation")
         argv = [*prefix, "--catalog", catalog_path, operation]
         if operation in {"inspect", "plan", "start"}:
@@ -46,7 +48,7 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             if not target or len(target) > 128:
                 raise ValueError("invalid target")
             argv.extend(("--target", target))
-        elif operation in {"asic-replay", "metrics-replay"}:
+        elif operation in {"asic-replay", "metrics-replay", "hardware-replay"}:
             if not job_id or len(job_id) > 128 or not target or len(target) > 128:
                 raise ValueError("invalid replay selection")
             argv.extend(("--job-id", job_id, "--target", target))
@@ -196,6 +198,21 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     def result_fpga_hardware(job_id: str) -> str:
         """Read the pinned bitstream result or the exact incomplete stage."""
         return call("hardware-result", job_id=job_id)
+
+    @server.tool
+    def classify_fpga_hardware(job_id: str) -> str:
+        """Classify a pinned terminal hardware build and name its owner."""
+        return call("hardware-classify", job_id=job_id)
+
+    @server.tool
+    def propose_fpga_hardware(job_id: str) -> str:
+        """Read a candidate-only hardware repair proposal, if one is supported."""
+        return call("hardware-propose", job_id=job_id)
+
+    @server.tool
+    def replay_fpga_hardware(job_id: str, target: str) -> str:
+        """Start a reviewed single-axis candidate in new disposable scratch."""
+        return call("hardware-replay", job_id=job_id, target=target)
 
     return server
 

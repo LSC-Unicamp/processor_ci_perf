@@ -134,8 +134,13 @@ def validate_hardware_replay(
     if axis not in fields or not isinstance(candidate, Mapping):
         raise HardwareRepairError("invalid_hardware_replay_axis")
     selected = fields[axis]
-    for key in ("source_digest", "target_digest", "hardware_digest", "plan_digest", "build_id"):
+    for key in ("source_digest", "target_digest", "plan_digest", "build_id"):
         _digest(candidate.get(key))
+    if candidate.get("hardware_digest") is not None:
+        _digest(candidate["hardware_digest"])
+    if axis == "hardware" and (original.get("hardware_digest") is None
+                               or candidate.get("hardware_digest") is None):
+        raise HardwareRepairError("missing_hardware_identity")
     if (not isinstance(original.get("board_id"), str)
             or not original["board_id"]
             or original.get("variant") != "hardware"

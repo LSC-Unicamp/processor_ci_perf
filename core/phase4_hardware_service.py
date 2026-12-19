@@ -23,6 +23,25 @@ def _sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _axis_digest(plan: Mapping[str, Any], axis: str) -> str:
+    """Bind neutral/target identity to the exact staged files for that axis."""
+    if axis not in {"source", "target"}:
+        raise Phase1ServiceError("invalid_hardware_axis", axis)
+    base = plan["neutral_digest" if axis == "source" else "target_digest"]
+    staged = plan.get("staged_inputs", [])
+    if not isinstance(staged, list):
+        raise Phase1ServiceError("invalid_hardware_staging", axis)
+    if any(not isinstance(item, Mapping) or
+           not isinstance(item.get("scratch_path"), str)
+           for item in staged):
+        raise Phase1ServiceError("invalid_hardware_staging", axis)
+    selected = [item for item in staged if item["scratch_path"].startswith("target/")
+                == (axis == "target")]
+    raw = json.dumps({"base_digest": base, "staged_inputs": selected},
+                     sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return _sha(raw)
+
+
 def _pinned(path: Path, expected: str, label: str) -> bytes:
     if (not path.is_absolute() or path.is_symlink() or not path.is_file()
             or re.fullmatch(r"[0-9a-f]{64}", expected or "") is None):
@@ -246,3 +265,118 @@ class FpgaHardwareService(Phase1Service):
             result["artifact_receipt"] = None
         _save(self._state_root, job_id, "hardware_result.json", result)
         return result
+
+    def classify_hardware_job(self, job_id: str) -> dict[str, Any]:
+        """Bind one build failure to its terminal receipt and pinned raw logs."""
+        from core.phase4_hardware_repair import classify_hardware_failure
+
+        result = self.get_hardware_result(job_id)
+        state = self.status_hardware(job_id)
+        plan, execution = state["plan"], state["receipt"]
+        receipt_path = self._state_root / job_id / "receipt.json"
+        if receipt_path.is_symlink() or not receipt_path.is_file():
+            raise Phase1ServiceError("missing_hardware_execution", job_id)
+        receipt_raw = receipt_path.read_bytes()
+        if json.loads(receipt_raw) != dict(execution):
+            raise Phase1ServiceError("hardware_execution_changed", job_id)
+        streams = {}
+        for name in ("stderr", "stdout"):
+            item = execution.get(name)
+            if not isinstance(item, Mapping):
+                raise Phase1ServiceError("missing_hardware_log", name)
+            streams[name] = _pinned(Path(item["path"]), item["sha256"], name)
+        identity = {
+            "kind": "perf-fpga-hardware-boundary", "schema_version": "1.0.0",
+            "build_id": job_id, "plan_digest": plan["plan_digest"],
+            "source_digest": _axis_digest(plan, "source"),
+            "target_digest": _axis_digest(plan, "target"),
+            "hardware_digest": (result["artifact"]["bitstream_sha256"]
+                                if result["artifact"] is not None else None),
+            "board_id": "colorlight_i9", "variant": "hardware",
+            "execution_receipt_sha256": _sha(receipt_raw),
+            "stdout_sha256": execution["stdout"]["sha256"],
+            "stderr_sha256": execution["stderr"]["sha256"],
+        }
+        identity_path, identity_sha = _save(self._state_root, job_id,
+                                            "hardware_boundary.json", identity)
+        if result["measurement_status"] == "qualified_build":
+            return {"status": "no_failure", "boundary_receipt_path": str(identity_path),
+                    "boundary_receipt_sha256": identity_sha,
+                    "repair_proposal": None}
+        first_stage = next((name for name in ("synthesis", "place", "route", "pack")
+                            if result["stages"][name] != "complete"), "pack")
+        code = "build_stage_failure"
+        diagnostic = None
+        for stream_name in ("stderr", "stdout"):
+            for line in streams[stream_name].decode("utf-8", "replace").splitlines():
+                if re.search(r"\b(ERROR|FATAL|failed|timed out)\b", line, re.I):
+                    diagnostic = {"text": line[:1000],
+                                  "sha256": execution[stream_name]["sha256"]}
+                    break
+            if diagnostic is not None:
+                break
+        target_id = plan["input_receipt"]["target_profile"]["target_id"]
+        reviewed = self._selection("fpga_hardware", target_id).get("hardware_failure_review")
+        if reviewed is not None:
+            if (not isinstance(reviewed, Mapping) or reviewed.get("build_id") != job_id
+                    or reviewed.get("execution_receipt_sha256") != _sha(receipt_raw)
+                    or reviewed.get("code") not in {"bad_wrapper_binding", "build_stage_failure"}
+                    or reviewed.get("stage") != first_stage
+                    or reviewed.get("diagnostic") != diagnostic):
+                raise Phase1ServiceError("unreviewed_hardware_failure", job_id)
+            code = reviewed["code"]
+        classification = classify_hardware_failure(
+            code=code, stage=first_stage,
+            plan_digest=plan["plan_digest"],
+            source_digest=identity["source_digest"],
+            target_digest=identity["target_digest"],
+            hardware_digest=identity["hardware_digest"],
+            original_receipt_sha256=identity_sha, diagnostic=diagnostic)
+        classified = {**classification, "status": "classified",
+                      "boundary_receipt_path": str(identity_path),
+                      "boundary_receipt_sha256": identity_sha,
+                      "execution_receipt_sha256": _sha(receipt_raw)}
+        _save(self._state_root, job_id, "hardware_classification.json", classified)
+        return classified
+
+    def replay_hardware_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+        """Start one catalogued, reviewed source or target correction in new scratch."""
+        from core.phase4_hardware_repair import validate_hardware_replay
+
+        classification = self.classify_hardware_job(job_id)
+        proposal = classification.get("repair_proposal")
+        if not isinstance(proposal, Mapping):
+            raise Phase1ServiceError("no_hardware_repair_proposal", job_id)
+        record = self._selection("fpga_hardware", target_id)
+        if record.get("replay_of") != job_id:
+            raise Phase1ServiceError("unreviewed_hardware_replay", target_id)
+        reviewed_path = record.get("replay_review_receipt")
+        reviewed_sha = record.get("replay_review_receipt_sha256")
+        if not isinstance(reviewed_path, str) or not isinstance(reviewed_sha, str):
+            raise Phase1ServiceError("missing_hardware_replay_review", target_id)
+        selection = self.plan_hardware(target_id)
+        plan = selection["plan"]
+        original = self.status_hardware(job_id)["plan"]
+        if (plan["job_id"] == job_id
+                or plan["input_receipt"]["target_profile"].get("platform") != "colorlight_i9"
+                or original["input_receipt"]["target_profile"].get("platform") != "colorlight_i9"):
+            raise Phase1ServiceError("hardware_replay_identity_changed", target_id)
+        candidate = {
+            "build_id": plan["job_id"], "plan_digest": plan["plan_digest"],
+            "source_digest": _axis_digest(plan, "source"),
+            "target_digest": _axis_digest(plan, "target"),
+            "hardware_digest": None,
+            "board_id": "colorlight_i9", "variant": "hardware",
+            "scratch_dir": plan["cwd"],
+        }
+        admission = validate_hardware_replay(
+            proposal,
+            original_receipt_path=Path(classification["boundary_receipt_path"]),
+            original_receipt_sha256=classification["boundary_receipt_sha256"],
+            review_receipt_path=Path(reviewed_path),
+            review_receipt_sha256=reviewed_sha, candidate=candidate)
+        status = start_planned_job(plan, prelaunch_receipts={
+            "hardware_inspection.json": selection["inspection"],
+            "hardware_replay_admission.json": admission})
+        return {"original_job_id": job_id, "candidate_job_id": plan["job_id"],
+                "admission": admission, "status": status}
