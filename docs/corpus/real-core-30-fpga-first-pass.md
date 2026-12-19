@@ -11,6 +11,10 @@ decode with `gzip -dc`. Full generated projects and raw logs remain under
 The compressed receipt SHA-256 is
 `b0a290ba6f663d1b086c1b4dac1eaa0f7b4e085568bf70085334d018c4672490`.
 
+The later [checked-profile Yosys replay](real-core-30-yosys-checked-profiles.md)
+uses the five reviewed FPGA source and configuration profiles. This original
+pass and its receipts remain a record of the first attempt.
+
 ## Dependency preparation
 
 - **VeeR-EL2:** an isolated worktree at pinned commit

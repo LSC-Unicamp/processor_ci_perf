@@ -19,6 +19,9 @@ import sys
 import time
 from pathlib import Path
 
+from fpga_checked_profiles import (PROFILES, load_profile, parameter_tokens,
+                                   profile_digest, project_sources, stage_images)
+
 
 PERF = Path(__file__).resolve().parents[1]
 BENCH = PERF.parent / "RV-Bench"
@@ -201,6 +204,55 @@ def convert_reon_vhdl(config: dict, config_path: Path, source: Path,
             "converted_sha256": sha(converted), "converted_path": str(converted)}
 
 
+def convert_noel_vhdl(config: dict, source: Path, output: Path,
+                      names: list[str], profile: dict) -> dict:
+    """Convert the checked 32-bit GRLIB projection, including its techmap cells."""
+    if (config.get("top_module") != "noelvcpu" or config.get("language_version") != "93c"
+            or config.get("work_library") != "gaisler"
+            or profile.get("ghdl_flags") != ["-fsynopsys"]
+            or profile.get("ghdl_synth_flags") != ["--no-formal"]
+            or parameter_tokens(profile, "yosys") != ["busw=32"]):
+        raise ValueError("unreviewed_noel_conversion_profile")
+    entries = {item["file"]: item for item in config["files"]}
+    libraries = {name: (entries[name]["library"] if name in entries
+                        else profile["additional_library"]) for name in names}
+    root = output / "ghdl"
+    for library in sorted(set(libraries.values())):
+        (root / library).mkdir(parents=True, exist_ok=True)
+    search = [f"-P{root / library}" for library in sorted(set(libraries.values()))]
+    common = ["--std=93c", *(config.get("extra_flags") or []), *profile["ghdl_flags"]]
+    ghdl = shutil.which("ghdl")
+    if not ghdl:
+        raise ValueError("ghdl_unavailable")
+    log = output / "vhdl_analysis.log"
+    with log.open("wb") as stream:
+        for name in names:
+            argv = [ghdl, "-a", *common, f"--work={libraries[name]}",
+                    f"--workdir={root / libraries[name]}", *search, str(source / name)]
+            result = subprocess.run(argv, cwd=output, stdout=stream,
+                                    stderr=subprocess.STDOUT, timeout=60)
+            if result.returncode:
+                raise ValueError(f"noel_vhdl_analysis_failed:{name}:{result.returncode}")
+    converted = output / "vhdl_converted.v"
+    argv = [ghdl, "--synth", "--out=verilog", *common, *profile["ghdl_synth_flags"],
+            "--work=gaisler",
+            f"--workdir={root / 'gaisler'}", *search, "-gbusw=32", "noelvcpu"]
+    with converted.open("wb") as stream, (output / "vhdl_synth.log").open("wb") as errors:
+        result = subprocess.run(argv, cwd=output, stdout=stream, stderr=errors,
+                                timeout=300)
+    normalized = converted.read_bytes().replace(str(source).encode(), b"<SOURCE_ROOT>")
+    normalized_sha256 = hashlib.sha256(normalized).hexdigest()
+    if (result.returncode or
+            normalized_sha256 != profile["yosys_normalized_converted_sha256"]):
+        raise ValueError(f"noel_vhdl_conversion_changed:{result.returncode}")
+    return {"generics": {"busw": "32"}, "ghdl": ghdl,
+            "ghdl_sha256": sha(Path(ghdl)), "ghdl_synth_argv": argv,
+            "analysis_log_sha256": sha(log), "conversion_log_sha256": sha(output / "vhdl_synth.log"),
+            "converted_sha256": sha(converted),
+            "normalized_converted_sha256": normalized_sha256,
+            "converted_path": str(converted)}
+
+
 def convert_neorv32_vhdl(config: dict, source: Path, output: Path,
                          names: list[str]) -> dict:
     """Replay the reviewed ordered NEORV32 GHDL/Yosys conversion."""
@@ -308,7 +360,7 @@ def pipyv_clock_evidence(source: Path) -> dict:
 
 
 def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
-            wall_timeout: int | None = None) -> dict:
+            wall_timeout: int | None = None, checked_fpga_profiles: bool = False) -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
     output.mkdir(parents=True, exist_ok=True)
@@ -350,8 +402,15 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
         missing = [name for name in names if not (source / name).is_file()]
         if missing:
             raise ValueError("missing_configured_files:" + ",".join(missing[:4]))
-        receipt["ordered_sources"] = [{"path": name, "sha256": sha(source / name)}
-                                      for name in names]
+        ordered = [{"path": name, "sha256": sha(source / name)} for name in names]
+        profile = load_profile(key, source) if checked_fpga_profiles else {}
+        ordered, _ = project_sources(profile, source, ordered)
+        names = [item["path"] for item in ordered]
+        receipt["ordered_sources"] = ordered
+        if profile:
+            receipt["checked_profile_sha256"] = sha(PROFILES)
+            receipt["checked_profile_digest"] = profile_digest(profile)
+            receipt["checked_profile"] = profile
         includes = (sources.get("include_dirs", []) if published.is_file()
                     else config.get("include_dirs") or [])
         receipt["include_dirs"] = includes
@@ -359,13 +418,17 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
             if not (source / name).is_dir():
                 raise ValueError("missing_include_dir:" + name)
         vhdl = any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names)
-        if vhdl and key not in {"ReonV", "neorv32"}:
+        if vhdl and key not in {"ReonV", "neorv32"} and not (key == "NOEL-V" and profile):
             raise ValueError("vhdl_requires_reviewed_conversion")
         if vhdl:
             receipt["vhdl_conversion"] = (
                 convert_reon_vhdl(config, config_path, source, output, names)
                 if key == "ReonV" else
-                convert_neorv32_vhdl(config, source, output, names))
+                convert_neorv32_vhdl(config, source, output, names)
+                if key == "neorv32" else
+                convert_noel_vhdl(config, source, output, names, profile))
+            if key == "ReonV" and profile and receipt["vhdl_conversion"]["generics"] != profile["conversion_generic"]:
+                raise ValueError("reon_checked_generic_changed")
         defines = (neutral.get("tool_options", {}).get("fpga_metrics", {}).get("defines", [])
                    if published.is_file() else
                    [*(config.get("defines") or []),
@@ -373,6 +436,11 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
         if any(not isinstance(d, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_.+\-]+)?", d)
                for d in defines):
             raise ValueError("unsupported_define")
+        if key == "NF5" and profile and "`ifdef SIMULATION" not in (source / "src/top/Core.v").read_text():
+            raise ValueError("nf5_interface_branch_changed")
+        if any(name in defines for name in profile.get("defines", [])):
+            raise ValueError("checked_profile_define_already_selected")
+        defines = [*defines, *profile.get("defines", [])]
         constraint = output / "clock.lpf"
         clock = config.get("clock_port")
         if key == "ReonV":
@@ -410,6 +478,9 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
             argv += ["--include-dirs", *(str(source / name) for name in includes)]
         if defines:
             argv += ["--defines", *defines]
+        profile_parameters = parameter_tokens(profile, "yosys")
+        if profile_parameters and not vhdl:
+            argv += ["--top-params", *profile_parameters]
         if config.get("synth_fpga_latches") == "warn":
             argv += ["--fpga-latches", "warn"]
         if config.get("synth_fpga_slang_multi_unit"):
@@ -435,6 +506,7 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
                     shutil.copy2(candidate, output / reference)
                     images[reference] = sha(output / reference)
                     break
+        images.update(stage_images(profile, source, output))
         receipt["staged_images"] = images
         env = dict(os.environ, YOSYS_EXE=str(TOOLCHAIN / "bin/yosys"),
                    NEXTPNR_ECP5_EXE=str(TOOLCHAIN / "bin/nextpnr-ecp5"),
@@ -634,6 +706,8 @@ def main() -> None:
     parser.add_argument("--stop", type=int, default=30)
     parser.add_argument("--nextpnr-timeout", type=int, default=60)
     parser.add_argument("--wall-timeout", type=int)
+    parser.add_argument("--checked-fpga-profiles", action="store_true",
+                        help="Replay the five byte-pinned source/configuration follow-up profiles")
     parser.add_argument("--classify-existing", action="store_true",
                         help="Classify saved run receipts without executing tools")
     args = parser.parse_args()
@@ -657,7 +731,8 @@ def main() -> None:
         rank = int(row["rank"])
         if args.start <= rank <= args.stop:
             result = run_one(row, root, nextpnr_timeout=args.nextpnr_timeout,
-                             wall_timeout=args.wall_timeout)
+                             wall_timeout=args.wall_timeout,
+                             checked_fpga_profiles=args.checked_fpga_profiles)
             print(f'{rank:02d} {row["config_key"]}: {result["status"]} '
                   f'{result.get("reason", "")}', flush=True)
 

@@ -21,10 +21,7 @@ yosys read_systemverilog {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_sy
 yosys read_systemverilog -link -top {{ top_module }}
 {% endif %}
 
-{% if top_params %}
-# Apply the reviewed named core preset before technology mapping.
-yosys chparam {% for name, value in top_params %}-set {{ name }} {{ value }} {% endfor %}{{ top_module }}
-{% endif %}
+{% include 'yosys_top_params.j2' %}
 
 # RV-Bench local patch (not upstream): Surelog's read_systemverilog only emits
 # modules it elects as top level. A parameterized module that is also
@@ -42,6 +39,7 @@ if {[catch {yosys "hierarchy -top {{ top_module }}"} rvbench_msg]} {
     yosys "design -reset"
     yosys read_verilog -sv {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
     set rvbench_effective_parser read_verilog_sv
+{% include 'yosys_top_params.j2' %}
 }
 
 # RV-Bench local addition (not upstream): mark that the read step

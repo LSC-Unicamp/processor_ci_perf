@@ -20,6 +20,8 @@ import time
 from pathlib import Path
 
 from run_real_core_fpga_corpus import AUDIT, BENCH, PERF, sha
+from fpga_checked_profiles import (load_profile, parameter_tokens,
+                                   profile_digest, project_sources, stage_images)
 
 
 REFERENCE = Path.home() / ".cache/processorci-perf/corpus30-prepared/runs"
@@ -134,37 +136,12 @@ def run_one(row: dict, root: Path, timeout: int, *, cva6_bender_fpga: bool = Fal
                 "adapter_package_append_sha256": prior_package["sha256"]}
         if not ordered:
             raise ValueError("no_selected_sources")
-        if repair_checked_failures and key == "NOEL-V":
-            transactors = {
-                "NOEL-V": {"lib/grlib/amba/dma2ahb_tp.vhd": "ecad808415b802fd0ec64c5c3a9a3d173108cf2ff9f77a63eef007748d027e7e",
-                           "lib/grlib/amba/amba_tp.vhd": "9d01c728f0795efaf90d6af9856a771ec7c6ae8843e30b63ff80f9f4bc8a1d84"},
-            }[key]
-            for name, expected in transactors.items():
-                item = next((item for item in ordered if item["path"] == name), None)
-                if item is None or item["sha256"] != expected:
-                    raise ValueError("transactor_pin_changed:" + name)
-                if any(Path(name).stem.lower() in
-                       (source / other["path"]).read_text(errors="replace").lower()
-                       for other in ordered if other is not item):
-                    raise ValueError("transactor_has_selected_reference:" + name)
-                ordered.remove(item)
-            receipt["stage_candidate"] = {"excluded_unreferenced_transactors": transactors}
-        supplemental_libraries = {}
-        if repair_checked_failures and key == "NOEL-V":
-            supplement = {
-                "lib/techmap/maps/memrwcol.vhd": "681738a75486a782fc84e1653ed1f301afcf6cb435adcc1e16e7183793aae3cb",
-                "lib/techmap/inferred/mul_inferred.vhd": "def4eb0773715490923a0e9fbb09cc2ac10840613b0b4ba659f55755a7e9c576",
-            }
-            for name, digest in supplement.items():
-                if any(item["path"] == name for item in ordered) or sha(source / name) != digest:
-                    raise ValueError("noel_supplement_changed:" + name)
-                supplemental_libraries[name] = "techmap"
-            insertion = next(i for i, item in enumerate(ordered)
-                             if item["path"] == "lib/techmap/maps/techmult.vhd")
-            ordered[insertion:insertion] = [{"path": name, "sha256": digest}
-                                           for name, digest in supplement.items()]
-            receipt.setdefault("stage_candidates", []).append({
-                "resolved_blackbox_sources": supplement})
+        profile = load_profile(key, source) if repair_checked_failures else {}
+        ordered, supplemental_libraries = project_sources(profile, source, ordered)
+        if profile:
+            receipt["checked_profile_sha256"] = sha(PERF / "profiles/fpga_metrics/checked_corpus_profiles.json")
+            receipt["checked_profile_digest"] = profile_digest(profile)
+            receipt["stage_candidate"] = profile
         paths = []
         effective_ordered = []
         for item in ordered:
@@ -180,22 +157,20 @@ def run_one(row: dict, root: Path, timeout: int, *, cva6_bender_fpga: bool = Fal
             converted_run = json.loads(conversion_receipt.read_text())
             conversion = converted_run["vhdl_conversion"]
             converted = Path(conversion["converted_path"])
-            if (sha(conversion_receipt) != "0c8860c1a34ecfc176b087444ec52f199e922171e64366ccac19f7cbe1ecc50b"
+            if (sha(conversion_receipt) != profile["vivado_conversion_receipt_sha256"]
                     or converted_run["top"] != row["top_module"]
                     or converted_run["source_revision"] != revision
                     or converted_run["config_sha256"] != row["config_sha256"]
                     or {(item["path"], item["sha256"]) for item in converted_run["ordered_sources"]}
                        != {(item["path"], item["sha256"]) for item in ordered}
-                    or conversion["converted_sha256"] != "c08d9133740892b3177a6bdbebc3864b46d773fbcf6077f83b2fe0fc9e51dd21"
+                    or conversion["converted_sha256"] != profile["vivado_converted_sha256"]
                     or sha(converted) != conversion["converted_sha256"]
                     or conversion["ghdl_sha256"] != "6e1c1ea01a4bb1238e146d81d1f45432e04e4bd265a495f95abab17143fe179d"
-                    or conversion["generics"] != {"clk2x": "0"}):
+                    or conversion["generics"] != profile["conversion_generic"]):
                 raise ValueError("reon_converted_source_provenance_changed")
-            receipt["stage_candidate"] = {
-                "converted_verilog": str(converted),
-                "conversion_receipt_sha256": sha(conversion_receipt),
-                "converted_sha256": sha(converted),
-                "conversion_generic": "clk2x=0"}
+            receipt["derived_source"] = {"converted_verilog": str(converted),
+                                         "conversion_receipt_sha256": sha(conversion_receipt),
+                                         "converted_sha256": sha(converted)}
             paths = [str(converted)]
             effective_ordered = [{"path": "derived:vhdl_converted.v", "sha256": sha(converted)}]
             ordered = []
@@ -211,12 +186,13 @@ def run_one(row: dict, root: Path, timeout: int, *, cva6_bender_fpga: bool = Fal
             if not image.is_file() or sha(image) != digest:
                 raise ValueError("staged_image_changed:" + name)
             shutil.copy2(image, output / name)
+        profile_images = stage_images(profile, source, output)
         source_digest = hashlib.sha256(json.dumps(effective_ordered, sort_keys=True).encode()).hexdigest()
         receipt.update({"source_root": str(source), "source_revision": revision,
                         "config_sha256": row["config_sha256"], "top": row["top_module"],
                         "selected_source_digest": source_digest,
                         "source_count": len(paths), "include_dirs": target_includes,
-                        "staged_images": prior.get("staged_images", {})})
+                        "staged_images": {**prior.get("staged_images", {}), **profile_images}})
         argv = [sys.executable, str(PERF / "main.py"), "--flow", "fpga",
                 "--technology", TARGET, "--top", row["top_module"],
                 "--files", *paths, "--no-bitstream", "--reports",
@@ -232,23 +208,17 @@ def run_one(row: dict, root: Path, timeout: int, *, cva6_bender_fpga: bool = Fal
         else:
             defines = [*(configuration.get("defines") or []),
                        *(configuration.get("synth_fpga_metrics_defines") or [])]
-        if repair_checked_failures and key == "NF5":
-            top = source / "src/top/Core.v"
-            if sha(top) != "80b13ea83904b5355e0818dd98cee84ec917f0bcae4c714132e8babde97480de":
-                raise ValueError("nf5_top_pin_changed")
-            if "`ifdef SIMULATION" not in top.read_text() or "SIMULATION" in defines:
-                raise ValueError("nf5_interface_branch_changed")
-            defines = [*defines, "SIMULATION"]
-            receipt["stage_candidate"] = {"define": "SIMULATION", "top_sha256": sha(top)}
+        if key == "NF5" and profile and "`ifdef SIMULATION" not in (source / "src/top/Core.v").read_text():
+            raise ValueError("nf5_interface_branch_changed")
+        if any(name in defines for name in profile.get("defines", [])):
+            raise ValueError("checked_profile_define_already_selected")
+        defines = [*defines, *profile.get("defines", [])]
         if defines:
             argv += ["--defines", *defines]
         if any(Path(path).suffix.lower() == ".sv" for path in paths):
             argv.append("--vivado-systemverilog")
-        if repair_checked_failures and key == "Anfield":
+        if profile.get("vivado_systemverilog"):
             argv.append("--vivado-systemverilog")
-            receipt["stage_candidate"] = {"compile_dialect": "SystemVerilog",
-                                          "source_count": len(paths),
-                                          "source_digest": source_digest}
         if key == "Cores-VeeR-EL2":
             if ordered[0]["path"] != "config/common_defines.vh":
                 raise ValueError("veer_macro_header_order_changed")
@@ -298,27 +268,15 @@ def run_one(row: dict, root: Path, timeout: int, *, cva6_bender_fpga: bool = Fal
                 argv += ["--top-params", *(
                     f"{name}={str(value).lower() if isinstance(value, bool) else value}"
                     for name, value in generic_map.items())]
-        if repair_checked_failures and key == "Pequeno-Risco-5":
-            image = source / "software/memory/fpga_test.hex"
-            if sha(image) != "83939b8be4d13142409849b5afb2d542e12d962bedfab090c29b289bd7e0ea45":
-                raise ValueError("pequeno_fpga_image_changed")
-            shutil.copy2(image, output / image.name)
-            argv += ["--top-params", "MEMORY_FILE=fpga_test.hex"]
-            receipt["stage_candidate"] = {"image": str(image.relative_to(source)),
-                                          "image_sha256": sha(image),
-                                          "top_parameter": "MEMORY_FILE=fpga_test.hex"}
-        if repair_checked_failures and key == "NOEL-V":
+        profile_parameters = parameter_tokens(profile, "vivado")
+        if profile_parameters:
+            argv += ["--top-params", *profile_parameters]
+        if key == "NOEL-V" and profile:
             grlib_config = source / "lib/grlib/stdlib/config.vhd"
             noel_top = source / "lib/gaisler/noelv/subsys/noelvcpu.vhd"
-            if (sha(grlib_config) != "153ab2053bc8ec82438c5fc26becf8831c169fda7640b5ee1792706f1204f751"
-                    or sha(noel_top) != "31ba084b7e0e87d8b67f3ac24d8fe3fc4055b9d767845cded0152486035639f4"
-                    or "constant CFG_AHBDW     : integer := 32;" not in grlib_config.read_text()
+            if ("constant CFG_AHBDW     : integer := 32;" not in grlib_config.read_text()
                     or "busw     : integer := 64;" not in noel_top.read_text()):
                 raise ValueError("noel_bus_width_source_changed")
-            argv += ["--top-params", "busw=32"]
-            receipt.setdefault("stage_candidates", []).append({
-                "top_parameter": "busw=32", "grlib_config_sha256": sha(grlib_config),
-                "noel_top_sha256": sha(noel_top)})
         launch_deadline = time.monotonic() + 30
         while available_bytes() < 12 * 1024**3 and time.monotonic() < launch_deadline:
             time.sleep(1)
@@ -368,8 +326,9 @@ def main() -> None:
     parser.add_argument("--memory-floor-gib", type=int, default=6)
     parser.add_argument("--cva6-bender-fpga", action="store_true",
                         help="Use the pinned CVA6 Bender FPGA/Xilinx/synthesis list plus the same ProcessorCI top")
-    parser.add_argument("--repair-checked-failures", action="store_true",
-                        help="Apply byte-pinned source and configuration candidates for the five failed rows")
+    parser.add_argument("--checked-fpga-profiles", "--repair-checked-failures",
+                        dest="repair_checked_failures", action="store_true",
+                        help="Apply the five shared byte-pinned FPGA source/configuration profiles")
     args = parser.parse_args()
     if (args.timeout <= 0 or not 1 <= args.memory_floor_gib <= 16
             or args.start < 1 or args.stop > 30 or args.start > args.stop):

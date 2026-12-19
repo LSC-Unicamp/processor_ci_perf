@@ -484,6 +484,15 @@ class YosysFlow(ImplementationFlow):
     def generate_project(self) -> None:
         print_blue(f"Running Yosys flow for board: '{self.technology}'")
 
+        top_params = []
+        for token in getattr(self, 'top_params', []):
+            name, separator, value = token.partition('=')
+            if (not separator or not value or
+                    re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name) is None or
+                    any(char in value for char in '\r\n\0')):
+                raise ValueError(f'invalid top parameter: {token}')
+            top_params.append((name, value))
+
         output_json: str = (
             f"build/{YOSYS_BOARDS[self.technology]['prefix']}.synth.json"
         )
@@ -531,16 +540,16 @@ class YosysFlow(ImplementationFlow):
                 _tcl_word('--top'), _tcl_word(self.top_module),
                 *[
                     word
-                    for token in getattr(self, 'top_params', [])
-                    for word in (_tcl_word('-G'), _tcl_word(token))
+                    for name, value in top_params
+                    for word in (_tcl_word('-G'), _tcl_word(f'{name}={value}'))
                 ],
             ],
             # Named core presets: NAME=VALUE tokens applied with `chparam`
             # after the read step (see templates/yosys.j2).
             'frontend': getattr(self, 'frontend', 'synlig'),
-            'top_params': [
-                token.split('=', 1)
-                for token in getattr(self, 'top_params', [])
+            'tcl_chparam_args': [
+                word for name, value in top_params
+                for word in (_tcl_word('-set'), _tcl_word(name), _tcl_word(value))
             ],
             # RV-Bench local addition (not upstream): the `abc9` mapper
             # asserts (`no_loops' in abc9_ops.cc) on a combinational loop and

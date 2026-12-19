@@ -1,0 +1,52 @@
+{
+  "Pequeno-Risco-5": {
+    "source_pins": {
+      "src/core.v": "27dc709c8e092e8997cca88469fbbf42a62e2f06e8dfbe2c947775ac5eabde62"
+    },
+    "images": {
+      "fpga_test.hex": {
+        "source": "software/memory/fpga_test.hex",
+        "sha256": "83939b8be4d13142409849b5afb2d542e12d962bedfab090c29b289bd7e0ea45"
+      }
+    },
+    "top_parameters": {
+      "MEMORY_FILE": {"type": "string", "value": "fpga_test.hex"}
+    }
+  },
+  "NF5": {
+    "source_pins": {
+      "src/top/Core.v": "80b13ea83904b5355e0818dd98cee84ec917f0bcae4c714132e8babde97480de"
+    },
+    "defines": ["SIMULATION"]
+  },
+  "Anfield": {
+    "vivado_systemverilog": true
+  },
+  "NOEL-V": {
+    "source_pins": {
+      "lib/grlib/stdlib/config.vhd": "153ab2053bc8ec82438c5fc26becf8831c169fda7640b5ee1792706f1204f751",
+      "lib/gaisler/noelv/subsys/noelvcpu.vhd": "31ba084b7e0e87d8b67f3ac24d8fe3fc4055b9d767845cded0152486035639f4"
+    },
+    "exclude_sources": {
+      "lib/grlib/amba/dma2ahb_tp.vhd": "ecad808415b802fd0ec64c5c3a9a3d173108cf2ff9f77a63eef007748d027e7e",
+      "lib/grlib/amba/amba_tp.vhd": "9d01c728f0795efaf90d6af9856a771ec7c6ae8843e30b63ff80f9f4bc8a1d84"
+    },
+    "additional_sources": {
+      "lib/techmap/maps/memrwcol.vhd": "681738a75486a782fc84e1653ed1f301afcf6cb435adcc1e16e7183793aae3cb",
+      "lib/techmap/inferred/mul_inferred.vhd": "def4eb0773715490923a0e9fbb09cc2ac10840613b0b4ba659f55755a7e9c576"
+    },
+    "insert_before": "lib/techmap/maps/techmult.vhd",
+    "additional_library": "techmap",
+    "top_parameters": {
+      "busw": {"type": "integer", "value": 32}
+    },
+    "ghdl_flags": ["-fsynopsys"],
+    "ghdl_synth_flags": ["--no-formal"],
+    "yosys_normalized_converted_sha256": "9294f99083ad392b0755d047cd87b34450e395c7d6f4f17f729db02bbd2684ae"
+  },
+  "ReonV": {
+    "conversion_generic": {"clk2x": "0"},
+    "vivado_conversion_receipt_sha256": "0c8860c1a34ecfc176b087444ec52f199e922171e64366ccac19f7cbe1ecc50b",
+    "vivado_converted_sha256": "c08d9133740892b3177a6bdbebc3864b46d773fbcf6077f83b2fe0fc9e51dd21"
+  }
+}

@@ -1,0 +1,5 @@
+{% if tcl_chparam_args %}
+# Preserve the Verilog literal, including quotes around string parameters.
+set rvbench_top_param_args [list {{ tcl_chparam_args | join(' ') }}]
+yosys chparam {*}$rvbench_top_param_args {{ top_module }}
+{% endif %}

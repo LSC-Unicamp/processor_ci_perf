@@ -11,6 +11,7 @@
 # frontends have failed, so every core that already synthesises is untouched.
 {% include 'yosys_file_args.j2' %}
 yosys read_verilog {*}$rvbench_includes {*}$rvbench_defines {*}$rvbench_files
+{% include 'yosys_top_params.j2' %}
 
 # RV-Bench local addition (not upstream): mark that the read step
 # succeeded, so run_tool() can tell a failed read from a failed

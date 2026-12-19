@@ -120,7 +120,26 @@ def test_fpga_includes_and_flags_reach_one_compilation_unit(tmp_path, monkeypatc
     assert 'set rvbench_files [list "/src/a.sv" "/src/b.sv"]' in script
     assert '{*}$rvbench_files' in lines[0]
     assert 'yosys read_systemverilog -link -top core' in lines
-    assert "yosys chparam -set DEPTH 16 -set ENABLE 1 core" in script
+    assert ('set rvbench_top_param_args [list "-set" "DEPTH" "16" '
+            '"-set" "ENABLE" "1"]') in script
+    assert 'yosys chparam {*}$rvbench_top_param_args core' in script
+
+
+def test_fpga_string_parameter_keeps_literal_in_every_read_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    flow = YosysFlow(
+        technology="colorlight_i9", project_files=["/src/top.v"],
+        constraint_file="default", top_module="top", include_dirs=[], env=_environment(),
+    )
+    flow.top_params = ['MEMORY_FILE="fpga_test.hex"']
+    flow.generate_project()
+    for name in ("yosys_project.tcl", "yosys_verilog.tcl",
+                 "yosys_verilog2005.tcl", "yosys_project_noabc9.tcl",
+                 "yosys_verilog_noabc9.tcl", "yosys_verilog2005_noabc9.tcl"):
+        script = (tmp_path / name).read_text()
+        assert '"MEMORY_FILE" "\\"fpga_test.hex\\""' in script
+        assert 'yosys chparam {*}$rvbench_top_param_args top' in script
+    assert '"MEMORY_FILE=\\"fpga_test.hex\\""' in (tmp_path / "yosys_slang.tcl").read_text()
 
 
 def test_fpga_defines_reach_every_yosys_read_path(tmp_path, monkeypatch):
