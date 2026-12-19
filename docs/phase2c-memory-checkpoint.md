@@ -3,6 +3,59 @@
 Status: **Open**. This checkpoint provides source-bound inventory and a fail-closed,
 scratch-only macro handoff. It does not certify an ASIC macro run.
 
+## Bounded run disposition, 2026-12-18
+
+The first pinned original-source inventory failed before a JSON netlist was
+written. Slang rejected the published `src/mandelbrot.v:66` blocking
+`state = STATE_LAST` assignment after nonblocking assignments to the same
+clocked state variable. The original attempt's immutable `inventory.log`
+SHA-256 is `eb10315845dd33917db7ceb960b3e4938ca7e3a490bcf3f71504ad8b135eaeab`
+and `inventory.time` is
+`8635322fb412ea5200b8d6c510ff6249d98446eb998b41c7baf00e7379464d2e`.
+No macro synthesis started.
+
+An independently reviewed disposable candidate changed that one assignment
+to `state <= STATE_LAST`. The source before/after hashes are
+`2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903`
+and `f0940ce5fb7cff830fd71c4703fcc84003ac920a544e442e11090f7c978059c0`;
+the one-hunk patch SHA-256 is
+`c968df2203267388a67f11f3b4fecb9a0e9fbcf6ca622af47fcf6559ef7556b5`.
+The candidate and both source lists live under
+`/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/` and leave the
+published config and original replay untouched. Changing a clocked blocking
+assignment to nonblocking is a plausible state update correction, but this
+checkpoint does not assert behavioral equivalence.
+
+The candidate Yosys inventory completed, then the fail-closed shape check
+stopped before macro synthesis. Its netlist SHA-256 is
+`dd9ee71d2335be4527f3121c9ee8dc8749986427625fbda2beb2aecc978c5ded`,
+the normalized result is
+`9e0fd63bb366ec84c62e5a82971f79226fde4b3da03e11abef4cf881e863c589`,
+the log is `23249ba43c5c427eb93b0a976e0ff6b9a53ba1b85c3ae446a05fa531d4ed17bf`,
+and GNU Time is
+`616c729390952ec824193adef12ad29006f108a1395d6ea860f74317f30f3107`.
+It found eight 1,024 × 8 RAM lanes, **each with `RD_CLK_ENABLE=0`** (one read,
+one write port), and four additional organizations: a 1,024 × 30 initialized
+ROM, a 128 × 16 peripheral ROM, 32 × 32 processor registers with three read
+ports, and 4 × 8 EEPROM holding storage with four read ports. There were no
+unresolved hierarchy cells. The Yosys memory cell's asynchronous read
+classification differs from the source-level registered `data_out`; the
+chosen synchronous FakeRAM binding is therefore unsupported without a
+separate source-to-netlist timing/latency proof. The ROM width was reduced
+from the 32-bit source declaration, so the prior catalog was also inexact.
+No synthesis result or area metric is claimed.
+
+The candidate's nine-source wrapper filelist SHA-256 is
+`6ce2d34ba4cd1241d35722f925b8f0e5795da810c4facf866b2ed80083c0acc0`,
+its original-source probe filelist is
+`90901b1c3d673af32558ab63cf3986a786bf507799e19752d0dd082d25015964`,
+its gated run script is
+`84e6861908b3247a0ac0991f8311bbffd3b01e89c2fc3ae89b4884215d57daa3`,
+and preflight receipt is
+`17710cc8949090d3d6994d1263c87cf09d9ec7ac7509ef452bb215e863cc2955`.
+These are retained for review, not authorization to bypass the failed
+interface check.
+
 ## Selected published job and organization
 
 Discover's published `perf/v1/riscv_fpga.json` has SHA-256
@@ -26,9 +79,9 @@ Relevant replayed source pins are:
 | `src/ram.v` | `1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30` | Each `ram` has four 1,024 × 8 arrays, clocked reads, and active-low byte-lane write mask. Candidate: eight arrays total. |
 | `src/rom.v` | `b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac` | One 1,024 × 32 initialized asynchronous ROM. Unsupported by the selected synchronous RAM macro. |
 
-The eight-RAM count and port shape are a source hypothesis pending a pinned
-Yosys `memory -nomap` elaboration. The ROM must remain in the selected source
-list. The inventory API traverses the actual saved top hierarchy, counts
+The eight-RAM count was a source hypothesis; the bounded Yosys inventory
+above confirms the count and rejects the assumed port shape. The ROM must
+remain in the selected source list. The inventory API traverses the saved top hierarchy, counts
 instances rather than just module definitions, reads binary Yosys parameters,
 and distinguishes no arrays, arrays hidden by translation guards, unsupported
 ports, and incomplete catalog or hierarchy. It cannot infer physical views
@@ -91,7 +144,7 @@ area synthesis must record whether ORFS accepts these mixed units, but no
 macro timing number is qualified until a source-backed unit conversion and
 STA interpretation are separately established.
 
-After the shared ASIC slot is released, a bounded next run can (1) capture
+The original bounded plan was to (1) capture
 the exact selected Yosys `memory -nomap` JSON and verify the inventory, then
 (2) run one macro-enabled ORFS synthesis job and compare macro types/counts,
 remaining `$mem`, black boxes, top and output pins. The scratch `openroad.mk`
@@ -127,7 +180,7 @@ A source-only negative control sourced the pinned SDC with `CLK_PORT` unset
 in Tcl and got `can't read "::env(CLK_PORT)": no such variable` before any
 `get_ports` call. This confirms that omitting the binding is a configuration
 failure; it does not replace a tool run.
-Independent review must match the saved inventory and synthesis log hashes,
+Any future approved attempt would require independent review to match the saved inventory and synthesis log hashes,
 the final top and ordered source list, eight instantiated macro cells,
 remaining memory cells and black boxes, and the fact that ROM stays unbound.
 Nonzero area or macro count alone is insufficient. The job cannot establish
