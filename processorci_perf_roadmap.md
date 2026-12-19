@@ -404,7 +404,7 @@ input to adapt and verify against the current Perf and neutral job contract.
 
 ### 2A. Select and inspect the ASIC job
 
-- [ ] **P2A-01** Resolve an explicit PDK and implemented backend from a
+- [x] **P2A-01** Resolve an explicit PDK and implemented backend from a
   versioned profile. Check installed tools, cell libraries, platform files and
   resource limits before launch. An unknown or unimplemented selection returns
   `unsupported`; the MCP does not silently choose another PDK or backend.
@@ -413,11 +413,19 @@ input to adapt and verify against the current Perf and neutral job contract.
   SLANG or VHDL conversion path, target assets, exact command and hashes.
   Verify the plan matches the selected actual input rather than a flat config
   guess; inspection launches no synthesis.
-- [ ] **P2A-03** Bind the synthesis clock port to checked source evidence and
+- [x] **P2A-03** Bind the synthesis clock port to checked source evidence and
   confirm the SDC targets that port and its stated period. Preserve an
   unbound or absent clock as a classified area-only/unsupported timing result;
   `CLK_PORT=clk` alone cannot qualify timing. Record platform utilization,
   placement density, corner and timing margins as measurement assumptions.
+
+P2A-01 and P2A-03 evidence: the pinned
+[ASIC inspection checkpoint](docs/phase2a-asic-inspect-checkpoint.md) and
+[inspection receipt](docs/phase2/artifacts/picorv32_asic_inspection.json)
+verify the installed ASAP7/ORFS image, tools, platform and cell libraries,
+source-bound `clk`, SDC binding, 10 ps unit and unbound-clock control.
+P2A-02 remains open until the emitted filelist has been checked after the
+ordinary job finishes.
 
 ### 2B. Execute and qualify ordinary synthesis
 
