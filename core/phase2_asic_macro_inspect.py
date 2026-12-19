@@ -19,8 +19,8 @@ from processor_ci_configuration_contracts import load_core, resolve_job
 PINS = {
     "config": "02e71d4b2c460b7208ae87ef3f0eba963819ef39648b41881a91225ba04df98d",
     "handoff": "c1a6f8707a9aecea54fafb674006e7ac70e470fd6e85ea85d5f26bebb82f0955",
-    "preflight": "76343e4cda4ffedd15d168ddcc7555ed88fd4a397f22bc3305d6aead9d309e44",
-    "run_script": "4c75249ca4ded742f1a03bb7a788ef05ecf042895ae13de0bc1f0495495ad0e8",
+    "preflight": "2e608fbbfcf33778e17e1f0947809213b3afcdd8ffea44e7b768608c4e37f342",
+    "run_script": "b0655348c4329a3414b6c2b49fe955b1b559d31315443a69dff4cff4bfcf4ac5",
     "original_filelist": "b492473887db39262173459bbe80aab72076593907834661525ba23c1aa4211c",
     "openroad_mk": "5509d73a53883dfff620faee4eab2b25c34a9e096193f58b8bc711f40e70a98a",
     "sdc": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
@@ -74,6 +74,31 @@ def _git_head(path: Path, label: str) -> str:
         raise MacroInspectError("missing_revision", label) from exc
 
 
+def macro_clock_binding(script: str, sdc: str, top_source: bytes) -> dict[str, Any]:
+    """Bind the selected source port to the exact SDC environment lookup."""
+    source_port = "raw_clk"
+    source_bound = bool(re.search(
+        rb"\bmodule\s+riscv\s*\([^;]*\binput\s+raw_clk\b", top_source, re.S))
+    sdc_bound = (len(re.findall(r"(?m)^set clk_port \$::env\(CLK_PORT\)$", sdc)) == 1
+                 and len(re.findall(r"(?m)^set clk_period 10$", sdc)) == 1
+                 and len(re.findall(r"(?m)^create_clock \[get_ports \$clk_port\].*-period \$clk_period$", sdc)) == 1)
+    argv_bound = len(re.findall(r"(?m)^\s*-e CLK_PORT=raw_clk \\$", script)) == 1
+    if not source_bound:
+        reason = "missing_top_clock_port"
+    elif not sdc_bound:
+        reason = "unbound_sdc"
+    elif not argv_bound:
+        reason = "CLK_PORT_not_set_in_selected_job"
+    else:
+        reason = None
+    return {"source_port": source_port, "sdc_port": source_port if sdc_bound else None,
+            "sdc_period": 10 if sdc_bound else None,
+            "sdc_period_unit": "platform_time_unit_unverified",
+            "sdc_sha256": PINS["sdc"], "verified": reason is None,
+            "reason": reason,
+            "timing_status": "clock_port_bound_units_pending" if reason is None else "unbound_area_only"}
+
+
 def inspect_selected_macro_handoff(
     *, neutral_config: Path, handoff_path: Path, preflight_path: Path,
     run_script_path: Path, patch_path: Path, generator_source: Path,
@@ -116,6 +141,9 @@ def inspect_selected_macro_handoff(
             or set(handoff.get("source_sha256", {})) != set(ordered)
             or preflight.get("neutral_config_sha256") != PINS["config"]
             or preflight.get("rom_sha256") != PINS["rom"]
+            or preflight.get("run_script_sha256") != PINS["run_script"]
+            or preflight.get("sdc_sha256") != PINS["sdc"]
+            or preflight.get("clock_port") != "raw_clk"
             or any(preflight.get(key) != handoff.get(key) for key in handoff)):
         raise MacroInspectError("handoff_identity_mismatch", str(handoff_path))
     transform = []
@@ -177,11 +205,9 @@ def inspect_selected_macro_handoff(
         raise MacroInspectError("final_makefile_mismatch", "openroad.mk")
     top_source = _pinned(source_root / "src/ciscv.v",
                          handoff["source_sha256"]["src/ciscv.v"], "top_source")
-    if not re.search(rb"\bmodule\s+riscv\s*\([^;]*\binput\s+raw_clk\b", top_source, re.S):
-        raise MacroInspectError("top_clock_mismatch", "src/ciscv.v")
-    if ("CLK_PORT=" in script or "-e CLK_PORT" in script
-            or not re.search(r"(?m)^set clk_port \$::env\(CLK_PORT\)$", sdc.read_text())):
-        raise MacroInspectError("unexpected_clock_setting", "run script/SDC")
+    clock = macro_clock_binding(script, sdc.read_text(), top_source)
+    if not clock["verified"]:
+        raise MacroInspectError("unbound_clock", clock["reason"])
     required_script = (
         f'scratch={scratch}', f'source_root={source_root}',
         f'perf={run_script_path.parents[2] / "worktrees/phase2-macro"}',
@@ -191,6 +217,7 @@ def inspect_selected_macro_handoff(
         '-e ADDITIONAL_LEFS="$scratch/fakeram7_1024x8.lef"',
         '-e ADDITIONAL_LIBS="$scratch/fakeram7_1024x8.lib"',
         '-e RVB_MEM_MACROS=1 "$image"',
+        '-e CLK_PORT=raw_clk',
         'make -j1 --file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile',
         'DESIGN_CONFIG=openroad.mk check-yosys check-openroad synth',
         IMAGE_ID,
@@ -216,9 +243,7 @@ def inspect_selected_macro_handoff(
                               "perf_mount": str(run_script_path.parents[2] / "worktrees/phase2-macro"),
                               "makefile": ORFS_MAKEFILE,
                               "targets": ["check-yosys", "check-openroad", "synth"]},
-        "clock_binding": {"source_port": "raw_clk", "sdc_sha256": PINS["sdc"],
-                          "verified": False, "reason": "CLK_PORT_not_set_in_selected_job",
-                          "timing_status": "unbound_area_only"},
+        "clock_binding": clock,
         "limits": ["planned job not executed", "macro netlist and memory count unverified",
-                   "functional equivalence unproved", "clock unbound"],
+                   "functional equivalence unproved", "target time unit unverified"],
     }
