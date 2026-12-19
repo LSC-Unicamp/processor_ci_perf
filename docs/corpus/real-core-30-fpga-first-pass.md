@@ -47,7 +47,8 @@ The compressed receipt SHA-256 is
 
 NEORV32 used its existing pinned VHDL-to-Verilog route, then Perf; it is one
 of the synthesis-only rows. ReonV's 109 ordered VHDL files converted, but
-Perf rejected an unresolved `clk2xsync` module in the generated Verilog.
+Perf rejected an unresolved `clk2xsync` module in the first-pass Verilog;
+the attribution follow-up below identifies the omitted configured generic.
 VeeR-EL2's prepared source reached the Slang frontend, which rejected an
 unconnected top interface port. A separate candidate enabling Slang's top
 interface-port option reached ABC9 mapping but timed out after 120 seconds;
@@ -56,7 +57,7 @@ the result table.
 
 The repeated failures are informative: five selected jobs hit inferred-latch
 rejection, two SystemVerilog package parsing, one loop-unroll limit, and the
-VHDL jobs exposed a conversion error and missing technology binding. These
+VHDL jobs exposed a conversion error and a launch-profile gap. These
 are distinct from the two prepared-dependency gaps and from time limits.
 
 ## Limits and next qualification boundary
@@ -69,6 +70,34 @@ compared as a common timing leaderboard. The first pass did not replay
 simulation lint for every config, prove active source/include closure for all
 30, or review a target profile for each core. A passing tool exit is **not** a
 certified stage job, core-correctness result, or approval of a repair.
+
+## Attribution follow-up
+
+The first-pass ReonV failure was caused by this launcher's VHDL conversion:
+it omitted the configured `clk2x=0` generic, so the top used its default
+`clk2x=1` and emitted an unresolved `clk2xsync` reference. A separate
+conversion with `-gclk2x=0` generated Verilog SHA-256
+`0d4d8036fa8c9a6fd6853078b11ff1c383935a8ce13f78f78e030da30c9a7639`.
+Perf then produced a synthesis utilization report SHA-256
+`a0120f71e6337221aec0c2824660e059812fe7822a28a036384810f4a6bc0314`.
+The corrected nextpnr run crashed with `std::invalid_argument: stoi`, so this
+follow-up establishes resource synthesis, not placed timing. It does not
+change the immutable first-pass row.
+
+The placed Pequeno-Risco-5 row contains **zero mapped cells**. Its selected
+top defaults `MEMORY_FILE` to empty; the instruction memory is never loaded
+and synthesis removes the design. This is a source/input mismatch that a
+design-preservation gate must reject before accepting a metric. The current
+batch recorded the tool's exit and raw counts, but that row is not a usable
+core measurement.
+
+Only PicoRV32's flat config names a clock port. NEORV32 used its separate
+reviewed 25 MHz constraint; the other 28 first-pass jobs were unconstrained
+resource probes. PipyV's place-and-route exceeded the 60-second limit;
+NEORV32's nextpnr crashed with the same `stoi` exception as corrected ReonV.
+Perf intentionally preserves synthesis utilization when placement fails, so
+these two first-pass rows remain synthesis-only even though the outer command
+exited zero.
 
 The base Verilog/SystemVerilog sweep launcher is
 `python scripts/run_real_core_fpga_corpus.py ROOT --start 1 --stop 30`.
