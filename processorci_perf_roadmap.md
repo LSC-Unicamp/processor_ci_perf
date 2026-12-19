@@ -625,11 +625,15 @@ Closed with per-check evidence in [the Phase 3 checkpoint](docs/phase3/closure-c
 
 ## FPGA hardware and MCP — Phase 4 (`PERF-03`)
 
-Frozen in version 2 on 2026-12-16: **12 checks**. The hardware path builds
+Frozen in version 2 on 2026-12-16 and amended by the
+[version 5 board-availability decision](docs/phase4-board-availability-amendment-v5.md):
+**12 checks**. The hardware path builds
 the board-level `fpga_top` from the `fpga_hardware` core stage, qualified
 Wrapper and Controller inputs, and an explicit board target. Physical board
-qualification requires access to the pinned board and communication tools;
-an unavailable board leaves the board check and Phase 4 open.
+qualification requires access to the pinned board and communication tools.
+When the board is unavailable, Phase 4 may close only as a build-and-handoff
+phase with an explicit unsupported physical-board result and no programming or
+board-test claim.
 
 ### 4A. Qualify the integration graph and board target
 
@@ -668,35 +672,41 @@ an unavailable board leaves the board check and Phase 4 open.
   select a successful artifact by explicit build ID and matching bitstream
   hash. Remove newest-file-by-mtime selection for the qualified route; reject
   stale, wrong-board, wrong-variant and hash-mismatched artifacts.
-- [ ] **P4C-02** On the pinned physical board, acquire the board lock, use
-  only its qualified volatile loader, verify the programmed build identity,
-  and retain serial/Controller diagnostics. Keep `--no-load` as an explicit
-  diagnostic receipt that cannot claim programming or board qualification.
-- [ ] **P4C-03** Run a selected nonempty ProcessorCI Tests workload after
-  loading that artifact. Record test selection, counts, results, serial logs,
-  board identity and bitstream hash in a typed board receipt; distinguish
-  build, programming, Controller, communication and test failures.
+- [ ] **P4C-02** Verify the pinned board lock and qualified volatile-loader
+  contract before any load. If the board is unavailable, record an explicit
+  `unsupported` board receipt with the selected build and board identity;
+  do not program hardware or claim board qualification. Keep `--no-load` as
+  a separate diagnostic receipt that cannot claim programming.
+- [ ] **P4C-03** Select a nonempty ProcessorCI Tests workload for the pinned
+  artifact and verify the runner/Controller command and typed result parser
+  with bounded source-only controls. If the board is unavailable, report
+  test execution as `unsupported`, with zero executed tests and no serial
+  result; distinguish build, programming, Controller, communication and test
+  failures without inventing a passing board run.
 
 ### 4D. Qualify the hardware MCP route and release boundary
 
 - [ ] **P4D-01** Expose hardware-specific inspect, plan, start, status,
   result, classify, propose and bounded replay through the shared MCP service.
   Compare selected CLI and MCP plans, final commands, artifact identity and
-  board receipt; the MCP adapter must not duplicate build or loader logic.
+  the board handoff or `unsupported` receipt; the MCP adapter must not
+  duplicate build or loader logic.
 - [ ] **P4D-02** Classify missing board/tools, bad Wrapper binding, unsafe
   loader, wrong artifact, build-stage failure, board/programming failure and
   zero-test outcome with stable codes. Proposed fixes name the owner and
   failing digest; replay preserves original and revised receipts and cannot
   silently replace source, target or hardware identity.
-- [ ] **P4D-03** Independently review the selected build and physical board
-  receipts plus fail-closed wrong-variant, stale-artifact, missing-board,
-  unsafe-loader, bad-binding and zero-test controls. Confirm the board receipt
-  names the built hash and that metrics-only results cannot enter this path.
+- [ ] **P4D-03** Independently review the selected build and board handoff
+  or `unsupported` receipts plus fail-closed wrong-variant, stale-artifact,
+  missing-board, unsafe-loader, bad-binding and zero-test controls. Confirm
+  every handoff names the built hash, metrics-only results cannot enter this
+  path, and no absent-board result claims physical qualification.
 
 **Phase 4 closure:** All 12 checks from P4A-01 through P4D-03 are marked
-with linked evidence, including a real selected board run against the exact
-bitstream. On hosts without that board, record `unsupported` and leave the
-physical-board checks and Phase 4 open.
+with linked evidence, including a selected full bitstream build and an exact
+artifact handoff. On hosts without the board, a pinned `unsupported` board
+receipt and source-only workload controls replace the physical run for Phase
+4 closure; they do not qualify programming, communication or board tests.
 
 ## Measurement quality and comparability — Phase 5 (`PERF-QUALITY`)
 
