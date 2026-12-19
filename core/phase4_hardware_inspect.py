@@ -1,0 +1,333 @@
+"""Source-bound admission of the selected PicoRV32 board integration graph.
+
+The Phase 0 bitstream demonstrates compilation. It does not establish Wrapper
+behavior or physical board operation, so those require separate evidence.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+from typing import Any, Mapping
+
+from processor_ci_configuration_contracts import canonical_digest
+
+from core.board_defines import DEFINES_BY_BOARD
+from core.phase1_service import Phase1ServiceError
+
+
+_CONFIG_SHA = "71b671e2b0ababa573fcfc40dcabff08a7139ec567f0e9008acc76da7ed86867"
+_SELECTION_SHA = "6b5f7502292bb2b8f44a46ff96d7573f44a8119f4a550124de2c56930d4e6811"
+_V2_RECEIPT_SHA = "255b7b58034c9fbe9b813f8516e09f7153aed85a6c5f74e06c5cb8a7041265d2"
+_V2_PROFILE_SHA = "6491b9149aebb0a120f598838e08da11531af12496b782fc8718b023e473c45c"
+_LOADER_SHA = "63f66e9321475dfc9cd69149d062f37ed1dbb0f275abf86a1bd5eeb564b6d7b7"
+_CORE_SHA = "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+_WRAPPER_SHA = "094d95ed676e5989dc1d28146ecb569b14baedd1f392e6d957bb40bcf7ff0d58"
+_TOOL_SHA = {"yosys": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+             "nextpnr-ecp5": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+             "ecppack": "3485a54d9015b8f08a6ed1c22155ddc9b8b2d1f210997dd1c9a7c7e95ce86aec"}
+_BENCH_REVISION = "28c952785eb2a98d0bbd4bfca1e2750dcc234f5c"
+_CORE_REVISION = "87c89acc18994c8cf9a2311e871818e87d304568"
+_PORTS = {"clk", "rst", "rx", "tx", "sck", "cs", "mosi", "miso", "rw", "intr"}
+_OUTPUTS = {"tx", "miso", "intr"}
+
+
+def _sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _pinned(path: Any, digest: str, label: str) -> bytes:
+    selected = Path(path) if isinstance(path, (str, Path)) else Path("")
+    if (not selected.is_absolute() or selected.is_symlink() or not selected.is_file()
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise Phase1ServiceError("missing_hardware_evidence", label)
+    raw = selected.read_bytes()
+    if _sha(raw) != digest:
+        raise Phase1ServiceError("changed_hardware_evidence", label)
+    return raw
+
+
+def _document(record: Mapping[str, Any], key: str, expected: str,
+              kind: str) -> dict[str, Any]:
+    if record.get(key + "_sha256") != expected:
+        raise Phase1ServiceError("unreviewed_hardware_evidence", key)
+    try:
+        value = json.loads(_pinned(record.get(key), expected, key))
+    except (UnicodeError, ValueError) as exc:
+        raise Phase1ServiceError("invalid_hardware_evidence", key) from exc
+    if not isinstance(value, dict) or value.get("kind") != kind:
+        raise Phase1ServiceError("invalid_hardware_evidence", key)
+    return value
+
+
+def _source_graph(record: Mapping[str, Any], inputs: Mapping[str, Any],
+                  profile: Mapping[str, Any], selected: Mapping[str, Any],
+                  v2: Mapping[str, Any]) -> dict[str, Any]:
+    source = inputs["source_snapshot"]["ordered_rtl"]
+    job = inputs["effective_job"]
+    if (inputs.get("config_sha256") != _CONFIG_SHA
+            or job.get("source_revision") != _CORE_REVISION
+            or job.get("top") != "picorv32"
+            or job.get("source_list_digest") != selected["stages"]["fpga_hardware"]["stage_digest"]
+            or len(source) != 1
+            or source[0]["path"] != "picorv32.v"
+            or source[0]["sha256"] != _CORE_SHA
+            or profile.get("rv_bench_revision") != _BENCH_REVISION
+            or profile.get("core_revision") != _CORE_REVISION
+            or profile.get("integration_top") != "fpga_top"
+            or v2.get("profile_digest") != canonical_digest(dict(profile))
+            or not v2.get("ordered_inputs")
+            or v2["ordered_inputs"][0].get("sha256") != _CORE_SHA):
+        raise Phase1ServiceError("hardware_source_selection_mismatch", "picorv32")
+    root = Path(record["rv_bench_root"])
+    if not root.is_dir() or root.is_symlink():
+        raise Phase1ServiceError("missing_hardware_evidence", "rv_bench_root")
+    for checkout, expected, label in ((root, _BENCH_REVISION, "rv_bench_root"),
+                                      (Path(inputs["source_root"]), _CORE_REVISION,
+                                       "source_root")):
+        try:
+            observed = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout,
+                                      capture_output=True, text=True,
+                                      timeout=5, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            raise Phase1ServiceError("missing_hardware_revision", label) from exc
+        if observed != expected:
+            raise Phase1ServiceError("hardware_revision_changed", label)
+    _pinned(Path(inputs["source_root"]) / source[0]["path"], _CORE_SHA,
+            "core_source")
+    ordered = profile.get("ordered_external_assets")
+    retained = v2.get("ordered_inputs")
+    if not isinstance(ordered, list) or not isinstance(retained, list) or len(ordered) != 15 or len(retained) != 16:
+        raise Phase1ServiceError("hardware_asset_set_mismatch", "ordered_external_assets")
+    checked = []
+    for index, item in enumerate(ordered, 1):
+        if (not isinstance(item, Mapping)
+                or item.get("path") != retained[index].get("relative_path")
+                or item.get("role") != retained[index].get("role")
+                or item.get("sha256") != retained[index].get("sha256")
+                or item.get("bytes") != retained[index].get("bytes")):
+            raise Phase1ServiceError("hardware_asset_set_mismatch", str(index))
+        authored_path = root / item["path"]
+        path = authored_path.resolve(strict=True)
+        if not path.is_relative_to(root.resolve()) or authored_path.is_symlink():
+            raise Phase1ServiceError("unsafe_hardware_asset", item["path"])
+        raw = _pinned(path, item["sha256"], item["path"])
+        if len(raw) != item["bytes"]:
+            raise Phase1ServiceError("changed_hardware_evidence", item["path"])
+        checked.append({"role": item["role"], "path": item["path"],
+                        "sha256": item["sha256"]})
+    if checked[0]["sha256"] != _WRAPPER_SHA:
+        raise Phase1ServiceError("hardware_wrapper_mismatch", "wrapper")
+    return {"core": {"path": source[0]["path"], "sha256": _CORE_SHA},
+            "ordered_external_assets": checked,
+            "source_revision": _CORE_REVISION,
+            "rv_bench_revision_at_execution": _BENCH_REVISION}
+
+
+def _mapped_graph(perf_root: Path, v2: Mapping[str, Any], profile: Mapping[str, Any]) -> dict[str, Any]:
+    name = "picorv32_hardware_final_v2_synth.json.gz"
+    saved = v2.get("artifacts", {}).get(name)
+    if not isinstance(saved, Mapping):
+        raise Phase1ServiceError("missing_hardware_evidence", name)
+    path = perf_root / "docs/phase0/artifacts" / name
+    try:
+        mapped = json.loads(gzip.decompress(_pinned(path, saved["sha256"], name)))
+    except (OSError, ValueError, KeyError) as exc:
+        raise Phase1ServiceError("invalid_hardware_evidence", name) from exc
+    modules = mapped.get("modules") if isinstance(mapped, dict) else None
+    top = modules.get("fpga_top") if isinstance(modules, dict) else None
+    ports = top.get("ports") if isinstance(top, dict) else None
+    netnames = top.get("netnames") if isinstance(top, dict) else None
+    if (not isinstance(ports, dict) or set(ports) != _PORTS
+            or any(port.get("direction") != ("output" if name in _OUTPUTS else "input")
+                   or len(port.get("bits", [])) != 1 for name, port in ports.items())
+            or not isinstance(netnames, dict)
+            or top.get("attributes", {}).get("top") != "00000000000000000000000000000001"
+            or not any(name.startswith("ptop.Processor.") for name in netnames)
+            or not any(name.startswith("ptop.u_Controller.") for name in netnames)
+            or netnames.get("ptop.Processor.mem_valid", {}).get("bits")
+            != netnames.get("ptop.u_Controller.core_stb_i", {}).get("bits")
+            or len(netnames.get("ptop.u_Controller.core_addr_i", {}).get("bits", [])) != 32
+            or v2.get("mapped_undriven_wire_count") != 0
+            or v2.get("mapped_top_rst_bits") != v2.get("mapped_reset_start_bits")):
+        raise Phase1ServiceError("hardware_graph_mismatch", "fpga_top")
+    header = profile.get("generated_header", {})
+    header_bytes = DEFINES_BY_BOARD["colorlight_i9"].encode()
+    if (_sha(header_bytes) != header.get("sha256")
+            or b'`define MEMORY_FILE ""' not in header_bytes
+            or b'`define ENABLE_SECOND_MEMORY' in header_bytes
+            or b'`define DIFERENCIAL_CLK' in header_bytes):
+        raise Phase1ServiceError("hardware_define_mismatch", "processor_ci_defines.vh")
+    constraint = profile.get("constraint", {})
+    constraint_path = perf_root / constraint.get("path", "")
+    constraint_raw = _pinned(constraint_path, constraint.get("sha256"), "constraint")
+    located = set(re.findall(rb'LOCATE COMP "([A-Za-z_][A-Za-z0-9_]*)"', constraint_raw))
+    if (not {name.encode() for name in _PORTS} <= located
+            or b'FREQUENCY PORT "clk" 25.0 MHz;' not in constraint_raw):
+        raise Phase1ServiceError("board_port_constraint_mismatch", "colorlight_i9")
+    return {"integration_top": "fpga_top", "board_ports": sorted(_PORTS),
+            "all_board_ports_located": True,
+            "core_and_controller_retained": True,
+            "reset_start_structural_identity": True,
+            "reset_behavior": "unqualified",
+            "bus_protocol": "single_custom_wishbone_like",
+            "second_memory_request_path": False,
+            "memory_image": None,
+            "memory_initialization": "volatile_Controller_loader_required",
+            "constraint_sha256": constraint["sha256"],
+            "unused_constraint_ports": sorted(name.decode() for name in located
+                                              - {item.encode() for item in _PORTS})}
+
+
+def _wrapper_admission(record: Mapping[str, Any], inputs: Mapping[str, Any]) -> tuple[str, str | None]:
+    path = record.get("wrapper_integration_report")
+    digest = record.get("wrapper_integration_report_sha256")
+    if not path or not digest:
+        return "missing_wrapper_integration_report", None
+    raw = _pinned(path, digest, "wrapper_integration_report")
+    try:
+        report = json.loads(raw)
+    except (UnicodeError, ValueError) as exc:
+        raise Phase1ServiceError("invalid_wrapper_integration_report", "json") from exc
+    if not isinstance(report, dict) or report.get("kind") != "processorci-wrapper-integration":
+        raise Phase1ServiceError("invalid_wrapper_integration_report", "kind")
+    if (not isinstance(report.get("validation"), Mapping)
+            or not isinstance(report.get("failure"), Mapping)
+            or not isinstance(report.get("selected_inputs"), Mapping)
+            or not isinstance(report["selected_inputs"].get("wrapper"), Mapping)
+            or not isinstance(report["selected_inputs"].get("config"), Mapping)):
+        raise Phase1ServiceError("invalid_wrapper_integration_report", "shape")
+    report_id = report.get("report_id")
+    body = {key: value for key, value in report.items() if key != "report_id"}
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"),
+                           ensure_ascii=False, allow_nan=False).encode()
+    if (report.get("schema_version") != "1.0.0"
+            or report_id != _sha(canonical)
+            or report.get("status") != "directed"
+            or report.get("validation", {}).get("status_level") != "directed"
+            or report.get("failure", {}).get("cause") != "none"
+            or report.get("source_revision") != _CORE_REVISION
+            or report.get("source_list_digest") != inputs["effective_job"]["source_list_digest"]
+            or report.get("selected_inputs", {}).get("wrapper", {}).get("sha256") != _WRAPPER_SHA
+            or report.get("selected_inputs", {}).get("config", {}).get("sha256") != _CONFIG_SHA):
+        raise Phase1ServiceError("unqualified_wrapper_integration_report", "picorv32")
+    # Perf cannot admit a bare producer report without checking its saved
+    # source receipt and reference through Wrapper's consumer verifier.
+    return "unverified_wrapper_reference", report_id
+
+
+def _loader(record: Mapping[str, Any], inputs: Mapping[str, Any]) -> dict[str, Any]:
+    assets = inputs.get("target_assets", {})
+    selected = assets.get("loader_descriptor") if isinstance(assets, Mapping) else None
+    if selected is None:
+        raise Phase1ServiceError("missing_hardware_evidence", "loader_descriptor")
+    target = inputs.get("target_profile", {})
+    if (not isinstance(target, Mapping)
+            or target.get("target_id") != "picorv32-colorlight-i9-hardware-v2"
+            or target.get("platform") != "colorlight_i9"
+            or target.get("backend") != "yosys"
+            or target.get("clock") != {"port": "clk", "period_ns": 40}
+            or target.get("execution_limits") != {
+                "wall_seconds": 240, "memory_bytes": 3221225472, "workers": 1}
+            or not any(asset.get("role") == "loader_descriptor"
+                       and asset.get("sha256") == _LOADER_SHA
+                       for asset in target.get("assets", []))):
+        raise Phase1ServiceError("unsupported_hardware_target", "colorlight_i9")
+    try:
+        descriptor = json.loads(_pinned(selected, _LOADER_SHA, "loader_descriptor"))
+    except (UnicodeError, ValueError) as exc:
+        raise Phase1ServiceError("invalid_hardware_evidence", "loader_descriptor") from exc
+    if (not isinstance(descriptor, Mapping)
+            or descriptor.get("kind") != "perf-fpga-loader-descriptor"
+            or descriptor.get("schema_version") != "1.0.0"
+            or descriptor.get("board_id") != "colorlight_i9"):
+        raise Phase1ServiceError("invalid_hardware_evidence", "loader_descriptor")
+    loader = descriptor["loader"]
+    lock = descriptor["board_lock"]
+    if (loader.get("mode") != "volatile_sram_only"
+            or loader.get("argv_prefix") != ["/usr/bin/openFPGALoader", "-b", "colorlight-i9"]
+            or loader.get("version") != "1.2.0"
+            or lock.get("key") != "technology-and-serial-port"
+            or descriptor.get("physical_board") != {
+                "usb_identity": None, "serial_port": None,
+                "communication_tool": None,
+                "status": "unavailable_on_selected_host"}):
+        raise Phase1ServiceError("unsafe_loader_profile", "colorlight_i9")
+    _pinned(loader["argv_prefix"][0], loader["executable_sha256"], "openFPGALoader")
+    root = Path(record["rv_bench_root"])
+    for path, sha, label in (
+        (loader["technology_config"], loader["technology_config_sha256"], "technology_config"),
+        (loader["rv_bench_loader_source"], loader["rv_bench_loader_source_sha256"], "loader_source"),
+        (lock["source"], lock["source_sha256"], "board_lock"),
+    ):
+        _pinned(root / path, sha, label)
+    try:
+        observed = subprocess.run([loader["argv_prefix"][0], "--version"],
+                                  capture_output=True, text=True, timeout=5,
+                                  check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise Phase1ServiceError("missing_hardware_tool", "openFPGALoader") from exc
+    if observed != "openFPGALoader v1.2.0":
+        raise Phase1ServiceError("hardware_tool_version_changed", "openFPGALoader")
+    return {"descriptor_sha256": _LOADER_SHA,
+            "mode": "volatile_sram_only", "argv_prefix": loader["argv_prefix"],
+            "board_lock": lock["key"],
+            "physical_board": descriptor["physical_board"]}
+
+
+def _tools(record: Mapping[str, Any]) -> list[dict[str, str]]:
+    selected = record.get("tool_files")
+    if (not isinstance(selected, list) or len(selected) != 3
+            or {item.get("role") for item in selected if isinstance(item, Mapping)}
+            != set(_TOOL_SHA)):
+        raise Phase1ServiceError("unsupported_hardware_toolset", "tool_files")
+    for item in selected:
+        if item.get("sha256") != _TOOL_SHA[item["role"]]:
+            raise Phase1ServiceError("hardware_tool_changed", item["role"])
+        _pinned(item.get("path"), item["sha256"], item["role"])
+    return [dict(item) for item in selected]
+
+
+def inspect_picorv32_hardware(
+    record: Mapping[str, Any], inputs: Mapping[str, Any], plan: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Return a pinned graph and explicit unsupported boundaries without a build."""
+    if (plan.get("stage") != "fpga_hardware"
+            or inputs.get("stage") != "fpga_hardware"
+            or plan.get("input_receipt") != inputs
+            or plan.get("plan_digest") != canonical_digest({
+                key: value for key, value in plan.items() if key != "plan_digest"})):
+        raise Phase1ServiceError("hardware_plan_mismatch", "plan")
+    profile = _document(record, "hardware_profile", _V2_PROFILE_SHA,
+                        "perf-fpga-hardware-target-profile")
+    selection = _document(record, "source_selection_receipt", _SELECTION_SHA,
+                          "phase0-selected-picorv32-source-selection-receipt")
+    v2 = _document(record, "phase0_hardware_receipt", _V2_RECEIPT_SHA,
+                   "perf-fpga-hardware-final-job-corrected")
+    graph = _source_graph(record, inputs, profile, selection, v2)
+    mapped = _mapped_graph(Path(record["target_root"]), v2, profile)
+    loader = _loader(record, inputs)
+    tool_files = _tools(record)
+    wrapper_reason, report_id = _wrapper_admission(record, inputs)
+    reasons = [wrapper_reason] if wrapper_reason != "accepted" else []
+    if mapped["reset_behavior"] != "qualified":
+        reasons.append("reset_behavior_unqualified")
+    return {"kind": "perf-fpga-hardware-inspection", "schema_version": "1.0.0",
+            "status": "unsupported" if reasons else "supported",
+            "reasons": reasons, "plan_digest": plan["plan_digest"],
+            "source_digest": inputs["effective_job_digest"],
+            "target_digest": inputs["target_profile_digest"],
+            "core_and_external_sources": graph,
+            "elaborated_graph": mapped,
+            "loader": loader,
+            "tool_files": tool_files,
+            "physical_board_status": loader["physical_board"].get("status"),
+            "wrapper_report_id": report_id,
+            "source_selection_receipt_sha256": _SELECTION_SHA,
+            "phase0_hardware_receipt_sha256": _V2_RECEIPT_SHA,
+            "hardware_profile_sha256": _V2_PROFILE_SHA,
+            "planned_argv": plan["argv"]}
