@@ -42,6 +42,8 @@ _RULES: tuple[tuple[str, str, str | None, re.Pattern[str]], ...] = (
     ("resource_exhaustion", "execution_profile", None, re.compile(
         r"out of memory|cannot allocate memory|memory limit exceeded|resource exhausted|"
         r"killed by signal 9", re.I)),
+    ("backend_option_rejected", "target_owner", "target", re.compile(
+        r"unrecognised option|unrecognized option|unknown option.*nextpnr", re.I)),
     ("backend_crash", "target_owner", None, re.compile(
         r"std::invalid_argument|uncaught exception|terminate called after throwing", re.I)),
     ("synthesis_failure", "design_result", None, re.compile(
@@ -65,20 +67,22 @@ def classify_fpga_failure(
     execution_status: str, last_stage: str,
     stdout_path: Path, stdout_sha256: str,
     stderr_path: Path, stderr_sha256: str,
+    backend_failed: bool = False,
 ) -> dict[str, Any]:
     """Keep the first matching raw line from the selected failed stage.
 
     Stream ordering is not inferred. Stderr is searched first, then stdout;
     the returned stream and line index make this selection reviewable.
     """
-    if (execution_status not in {"succeeded", "failed", "timed_out", "unsupported"}
+    if (not isinstance(backend_failed, bool)
+            or execution_status not in {"succeeded", "failed", "timed_out", "unsupported"}
             or last_stage not in {"prelaunch", "frontend", "synth", "place", "route", "report", "process"}
             or any(re.fullmatch(r"[0-9a-f]{64}", value or "") is None
                    for value in (plan_digest, source_digest, target_digest))):
         raise FpgaRepairError("invalid_failure_context")
     streams = (("stderr", _pinned(stderr_path, stderr_sha256, "stderr")),
                ("stdout", _pinned(stdout_path, stdout_sha256, "stdout")))
-    if execution_status == "succeeded":
+    if execution_status == "succeeded" and not backend_failed:
         return {"code": "none", "owner": None, "first_failing_stage": None,
                 "first_diagnostic": None, "repair_proposal": None,
                 "execution_status": execution_status}
@@ -100,7 +104,8 @@ def classify_fpga_failure(
             if selected:
                 break
     if selected is None:
-        code = "none" if execution_status == "succeeded" else "unclassified"
+        code = "unclassified" if backend_failed else (
+            "none" if execution_status == "succeeded" else "unclassified")
         return {"code": code, "owner": None, "first_failing_stage": None if code == "none" else last_stage,
                 "first_diagnostic": None, "repair_proposal": None,
                 "execution_status": execution_status}

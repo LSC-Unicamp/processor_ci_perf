@@ -138,6 +138,21 @@ def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None
             "stderr_sha256": SHA(stderr.read_bytes())})
         assert (selected["code"], selected["owner"]) == (expected, owner)
 
+    # Perf's outer process can exit zero after a failed backend and a valid
+    # synthesis fallback; only the caller's verified backend status allows it.
+    stderr.write_text("")
+    stdout.write_text("unrecognised option '--processorci-partial-probe-unsupported'\n")
+    partial = classify_fpga_failure(**{**args,
+        "execution_status": "succeeded", "last_stage": "place",
+        "backend_failed": True, "stdout_sha256": SHA(stdout.read_bytes()),
+        "stderr_sha256": SHA(stderr.read_bytes())})
+    assert partial["code"] == "backend_option_rejected"
+    assert partial["first_failing_stage"] == "place"
+    assert partial["first_diagnostic"]["sha256"] == SHA(stdout.read_bytes())
+    assert classify_fpga_failure(**{**args,
+        "execution_status": "succeeded", "stdout_sha256": SHA(stdout.read_bytes()),
+        "stderr_sha256": SHA(stderr.read_bytes())})["code"] == "none"
+
 
 def test_reviewed_replay_pins_original_and_one_axis(tmp_path: Path) -> None:
     original = {"stage": "fpga_metrics", "job_id": "1" * 64,
