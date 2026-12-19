@@ -31,6 +31,11 @@ REON_CONFIG = "designs/leon3-terasic-de2-115/config.vhd"
 REON_CONFIG_SHA = "f633c5f6ce628903d48d12182147371ba98b57d19bbff78337ea94d7860e37fc"
 REON_TOP = "lib/gaisler/leon3v3/leon3x.vhd"
 REON_TOP_SHA = "92a2733214d6d9a7891809ffc443ce748dcd0021d5017f240c0c17fbc277f987"
+NEORV_MANIFEST = PERF / "docs/phase3/artifacts/neorv32_fpga_metrics_source_candidate_manifest.json"
+NEORV_MANIFEST_SHA = "91e0f5302e0666d41bf86800342d46b8a92274c5a6d03245a26ae152915ab007"
+NEORV_CLOCK = PERF / "profiles/fpga_metrics/neorv32_core_clock25.lpf"
+NEORV_CLOCK_SHA = "a2fb7587696727c0dd202a49afa0a5d039a521e4991bcd4b506f741cef6b3c29"
+NEORV_CONVERTED_SHA = "099d71fc4c790b21b5f1b8e8444bc9939ae465be7bce5803b3d1969ab42d5898"
 
 
 def sha(path: Path) -> str:
@@ -193,6 +198,47 @@ def convert_reon_vhdl(config: dict, config_path: Path, source: Path,
             "converted_sha256": sha(converted), "converted_path": str(converted)}
 
 
+def convert_neorv32_vhdl(config: dict, source: Path, output: Path,
+                         names: list[str]) -> dict:
+    """Replay the reviewed ordered NEORV32 GHDL/Yosys conversion."""
+    if sha(NEORV_MANIFEST) != NEORV_MANIFEST_SHA:
+        raise ValueError("neorv32_conversion_manifest_changed")
+    manifest = json.loads(NEORV_MANIFEST.read_text())
+    entries = manifest["ordered_sources"]
+    if (manifest["source_revision"] != "352535060d629fe2d268020e85b7959b83774581"
+            or manifest["top"] != "neorv32_cpu" or manifest["standard"] != "08"
+            or len(entries) != 20 or config.get("top_module") != "neorv32_cpu"
+            or config.get("language_version") != "08"
+            or names != [entry["path"] for entry in entries]
+            or config.get("work_library") != "neorv32"
+            or any(entry["library"] != "neorv32" or
+                   sha(source / entry["path"]) != entry["sha256"] or
+                   (source / entry["path"]).stat().st_size != entry["size"]
+                   for entry in entries)):
+        raise ValueError("unreviewed_neorv32_source_selection")
+    yosys = TOOLCHAIN / "bin/yosys"
+    plugin = TOOLCHAIN / "share/yosys/plugins/ghdl.so"
+    if (sha(yosys) != "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+            or sha(plugin) != "20c34863e2fbf9cad2c428405f8f01e3266385d9db95d47578ed5c895638d8ed"):
+        raise ValueError("neorv32_conversion_tool_changed")
+    converted = output / "vhdl_converted.v"
+    script = ("ghdl --std=08 --work=neorv32 "
+              + " ".join(str(source / name) for name in names)
+              + " -e neorv32_cpu; flatten; write_verilog " + str(converted))
+    argv = [str(yosys), "-m", "ghdl", "-l", str(output / "vhdl_conversion.log"),
+            "-p", script]
+    result = command(argv, cwd=output, timeout=90,
+                     log=output / "vhdl_conversion_output.log")
+    if result["exit_code"] or not converted.is_file() or not re.search(
+            r"^module\s+neorv32_cpu\s*\(", converted.read_text(errors="replace"), re.M):
+        raise ValueError("neorv32_vhdl_conversion_failed")
+    if sha(converted) != NEORV_CONVERTED_SHA:
+        raise ValueError("neorv32_converted_netlist_changed")
+    return {"manifest_sha256": sha(NEORV_MANIFEST),
+            "converted_sha256": sha(converted), "converted_path": str(converted),
+            "conversion": result}
+
+
 def reon_clock_evidence(source: Path) -> dict:
     """Bind a representative 50 MHz target to checked ReonV clock sources."""
     pins = ((REON_BOARD, REON_BOARD_SHA), (REON_CONFIG, REON_CONFIG_SHA),
@@ -231,7 +277,8 @@ def reon_clock_evidence(source: Path) -> dict:
             "scope": "bare core ports remain separate; board tie is reference evidence"}
 
 
-def run_one(row: dict, root: Path) -> dict:
+def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
+            wall_timeout: int | None = None) -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
     output.mkdir(parents=True, exist_ok=True)
@@ -282,11 +329,13 @@ def run_one(row: dict, root: Path) -> dict:
             if not (source / name).is_dir():
                 raise ValueError("missing_include_dir:" + name)
         vhdl = any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names)
-        if vhdl and key != "ReonV":
+        if vhdl and key not in {"ReonV", "neorv32"}:
             raise ValueError("vhdl_requires_reviewed_conversion")
         if vhdl:
-            receipt["vhdl_conversion"] = convert_reon_vhdl(
-                config, config_path, source, output, names)
+            receipt["vhdl_conversion"] = (
+                convert_reon_vhdl(config, config_path, source, output, names)
+                if key == "ReonV" else
+                convert_neorv32_vhdl(config, source, output, names))
         defines = (neutral.get("tool_options", {}).get("fpga_metrics", {}).get("defines", [])
                    if published.is_file() else
                    [*(config.get("defines") or []),
@@ -300,6 +349,18 @@ def run_one(row: dict, root: Path) -> dict:
             receipt["clock_evidence"] = reon_clock_evidence(source)
             constraint.write_text('FREQUENCY PORT "gclk2" 50.0 MHz;\n'
                                   'FREQUENCY PORT "clk2" 50.0 MHz;\n')
+        elif key == "neorv32":
+            if sha(NEORV_CLOCK) != NEORV_CLOCK_SHA:
+                raise ValueError("neorv32_clock_constraint_changed")
+            top_source = source / "rtl/core/neorv32_cpu.vhd"
+            if not re.search(r"\bclk_i\s*:\s*in\s+std_ulogic", top_source.read_text()):
+                raise ValueError("neorv32_clock_top_port_unbound")
+            receipt["clock_evidence"] = {
+                "selected_top_source": str(top_source.relative_to(source)),
+                "selected_top_sha256": sha(top_source),
+                "ooc_active_ports": ["clk_i"], "target_mhz": 25.0,
+                "scope": "bare core internal clock only; board IO paths unqualified"}
+            constraint.write_bytes(NEORV_CLOCK.read_bytes())
         else:
             constraint.write_text(f'FREQUENCY PORT "{clock}" 25.0 MHz;\n'
                                   if isinstance(clock, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clock)
@@ -311,7 +372,7 @@ def run_one(row: dict, root: Path) -> dict:
                              [str(source / name) for name in names]),
                 "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
                 str(constraint), "--reports", "--report-path", "reports",
-                "--nextpnr-timeout", "60"]
+                "--nextpnr-timeout", str(nextpnr_timeout)]
         if includes:
             argv += ["--include-dirs", *(str(source / name) for name in includes)]
         if defines:
@@ -324,7 +385,7 @@ def run_one(row: dict, root: Path) -> dict:
             argv.append("--fpga-slang-top-interface-ports")
         if config.get("synth_fpga_slang_args"):
             argv += ["--fpga-slang-args", " ".join(config["synth_fpga_slang_args"])]
-        if key == "ReonV":
+        if key in {"ReonV", "neorv32"}:
             argv.append("--normalize-record-ports")
         image_refs = set()
         for name in names:
@@ -345,12 +406,13 @@ def run_one(row: dict, root: Path) -> dict:
         env = dict(os.environ, YOSYS_EXE=str(TOOLCHAIN / "bin/yosys"),
                    NEXTPNR_ECP5_EXE=str(TOOLCHAIN / "bin/nextpnr-ecp5"),
                    RVBENCH_TOOLCHAIN_DIR=str(TOOLCHAIN))
-        execution = command(argv, cwd=output, timeout=180 if key == "cva6" else 120,
+        execution = command(argv, cwd=output,
+                            timeout=wall_timeout or (180 if key == "cva6" else 120),
                             log=output / "run.log", env=env)
         receipt["execution"] = execution
         reports = output / "reports"
         receipt["artifacts"] = {p.name: sha(p) for p in reports.glob("*") if p.is_file()}
-        if key == "ReonV":
+        if key in {"ReonV", "neorv32"}:
             receipt["derived_artifacts"] = {
                 name: sha(output / "build" / name)
                 for name in ("colorlight_i9.nextpnr.json", "colorlight_i9.pnr_port_map.json",
@@ -365,25 +427,25 @@ def run_one(row: dict, root: Path) -> dict:
                 from core.backends.fpga.metrics_results import normalize_fpga_metrics
 
                 if not exported.is_file() or exported.stat().st_size == 0:
-                    raise ValueError("reon_missing_post_pnr_json")
+                    raise ValueError("missing_post_pnr_json")
                 json.loads(exported.read_text())
                 port_map = json.loads(mapping.read_text())
                 if port_map["normalized_sha256"] != sha(normalized):
-                    raise ValueError("reon_normalized_netlist_changed")
+                    raise ValueError("normalized_netlist_changed")
                 if not port_map["port_names"]:
-                    raise ValueError("reon_missing_record_port_mapping")
+                    raise ValueError("missing_record_port_mapping")
                 mapped = output / "build" / "colorlight_i9.synth.json"
                 if port_map["source_sha256"] != sha(mapped):
-                    raise ValueError("reon_mapped_netlist_changed")
+                    raise ValueError("mapped_netlist_changed")
                 reverse = {new: old for old, new in port_map["port_names"].items()}
                 if len(reverse) != len(port_map["port_names"]):
-                    raise ValueError("reon_record_port_collision")
+                    raise ValueError("record_port_collision")
                 reconstructed = json.loads(normalized.read_text())
                 ports = reconstructed["modules"][row["top_module"]]["ports"]
                 reconstructed["modules"][row["top_module"]]["ports"] = {
                     reverse.get(name, name): value for name, value in ports.items()}
                 if reconstructed != json.loads(mapped.read_text()):
-                    raise ValueError("reon_record_port_reconstruction_mismatch")
+                    raise ValueError("record_port_reconstruction_mismatch")
                 receipt["record_port_reconstruction"] = "exact_document_match"
                 source_digest = hashlib.sha256(json.dumps(
                     receipt["ordered_sources"], sort_keys=True).encode()).hexdigest()
@@ -391,15 +453,19 @@ def run_one(row: dict, root: Path) -> dict:
                     {"technology": "colorlight_i9", "constraint_sha256": sha(constraint)},
                     sort_keys=True).encode()).hexdigest()
                 csv_report = reports / "colorlight_i9_report.csv"
+                target_mhz = receipt["clock_evidence"]["target_mhz"]
+                selected_clocks = receipt["clock_evidence"]["ooc_active_ports"]
+                binding = ({"ports": selected_clocks} if len(selected_clocks) > 1
+                           else {"port": selected_clocks[0]})
                 qualified = normalize_fpga_metrics(
                     report_path=csv_report.resolve(), report_sha256=sha(csv_report),
                     pnr_path=report.resolve(), pnr_sha256=sha(report),
                     source_digest=source_digest, target_digest=target_digest,
-                    target_clock_mhz=50.0, last_stage="place",
-                    clock_binding={"ports": ["gclk2", "clk2"],
+                    target_clock_mhz=target_mhz, last_stage="place",
+                    clock_binding={**binding,
                                    "source_verified": True,
                                    "constraint_verified": True,
-                                   "source_sha256": REON_TOP_SHA,
+                                   "source_sha256": receipt["clock_evidence"]["selected_top_sha256"],
                                    "constraint_sha256": sha(constraint)})
                 receipt["clock_evidence"]["reported_clocks"] = json.loads(
                     report.read_text())["fmax"]
@@ -431,14 +497,19 @@ def main() -> None:
     parser.add_argument("root", type=Path)
     parser.add_argument("--start", type=int, default=1)
     parser.add_argument("--stop", type=int, default=30)
+    parser.add_argument("--nextpnr-timeout", type=int, default=60)
+    parser.add_argument("--wall-timeout", type=int)
     args = parser.parse_args()
+    if args.nextpnr_timeout <= 0 or (args.wall_timeout is not None and args.wall_timeout <= 0):
+        parser.error("timeouts must be positive")
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(AUDIT.open(newline="")))
     for row in rows:
         rank = int(row["rank"])
         if args.start <= rank <= args.stop:
-            result = run_one(row, root)
+            result = run_one(row, root, nextpnr_timeout=args.nextpnr_timeout,
+                             wall_timeout=args.wall_timeout)
             print(f'{rank:02d} {row["config_key"]}: {result["status"]} '
                   f'{result.get("reason", "")}', flush=True)
 

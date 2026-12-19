@@ -204,3 +204,37 @@ This is source-backed, out-of-context timing for a bare core. The reference
 board ties the ports, but the selected core job leaves them as separate
 inputs; no Colorlight clock connection, I/O path coverage, bitstream, or
 physical hardware timing is qualified.
+
+## Continued corpus qualification
+
+The original 30-row CSV and compressed receipts remain immutable. The
+following fresh, isolated runs address only rows whose prior results left a
+specific workflow question; the other original receipts were not rerun.
+
+| Selected row | Follow-up result | Receipt SHA-256 |
+| --- | --- | --- |
+| `21 neorv32` | The reviewed 20-source VHDL-08 GHDL/Yosys conversion produced the same converted Verilog SHA as the earlier selected job. With record-field port normalization, nextpnr placed and exported a parseable post-PNR JSON. Reversing the name map restored the complete mapped document. The source-bound `clk_i` report measured 109.721 MHz against the selected 25 MHz LPF; this is bare-core, out-of-context timing. | `579f1392b677666a0d42bf1585a57ea8e243c2585cd043e7f47e406a94ecc1fa` |
+| `12 PipyV` | A bounded retry raised nextpnr's limit from 60 to 180 seconds and the outer wall limit to 240 seconds. It placed in 88.474 seconds total and exported post-PNR JSON. The reported 50.528 MHz is against nextpnr's 12 MHz default because this selected source set has no reviewed clock constraint, so timing is exploratory. | `534e85c9c7699b6788807afd454e0418aa8fc25473ac202cfec930f2944fba3e` |
+| `01 picorv32` | A fresh default-command control placed in 4.426 seconds without record-port normalization. Its utilization CSV SHA matches the original first-pass CSV exactly. | `41847c40d351caaa17269fde41123557d9fa670f01835de1eb1a7a027c981a82` |
+
+Raw projects and logs are under
+`/home/gabcro/.cache/processorci-perf/corpus30-neorv32-qualification-final-20261219/`,
+`/home/gabcro/.cache/processorci-perf/corpus30-pipyv-placement-20261219/`,
+and `/home/gabcro/.cache/processorci-perf/corpus30-pico-control-20261219/`.
+The selected ReonV follow-up is recorded above. The corpus runner now accepts
+explicit positive `--nextpnr-timeout` and `--wall-timeout` overrides while
+retaining its 60-second nextpnr default. It also replays the pinned NEORV32
+conversion and applies record-port normalization only to the two reviewed
+VHDL metrics routes.
+
+With the accepted follow-ups, 17 of the 30 selected jobs have a placement
+report. One of those is Pequeno-Risco-5's original zero-cell result, now
+explicitly rejected by the design-preservation gate, leaving **16 nonempty
+placed-core reports**. The remaining selected outcomes are five
+inferred-latch failures, two SystemVerilog/frontend parse failures, NF5's
+loop-unroll limit, VeeR-EL2's unqualified top-interface profile, three bounded
+timeouts (e603_hbird, RV32IC-CPU, CVA6), and NOEL-V's VHDL conversion index
+error. These are distinct from the record-port JSON issue. A placement report
+alone does not establish a source-backed clock target for the other cores;
+no 30-core timing leaderboard or hardware qualification follows from this
+corpus.
