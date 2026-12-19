@@ -11,7 +11,7 @@ Its ASIC top is `riscv`, using the reviewed source preparation against upstream
 `def2d90ed133fc0c052478dcbe6663295cdf8c21`. The previously inspected
 RV-Bench work tree was stale: its `src/ciscv.v` differed and it lacked
 `rom.txt`, so it was rejected as a job input. A disposable checkout at
-`/tmp/perf-phase2c-source` now has the exact upstream HEAD and the reviewed
+`/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source` now has the exact upstream HEAD and the reviewed
 patch with SHA-256
 `f682f10d947338c843615f64611ab8bebe4faf4baa904377eec6e72ca6f105ee`.
 The patch's before and after hashes match the published preparation record,
@@ -63,16 +63,16 @@ before any output is written. A source-pinned eight-lane wrapper is now
 proposed by `riscv_fpga_8lane_wrapper`; it keeps output stable across write
 edges with a small register/mux and maps each active-low byte mask bit to one
 macro write enable. Its output at
-`/tmp/perf-phase2c-riscv-fpga-neutral-handoff/memory_wrapper.v` has SHA-256
+`/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff/memory_wrapper.v` has SHA-256
 `8a2f6e23edb71574191734cd850ada535ab4f0cd708c491d0e97d1b684bbd83a`.
 The exact nine-source filelist SHA-256 is
-`dfa76084da1c134155f6bd548c020e3e6ef6e68fa4b3e743d5af7e7931f15ba7`;
+`2c811f38e0b7d95f7d7d9495c0fda65f8b36c4e79f2abd45a1a2a18f94d3b982`;
 it replaces only `src/ram.v` and retains the original `riscv` top and ROM.
 The `rom.txt` image was copied to scratch for `$readmemh`. These outputs are
 proposals pending elaboration, not an accepted binding.
 The separate original-source probe filelist is
 `rtl-original.f`, SHA-256
-`0b7978841310ffb6a874e95ad1855840e41a107f4b77ac9b746528b3384366f1`.
+`b492473887db39262173459bbe80aab72076593907834661525ba23c1aa4211c`.
 
 ## Functional limits and next bounded run
 
@@ -91,22 +91,23 @@ the exact selected Yosys `memory -nomap` JSON and verify the inventory, then
 (2) run one macro-enabled ORFS synthesis job and compare macro types/counts,
 remaining `$mem`, black boxes, top and output pins. The scratch `openroad.mk`
 was rendered from the pinned Perf template with SHA-256
-`8a31902198c22227f692d3e3686dbb0b6a88aa784fe67d7e692fd5d85a3c23e2`.
+`5509d73a53883dfff620faee4eab2b25c34a9e096193f58b8bc711f40e70a98a`.
 The bounded ASIC command is `make --file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile DESIGN_CONFIG=openroad.mk synth`
-from `/tmp/perf-phase2c-riscv-fpga-neutral-handoff` in image
+from `/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff` in image
 `rv-bench:cf84007` (image ID `sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c`).
 The container must mount the replayed source read-only, scratch read-write,
 and the Perf worktree read-only at their existing absolute paths; pass
 `ADDITIONAL_LEFS` and `ADDITIONAL_LIBS` as the copied scratch view paths.
 The preflight must reverify all pinned hashes, `MemAvailable >= 12 GiB` and
-`/tmp` free >= 4 GiB. At preparation time these were only 5.64 GB and
-3.49 GB, so no run was launched. The job's exact argv, source and
+`/home` scratch filesystem free >= 4 GiB. The selected filesystem had
+94 GiB free, but available memory fell to 1.6 GiB during preparation, so no run was launched. The job's exact argv, source and
 generated-view hashes, logs, and resource use must be recorded.
 The disposable gated script `run-bounded-p2c.sh` has SHA-256
-`ede3db49ce80eaea8ef1feb92bdde2b97312fd77567a4e6a5b80b9d96de4b249`.
-It refuses to run without coordinator slot release, repeats the hash and
+`4c75249ca4ded742f1a03bb7a788ef05ecf042895ae13de0bc1f0495495ad0e8`.
+It supports a pin-only preflight that launches no HDL tool; the actual job
+refuses to run without coordinator slot release, repeats the hash and
 resource preflight, invokes the pinned image's Yosys with
-`read_slang --keep-hierarchy --compat=vcs --ignore-assertions -D SYNTHESIS --top riscv -I/tmp/perf-phase2c-source/src --single-unit -DYOSYS -F /tmp/perf-phase2c-riscv-fpga-neutral-handoff/rtl-original.f; hierarchy -top riscv; proc; memory -nomap; write_json /tmp/perf-phase2c-riscv-fpga-neutral-handoff/inventory.json`,
+`read_slang --keep-hierarchy --compat=vcs --ignore-assertions -D SYNTHESIS --top riscv -I/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source/src --single-unit -DYOSYS -F /home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff/rtl-original.f; hierarchy -top riscv; proc; memory -nomap; write_json /home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff/inventory.json`,
 and requires exactly eight 1,024 × 8 synchronous 1RW arrays plus one
 1,024 × 32 unsupported ROM before the one ORFS synthesis. Any other count,
 port shape, missing hierarchy, or changed pin stops before the macro run.
