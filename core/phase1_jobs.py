@@ -325,9 +325,14 @@ def get_job(job_id: str, *, state_root: Path) -> dict[str, Any]:
     return {**value, "plan": plan, "execution": value.get("receipt")}
 
 
-def start_job(plan: Mapping[str, Any]) -> dict[str, Any]:
+def start_job(plan: Mapping[str, Any], *,
+              prelaunch_receipts: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
     """Persist a queued job and launch a detached bounded worker promptly."""
     _plan_data(plan)
+    receipts = dict(prelaunch_receipts or {})
+    if (any(not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9_]*\.json", name)
+            or not isinstance(value, Mapping) for name, value in receipts.items())):
+        raise JobError("invalid_prelaunch_receipt", plan["job_id"])
     directory, scratch, results = _paths(plan)
     if plan["argv"][0] != plan["frontend"]["path"]:
         raise JobError("tool_argv_mismatch", plan["job_id"])
@@ -338,12 +343,21 @@ def start_job(plan: Mapping[str, Any]) -> dict[str, Any]:
             saved = _read_status(plan["job_id"], Path(plan["state_root"]))
             if saved.get("plan_digest") != plan["plan_digest"]:
                 raise JobError("job_id_collision", plan["job_id"])
+            for name, value in receipts.items():
+                try:
+                    existing = json.loads((directory / name).read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    raise JobError("missing_prelaunch_receipt", name) from exc
+                if existing != value:
+                    raise JobError("changed_prelaunch_receipt", name)
             return get_job(plan["job_id"], state_root=Path(plan["state_root"]))
         scratch.mkdir(exist_ok=False, mode=0o700)
         results.mkdir(exist_ok=False, mode=0o700)
         for name in plan["expected_outputs"]:
             (results / name).parent.mkdir(parents=True, exist_ok=True)
         _write_json(directory / "plan.json", plan)
+        for name, value in receipts.items():
+            _write_json(directory / name, value)
         status = {"kind": "perf-job-status", "schema_version": "1.0.0",
                   "job_id": plan["job_id"], "plan_digest": plan["plan_digest"],
                   "status": "queued", "last_stage": "queued", "pid": None,
@@ -438,6 +452,10 @@ def _run_worker(plan_path: Path) -> None:
                                      stdout=out, stderr=err,
                                      start_new_session=True, preexec_fn=limit_memory,
                                      close_fds=True)
+            with _locked(directory):
+                live_status = get_job(plan["job_id"], state_root=Path(plan["state_root"]))
+                live_status.update(status="running", last_stage="process", tool_pid=child.pid)
+                _write_json(directory / "status.json", live_status)
             deadline = time.monotonic() + plan["limits"]["wall_seconds"]
             while (code := child.poll()) is None:
                 if time.monotonic() >= deadline:

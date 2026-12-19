@@ -24,7 +24,9 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
              target: str | None = None, job_id: str | None = None) -> str:
         if hashlib.sha256(Path(catalog_path).read_bytes()).hexdigest() != catalog_sha256:
             raise ValueError("selection catalog changed")
-        if operation not in {"inspect", "plan", "start", "status", "result", "repair"}:
+        if operation not in {"inspect", "plan", "start", "status", "result", "repair",
+                             "asic-inspect", "asic-plan", "asic-start", "asic-status",
+                             "asic-result", "asic-repair", "asic-replay"}:
             raise ValueError("unsupported operation")
         argv = [*prefix, "--catalog", catalog_path, operation]
         if operation in {"inspect", "plan", "start"}:
@@ -33,6 +35,14 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
             if not target or len(target) > 128:
                 raise ValueError("invalid target")
             argv.extend(("--stage", stage, "--target", target))
+        elif operation in {"asic-inspect", "asic-plan", "asic-start"}:
+            if not target or len(target) > 128:
+                raise ValueError("invalid target")
+            argv.extend(("--target", target))
+        elif operation == "asic-replay":
+            if not job_id or len(job_id) > 128 or not target or len(target) > 128:
+                raise ValueError("invalid replay selection")
+            argv.extend(("--job-id", job_id, "--target", target))
         else:
             if not job_id or len(job_id) > 128:
                 raise ValueError("invalid job ID")
@@ -74,6 +84,41 @@ def create_server(*, catalog: str, cli_argv: list[str] | None = None):
     def propose_repair(job_id: str) -> str:
         """Read a bounded diagnosis proposal without changing any source."""
         return call("repair", job_id=job_id)
+
+    @server.tool
+    def inspect_asic_job(target: str) -> str:
+        """Inspect one explicit ASIC target and its pinned neutral source job."""
+        return call("asic-inspect", target=target)
+
+    @server.tool
+    def plan_asic(target: str) -> str:
+        """Return the exact selected ASIC plan without synthesis."""
+        return call("asic-plan", target=target)
+
+    @server.tool
+    def start_asic(target: str) -> str:
+        """Queue one resource-bounded ASIC job and return its ID."""
+        return call("asic-start", target=target)
+
+    @server.tool
+    def status_asic(job_id: str) -> str:
+        """Read one durable ASIC job status."""
+        return call("asic-status", job_id=job_id)
+
+    @server.tool
+    def result_asic(job_id: str) -> str:
+        """Read one normalized ASIC result and its pinned raw reports."""
+        return call("asic-result", job_id=job_id)
+
+    @server.tool
+    def repair_asic(job_id: str) -> str:
+        """Classify the exact failed ASIC command without changing its inputs."""
+        return call("asic-repair", job_id=job_id)
+
+    @server.tool
+    def replay_asic(job_id: str, target: str) -> str:
+        """Start a catalogued, reviewed single-change candidate in new scratch."""
+        return call("asic-replay", job_id=job_id, target=target)
 
     return server
 

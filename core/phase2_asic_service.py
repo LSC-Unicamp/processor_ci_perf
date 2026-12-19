@@ -1,0 +1,173 @@
+"""ASIC-specific operations over the selected Phase 1 job service."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+from typing import Any, Mapping
+
+from core.phase1_service import Phase1Service, Phase1ServiceError, _path
+from core.phase1_jobs import start_job as start_planned_job
+from core.phase2_asic_repair import classify_asic_failure, validate_replay
+from core.phase2_asic_results import normalize_ordinary_asic
+
+
+def _pinned_log(record: Mapping[str, Any], name: str) -> bytes:
+    path, expected = record.get("path"), record.get("sha256")
+    if not isinstance(path, str) or not isinstance(expected, str):
+        raise Phase1ServiceError("invalid_log_receipt", name)
+    given = Path(path)
+    if not given.is_absolute() or given.is_symlink() or not given.is_file():
+        raise Phase1ServiceError("missing_log", name)
+    raw = given.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise Phase1ServiceError("changed_log", name)
+    return raw
+
+
+def _pinned_artifact(execution: Mapping[str, Any], suffix: str) -> Path | None:
+    matches = [item for item in execution.get("artifacts", [])
+               if isinstance(item, Mapping) and isinstance(item.get("path"), str)
+               and item["path"].endswith(suffix)]
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise Phase1ServiceError("ambiguous_asic_artifact", suffix)
+    _pinned_log(matches[0], suffix)
+    return Path(matches[0]["path"])
+
+
+def _write_json(path: Path, value: Mapping[str, Any]) -> None:
+    encoded = (json.dumps(value, sort_keys=True, allow_nan=False, indent=2)
+               + "\n").encode("utf-8")
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+class AsicService(Phase1Service):
+    def inspect_asic_job(self, target_id: str) -> dict[str, Any]:
+        from core.phase2_asic_inspect import inspect_asic_job
+
+        record = self._selection("asic", target_id)
+        if "asic_manifest" not in record or "phase0_receipt" not in record:
+            raise Phase1ServiceError("missing_asic_evidence", target_id)
+        inputs = self._resolve_inputs("asic", target_id)
+        plan = self.plan_job("asic", target_id)
+        return inspect_asic_job(
+            inputs, plan,
+            manifest_path=_path(record["asic_manifest"], "asic_manifest"),
+            phase0_receipt_path=_path(record["phase0_receipt"], "phase0_receipt"),
+        )
+
+    def plan_asic(self, target_id: str) -> dict[str, Any]:
+        inspection = self.inspect_asic_job(target_id)
+        if inspection.get("status") != "supported":
+            raise Phase1ServiceError("unsupported_asic_target", target_id)
+        plan = self.plan_job("asic", target_id)
+        if plan["plan_digest"] != inspection.get("plan_digest"):
+            raise Phase1ServiceError("inspection_plan_changed", target_id)
+        return {"inspection": inspection, "plan": plan}
+
+    def start_asic_job(self, target_id: str) -> dict[str, Any]:
+        selected = self.plan_asic(target_id)
+        return start_planned_job(selected["plan"], prelaunch_receipts={
+            "asic_inspection.json": selected["inspection"]})
+
+    def get_asic_result(self, job_id: str) -> dict[str, Any]:
+        """Bind stage-specific ASIC measurements to a saved inspection."""
+        neutral = self.get_result(job_id)
+        state = self.get_job(job_id)
+        plan, execution = state.get("plan"), state.get("receipt")
+        if (not isinstance(plan, Mapping) or plan.get("stage") != "asic"
+                or not isinstance(execution, Mapping)):
+            raise Phase1ServiceError("not_asic_job", job_id)
+        inspection_path = self._state_root / job_id / "asic_inspection.json"
+        try:
+            inspection = json.loads(inspection_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise Phase1ServiceError("missing_asic_inspection", job_id) from exc
+        if (not isinstance(inspection, Mapping)
+                or inspection.get("status") != "supported"
+                or inspection.get("plan_digest") != plan["plan_digest"]):
+            raise Phase1ServiceError("asic_inspection_mismatch", job_id)
+        filelist = _pinned_artifact(execution, "rtl.f")
+        filelist_evidence = inspection.get("filelist_evidence", {})
+        filelist_qualified = (isinstance(filelist_evidence, Mapping)
+                              and isinstance(filelist, Path)
+                              and hashlib.sha256(filelist.read_bytes()).hexdigest()
+                              == filelist_evidence.get("expected_sha256"))
+        if not filelist_qualified and execution.get("status") == "succeeded":
+            raise Phase1ServiceError("final_filelist_mismatch", job_id)
+        area = _pinned_artifact(execution, "reports/asap7_report.csv")
+        finish = _pinned_artifact(execution, "6_finish.rpt")
+        if finish is not None and area is None:
+            raise Phase1ServiceError("finish_without_area", job_id)
+        stage = "finish" if finish is not None else "synth"
+        measured = normalize_ordinary_asic(
+            area, finish, source_digest=plan["neutral_digest"],
+            target_digest=plan["target_digest"],
+            clock_binding=inspection.get("clock_binding", {}),
+            assumptions=inspection.get("assumptions", {}), last_stage=stage,
+        )
+        return {"job": neutral, "asic": measured,
+                "final_filelist_qualified": bool(filelist_qualified),
+                "inspection": dict(inspection)}
+
+    def classify_job(self, job_id: str) -> dict[str, Any]:
+        state = self.get_job(job_id)
+        if state.get("status") not in {"succeeded", "failed", "timed_out", "unsupported"}:
+            raise Phase1ServiceError("job_not_terminal", job_id)
+        plan, execution = state.get("plan"), state.get("execution")
+        if (not isinstance(plan, Mapping) or not isinstance(execution, Mapping)
+                or plan.get("stage") != "asic"):
+            raise Phase1ServiceError("not_asic_job", job_id)
+        self.get_result(job_id)  # Verify all plan, log and report references first.
+        return classify_asic_failure(
+            plan_digest=plan["plan_digest"], input_digest=plan["neutral_digest"],
+            argv=plan["argv"], last_stage=execution["last_stage"],
+            stdout=_pinned_log(execution["stdout"], "stdout"),
+            stderr=_pinned_log(execution["stderr"], "stderr"),
+            execution_status=execution["status"],
+        )
+
+    def replay_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+        """Start one catalogued, reviewed candidate in its own job directory."""
+        original = self.get_job(job_id)
+        original_plan = original.get("plan")
+        if not isinstance(original_plan, Mapping) or original_plan.get("stage") != "asic":
+            raise Phase1ServiceError("not_asic_job", job_id)
+        proposed = self.classify_job(job_id).get("repair_proposal")
+        if not isinstance(proposed, Mapping):
+            raise Phase1ServiceError("no_repair_proposal", job_id)
+        record = self._selection("asic", target_id)
+        if record.get("replay_of") != job_id:
+            raise Phase1ServiceError("unreviewed_replay", target_id)
+        reviewed = record.get("reviewed_change")
+        admission = validate_replay(proposed, original_plan, reviewed_change=reviewed)
+        candidate = self.plan_job("asic", target_id)
+        kind = reviewed["kind"]
+        expected_after = candidate.get({"target": "target_digest",
+                                        "source": "neutral_digest",
+                                        "memory": "memory_profile_digest"}[kind])
+        if expected_after != reviewed["after_sha256"]:
+            raise Phase1ServiceError("candidate_digest_mismatch", target_id)
+        if (kind == "target" and candidate.get("neutral_digest") != original_plan.get("neutral_digest")
+                or kind == "source" and candidate.get("target_digest") != original_plan.get("target_digest")):
+            raise Phase1ServiceError("multiple_replay_changes", target_id)
+        selected = self.plan_asic(target_id)
+        status = start_planned_job(candidate, prelaunch_receipts={
+            "asic_inspection.json": selected["inspection"],
+            "replay_admission.json": {**admission,
+                                      "candidate_plan_digest": candidate["plan_digest"]},
+        })
+        return {"original_job_id": job_id, "candidate_job_id": candidate["job_id"],
+                "admission": admission, "status": status}

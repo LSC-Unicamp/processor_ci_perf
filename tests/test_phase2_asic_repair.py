@@ -1,0 +1,73 @@
+"""ASIC diagnosis controls anchored to saved Phase 0 failures."""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import tarfile
+from pathlib import Path
+
+import pytest
+
+from core.phase2_asic_repair import (
+    AsicRepairError, classify_asic_failure, validate_replay,
+)
+
+ARTIFACTS = Path(__file__).resolve().parents[1] / "docs" / "phase0" / "artifacts"
+
+
+def _classify(stderr: bytes):
+    return classify_asic_failure(
+        plan_digest="a" * 64, input_digest="b" * 64,
+        argv=["/usr/bin/make", "synth"], last_stage="frontend",
+        stdout=b"", stderr=stderr, execution_status="failed",
+    )
+
+
+def test_saved_frontend_and_environment_failures_keep_owners():
+    frontend = gzip.open(ARTIFACTS / "e603_asic_frontend_stderr.log.gz", "rb").read()
+    missing_tool = (ARTIFACTS / "picorv32_asic_final_attempt.stderr").read_bytes()
+    missing_image = gzip.open(ARTIFACTS / "riscuinho_asic_frontend_stderr.log.gz", "rb").read()
+    assert _classify(frontend)["code"] == "frontend"
+    assert (_classify(missing_image)["code"], _classify(missing_image)["owner"]) == (
+        "source_closure", "Discover")
+    environment = _classify(missing_tool)
+    assert (environment["code"], environment["owner"]) == ("environment", "execution_profile")
+    assert environment["repair_proposal"]["failing_plan_digest"] == "a" * 64
+
+
+def test_memory_size_and_missing_macro_are_distinct():
+    with tarfile.open(ARTIFACTS / "e603_final_asic_job.tar.gz") as archive:
+        saved_log = archive.extractfile("synth.stdout").read()
+    limit = classify_asic_failure(plan_digest="a" * 64, input_digest="b" * 64,
+                                  argv=["make", "synth"], last_stage="synth",
+                                  stdout=saved_log, stderr=b"", execution_status="failed")
+    binding = _classify(b"ERROR: macro SRAM32x1024 unbound: missing Liberty view\n")
+    assert limit["code"] == "memory_size_limit"
+    assert binding["code"] == "missing_macro_binding"
+    assert limit["repair_proposal"]["required_replay_gate"] == "memory_organization_review"
+    assert binding["repair_proposal"]["required_replay_gate"] == "macro_binding_and_memdiag_replay"
+
+
+def test_replay_requires_one_reviewed_digest_delta(tmp_path: Path):
+    proposal = _classify(b"ERROR: resource exhausted\n")["repair_proposal"]
+    plan = {"stage": "asic", "job_id": "j", "plan_digest": "a" * 64,
+            "neutral_digest": "b" * 64, "target_digest": "c" * 64}
+    review_path = tmp_path / "review.json"
+    review_path.write_text(json.dumps({
+        "kind": "perf-asic-reviewed-change", "failing_plan_digest": "a" * 64,
+        "change_kind": "target", "before_sha256": "c" * 64,
+        "after_sha256": "d" * 64,
+    }))
+    change = {"kind": "target", "before_sha256": "c" * 64,
+              "after_sha256": "d" * 64, "review_receipt": str(review_path),
+              "review_sha256": hashlib.sha256(review_path.read_bytes()).hexdigest()}
+    assert validate_replay(proposal, plan, reviewed_change=change)["status"] == "admitted_for_disposable_replay"
+    with pytest.raises(AsicRepairError, match="change_digest_mismatch"):
+        validate_replay(proposal, plan, reviewed_change={**change, "before_sha256": "e" * 64})
+    with pytest.raises(AsicRepairError, match="invalid_reviewed_change"):
+        validate_replay(proposal, plan, reviewed_change={**change, "second_change": "x"})
+    review_path.write_text(review_path.read_text() + "\n")
+    with pytest.raises(AsicRepairError, match="changed_review_receipt"):
+        validate_replay(proposal, plan, reviewed_change=change)
