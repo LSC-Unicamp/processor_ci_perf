@@ -17,3 +17,6 @@ The other scripts already have role-based names, including
 `probe_config_stage_baselines.py`, `discover_verilog_stage_deltas.py`,
 `qualify_config_stage_candidate.py`, and `verify_final_compile_inputs.py`.
 They keep their existing arguments and output formats.
+The runnable `scripts/*.py` commands also accept direct `python scripts/name.py`
+invocation from the repository root; module and direct forms use the same
+implementation.

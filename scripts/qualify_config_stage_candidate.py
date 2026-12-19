@@ -7,6 +7,12 @@ import hashlib
 import json
 from pathlib import Path
 
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
 from core.discovery.proof import prove_candidate
 from core.discovery.candidates import verify_candidate_index
 from core.discovery.qualification import qualify_stage_candidate

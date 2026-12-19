@@ -6,6 +6,12 @@ import argparse
 import json
 from pathlib import Path
 
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
 from core.qualification.e603_delta import ARTIFACTS, prove_e603_exact_delta
 from core.qualification.e603_target import qualify_e603_asic_target
 

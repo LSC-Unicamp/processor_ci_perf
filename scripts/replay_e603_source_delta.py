@@ -9,6 +9,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
 from core.discovery.frontend_inputs import capture_frontend_inputs, compare_compile_inputs
 from core.discovery.verilog import (
     SourceDiscoveryError,

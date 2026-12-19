@@ -15,6 +15,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
 from core.discovery.frontend_inputs import verify_frontend_input_receipt
 from core.jobs.source_receipt import capture_source_snapshot
 from core.discovery.verilog import SourceDiscoveryError
