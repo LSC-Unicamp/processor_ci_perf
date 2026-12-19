@@ -14,6 +14,8 @@ from core.jobs.service import Phase1Service, Phase1ServiceError, _path
 from core.jobs.runner import start_job as start_planned_job
 from core.backends.asic.repair import classify_asic_failure, validate_replay
 from core.backends.asic.results import normalize_ordinary_asic
+from core.backends.asic.production_stages import (
+    capture_production_synthesis_stages, expected_stage_outputs)
 
 
 def _profiled_asic_result(value: Mapping[str, Any], plan: Mapping[str, Any],
@@ -124,6 +126,18 @@ def _write_json(path: Path, value: Mapping[str, Any]) -> None:
 
 
 class AsicService(Phase1Service):
+    def plan_job(self, stage: str, target_id: str) -> dict[str, Any]:
+        record = self._selection(stage, target_id)
+        if stage != "asic" or record.get("asic_inspection_kind") == "selected_macro_area":
+            return super().plan_job(stage, target_id)
+        inputs = self._resolve_inputs(stage, target_id)
+        profile = inputs["target_profile"]
+        outputs = list(record["expected_outputs"])
+        for name in expected_stage_outputs(profile["platform"], inputs["effective_job"]["top"]):
+            if name not in outputs:
+                outputs.append(name)
+        return super().plan_job(stage, target_id, expected_outputs=outputs)
+
     def inspect_asic_job(self, target_id: str) -> dict[str, Any]:
         from core.backends.asic.inspect import inspect_asic_job
 
@@ -200,6 +214,7 @@ class AsicService(Phase1Service):
             return _profiled_asic_result(
                 self._selected_macro_result(neutral, plan, execution, inspection),
                 plan, execution, inspection)
+        stages = capture_production_synthesis_stages(plan, execution)
         filelist = _pinned_artifact(plan, execution, "rtl.f")
         filelist_evidence = inspection.get("filelist_evidence", {})
         filelist_qualified = (isinstance(filelist_evidence, Mapping)
@@ -219,11 +234,12 @@ class AsicService(Phase1Service):
             clock_binding=inspection.get("clock_binding", {}),
             assumptions=inspection.get("assumptions", {}), last_stage=stage,
         )
-        qualified = (execution.get("status") == "succeeded" and filelist_qualified
+        qualified = (stages["qualified"] and filelist_qualified
                      and measured["area"]["status"] == "measured")
         return _profiled_asic_result({"job": neutral, "asic": measured,
                 "measurement_status": "qualified_stage_result" if qualified else "partial_or_failed",
                 "final_filelist_qualified": bool(filelist_qualified),
+                "synthesis_stages": stages,
                 "inspection": dict(inspection)}, plan, execution, inspection)
 
     def _selected_macro_result(self, neutral: Mapping[str, Any],
@@ -296,13 +312,27 @@ class AsicService(Phase1Service):
                 or plan.get("stage") != "asic"):
             raise Phase1ServiceError("not_asic_job", job_id)
         self.get_result(job_id)  # Verify all plan, log and report references first.
-        return classify_asic_failure(
+        last_stage = execution["last_stage"]
+        stages = None
+        inspection = self._state_root / job_id / "asic_inspection.json"
+        if inspection.is_file():
+            saved = json.loads(inspection.read_text(encoding="utf-8"))
+            if saved.get("asic_inspection_kind") != "selected_macro_area":
+                stages = capture_production_synthesis_stages(plan, execution)
+                if stages["coverage"] == "complete":
+                    last_stage = (stages["stages"]["stopped_at"]
+                                  or stages["stages"]["last_completed_stage"]
+                                  or last_stage)
+        diagnosis = classify_asic_failure(
             plan_digest=plan["plan_digest"], input_digest=plan["neutral_digest"],
-            argv=plan["argv"], last_stage=execution["last_stage"],
+            argv=plan["argv"], last_stage=last_stage,
             stdout=_pinned_log(execution["stdout"], "stdout"),
             stderr=_pinned_log(execution["stderr"], "stderr"),
             execution_status=execution["status"],
         )
+        if stages is not None:
+            diagnosis["synthesis_stages"] = stages
+        return diagnosis
 
     def replay_job(self, job_id: str, target_id: str) -> dict[str, Any]:
         """Start one catalogued, reviewed candidate in its own job directory."""

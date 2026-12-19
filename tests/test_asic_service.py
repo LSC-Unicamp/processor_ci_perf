@@ -119,14 +119,18 @@ def test_asic_repair_replay_is_one_reviewed_target_change(tmp_path: Path):
     })
     catalog.write_text(json.dumps(document))
     reviewed = FixtureAsicService.from_file(catalog)
+    assert "synthesis_stages.json" in reviewed.plan_job(
+        "asic", "replay")["expected_outputs"]
     replay = reviewed.replay_job(original["job_id"], "replay")
     assert replay["candidate_job_id"] != original["job_id"]
     assert _terminal(reviewed, replay["candidate_job_id"])["status"] == "failed"
     assert reviewed.get_job(original["job_id"])["execution"] == failed["execution"]
     assert (reviewed.get_asic_result(replay["candidate_job_id"])
             ["asic"]["timing"]["reason"] == "finish_not_reached")
-    assert (reviewed.get_asic_result(replay["candidate_job_id"])
-            ["final_filelist_qualified"] is False)
+    replay_result = reviewed.get_asic_result(replay["candidate_job_id"])
+    assert replay_result["final_filelist_qualified"] is False
+    assert replay_result["synthesis_stages"]["qualified"] is False
+    assert replay_result["synthesis_stages"]["reason"] == "missing_stage_receipt"
     inspection_path = (tmp_path / "state" / replay["candidate_job_id"]
                        / "asic_inspection.json")
     inspection = json.loads(inspection_path.read_text())

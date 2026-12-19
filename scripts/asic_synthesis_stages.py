@@ -1,4 +1,4 @@
-"""Collect fail-closed checkpoints from one exploratory ORFS synthesis run.
+"""Collect fail-closed checkpoints from one ORFS synthesis run.
 
 This reader does not execute tools or turn an intermediate checkpoint into a
 completed ASIC result. The caller still decides whether the final mapped top

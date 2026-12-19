@@ -1,6 +1,10 @@
 # core/asic.py
 import os
 import re
+import json
+import hashlib
+import subprocess
+from pathlib import Path
 from core import ensure_env
 from typing import Any, Dict
 
@@ -15,6 +19,8 @@ from core import (
 )
 from core.log import print_blue, print_green, print_red, print_yellow
 from core.pdk_defines import DEFINES_BY_PDK, SUPPORTED_PDKS
+from core.backends.asic.live_gate import run_live_design_gate, LiveDesignGateError
+from scripts.asic_synthesis_stages import capture_synthesis_stages
 
 TOOLCHAINS_INSTALL_PATH = {
     'openroad': os.getenv(
@@ -110,18 +116,38 @@ class OpenRoadFlow(ImplementationFlow):
         if tcl_library:
             os.environ['TCL_LIBRARY'] = tcl_library
 
-        run_cmd(
-            [
-                'make',
-                f'--file={openroad_makefile_path}',
-                'DESIGN_CONFIG=openroad.mk',
-                # ORFS's `finish` also depends on GDS and KLayout. RV-Bench
-                # measures the routed report, so run the same stages through
-                # do-finish without the layout export target.
-                'check-yosys', 'check-openroad', 'synth', 'floorplan',
-                'place', 'cts', 'route', 'do-finish',
-            ]
-        )
+        base = ['make', f'--file={openroad_makefile_path}',
+                'DESIGN_CONFIG=openroad.mk']
+        canonical_rel = (f'results/{self.technology}/{self.top_module}/base/'
+                         '1_1_yosys_canonicalize.rtlil')
+        exit_code = None
+        try:
+            run_cmd([*base, 'check-yosys', 'check-openroad', canonical_rel])
+            gate = run_live_design_gate(
+                top=self.top_module, canonical_rtlil=Path(canonical_rel),
+                output_dir=Path.cwd(),
+                yosys_executable=(os.environ.get('YOSYS_EXE')
+                                  or '/rv-bench/toolchain/oss-cad-suite/bin/yosys'),
+            )
+            if (hashlib.sha256(Path(canonical_rel).read_bytes()).hexdigest()
+                    != gate['rtlil_sha256']):
+                raise LiveDesignGateError('canonical_changed_after_gate', gate)
+            # ORFS's `finish` also depends on GDS and KLayout. RV-Bench
+            # measures the routed report, so run through do-finish.
+            run_cmd([*base, 'synth', 'floorplan', 'place', 'cts', 'route',
+                     'do-finish'])
+            exit_code = 0
+        except subprocess.CalledProcessError as exc:
+            exit_code = exc.returncode
+            raise
+        except LiveDesignGateError:
+            exit_code = 2
+            raise
+        finally:
+            stages = capture_synthesis_stages(
+                Path.cwd(), self.technology, self.top_module, exit_code)
+            Path('synthesis_stages.json').write_text(
+                json.dumps(stages, sort_keys=True, indent=2) + '\n')
 
     def clean(self) -> None:
         run_cmd(['rm', '-rf', 'build', 'reports', '*.jou', '*.log', '*.bit'], check=False)

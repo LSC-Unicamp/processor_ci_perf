@@ -11,7 +11,7 @@ diverse next evidence corpus without changing the frozen checks.
 | --- | --- | --- |
 | Discover config to synthesis source selection | `core/discovery/`, `scripts/probe_config_stage_baselines.py` and related CLI probes | [Discovery documents](discovery/config-to-stage-baseline.md), [candidate proof](discovery/config-stage-candidate-proof.md), [qualification](discovery/config-stage-qualification.md) |
 | Selected neutral jobs and durable results | `core/jobs/`, `scripts/job_cli.py`, `mcp_server.py` | [Selected-job checkpoint](phase1/checkpoint.md), [ASIC service checkpoint](phase2d-asic-service-checkpoint.md) |
-| ASIC synthesis, memory and repair | `core/backends/asic/`, `core/asic.py` | [ASIC inspect](phase2a-asic-inspect-checkpoint.md), [macro service](phase2d-selected-macro-service-checkpoint.md) |
+| ASIC synthesis, memory and repair | `core/backends/asic/`, `core/asic.py` | [ASIC inspect](phase2a-asic-inspect-checkpoint.md), [production stage gate](asic-production-stage-gate.md), [macro service](phase2d-selected-macro-service-checkpoint.md) |
 | FPGA metrics and hardware | `core/backends/fpga/`, `core/fpga.py` | [FPGA metrics](phase3/closure-checkpoint.md), [hardware](phase4/closure_checkpoint.md) |
 | Measurement comparison and parsing | `core/measurement/` | [Methodology](phase5/methodology_checkpoint.md), [Vivado checkpoint](phase5/vivado_selected_checkpoint.md) |
 

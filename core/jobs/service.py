@@ -91,7 +91,8 @@ class Phase1Service:
             raise Phase1ServiceError("target_id_mismatch", target_id)
         return receipt
 
-    def plan_job(self, stage: str, target_id: str) -> dict[str, Any]:
+    def plan_job(self, stage: str, target_id: str, *,
+                 expected_outputs: list[str] | None = None) -> dict[str, Any]:
         record = self._selection(stage, target_id)
         inputs = self._resolve_inputs(stage, target_id)
         return plan_job(
@@ -99,7 +100,8 @@ class Phase1Service:
             tool_path=_path(record["tool_path"], "tool_path"),
             argv=record["argv"],
             environment=record["environment"],
-            expected_outputs=record["expected_outputs"],
+            expected_outputs=(record["expected_outputs"] if expected_outputs is None
+                              else expected_outputs),
             expected_metrics=record.get("expected_metrics", []),
             memory_profile_digest=record.get("memory_profile_digest"),
             staged_inputs=record.get("staged_inputs"),

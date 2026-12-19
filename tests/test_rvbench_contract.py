@@ -79,22 +79,78 @@ def test_ihp_pdn_ring_receives_sufficient_die_margin(tmp_path, monkeypatch):
 def test_asic_requests_reports_without_gds(tmp_path, monkeypatch):
     from core import asic
 
+    monkeypatch.chdir(tmp_path)
     flow_root = tmp_path / "orfs"
     (flow_root / "flow").mkdir(parents=True)
     (flow_root / "flow/Makefile").write_text("finish:\n\t@true\n")
     monkeypatch.setitem(asic.TOOLCHAINS_INSTALL_PATH, "openroad", str(flow_root))
     commands = []
     monkeypatch.setattr(asic, "run_cmd", lambda command: commands.append(command))
+    canonical = tmp_path / "results/asap7/core/base/1_1_yosys_canonicalize.rtlil"
+    canonical.parent.mkdir(parents=True)
+    canonical.write_text("module \\core\nend\n")
+    gated = []
+    monkeypatch.setattr(asic, "run_live_design_gate",
+                        lambda **kwargs: (gated.append(kwargs) or {
+                            "rtlil_sha256": asic.hashlib.sha256(
+                                canonical.read_bytes()).hexdigest()}))
+    monkeypatch.setattr(asic, "capture_synthesis_stages",
+                        lambda *_args: {"schema_version": 1, "last_completed_stage": "mapped_report"})
     flow = OpenRoadFlow(
         technology="asap7", project_files=[], constraint_file="default",
         top_module="core", include_dirs=[], env=_environment(),
     )
     flow.run_tool()
-    assert commands == [[
-        "make", f"--file={flow_root / 'flow/Makefile'}",
-        "DESIGN_CONFIG=openroad.mk", "check-yosys", "check-openroad",
-        "synth", "floorplan", "place", "cts", "route", "do-finish",
-    ]]
+    base = ["make", f"--file={flow_root / 'flow/Makefile'}",
+            "DESIGN_CONFIG=openroad.mk"]
+    assert commands == [
+        [*base, "check-yosys", "check-openroad",
+         "results/asap7/core/base/1_1_yosys_canonicalize.rtlil"],
+        [*base, "synth", "floorplan", "place", "cts", "route", "do-finish"],
+    ]
+    assert gated[0]["top"] == "core"
+    assert json.loads((tmp_path / "synthesis_stages.json").read_text())[
+        "last_completed_stage"] == "mapped_report"
+
+
+def test_asic_non_live_top_stops_before_cell_mapping(tmp_path, monkeypatch):
+    from core import asic
+    from core.backends.asic.live_gate import LiveDesignGateError
+
+    monkeypatch.chdir(tmp_path)
+    flow_root = tmp_path / "orfs"
+    (flow_root / "flow").mkdir(parents=True)
+    (flow_root / "flow/Makefile").write_text("")
+    monkeypatch.setitem(asic.TOOLCHAINS_INSTALL_PATH, "openroad", str(flow_root))
+    commands = []
+
+    def canonicalize(command):
+        commands.append(command)
+        assert len(commands) == 1, "cell mapping started after gate rejection"
+        canonical = tmp_path / "results/asap7/core/base/1_1_yosys_canonicalize.rtlil"
+        canonical.parent.mkdir(parents=True)
+        canonical.write_text("module \\core\n  wire input 1 \\clk\nend\n")
+        log = tmp_path / "logs/asap7/core/base/1_1_yosys_canonicalize.log"
+        log.parent.mkdir(parents=True)
+        log.write_text("End of script.\n")
+
+    def empty_yosys(_argv, **kwargs):
+        kwargs["stdout"].write(
+            b"Executing CHECK pass\nFound and reported 0 problems.\n"
+            b"Printing statistics.\n=== core ===\n  0 cells\n"
+            b"End of script.\n")
+        return type("Result", (), {"returncode": 0})()
+
+    monkeypatch.setattr(asic, "run_cmd", canonicalize)
+    monkeypatch.setattr("core.backends.asic.live_gate.subprocess.run", empty_yosys)
+    flow = OpenRoadFlow(
+        technology="asap7", project_files=[], constraint_file="default",
+        top_module="core", include_dirs=[], env=_environment())
+    with pytest.raises(LiveDesignGateError, match="no_observable_top_port"):
+        flow.run_tool()
+    receipt = json.loads((tmp_path / "synthesis_stages.json").read_text())
+    assert receipt["stages"]["live_design"]["status"] == "rejected"
+    assert receipt["stages"]["cell_mapping"]["status"] == "not_run"
 
 
 def test_fpga_includes_and_flags_reach_one_compilation_unit(tmp_path, monkeypatch):
