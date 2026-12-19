@@ -85,6 +85,11 @@ register, but its unknown-control and timing behavior is not independently
 proved equivalent. Replacing all four lanes by one full-word macro would lose
 partial-write semantics and is suitable only for an explicitly labeled area
 estimate. The asynchronous initialized ROM has no matching generated view.
+The generated macro Liberty declares `time_unit : "1ns"`, whereas the
+selected ASAP7 standard-cell Liberty files declare `"1ps"`. The planned
+area synthesis must record whether ORFS accepts these mixed units, but no
+macro timing number is qualified until a source-backed unit conversion and
+STA interpretation are separately established.
 
 After the shared ASIC slot is released, a bounded next run can (1) capture
 the exact selected Yosys `memory -nomap` JSON and verify the inventory, then
