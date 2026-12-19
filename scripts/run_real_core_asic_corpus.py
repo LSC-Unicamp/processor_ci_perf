@@ -133,6 +133,14 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
             result["frontend_profile"] = frontend_profile
             if frontend_profile["profile_status"] != "selected":
                 raise ValueError(f"unsupported_asic_frontend_profile:{frontend_profile['reason']}")
+            selected_includes = frontend_profile["include_dirs"]
+            if (not isinstance(selected_includes, list)
+                    or any(not isinstance(name, str) or name not in includes
+                           for name in selected_includes)
+                    or len(selected_includes) != len(set(selected_includes))):
+                raise ValueError("invalid_asic_include_override")
+            includes = list(selected_includes)
+            result["include_dirs"] = includes
             staged_images = []
             for image in frontend_profile["image_staging"]:
                 if (not isinstance(image, dict)
