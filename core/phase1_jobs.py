@@ -105,6 +105,111 @@ def _verified_file(path: Path | str, expected: str, code: str) -> Path:
     return given
 
 
+def _staged_source(path: str, expected: str) -> int:
+    """Open a pinned file without following symlinks in any path component."""
+    if (not isinstance(path, str) or "\x00" in path or not path.startswith("/")
+            or any(part in {"", ".", ".."} for part in path[1:].split("/"))
+            or not isinstance(expected, str) or not _HEX.fullmatch(expected)):
+        raise JobError("invalid_staged_input", str(path))
+    directory = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        parts = path[1:].split("/")
+        for part in parts[:-1]:
+            next_directory = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                     dir_fd=directory)
+            os.close(directory)
+            directory = next_directory
+        source = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+        if not stat.S_ISREG(os.fstat(source).st_mode):
+            os.close(source)
+            raise JobError("invalid_staged_input", path)
+        return source
+    except OSError as exc:
+        raise JobError("invalid_staged_input", path) from exc
+    finally:
+        os.close(directory)
+
+
+def _staged_digest(path: str, expected: str) -> None:
+    source = _staged_source(path, expected)
+    with os.fdopen(source, "rb") as stream:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise JobError("staged_input_changed", path)
+
+
+def _staged_records(value: Any, *, check_bytes: bool = True) -> list[dict[str, str]]:
+    if not isinstance(value, (list, tuple)):
+        raise JobError("invalid_staged_inputs", "list required")
+    records: list[dict[str, str]] = []
+    destinations: set[str] = set()
+    for item in value:
+        if not isinstance(item, Mapping) or set(item) != {
+                "source_path", "source_sha256", "scratch_path"}:
+            raise JobError("invalid_staged_inputs", "record keys")
+        path, digest, destination = (item["source_path"], item["source_sha256"],
+                                     item["scratch_path"])
+        if (not isinstance(path, str) or "\x00" in path or not path.startswith("/")
+                or any(part in {"", ".", ".."} for part in path[1:].split("/"))
+                or not isinstance(digest, str) or not _HEX.fullmatch(digest)):
+            raise JobError("invalid_staged_input", str(path))
+        if (not isinstance(destination, str) or not destination or "\x00" in destination
+                or any(part in {"", ".", ".."} for part in destination.split("/"))
+                or destination.startswith("/") or "\\" in destination):
+            raise JobError("invalid_staged_destination", str(destination))
+        if (destination in destinations
+                or any(destination.startswith(old + "/") or old.startswith(destination + "/")
+                       for old in destinations)):
+            raise JobError("duplicate_staged_destination", destination)
+        if check_bytes:
+            _staged_digest(path, digest)
+        destinations.add(destination)
+        records.append({"source_path": path, "source_sha256": digest,
+                        "scratch_path": destination})
+    return records
+
+
+def _copy_staged_input(scratch: Path, item: Mapping[str, str]) -> None:
+    source = _staged_source(item["source_path"], item["source_sha256"])
+    try:
+        directory = os.open(scratch, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as exc:
+        os.close(source)
+        raise JobError("invalid_staged_destination", str(scratch)) from exc
+    try:
+        parts = item["scratch_path"].split("/")
+        for part in parts[:-1]:
+            try:
+                os.mkdir(part, mode=0o700, dir_fd=directory)
+            except FileExistsError:
+                pass
+            next_directory = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                     dir_fd=directory)
+            os.close(directory)
+            directory = next_directory
+        output = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                         0o600, dir_fd=directory)
+        with os.fdopen(source, "rb") as input_stream:
+            source = -1
+            with os.fdopen(output, "wb") as output_stream:
+                digest = hashlib.sha256()
+                for chunk in iter(lambda: input_stream.read(1024 * 1024), b""):
+                    output_stream.write(chunk)
+                    digest.update(chunk)
+                output_stream.flush()
+                os.fsync(output_stream.fileno())
+        if digest.hexdigest() != item["source_sha256"]:
+            raise JobError("staged_input_changed", item["source_path"])
+    except OSError as exc:
+        raise JobError("invalid_staged_destination", item["scratch_path"]) from exc
+    finally:
+        if source != -1:
+            os.close(source)
+        os.close(directory)
+
+
 def _verify_input_bytes(inputs: Mapping[str, Any]) -> None:
     job, _ = _receipt_inputs(inputs)
     try:
@@ -178,6 +283,9 @@ def _plan_data(plan: Mapping[str, Any]) -> dict[str, Any]:
     if "memory_profile_digest" in plan and (not isinstance(plan["memory_profile_digest"], str)
                                             or not _HEX.fullmatch(plan["memory_profile_digest"])):
         raise JobError("invalid_memory_profile_digest", "plan")
+    if "staged_inputs" in plan and not _staged_records(plan["staged_inputs"],
+                                                      check_bytes=False):
+        raise JobError("invalid_staged_inputs", "empty plan field")
     return payload
 
 
@@ -185,13 +293,15 @@ def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
              argv: Sequence[str], environment: Mapping[str, str],
              expected_outputs: Sequence[str], state_root: Path,
              expected_metrics: Sequence[str] = (),
-             memory_profile_digest: str | None = None) -> dict[str, Any]:
+             memory_profile_digest: str | None = None,
+             staged_inputs: Sequence[Mapping[str, str]] | None = None) -> dict[str, Any]:
     """Return an exact plan without launching synthesis or creating state."""
     job, profile = _receipt_inputs(inputs)
     _verify_input_bytes(inputs)
     if memory_profile_digest is not None and (not isinstance(memory_profile_digest, str)
                                               or not _HEX.fullmatch(memory_profile_digest)):
         raise JobError("invalid_memory_profile_digest", str(memory_profile_digest))
+    staged = _staged_records(staged_inputs) if staged_inputs is not None else []
     target = profile.get("frontend", {})
     limits = profile.get("execution_limits", {})
     clock = profile.get("clock", {})
@@ -241,6 +351,8 @@ def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
                 "input_receipt_digest": _sha(_canonical(inputs))}
     if memory_profile_digest is not None:
         identity["memory_profile_digest"] = memory_profile_digest
+    if staged:
+        identity["staged_inputs"] = staged
     job_id = _sha(_canonical(identity))
     cwd = store / job_id / "scratch"
     results = store / job_id / "results"
@@ -260,6 +372,8 @@ def plan_job(inputs: Mapping[str, Any], *, tool_path: Path,
             "expected_metrics": list(expected_metrics)}
     if memory_profile_digest is not None:
         plan["memory_profile_digest"] = memory_profile_digest
+    if staged:
+        plan["staged_inputs"] = staged
     plan["plan_digest"] = _sha(_canonical(plan))
     return plan
 
@@ -349,6 +463,8 @@ def start_job(plan: Mapping[str, Any], *,
         raise JobError("tool_argv_mismatch", plan["job_id"])
     _verified_file(plan["frontend"]["path"], plan["frontend"]["sha256"], "tool_changed")
     _verify_input_bytes(plan["input_receipt"])
+    if "staged_inputs" in plan:
+        _staged_records(plan["staged_inputs"])
     with _locked(directory):
         if (directory / "status.json").exists():
             saved = _read_status(plan["job_id"], Path(plan["state_root"]))
@@ -452,6 +568,9 @@ def _run_worker(plan_path: Path) -> None:
                            "tool_changed")
             _verify_input_bytes(plan["input_receipt"])
             _worker_count(plan["argv"], plan["env"], plan["limits"]["workers"])
+            if "staged_inputs" in plan:
+                for item in _staged_records(plan["staged_inputs"]):
+                    _copy_staged_input(scratch, item)
             last_stage = "process"
             memory = plan["limits"]["memory_bytes"]
 

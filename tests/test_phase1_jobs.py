@@ -112,6 +112,58 @@ def test_optional_memory_profile_changes_identity_without_changing_legacy_plan(t
         plan_job(inputs, memory_profile_digest="unreviewed", **kwargs)
 
 
+def test_optional_staged_input_is_private_pinned_and_rejects_drift(tmp_path: Path):
+    inputs = fixture_inputs(tmp_path)
+    tool = Path(sys.executable).resolve()
+    source = tmp_path / "prepared.txt"
+    source.write_text("reviewed input\n")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    command = ("from pathlib import Path; "
+               "Path('result.txt').write_bytes(Path('assets/input.txt').read_bytes())")
+    kwargs = dict(tool_path=tool, argv=[str(tool), "-c", command], environment={},
+                  expected_outputs=["result.txt"], state_root=tmp_path / "jobs")
+    legacy = plan_job(inputs, **kwargs)
+    assert legacy == plan_job(inputs, staged_inputs=[], **kwargs)
+    selected = {"source_path": str(source), "source_sha256": digest,
+                "scratch_path": "assets/input.txt"}
+    plan = plan_job(inputs, staged_inputs=[selected], **kwargs)
+    assert plan["job_id"] != legacy["job_id"]
+    assert plan["staged_inputs"] == [selected]
+    assert wait_terminal(start_job(plan)["job_id"], tmp_path / "jobs")["status"] == "succeeded"
+    assert (Path(plan["cwd"]) / "assets/input.txt").read_bytes() == source.read_bytes()
+    assert (Path(plan["results_dir"]) / "result.txt").read_bytes() == source.read_bytes()
+
+    for changed in ({**selected, "scratch_path": "../escape"},
+                    {**selected, "scratch_path": "assets//input.txt"},
+                    {**selected, "source_path": str(tmp_path / "linked.txt")}):
+        if changed["source_path"].endswith("linked.txt"):
+            (tmp_path / "linked.txt").symlink_to(source)
+        with pytest.raises(JobError):
+            plan_job(inputs, staged_inputs=[changed], **kwargs)
+    with pytest.raises(JobError, match="duplicate_staged_destination"):
+        plan_job(inputs, staged_inputs=[selected, {**selected, "scratch_path": "assets"}],
+                 **kwargs)
+    marker = tmp_path / "worker_launched"
+    pending = plan_job(inputs, staged_inputs=[selected],
+                       **{**kwargs, "argv": [str(tool), "-c",
+                                              f"from pathlib import Path; Path({str(marker)!r}).touch()"]})
+    source.write_text("changed input\n")
+    with pytest.raises(JobError, match="staged_input_changed"):
+        start_job(pending)
+    directory = tmp_path / "jobs" / pending["job_id"]
+    directory.mkdir(mode=0o700)
+    (directory / "scratch").mkdir(mode=0o700)
+    (directory / "results").mkdir(mode=0o700)
+    (directory / "plan.json").write_text(json.dumps(pending))
+    (directory / "status.json").write_text(json.dumps({
+        "job_id": pending["job_id"], "plan_digest": pending["plan_digest"],
+        "status": "queued", "last_stage": "queued", "receipt": None}))
+    _run_worker(directory / "plan.json")
+    terminal = get_job(pending["job_id"], state_root=tmp_path / "jobs")
+    assert terminal["status"] == "failed" and terminal["last_stage"] == "prelaunch"
+    assert not marker.exists()
+
+
 def test_queued_worker_rechecks_inputs_before_tool_launch():
     cache = Path.home() / ".cache" / "processorci-perf" / "test-scratch"
     cache.mkdir(parents=True, exist_ok=True)
