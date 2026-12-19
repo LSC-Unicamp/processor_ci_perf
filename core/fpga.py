@@ -547,6 +547,7 @@ class YosysFlow(ImplementationFlow):
             ],
             'slang_single_unit': not getattr(self, 'slang_multi_unit', False),
             'slang_top_interface_ports': getattr(self, 'slang_top_interface_ports', False),
+            'classic_abc': False,
             # Slang otherwise elaborates every uninstantiated module as an
             # implicit top. Some vendor helper modules have invalid default
             # parameters and are not part of the selected design. Bind the
@@ -594,6 +595,11 @@ class YosysFlow(ImplementationFlow):
         write_template_to_file(
             self.env, 'yosys_slang.j2', context, 'yosys_slang.tcl'
         )
+        if getattr(self, 'classic_abc', False):
+            write_template_to_file(
+                self.env, 'yosys_slang.j2', dict(context, classic_abc=True),
+                'yosys_slang_classic.tcl'
+            )
         # RV-Bench local addition (not upstream): a fourth project that reads
         # the sources in Verilog-2005 mode (no `-sv`), for cores whose RTL
         # uses a SystemVerilog keyword as an identifier (`input int,`) and
@@ -681,6 +687,11 @@ class YosysFlow(ImplementationFlow):
         frontends.append(
             ('Verilog-2005', [yosys_bin, '-l', synth_log, '-c', 'yosys_verilog2005.tcl'])
         )
+        if getattr(self, 'classic_abc', False):
+            if slang_yosys is None:
+                raise ValueError('classic ABC requires the Slang Yosys executable')
+            frontends = [('Slang', [slang_yosys, '-m', 'slang', '-l', synth_log,
+                                    '-c', 'yosys_slang_classic.tcl'])]
 
         read_ok_marker = 'build/rvbench_read_ok'
         parser_marker = 'build/rvbench_effective_parser'
@@ -754,8 +765,10 @@ class YosysFlow(ImplementationFlow):
                 os.remove(read_ok_marker)
             except OSError:
                 pass
-            if attempt(label, command, 'abc9'):
+            if attempt(label, command, 'abc' if getattr(self, 'classic_abc', False) else 'abc9'):
                 synthesised = True
+                break
+            if getattr(self, 'classic_abc', False):
                 break
             # The read succeeded (the marker exists) but synthesis failed:
             # retry with the requested `-noabc9` mode.
@@ -1082,6 +1095,7 @@ def run_fpga_flow(
     frontend: str = 'synlig',
     slang_multi_unit: bool = False,
     slang_top_interface_ports: bool = False,
+    classic_abc: bool = False,
     top_params: list[str] | None = None,
     defines: list[str] | None = None,
     bitstream: bool = True,
@@ -1117,6 +1131,12 @@ def run_fpga_flow(
             or not any(os.path.splitext(path)[1].lower() in {'.vh', '.h'}
                        for path in project_files)):
         raise ValueError('shared Vivado Verilog unit requires selected Verilog and a header')
+    if classic_abc and (board_name not in YOSYS_BOARDS or frontend != 'yosys'):
+        raise ValueError('classic ABC requires a Yosys ECP5 flow')
+    if classic_abc and fpga_latches != 'error':
+        raise ValueError('classic ABC requires the default FPGA latch policy')
+    if classic_abc and bitstream:
+        raise ValueError('classic ABC is limited to metrics-only FPGA jobs')
 
     write_defines(board_name)
 
@@ -1147,6 +1167,7 @@ def run_fpga_flow(
     flow.frontend = frontend
     flow.slang_multi_unit = slang_multi_unit
     flow.slang_top_interface_ports = slang_top_interface_ports
+    flow.classic_abc = classic_abc
     flow.report_path = report_path
     flow.top_params = top_params or []
     flow.defines = defines or []

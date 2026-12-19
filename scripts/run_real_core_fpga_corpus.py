@@ -42,6 +42,11 @@ NEORV_CONVERTED_SHA = "099d71fc4c790b21b5f1b8e8444bc9939ae465be7bce5803b3d1969ab
 PIPY_TOP_SHA = "efcd120548eea98714c9c42dbc7df8f349156acc59e429dde289f805282222bc"
 PIPY_XDC_SHA = "ab68b68cda8f85dc6708e746a4714960bc1b933f23d3ab36ee67cf25a14925bd"
 PIPY_CPU_SHA = "bc27d7b6d26ac37559e8d72f964ec8822e4ed690156e3dbae416b26d818d9977"
+VEER_INTERFACE_PINS = {
+    "design/el2_veer_wrapper.sv": "61ff0e5656757d7dc0e84e245c5f385f6ecc0273139b11d2114820f0e4f4a2c4",
+    "design/lib/el2_mem_if.sv": "7badcf1dedd812a056d87160727350bd4fafc6e03952db84ee7e65fb4d3867c9",
+    "config/common_defines.vh": "cedcd7fd23f21803bc27a3f6d3c19cc2f447990a5b715f35626cc7e919af40a9",
+}
 
 
 def sha(path: Path) -> str:
@@ -147,6 +152,33 @@ def prepare(row: dict, config: dict, root: Path, output: Path) -> dict:
 
 def key_in_prepared_pair(key: str) -> bool:
     return key in {"Cores-VeeR-EL2", "cva6"}
+
+
+def checked_veer_interface(row: dict, source: Path, names: list[str]) -> dict:
+    """Admit the pinned VeeR top-level interface profile to the Slang frontend."""
+    if (row["config_key"], row["top_module"], row["source_revision"],
+            row["config_sha256"]) != (
+            "Cores-VeeR-EL2", "el2_veer_wrapper",
+            "aefefae20b77fa61ba306bff36a72f42ae4cc028",
+            "b3ae6dd5c1ff57efa31d02a8407e03823dff38c478ce1095ecd0e340fafe2018"):
+        raise ValueError("unreviewed_veer_interface_profile")
+    if not set(VEER_INTERFACE_PINS).issubset(set(names)):
+        raise ValueError("veer_interface_source_missing")
+    for name, digest in VEER_INTERFACE_PINS.items():
+        if sha(source / name) != digest:
+            raise ValueError("veer_interface_source_changed:" + name)
+    wrapper = (source / "design/el2_veer_wrapper.sv").read_text()
+    interface = (source / "design/lib/el2_mem_if.sv").read_text()
+    for declaration in ("el2_mem_if.veer_icache_src              el2_icache_export",
+                        "el2_mem_if.veer_sram_src                el2_mem_export"):
+        if declaration not in wrapper:
+            raise ValueError("veer_interface_port_changed")
+    for declaration in ("interface el2_mem_if", "modport veer_icache_src(",
+                        "modport veer_sram_src("):
+        if declaration not in interface:
+            raise ValueError("veer_interface_declaration_changed")
+    return {"source_sha256": VEER_INTERFACE_PINS,
+            "frontend_option": "--fpga-slang-top-interface-ports"}
 
 
 def convert_reon_vhdl(config: dict, config_path: Path, source: Path,
@@ -361,7 +393,8 @@ def pipyv_clock_evidence(source: Path) -> dict:
 
 def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
             wall_timeout: int | None = None, checked_fpga_profiles: bool = False,
-            frontend: str = "yosys") -> dict:
+            frontend: str = "yosys", checked_veer_interfaces: bool = False,
+            checked_veer_classic_abc: bool = False) -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
     output.mkdir(parents=True, exist_ok=True)
@@ -408,6 +441,14 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
         ordered, _ = project_sources(profile, source, ordered)
         names = [item["path"] for item in ordered]
         receipt["ordered_sources"] = ordered
+        if checked_veer_interfaces:
+            if frontend != "yosys":
+                raise ValueError("veer_interface_requires_yosys_slang")
+            receipt["checked_veer_interface"] = checked_veer_interface(row, source, names)
+        if checked_veer_classic_abc:
+            if not checked_veer_interfaces:
+                raise ValueError("classic_veer_requires_checked_interfaces")
+            receipt["checked_veer_mapping"] = "classic_abc_lut4"
         if profile:
             receipt["checked_profile_sha256"] = sha(PROFILES)
             receipt["checked_profile_digest"] = profile_digest(profile)
@@ -486,8 +527,10 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
             argv += ["--fpga-latches", "warn"]
         if config.get("synth_fpga_slang_multi_unit"):
             argv.append("--fpga-slang-multi-unit")
-        if config.get("synth_fpga_slang_top_interface_ports"):
+        if config.get("synth_fpga_slang_top_interface_ports") or checked_veer_interfaces:
             argv.append("--fpga-slang-top-interface-ports")
+        if checked_veer_classic_abc:
+            argv.append("--fpga-classic-abc")
         if config.get("synth_fpga_slang_args"):
             argv += ["--fpga-slang-args", " ".join(config["synth_fpga_slang_args"])]
         if key in {"ReonV", "neorv32"}:
@@ -717,6 +760,10 @@ def main() -> None:
                         help="Replay the five byte-pinned source/configuration follow-up profiles")
     parser.add_argument("--fpga-frontend", choices=("yosys", "synlig"),
                         default="yosys", help="Select the synthesis frontend for a pinned replay")
+    parser.add_argument("--checked-veer-interfaces", action="store_true",
+                        help="Enable the source-pinned VeeR top-level interface Slang profile")
+    parser.add_argument("--checked-veer-classic-abc", action="store_true",
+                        help="Use the checked VeeR profile with explicit classic ABC mapping")
     parser.add_argument("--classify-existing", action="store_true",
                         help="Classify saved run receipts without executing tools")
     args = parser.parse_args()
@@ -742,7 +789,9 @@ def main() -> None:
             result = run_one(row, root, nextpnr_timeout=args.nextpnr_timeout,
                              wall_timeout=args.wall_timeout,
                              checked_fpga_profiles=args.checked_fpga_profiles,
-                             frontend=args.fpga_frontend)
+                             frontend=args.fpga_frontend,
+                             checked_veer_interfaces=args.checked_veer_interfaces,
+                             checked_veer_classic_abc=args.checked_veer_classic_abc)
             print(f'{rank:02d} {row["config_key"]}: {result["status"]} '
                   f'{result.get("reason", "")}', flush=True)
 

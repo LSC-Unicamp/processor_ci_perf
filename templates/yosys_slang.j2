@@ -27,4 +27,11 @@ set _rvbench_fh [open "build/rvbench_read_ok" w]
 close $_rvbench_fh
 
 # Síntese para ECP5
+{% if classic_abc %}
+{# The explicit stage split bypasses synth_ecp5's ABC9-only map_luts stage. #}
+yosys synth_ecp5 -top {{ top_module }} -run begin:map_luts
+yosys abc -lut 4
+yosys synth_ecp5 -top {{ top_module }} -run map_cells: -json {{ output_json }}
+{% else %}
 yosys synth_ecp5 -json {{ output_json }} -top {{ top_module }} {{ synth_ecp5_flags }}
+{% endif %}

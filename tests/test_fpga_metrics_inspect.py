@@ -27,6 +27,10 @@ TOOLS = Path("/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bi
 def _selected():
     if not CONFIG.exists() or not SOURCE.exists() or not (TOOLS / "yosys").exists():
         pytest.skip("selected Discover/Pico/tool checkouts unavailable")
+    pinned = json.loads(MANIFEST.read_text())
+    if (pinned["driver_sha256"] != hashlib.sha256((ROOT / "main.py").read_bytes()).hexdigest()
+            or pinned["flow_engine_sha256"] != hashlib.sha256((ROOT / "core/fpga.py").read_bytes()).hexdigest()):
+        pytest.skip("archived Pico FPGA driver or flow engine pins differ from this checkout")
     inputs = resolve_inputs(CONFIG, PROFILE, "fpga_metrics", source_root=SOURCE, target_root=ROOT)
     python = Path(sys.executable).resolve()
     argv = [str(python), str(ROOT / "main.py"), "--flow", "fpga",

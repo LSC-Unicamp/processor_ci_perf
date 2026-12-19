@@ -65,6 +65,8 @@ def main() -> None:
                         help='Parse each FPGA SLANG fallback source in its own compilation unit')
     parser.add_argument('--fpga-slang-top-interface-ports', action='store_true',
                         help='Allow interface ports on the declared FPGA SLANG fallback top')
+    parser.add_argument('--fpga-classic-abc', action='store_true',
+                        help='Use an explicit Yosys ECP5 stage split with classic ABC mapping')
     parser.add_argument('--vivado-systemverilog', action='store_true',
                         help='Read .v sources as SystemVerilog in Vivado')
     parser.add_argument('--vivado-vhdl-library-map',
@@ -301,6 +303,7 @@ def main() -> None:
             frontend=args.fpga_frontend,
             slang_multi_unit=args.fpga_slang_multi_unit,
             slang_top_interface_ports=args.fpga_slang_top_interface_ports,
+            classic_abc=args.fpga_classic_abc,
             vivado_systemverilog=args.vivado_systemverilog,
             vivado_vhdl_libraries=vhdl_libraries,
             vivado_vhdl_standard=args.vivado_vhdl_standard,

@@ -65,3 +65,7 @@ three full-run outcomes. These results do not justify a global Synlig-only
 default or a core RTL change. The remaining scr1, cv32e40p, and VeeR issues
 are bounded Synlig translation or crash limits; VeeR additionally needs a
 qualified mapping/target profile after its source-backed top-interface option.
+
+The later [VeeR checked profile follow-up](real-core-30-veer-checked-2026-12-19.md)
+qualified its Slang interface read and classic-ABC synthesis. The selected
+ECP5 target did not fit, so placement and timing remain unavailable.
