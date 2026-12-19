@@ -16,6 +16,8 @@ uses the five reviewed FPGA source and configuration profiles. This original
 pass and its receipts remain a record of the first attempt.
 The later [pinned Synlig replay](real-core-30-synlig-followup.md) also resolves
 the RV12 and Ibex frontend boundary without changing their selected inputs.
+The [remaining pinned Synlig cases](real-core-30-synlig-remaining.md) separate
+direct Synlig successes from runs completed through native or Slang fallback.
 
 ## Dependency preparation
 
@@ -279,8 +281,9 @@ implementation, VHDL conversion index error, unresolved converted module,
 and unbound top interface. The newer follow-ups supersede the original
 PipyV, NEORV32, and ReonV outcomes; they do not erase them.
 
-RV12 and Ibex remain unsupported by the selected Yosys/Surelog/Slang
-synthesis frontends. VeeR-EL2's selected bare top has an unbound interface;
+RV12 and Ibex failed the original native Yosys and Slang reads; that corpus
+run did not execute Synlig. Their later pinned Synlig placements are recorded
+above. VeeR-EL2's selected bare top has an unbound interface;
 the source-backed `--allow-toplevel-iface-ports` candidate passed parsing
 but reached a very large ABC9 mapping problem without a complete result.
 Neither is evidence that the core RTL is wrong. The five inferred-latch
