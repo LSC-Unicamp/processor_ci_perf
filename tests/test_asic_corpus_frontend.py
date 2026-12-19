@@ -3,12 +3,13 @@
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from asic_corpus_frontend import _PINNED, select_frontend_profile  # noqa: E402
+from asic_corpus_frontend import _AQUILA_IMAGE, _PINNED, select_frontend_profile  # noqa: E402
 
 
 class FrontendSelectorTest(unittest.TestCase):
@@ -79,6 +80,79 @@ class FrontendSelectorTest(unittest.TestCase):
             )
             self.assertEqual(result["profile_status"], "unsupported")
             self.assertEqual(result["slang_args"], [])
+
+    def test_2005_profiles_require_exact_authored_dialect(self):
+        ordered = [{"path": "rtl/core.v", "sha256": "1" * 64}]
+        digest = hashlib.sha256(json.dumps(
+            ordered, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        flags = ("--std", "1364-2005", "--single-unit")
+        for key in ("PipyV", "RV32IC-CPU"):
+            with self.subTest(key=key):
+                row = {"config_key": key, "config_sha256": "2" * 64,
+                       "source_revision": "3" * 40, "top_module": "core"}
+                extra = (["--language", "1364-2005"]
+                         if key == "RV32IC-CPU" else [])
+                config = {"name": key, "top_module": "core",
+                          "language_version": "2005", "extra_flags": extra}
+                pinned = ("2" * 64, "3" * 40, digest, "selected", flags,
+                          "authored_2005_single_unit_input_only")
+                with patch.dict(_PINNED, {key: pinned}):
+                    selected = select_frontend_profile(
+                        row, config, Path("source"), ordered, Path("output")
+                    )
+                    self.assertEqual(selected["slang_args"], list(flags))
+                    changed = {**config, "language_version": "1800-2017"}
+                    rejected = select_frontend_profile(
+                        row, changed, Path("source"), ordered, Path("output")
+                    )
+                    self.assertEqual(rejected["profile_status"], "unsupported")
+
+    def test_aquila_image_requires_mapping_regular_file_and_hash(self):
+        ordered = [{"path": "rtl/core.v", "sha256": "4" * 64}]
+        digest = hashlib.sha256(json.dumps(
+            ordered, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        row = {"config_key": "Aquila", "config_sha256": "5" * 64,
+               "source_revision": "6" * 40, "top_module": "aquila_top"}
+        config = {"name": "Aquila", "top_module": "aquila_top",
+                  "language_version": "2005", "extra_flags": [],
+                  "synth_memory_images": {"uartboot.mem": "mem/uartboot.mem"}}
+        image_bytes = b"01020304\n"
+        image_pin = {"source": "mem/uartboot.mem", "destination": "uartboot.mem",
+                     "sha256": hashlib.sha256(image_bytes).hexdigest()}
+        pinned = ("5" * 64, "6" * 40, digest, "selected",
+                  ("--std", "1364-2005", "--single-unit"),
+                  "authored_2005_image_input_only")
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.dict(_PINNED, {"Aquila": pinned}), \
+                patch.dict(_AQUILA_IMAGE, image_pin):
+            source = Path(temporary)
+            (source / "mem").mkdir()
+            image = source / "mem/uartboot.mem"
+            image.write_bytes(image_bytes)
+            selected = select_frontend_profile(
+                row, config, source, ordered, source / "output"
+            )
+            self.assertEqual(selected["profile_status"], "selected")
+            self.assertEqual(selected["image_staging"], [image_pin])
+            self.assertFalse((source / "output").exists())
+
+            changed = {**config, "synth_memory_images": {}}
+            self.assertEqual(select_frontend_profile(
+                row, changed, source, ordered, source
+            )["profile_status"], "unsupported")
+            image.write_bytes(b"changed\n")
+            self.assertEqual(select_frontend_profile(
+                row, config, source, ordered, source
+            )["reason"], "pinned_image_mismatch")
+            image.unlink()
+            target = source / "target.mem"
+            target.write_bytes(image_bytes)
+            image.symlink_to(target)
+            self.assertEqual(select_frontend_profile(
+                row, config, source, ordered, source
+            )["reason"], "pinned_image_mismatch")
 
 
 if __name__ == "__main__":

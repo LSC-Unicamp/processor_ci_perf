@@ -1,4 +1,4 @@
-"""Exact, read-only ASIC frontend profiles for the audited 30-core corpus.
+"""Exact, read-only ASIC input profiles for the audited 30-core corpus.
 
 This selector changes no RTL or files. A selected profile only qualifies the
 frontend inputs for a fresh synthesis attempt; it does not qualify synthesis,
@@ -11,6 +11,13 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+
+
+_AQUILA_IMAGE = {
+    "source": "hw/ip_repo/aquila/hdl/mem/uartboot.mem",
+    "destination": "uartboot.mem",
+    "sha256": "f6422c03ea25ee7a35eef88d26192504f32f4006bf26d42763bcadb06de203f7",
+}
 
 
 # config SHA, upstream revision, ordered prepared-source receipt SHA, status,
@@ -40,7 +47,8 @@ _PINNED = {
         "c803a898cf7847cb41bd8a4e53b335d487e04687a97252d7c74c8232fa5fa483",
         "86310b8edb70fa7bc78afa9a5007b8530a51261b",
         "e97bf71a76beb32ee421ef22e589817de3f2926d17d5baa18bb7fba44debcfb9",
-        "unsupported", (), "mixed_blocking_and_nonblocking_in_regfiles",
+        "selected", ("--std", "1364-2005", "--single-unit"),
+        "authored_2005_single_unit_input_only",
     ),
     "RS5": (
         "a4d5bda026d545931339c4b33fa092c1951558b8c8ddb9835d7f51187bd12efe",
@@ -58,7 +66,8 @@ _PINNED = {
         "9411c1526618ac8643b1581d9b17e4f647804e8b257b6a8d2a1ae497bdd60aba",
         "39e1a0feb10108be15045ac6ecf0bda6b8a0b5b2",
         "0850cd65fb19e589cd3f3de6002433a6c1eceb06abbce5a084900a19c9b973f0",
-        "unsupported", (), "windows_absolute_readmemh_path_and_unfinished_structural_check",
+        "selected", ("--std", "1364-2005", "--single-unit"),
+        "authored_2005_single_unit_input_only",
     ),
     "Evensgn_RISC-V-CPU": (
         "bbef6cd497ea6807a89f48e1056cb00f43c5959c4181b1597677a7310ba9711f",
@@ -82,7 +91,8 @@ _PINNED = {
         "5cfef5d34d1811590973eb966f33e1f5f099b7c6578d31c13fa822cc2dae959e",
         "2e3cdbb2f2e9b794d8eebe3278250f52ecc2acb6",
         "1c8a21bca348371f37baaf613115563f691e63c6dd79fe0ad597629b3677c982",
-        "unsupported", (), "unsupported_initialization_and_missing_uartboot_image",
+        "selected", ("--std", "1364-2005", "--single-unit"),
+        "authored_2005_image_input_only",
     ),
     "e203_hbirdv2": (
         "55a3b21c194f564c5de871922783e0b1128e2bd052d91c9c09be4401ece67cdc",
@@ -107,10 +117,11 @@ def select_frontend_profile(
 ) -> dict:
     """Return a pinned profile or a fail-closed, actionable unsupported result.
 
-    ``source`` and ``output`` are caller-owned paths. This function does not
-    access or modify either, and never performs a source or image repair.
+    ``source`` and ``output`` are caller-owned paths. Only Aquila's declared
+    image is read for its exact hash. This function never writes to either
+    path and never performs a source or image repair.
     """
-    _ = (source, output)
+    _ = output
     key = row.get("config_key")
     pinned = _PINNED.get(key)
     result = {
@@ -151,17 +162,40 @@ def select_frontend_profile(
     result["profile_status"] = status
     result["reason"] = reason
     if status == "selected":
-        # RS5 and e203 flags are authored in their audited configs. VeeR's
-        # exact top declares two interface ports and its pinned ASIC run
-        # passed canonicalization before timing out during ABC mapping.
+        # RS5 and e203 flags are authored in their audited configs. The three
+        # Verilog-2005 profiles map their exact authored dialect to Slang's
+        # spelling and add a source-proven single compilation unit. VeeR's
+        # exact top declares two interface ports; its pinned ASIC run passed
+        # canonicalization before timing out during ABC mapping.
         authored = config.get("synth_slang_args")
-        flags_match = (
-            authored in (None, []) if key == "Cores-VeeR-EL2"
-            else authored == list(flags)
-        )
+        if key == "Cores-VeeR-EL2":
+            flags_match = authored in (None, [])
+        elif key in {"PipyV", "RV32IC-CPU", "Aquila"}:
+            expected_extra = (["--language", "1364-2005"]
+                              if key == "RV32IC-CPU" else [])
+            flags_match = (authored in (None, [])
+                           and config.get("language_version") == "2005"
+                           and config.get("extra_flags") == expected_extra)
+        else:
+            flags_match = authored == list(flags)
         if not flags_match:
             result["profile_status"] = "unsupported"
             result["reason"] = "authored_frontend_flags_mismatch"
         else:
             result["slang_args"] = list(flags)
+    if key == "Aquila" and result["profile_status"] == "selected":
+        expected_mapping = {_AQUILA_IMAGE["destination"]: _AQUILA_IMAGE["source"]}
+        image = source / _AQUILA_IMAGE["source"]
+        if config.get("synth_memory_images") != expected_mapping:
+            result["profile_status"] = "unsupported"
+            result["reason"] = "authored_image_mapping_mismatch"
+        elif (image.is_symlink() or not image.is_file()
+              or not image.resolve().is_relative_to(source.resolve())
+              or hashlib.sha256(image.read_bytes()).hexdigest() != _AQUILA_IMAGE["sha256"]):
+            result["profile_status"] = "unsupported"
+            result["reason"] = "pinned_image_mismatch"
+        else:
+            result["image_staging"] = [dict(_AQUILA_IMAGE)]
+        if result["profile_status"] != "selected":
+            result["slang_args"] = []
     return result
