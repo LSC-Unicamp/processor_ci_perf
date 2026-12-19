@@ -71,7 +71,19 @@ def test_selected_macro_plan_renders_only_reviewed_sources(tmp_path: Path) -> No
 def test_selected_macro_preflight_rejects_candidate_drift(tmp_path: Path) -> None:
     _, _, scratch = _selected(tmp_path)
     candidate = scratch / "replacements/mandelbrot.v"
-    candidate.write_bytes(candidate.read_bytes().replace(b"state <= STATE_LAST;",
-                                                      b"state = STATE_LAST;"))
+    reviewed = candidate.read_bytes()
+    candidate.write_bytes(reviewed.replace(b"state <= STATE_LAST;",
+                                           b"state = STATE_LAST;"))
     with pytest.raises(SelectedMacroError, match="mandelbrot"):
         prepare(scratch)
+    candidate.write_bytes(reviewed)
+    prepare(scratch)
+    for name in ("rtl.f", "openroad.mk"):
+        generated = scratch / name
+        same_bytes = scratch / f"same-{name}"
+        generated.rename(same_bytes)
+        generated.symlink_to(same_bytes)
+        with pytest.raises(SelectedMacroError, match=f"invalid generated {name}"):
+            prepare(scratch)
+        generated.unlink()
+        same_bytes.rename(generated)

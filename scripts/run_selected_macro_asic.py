@@ -111,6 +111,8 @@ def prepare(scratch: Path) -> dict[str, object]:
         raise SelectedMacroError("stale Make template path")
     for name, raw in (("rtl.f", filelist), ("openroad.mk", template.encode())):
         destination = scratch / name
+        if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+            raise SelectedMacroError(f"invalid generated {name}")
         if destination.exists() and destination.read_bytes() != raw:
             raise SelectedMacroError(f"changed generated {name}")
         if not destination.exists():
@@ -151,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
                    "-e", f"ADDITIONAL_LIBS={scratch / 'views/fakeram7_1024x8.lib'}",
                    "-e", "CLK_PORT=raw_clk", "-e", "RVB_MEM_MACROS=1",
                    image, "/usr/bin/time", "-v", "-o", str(scratch / "synth.time"),
+                   "timeout", "--signal=TERM", "--kill-after=10s", "540s",
                    "make", "-j1", "--file=/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile",
                    "DESIGN_CONFIG=openroad.mk", "check-yosys", "check-openroad", "synth"]
         with (scratch / "synth.log").open("wb") as log:
