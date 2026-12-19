@@ -1,0 +1,70 @@
+{
+  "cases": {
+    "anfield": {
+      "added_header_path": "vsrc/defines.v",
+      "added_header_sha256": "1c387cbce34c3797fff3a903e3ef875677b5421f3a8b079fda2892209e553005",
+      "authored_defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ],
+      "authored_source_count": 43,
+      "config_sha256": "cde8146452de29b9df6703963cd657021eb8c0b383f0551b8eea9635df5005d5",
+      "direct_log_sha256": "fd1fd2a714645c3cae9a156f1a5413736278a0f3530453b4dfdfb09f004e28ef",
+      "docker_cpus": 2,
+      "docker_memory": "12g",
+      "docker_memory_swap": "24g",
+      "exit_code": 0,
+      "filelist_sha256": "fc7ce218e37c6285cefd8dfbe8de9f403c071b26b2ad48985b25d1eb65fea8b3",
+      "local_output_root": "/home/gabcro/.cache/processorci-perf/asic-alt-frontend-20261219/anfield-full",
+      "make_jobs": 1,
+      "makefile_sha256": "400b00688cce245a44878f88b5b02cbd50046cce91d167b629f396f5105d5d37",
+      "odb_sha256": "0be19eb2b5e43511207305cb2eeede56e245a494082bdd7af9104f3f0ed4cdb7",
+      "ordered_source_receipt_sha256": "64d2e5a43868ee2d6234431257ccded088ab30da41f02fb4a355304fdeab4c91",
+      "preflight_disk_available_kib": 86907504,
+      "preflight_mem_available_kib": 23283760,
+      "run_log_sha256": "71a9d66c9363ec64069ec3a4135bdbf876a198ab7fecca4db28e9119aeae7785",
+      "slang_args": [
+        "--single-unit"
+      ],
+      "source_count": 44,
+      "source_revision": "81fd184e0c68f2f40647567e6f1b2a8ff2c72a7d",
+      "synth_check_problems": 0,
+      "synth_check_sha256": "1eb599aadee672341a78bad47e6332e0be1eeed0b712e17a00a8208606051a9e",
+      "synth_stat_sha256": "06701e17d70793fa86797e55b96f7042fa41262425b427a6f2dc9ef2cc30d928",
+      "timeout_seconds": 120,
+      "tool_image": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+      "top": "Balotelli"
+    },
+    "rv12": {
+      "config_sha256": "0d49ab5fb64ad6fb4c3c86d3e75f7aad06498ccde24ce0cd7589304f3d65494f",
+      "docker_cpus": 2,
+      "docker_memory": "12g",
+      "docker_memory_swap": "24g",
+      "exit_code": 0,
+      "filelist_sha256": "43cdedbe2fe9427a82a7e2fe882430fcba86f11ae568ccbef296242950f6ae6d",
+      "local_output_root": "/home/gabcro/.cache/processorci-perf/asic-alt-frontend-20261219/rv12-full",
+      "make_jobs": 1,
+      "makefile_sha256": "e39a0823a1630ee922764ff1c44f3bb2836b1193a5414c3d886ca3fa723f64b2",
+      "odb_sha256": "0d7fedc90d57508ff1afdf866c84cf0de604ca45e903f847698b106f29540c40",
+      "ordered_source_receipt_sha256": "3f4ec43434d54437f1f8bf0d1dd1f4abce398d778d81ad6085d64faab4294a36",
+      "original_canonicalize_sha256": "d2e1bcfa0bf358117a21db9d5ce75997ef69f4059b25a842ecbb725417a6d18a",
+      "overlay_canonicalize_sha256": "5022e74085a540fc15cb774c280fe3af3cc092cefb0cb3311ebac92867118d05",
+      "preflight_disk_available_kib": 87022900,
+      "preflight_mem_available_kib": 23476092,
+      "rtlil_sha256": "4a0c6c2e856383e20953753da0519f8e789b725a8c016bcbf74a65c3b946485b",
+      "run_log_sha256": "36c2dda080cfbca6228f2e6e4166c3338de96c2063c27119433c3e5b3d1b0eee",
+      "source_count": 33,
+      "source_revision": "526bd14da6f6eb0bf04460d5d50519f61bcbc84a",
+      "synlig_log_sha256": "d94849aa682b93060f606a2979982fbc652bc96bd4ea70fcdad52b94776c3cef",
+      "synlig_script_sha256": "e18816754741a7717df05eda6614a693a8979820da6527e38e3f095d346750df",
+      "synlig_sha256": "88f7805ccdadeee0f0bc770af0cf3eee29ec7671ca0f38e2cae4cad5dee32b3c",
+      "synth_check_problems": 0,
+      "synth_check_sha256": "065182a2e34b1c1889149013cb05f3859e4d5bcfbfc74ec44223d01075f7ad3a",
+      "synth_stat_sha256": "8b9ebfecbd21c3dcba170f938113d8ce611db608e5d63becd5d5ccbdab2e4d32",
+      "timeout_seconds": 180,
+      "tool_image": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+      "top": "riscv_core"
+    }
+  },
+  "target": "ORFS ASAP7 check-yosys check-openroad synth; exploratory only"
+}
