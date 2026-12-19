@@ -19,6 +19,11 @@ _AQUILA_IMAGE = {
     "sha256": "f6422c03ea25ee7a35eef88d26192504f32f4006bf26d42763bcadb06de203f7",
 }
 
+_RV32IC_INCLUDE_DIRS = [
+    "RTL/Control", "RTL/Global", "RTL/Registers", "RTL/ALU",
+    "RTL/Other Units", "RTL/Memory", "RTL/Others", "RTL",
+]
+
 
 # config SHA, upstream revision, ordered prepared-source receipt SHA, status,
 # exact frontend flags, diagnostic. The ordered receipt is the SHA-256 of the
@@ -197,5 +202,34 @@ def select_frontend_profile(
         else:
             result["image_staging"] = [dict(_AQUILA_IMAGE)]
         if result["profile_status"] != "selected":
+            result["slang_args"] = []
+    if key == "RV32IC-CPU" and result["profile_status"] == "selected":
+        if config.get("include_dirs") != _RV32IC_INCLUDE_DIRS:
+            result["profile_status"] = "unsupported"
+            result["reason"] = "authored_include_dirs_mismatch"
+            result["slang_args"] = []
+        else:
+            # ORFS splits VERILOG_INCLUDE_DIRS on whitespace. Verify every
+            # exact source byte and the absence of textual includes before
+            # dropping all unnecessary directories, including the spaced one.
+            for item in ordered_sources:
+                relative = item["path"]
+                if not isinstance(relative, str):
+                    result["reason"] = "unreviewed_include_source"
+                    break
+                path = source / relative
+                if (path.is_symlink() or not path.is_file()
+                    or not path.resolve().is_relative_to(source.resolve())):
+                    result["reason"] = "unreviewed_include_source"
+                    break
+                content = path.read_bytes()
+                if (hashlib.sha256(content).hexdigest() != item["sha256"]
+                    or b"`include" in content):
+                    result["reason"] = "unreviewed_include_source"
+                    break
+            else:
+                result["include_dirs"] = []
+                return result
+            result["profile_status"] = "unsupported"
             result["slang_args"] = []
     return result

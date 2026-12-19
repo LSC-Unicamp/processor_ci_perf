@@ -9,7 +9,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from asic_corpus_frontend import _AQUILA_IMAGE, _PINNED, select_frontend_profile  # noqa: E402
+from asic_corpus_frontend import (  # noqa: E402
+    _AQUILA_IMAGE, _PINNED, _RV32IC_INCLUDE_DIRS, select_frontend_profile,
+)
 
 
 class FrontendSelectorTest(unittest.TestCase):
@@ -82,31 +84,47 @@ class FrontendSelectorTest(unittest.TestCase):
             self.assertEqual(result["slang_args"], [])
 
     def test_2005_profiles_require_exact_authored_dialect(self):
-        ordered = [{"path": "rtl/core.v", "sha256": "1" * 64}]
-        digest = hashlib.sha256(json.dumps(
-            ordered, sort_keys=True, separators=(",", ":")
-        ).encode()).hexdigest()
         flags = ("--std", "1364-2005", "--single-unit")
-        for key in ("PipyV", "RV32IC-CPU"):
-            with self.subTest(key=key):
-                row = {"config_key": key, "config_sha256": "2" * 64,
-                       "source_revision": "3" * 40, "top_module": "core"}
-                extra = (["--language", "1364-2005"]
-                         if key == "RV32IC-CPU" else [])
-                config = {"name": key, "top_module": "core",
-                          "language_version": "2005", "extra_flags": extra}
-                pinned = ("2" * 64, "3" * 40, digest, "selected", flags,
-                          "authored_2005_single_unit_input_only")
-                with patch.dict(_PINNED, {key: pinned}):
-                    selected = select_frontend_profile(
-                        row, config, Path("source"), ordered, Path("output")
-                    )
-                    self.assertEqual(selected["slang_args"], list(flags))
-                    changed = {**config, "language_version": "1800-2017"}
-                    rejected = select_frontend_profile(
-                        row, changed, Path("source"), ordered, Path("output")
-                    )
-                    self.assertEqual(rejected["profile_status"], "unsupported")
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary)
+            (source / "rtl").mkdir()
+            core = source / "rtl/core.v"
+            core.write_bytes(b"module core; endmodule\n")
+            ordered = [{"path": "rtl/core.v",
+                        "sha256": hashlib.sha256(core.read_bytes()).hexdigest()}]
+            digest = hashlib.sha256(json.dumps(
+                ordered, sort_keys=True, separators=(",", ":")
+            ).encode()).hexdigest()
+            for key in ("PipyV", "RV32IC-CPU"):
+                with self.subTest(key=key):
+                    row = {"config_key": key, "config_sha256": "2" * 64,
+                           "source_revision": "3" * 40, "top_module": "core"}
+                    extra = (["--language", "1364-2005"]
+                             if key == "RV32IC-CPU" else [])
+                    config = {"name": key, "top_module": "core",
+                              "language_version": "2005", "extra_flags": extra}
+                    if key == "RV32IC-CPU":
+                        config["include_dirs"] = list(_RV32IC_INCLUDE_DIRS)
+                    pinned = ("2" * 64, "3" * 40, digest, "selected", flags,
+                              "authored_2005_single_unit_input_only")
+                    with patch.dict(_PINNED, {key: pinned}):
+                        selected = select_frontend_profile(
+                            row, config, source, ordered, source / "output"
+                        )
+                        self.assertEqual(selected["slang_args"], list(flags))
+                        if key == "RV32IC-CPU":
+                            self.assertEqual(selected["include_dirs"], [])
+                        changed = {**config, "language_version": "1800-2017"}
+                        rejected = select_frontend_profile(
+                            row, changed, source, ordered, source / "output"
+                        )
+                        self.assertEqual(rejected["profile_status"], "unsupported")
+                        if key == "RV32IC-CPU":
+                            core.write_bytes(b"`include \"bad.vh\"\n")
+                            rejected = select_frontend_profile(
+                                row, config, source, ordered, source / "output"
+                            )
+                            self.assertEqual(rejected["reason"], "unreviewed_include_source")
 
     def test_aquila_image_requires_mapping_regular_file_and_hash(self):
         ordered = [{"path": "rtl/core.v", "sha256": "4" * 64}]
