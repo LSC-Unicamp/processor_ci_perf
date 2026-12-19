@@ -65,4 +65,7 @@ constraint and new pinned driver bytes. The placed job and partial job use
 separate immutable job IDs and scratch roots. The hardware artifact selector
 rejects every `fpga_metrics` result before considering artifact names; the
 metrics path exports no bitstream. An independent partial review,
-the selected VHDL admission, and remaining Phase 3 closure are pending.
+the selected VHDL admission, and remaining Phase 3 closure were pending at
+this checkpoint. The subsequent [VHDL service run](neorv32_service_run.md)
+records the selected published NEORV32 synthesis-only result and its backend
+diagnostic separately.

@@ -545,37 +545,37 @@ loadable bitstream.
 
 ### 3A. Inspect source and measurement target
 
-- [ ] **P3A-01** Consume the accepted Phase 0 `fpga_metrics` receipt and
+- [x] **P3A-01** Consume the accepted Phase 0 `fpga_metrics` receipt and
   Phase 1 effective job. Verify the exact core top, ordered source hashes,
   libraries, defines, parameters and frontend flags before planning; reject
   an unreviewed source delta or a substituted Wrapper/Controller asset.
-- [ ] **P3A-02** Resolve a versioned FPGA target profile with part, backend,
+- [x] **P3A-02** Resolve a versioned FPGA target profile with part, backend,
   selected frontend, timing objective, constraints and execution limits.
   Inspect tool availability and supported backend/part combinations; report
   unsupported targets before synthesis. Do not apply board pin requirements
   to the standalone core top. Separate advertised, installed, build-capable,
   metrics-capable, bitstream-capable and board-tested support. Identify
   out-of-context clocks and any name-inferred period as assumptions.
-- [ ] **P3A-03** Inspect memory image paths and hashes, primitive models,
+- [x] **P3A-03** Inspect memory image paths and hashes, primitive models,
   latch policy, VHDL conversion/library requirements and target constraints.
   Reject missing or changed assets and incompatible options before launch;
   report each image or model's source and owner.
 
 ### 3B. Execute selected metrics jobs
 
-- [ ] **P3B-01** Make `inspect_fpga_metrics` and `plan_fpga_metrics` return the
+- [x] **P3B-01** Make `inspect_fpga_metrics` and `plan_fpga_metrics` return the
   source and target evidence plus exact planned argv without synthesis.
   Execute through the shared isolated runner, recording actual frontend,
   fallback reason, tool versions, argv, limits and raw logs. Record every
   attempted parser and mapping engine, its version, failure stage and selected
   fallback; do not silently mix `abc9` and classic `abc` results.
-- [ ] **P3B-02** Execute one selected Verilog/SystemVerilog and one selected
+- [x] **P3B-02** Execute one selected Verilog/SystemVerilog and one selected
   VHDL core metrics job. Compare each neutral final source order, options,
   command, reports and outcome with its legacy route; record exact equality,
   reviewed drift or unavailable historical evidence separately. Include
   selected snapshot frontend options, fallback behavior and Vivado source
   ordering in the comparison.
-- [ ] **P3B-03** Exercise one job reaching placement and one bounded job that
+- [x] **P3B-03** Exercise one job reaching placement and one bounded job that
   synthesizes but cannot provide valid implementation timing. Record the last
   reached synthesis, place and route stages separately; retain synthesis
   utilization as `partial` where valid and never report an unbuilt bitstream.
@@ -584,7 +584,7 @@ loadable bitstream.
 
 ### 3C. Normalize metrics and diagnose failures
 
-- [ ] **P3C-01** Parse raw backend reports into typed utilization and timing
+- [x] **P3C-01** Parse raw backend reports into typed utilization and timing
   values with units, source stage, tool stage and validity reason. Check LUT,
   register and memory accounting against the selected backend's report;
   reject empty, nonfinite or placeholder values and timing without a bound
@@ -592,11 +592,11 @@ loadable bitstream.
   target separately, with a timing-objective outcome; keep Fmax out of
   resource-utilization rows and guard zero denominators. Missing WNS or power
   remains unavailable, and unsupported resource cells are identified.
-- [ ] **P3C-02** Classify missing assets, frontend/parser incompatibility,
+- [x] **P3C-02** Classify missing assets, frontend/parser incompatibility,
   latch rejection, synthesis failure, no-fit, timing failure, timeout and
   resource exhaustion without conflating a partial metric with success.
   Retain the first failing stage and raw diagnostic in the job receipt.
-- [ ] **P3C-03** Produce bounded repair proposals for source selection,
+- [x] **P3C-03** Produce bounded repair proposals for source selection,
   images/models, frontend compatibility and constraints. Name the responsible
   source or target owner, preserve the original receipt and replay only a
   reviewed change in disposable scratch; a failed fit or timing objective
@@ -604,15 +604,15 @@ loadable bitstream.
 
 ### 3D. Qualify the metrics MCP route
 
-- [ ] **P3D-01** Expose metrics-specific inspect, plan, start, status, result,
+- [x] **P3D-01** Expose metrics-specific inspect, plan, start, status, result,
   classify, propose and replay entry points through the shared MCP service.
   Use the same runner and typed result as the CLI; reject a metrics result
   passed to hardware artifact selection.
-- [ ] **P3D-02** Compare selected CLI and MCP plans, final argv, receipt
+- [x] **P3D-02** Compare selected CLI and MCP plans, final argv, receipt
   digests, stage results and normalized reports. Preserve existing `python
   main.py` and RV-Bench commands during migration; record intentional
   interface differences rather than silently changing their behavior.
-- [ ] **P3D-03** Independently review the selected placed and synthesis-only
+- [x] **P3D-03** Independently review the selected placed and synthesis-only
   partial receipts, their legacy comparisons and a fail-closed changed-source
   or changed-target control. Confirm neither result exposes a loadable
   bitstream or claims board qualification.
@@ -620,6 +620,8 @@ loadable bitstream.
 **Phase 3 closure:** All 12 checks from P3A-01 through P3D-03 are marked
 with linked evidence. At least one placed and one truthful synthesis-only
 partial measurement are qualified; neither can be consumed as hardware.
+
+Closed with per-check evidence in [the Phase 3 checkpoint](docs/phase3/closure-checkpoint.md).
 
 ## FPGA hardware and MCP — Phase 4 (`PERF-03`)
 
