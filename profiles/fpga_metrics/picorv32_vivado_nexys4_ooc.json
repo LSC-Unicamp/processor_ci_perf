@@ -1,0 +1,29 @@
+{
+  "kind": "perf-target-profile",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "target_id": "picorv32-vivado-nexys4-ooc-v1",
+  "platform": "digilent_nexys4_ddr",
+  "backend": "vivado",
+  "frontend": {
+    "name": "vivado",
+    "version": "2024.2"
+  },
+  "clock": {
+    "port": "clk",
+    "period_ns": 10
+  },
+  "execution_limits": {
+    "wall_seconds": 1200,
+    "memory_bytes": 21474836480,
+    "workers": 1
+  },
+  "assets": [
+    {
+      "role": "constraint",
+      "path": "constraints/digilent_nexys4_ddr.xdc",
+      "sha256": "c52fff839ed0db19595a6c705310a7e47b00fd843c61c8a784a992569baeb928"
+    }
+  ],
+  "execution_defaults": {}
+}

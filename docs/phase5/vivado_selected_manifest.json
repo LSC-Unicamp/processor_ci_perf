@@ -1,0 +1,87 @@
+{
+  "artifacts": {
+    "csv": {
+      "path": "docs/phase5/artifacts/vivado_selected/csv.csv.gz",
+      "raw_bytes": 263,
+      "raw_sha256": "99742d28cf257eafbc2909eaad7e8def11268e203a2c9db1cef9f74791d3763b",
+      "storage_sha256": "9e788545c0564d228c80282b026dfd50a7cb7a01e2252e5cdc2204619dca52c3"
+    },
+    "drc": {
+      "path": "docs/phase5/artifacts/vivado_selected/drc.rpt.gz",
+      "raw_bytes": 2691,
+      "raw_sha256": "439a2f94d9c2a001a952d3ab2ffe4207bbd197121959ccdb28a01f4eb013eb5a",
+      "storage_sha256": "d5880be8d3788962930debd19d051fc08a4e62939d25abd7781181c765daea1f"
+    },
+    "plan": {
+      "path": "docs/phase5/artifacts/vivado_selected/plan.json",
+      "raw_bytes": 11911,
+      "raw_sha256": "c03a393fdfd03f5040ed0f01e3170f32a061fff2bfacae93e06c60b6af8b1ee2",
+      "storage_sha256": "c03a393fdfd03f5040ed0f01e3170f32a061fff2bfacae93e06c60b6af8b1ee2"
+    },
+    "power": {
+      "path": "docs/phase5/artifacts/vivado_selected/power.rpt.gz",
+      "raw_bytes": 8219,
+      "raw_sha256": "e07a360ec6d7713e6a3af8c8d8cf3cd5a46491d602ac4acd0b0157dd350c5654",
+      "storage_sha256": "549d995f5ac47d085d51d459d89ae8ff80a1e75ce139d5ed94e5ee74ab900357"
+    },
+    "receipt": {
+      "path": "docs/phase5/artifacts/vivado_selected/receipt.json",
+      "raw_bytes": 3145,
+      "raw_sha256": "a03b2a7ccd53e15d06ffdba53480fc0fbd6b7904b3b1f676c4d19bb9fdbf363a",
+      "storage_sha256": "a03b2a7ccd53e15d06ffdba53480fc0fbd6b7904b3b1f676c4d19bb9fdbf363a"
+    },
+    "route": {
+      "path": "docs/phase5/artifacts/vivado_selected/route.rpt.gz",
+      "raw_bytes": 714,
+      "raw_sha256": "b0f656a6286e1dedbfa9386ff03c31dfb8ebc7b7b3416bd38429cfc778a47d13",
+      "storage_sha256": "ca74368a0a304ecf578e944b4293f07015be9521f6ac0f3cbf4cee06ecab1a18"
+    },
+    "routed_utilization": {
+      "path": "docs/phase5/artifacts/vivado_selected/routed_utilization.rpt.gz",
+      "raw_bytes": 10651,
+      "raw_sha256": "e5663c0d367d5e858755a7c591a548409ad0d41707686c4a939c2dade4372bf2",
+      "storage_sha256": "a998c0f780ebd74ba5036f88cbea9b91f663e0531a7b8736ab3f7fdad51b892d"
+    },
+    "stage": {
+      "path": "docs/phase5/artifacts/vivado_selected/stage.txt",
+      "raw_bytes": 14,
+      "raw_sha256": "4f9eb63a20d619c1c6dc01e61000b6e73c190dd977c0b600f81ef6504e1c26c6",
+      "storage_sha256": "4f9eb63a20d619c1c6dc01e61000b6e73c190dd977c0b600f81ef6504e1c26c6"
+    },
+    "stderr": {
+      "path": "docs/phase5/artifacts/vivado_selected/stderr.gz",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storage_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    "stdout": {
+      "path": "docs/phase5/artifacts/vivado_selected/stdout.gz",
+      "raw_bytes": 89892,
+      "raw_sha256": "96b23c6ad5e87e4d72205e13919544d98803304c58028f4df13e3bf95c0eb4af",
+      "storage_sha256": "dd3835279d0141f3e3e57105259dd3e14c057f40cc8b29d20054bcd5674c8f53"
+    },
+    "synthesis_utilization": {
+      "path": "docs/phase5/artifacts/vivado_selected/synthesis_utilization.rpt.gz",
+      "raw_bytes": 8242,
+      "raw_sha256": "36777dcd97799e9f4f7d3a9ef1a4842e0d40078ae496567a51df626eb387f284",
+      "storage_sha256": "90918d495a160831cd6fd4858e30e10e9aaaf4dec36e7b4ba349b08174aad7c0"
+    },
+    "tcl": {
+      "path": "docs/phase5/artifacts/vivado_selected/tcl.tcl",
+      "raw_bytes": 2916,
+      "raw_sha256": "d3b2a2ba43885b7a0de7ea83cc406cfd578eb64b699d94a5e730823a8683a91f",
+      "storage_sha256": "d3b2a2ba43885b7a0de7ea83cc406cfd578eb64b699d94a5e730823a8683a91f"
+    },
+    "timing": {
+      "path": "docs/phase5/artifacts/vivado_selected/timing.gz",
+      "raw_bytes": 76356,
+      "raw_sha256": "99b8b226de136b12ab97c99f0a9021275034f2c8166882c8cc3facb55f33e266",
+      "storage_sha256": "b7068ed63a8b62631cb910595a089a7981007453f2779a9d3996233f279214c9"
+    }
+  },
+  "job_id": "35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8",
+  "kind": "perf-vivado-selected-raw-corpus",
+  "schema_version": "1.0.0",
+  "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+  "tool_version": "Vivado v2024.2 (64-bit) SW Build 5239630"
+}

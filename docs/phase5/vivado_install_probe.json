@@ -11,11 +11,28 @@
   "block_device": "/dev/nvme0n1p2",
   "filesystem": "ntfs",
   "block_label": "cum_starved_beast",
-  "volume_mounted": false,
-  "expected_binary_accessible": false,
+  "volume_mounted": true,
+  "expected_binary_accessible": true,
   "binary_on_path": false,
-  "runtime_version_verified": false,
-  "license_verified": false,
+  "runtime_version_verified": true,
+  "license_verified": true,
   "read_only_mount_attempt": "udisksctl waited for polkit authorization and was canceled without mounting",
-  "selected_neutral_job_available": false
+  "selected_neutral_job_available": true,
+  "runtime_version": "vivado v2024.2 (64-bit), SW Build 5239630",
+  "license_evidence": "Selected synthesis obtained Synthesis/xc7a100t license; Vivado exited zero after route",
+  "selected_job_id": "35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8",
+  "launcher_files": [
+    {
+      "path": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin/vivado",
+      "sha256": "3b15c02533ef5b5bab4a09617086bd431b14aa296e6ea5a29811fe269cf8deb5"
+    },
+    {
+      "path": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin/setupEnv.sh",
+      "sha256": "bb939b746ae0b258b1cf5c66a0bede1339555b244c523312dc8223597c265baa"
+    },
+    {
+      "path": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin/loader",
+      "sha256": "aad02aa08a0973185b8b485d59a142d3874717e2dc019ec4f5ee6ac8e831839c"
+    }
+  ]
 }

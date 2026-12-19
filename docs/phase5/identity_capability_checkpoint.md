@@ -40,7 +40,7 @@ timing and power remain unavailable.
 
 [The v1 matrix](../../profiles/measurement_capabilities/v1.json) is a
 2026-12-19 selected-host and checked-job snapshot, SHA-256
-`13e517e7bddf159614cda6bdcb333bd18b90e7d0cff9bb47421293c550a7c01b`.
+`89082b6d76ae063dc60b77f65f5f4aff8395678826027530192e802938be4a47`.
 It distinguishes advertised, installed, build-capable, metrics-capable,
 bitstream-capable and board-tested status for seven exact backend/target
 pairs. The ECP5 core-only metrics target has placed utilization and
@@ -51,17 +51,20 @@ entries distinguish finish-stage Pico metrics from synthesis-only
 `riscv_fpga` macro area. These statuses do not transfer to unlisted cores.
 
 The [installation probe](vivado_install_probe.json) found Vivado ML Standard
-2024.2 registered on an external NTFS volume. That volume is unmounted, so
-the binary is inaccessible and `vivado` is absent from PATH; runtime version
-and licensing remain unverified. No selected neutral Vivado target job exists.
+2024.2 registered on an external NTFS volume. After that volume was mounted,
+the binary reported SW Build 5239630 and the [selected neutral PicoRV32
+job](vivado_selected_checkpoint.md) obtained a synthesis license and reached
+route. Its version-bound parser qualifies only this bare-core report set:
+utilization, internal-clock timing with unbound I/O delay paths, and
+vectorless power. The generic Phase 1 result remains partial until backend
+observations are attached.
 `/usr/bin/gw_sh` resolves
 to `/opt/gowin-eda-edu-ide/bin/gw_sh`, SHA-256
 `9dce00756a67283dbf8d04cbeb3cc81ae43c352cc7af1555d830b7ca6beb1f4a`;
 that is executable presence only, not a qualified Gowin build. Gowin's
 current `report()` implementation is empty. `metric_capability` therefore
 returns `unsupported` with `missing_report_implementation` for Gowin
-metrics; unlisted targets and the currently inaccessible Vivado installation
-also return explicit unsupported reasons. A capability decision is separate from an individual
+metrics; unlisted targets also return explicit unsupported reasons. A capability decision is separate from an individual
 result's qualification level.
 
 Three focused identity/capability tests pass. The directly implicated ASIC

@@ -85,7 +85,7 @@ def test_versioned_capabilities_distinguish_installed_from_reported() -> None:
         metric_kind="utilization") == {
             "status": "unsupported", "reason": "missing_report_implementation"}
     assert metric_capability(matrix, backend="vivado",
-        target_id="digilent_nexys4_ddr", metric_kind="timing")["reason"] == "vivado_installation_volume_unmounted"
+        target_id="picorv32-vivado-nexys4-ooc-v1", metric_kind="timing")["status"] == "supported"
     assert metric_capability(matrix, backend="ecp5-nextpnr",
         target_id="picorv32-colorlight-i9-hardware-v2",
         metric_kind="utilization")["status"] == "unsupported"

@@ -1,0 +1,51 @@
+{
+  "kind": "perf-phase1-catalog",
+  "schema_version": "1.0.0",
+  "selections": {
+    "fpga_metrics:picorv32-vivado-nexys4-ooc-v1": {
+      "argv": [
+        "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+        "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+        "--flow",
+        "fpga",
+        "--technology",
+        "digilent_nexys4_ddr",
+        "--top",
+        "picorv32",
+        "--files",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+        "--no-bitstream",
+        "--reports",
+        "--report-path",
+        "reports"
+      ],
+      "config": "/home/gabcro/Code/Processor_CI/processor_ci_discover/published/core-config/perf/v1/picorv32.json",
+      "environment": {
+        "HOME": "/home/gabcro",
+        "MAKEFLAGS": "-j1",
+        "OMP_NUM_THREADS": "1",
+        "PATH": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin:/usr/bin:/bin",
+        "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+        "TMPDIR": "/home/gabcro/.cache/processorci-perf/phase5-vivado/tmp",
+        "USER": "gabcro",
+        "VIVADO_INSTALL_PATH": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin",
+        "XILINX_VIVADO": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2"
+      },
+      "expected_outputs": [
+        "vivado_project.tcl",
+        "reports/digilent_nexys4_ddr_synthesis_utilization.rpt",
+        "reports/digilent_nexys4_ddr_synthesis_utilization.xml",
+        "reports/digilent_nexys4_ddr_metrics_stage.txt",
+        "reports/digilent_nexys4_ddr_utilization_place.rpt",
+        "reports/digilent_nexys4_ddr_timing.rpt",
+        "reports/digilent_nexys4_ddr_power.rpt",
+        "reports/digilent_nexys4_ddr_report.csv"
+      ],
+      "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+      "target_profile": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_vivado_nexys4_ooc.json",
+      "target_root": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+      "tool_path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13"
+    }
+  },
+  "state_root": "/home/gabcro/.cache/processorci-perf/phase5-vivado"
+}

@@ -71,19 +71,18 @@
     },
     {
       "backend": "vivado",
-      "target_id": "digilent_nexys4_ddr",
+      "target_id": "picorv32-vivado-nexys4-ooc-v1",
       "advertised": true,
       "installed": true,
-      "accessible": false,
-      "build_capable": false,
-      "metrics_capable": false,
+      "accessible": true,
+      "build_capable": true,
+      "metrics_capable": true,
       "bitstream_capable": false,
       "board_tested": false,
-      "report_kinds": [],
-      "metrics_reason": "vivado_installation_volume_unmounted",
-      "host_probe": "Vivado ML Standard 2024.2 registered on /dev/nvme0n1p2; binary inaccessible while volume is unmounted",
-      "qualification": "registered_installation_inaccessible; legacy_generator_only; no_selected_neutral_target_job",
-      "evidence": ["core/board_defines.py", "docs/phase1/legacy-parity-matrix.md", "docs/phase0/compile-path-baseline.md", "docs/phase5/vivado_install_probe.json"]
+      "report_kinds": ["utilization", "timing", "power"],
+      "host_probe": "Vivado ML Standard 2024.2 mounted from /dev/nvme0n1p2; selected PicoRV32 OOC synthesis and route completed",
+      "qualification": "selected_routed_core_only; timing_internal_clock_only_with_34_inputs_and_201_outputs_without_delay; power_vectorless_estimate; manual_parser_qualified; generic_job_result_partial",
+      "evidence": ["docs/phase5/vivado_install_probe.json", "docs/phase5/vivado_selected_manifest.json", "docs/phase5/vivado_selected_checkpoint.md", "profiles/fpga_metrics/picorv32_vivado_nexys4_ooc.json"]
     },
     {
       "backend": "gowin",

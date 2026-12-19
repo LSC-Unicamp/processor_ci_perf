@@ -52,6 +52,13 @@
       "storage_sha256": "d76f7263a7f0aabd42669e121e8a7c8fdce8c33e83272e8d98ca79193afc460e"
     },
     "orfs_yosys_version": "Yosys 0.69+274 (git sha1 7513f8df8, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "vivado_2024_selected": {
+      "manifest_path": "docs/phase5/vivado_selected_manifest.json",
+      "manifest_sha256": "871e741913f0f584fef24701fc7ddc458abdfd5041e4a42d9db3476e90f3ff45",
+      "parser": "vivado_selected_2024 v1.0.0",
+      "stage": "routed_out_of_context",
+      "tool_version": "Vivado v2024.2 (64-bit) SW Build 5239630"
+    },
     "vivado_log": {
       "path": "docs/phase5/artifacts/picorv32_eqy_vivado_2021_2.log.gz",
       "raw_bytes": 83402,

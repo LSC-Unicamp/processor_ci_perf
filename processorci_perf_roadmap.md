@@ -743,7 +743,7 @@ scope, not a real-tool execution requirement.
 
 ### 5B. Qualify raw-report parsers
 
-- [ ] **P5B-01** Pin a small corpus of real raw reports and parser/tool
+- [x] **P5B-01** Pin a small corpus of real raw reports and parser/tool
   versions for the selected ORFS, Yosys/ECP5, nextpnr and Vivado routes.
   Qualify each parser against source fields, units and stage markers; add
   Gowin only after a reporting implementation exists. A new backend report
@@ -805,7 +805,8 @@ scope, not a real-tool execution requirement.
 with linked evidence. No comparison or ranking may use a result with missing
 identity, invalid metrics or incompatible methodology.
 
-Current status: **11/12** checks have selected evidence; P5B-01 remains open.
+Current status: **12/12** checks have selected evidence; Phase 5 is closed
+for the selected jobs and labeled metric scopes.
 See the [Phase 5 status checkpoint](docs/phase5/status_checkpoint.md).
 
 ## MCP interface and release rules

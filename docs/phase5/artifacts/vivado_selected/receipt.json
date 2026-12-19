@@ -1,0 +1,54 @@
+{
+  "artifacts": [
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/vivado_project.tcl",
+      "sha256": "d3b2a2ba43885b7a0de7ea83cc406cfd578eb64b699d94a5e730823a8683a91f"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_synthesis_utilization.rpt",
+      "sha256": "36777dcd97799e9f4f7d3a9ef1a4842e0d40078ae496567a51df626eb387f284"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_synthesis_utilization.xml",
+      "sha256": "3aade62b5436ad83a0d3fb6b4350235d6dc6f57aea3f75bf1085e4567f722a0f"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_metrics_stage.txt",
+      "sha256": "4f9eb63a20d619c1c6dc01e61000b6e73c190dd977c0b600f81ef6504e1c26c6"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_utilization_place.rpt",
+      "sha256": "e5663c0d367d5e858755a7c591a548409ad0d41707686c4a939c2dade4372bf2"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_timing.rpt",
+      "sha256": "99b8b226de136b12ab97c99f0a9021275034f2c8166882c8cc3facb55f33e266"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_power.rpt",
+      "sha256": "e07a360ec6d7713e6a3af8c8d8cf3cd5a46491d602ac4acd0b0157dd350c5654"
+    },
+    {
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/reports/digilent_nexys4_ddr_report.csv",
+      "sha256": "99742d28cf257eafbc2909eaad7e8def11268e203a2c9db1cef9f74791d3763b"
+    }
+  ],
+  "error": null,
+  "exit_code": 0,
+  "finished_at": 1797675114.0063064,
+  "job_id": "35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8",
+  "kind": "perf-job-execution",
+  "last_stage": "process",
+  "plan_digest": "0f743c4bf0fe3cbfec5d54f7521b8e880bb10722c84672d7d46241bcee4381f5",
+  "schema_version": "1.0.0",
+  "started_at": 1797675071.2433376,
+  "status": "succeeded",
+  "stderr": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "path": "/home/gabcro/.cache/processorci-perf/phase5-vivado/35c5421573d1c17f894971601a3cd1de431765583f21f1ff265ad5f59ec401e8/results/stdout.log",
+    "sha256": "96b23c6ad5e87e4d72205e13919544d98803304c58028f4df13e3bf95c0eb4af"
+  }
+}
