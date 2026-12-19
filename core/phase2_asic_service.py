@@ -66,8 +66,17 @@ class AsicService(Phase1Service):
         from core.phase2_asic_inspect import inspect_asic_job
 
         record = self._selection("asic", target_id)
-        if "asic_manifest" not in record or "phase0_receipt" not in record:
+        if any(key not in record for key in ("asic_manifest", "phase0_receipt",
+                                              "asic_manifest_sha256",
+                                              "phase0_receipt_sha256")):
             raise Phase1ServiceError("missing_asic_evidence", target_id)
+        for field, digest_field in (("asic_manifest", "asic_manifest_sha256"),
+                                    ("phase0_receipt", "phase0_receipt_sha256")):
+            path = _path(record[field], field)
+            if (not path.is_file() or path.is_symlink()
+                    or hashlib.sha256(path.read_bytes()).hexdigest()
+                    != record[digest_field]):
+                raise Phase1ServiceError("asic_evidence_changed", field)
         inputs = self._resolve_inputs("asic", target_id)
         plan = self.plan_job("asic", target_id)
         return inspect_asic_job(

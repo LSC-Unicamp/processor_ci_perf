@@ -18,6 +18,8 @@ from core.phase1_service import Phase1Service
 PINNED_PLAN_DIGEST = "c5d0c33ab54a923c588268b3f678f77ed6612c387ace24b266351d2e0786e0e6"
 PINNED_JOB_ID = "29673318a9e241e4c311abd1f269f235c6bec8f9c766c19ee8d80990e8150eed"
 PINNED_PROFILE_SHA256 = "018f28214d9b3d8c89085b0107790ac770d2c40600f38fd2ae657a7d9d320342"
+PINNED_MANIFEST_SHA256 = "fa90b47e2b80129e1821046b5a0bcf008a23acf6a963f02310325ef98a1dab0b"
+PINNED_PHASE0_SHA256 = "a13febac2fc5390d049b7f216bcfba7cfbbdc13c07537a5a1242344a386a277a"
 
 
 def _sha(path: Path) -> str:
@@ -44,8 +46,9 @@ def selected_catalog(plan_path: Path, repository: Path) -> dict:
         raise ValueError("selected command has no isolated scratch mount")
     manifest = repository / "profiles/asic/picorv32_asap7_manifest.json"
     phase0 = repository / "docs/phase0/artifacts/picorv32_asic_highmem_receipt.json"
-    for path in (manifest, phase0):
-        if not path.is_file() or path.is_symlink():
+    for path, digest in ((manifest, PINNED_MANIFEST_SHA256),
+                         (phase0, PINNED_PHASE0_SHA256)):
+        if not path.is_file() or path.is_symlink() or _sha(path) != digest:
             raise ValueError(f"missing pinned evidence: {path}")
     record = {
         "config": inputs["config_path"],
@@ -59,7 +62,9 @@ def selected_catalog(plan_path: Path, repository: Path) -> dict:
         "expected_metrics": plan["expected_metrics"],
         "generated_files": inputs["generated_files"],
         "asic_manifest": str(manifest),
+        "asic_manifest_sha256": PINNED_MANIFEST_SHA256,
         "phase0_receipt": str(phase0),
+        "phase0_receipt_sha256": PINNED_PHASE0_SHA256,
     }
     catalog = {
         "kind": "perf-phase1-catalog", "schema_version": "1.0.0",
