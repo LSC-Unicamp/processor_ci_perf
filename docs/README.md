@@ -4,6 +4,9 @@ Start with [architecture](architecture.md), [commands](commands.md), and
 [limitations](limitations.md). The [roadmap](../processorci_perf_roadmap.md)
 contains the frozen check IDs and their scope.
 
+The [30 real-core config audit](corpus/real-core-30-audit.md) selects a
+diverse next evidence corpus without changing the frozen checks.
+
 | Role | Current source | Design and evidence |
 | --- | --- | --- |
 | Discover config to synthesis source selection | `core/discovery/`, `scripts/probe_config_stage_baselines.py` and related CLI probes | [Discovery documents](discovery/config-to-stage-baseline.md), [candidate proof](discovery/config-stage-candidate-proof.md), [qualification](discovery/config-stage-qualification.md) |
