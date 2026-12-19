@@ -44,9 +44,10 @@ at VHDL input preparation. A separately pinned GHDL conversion of each exact
 108/109-file source list reached ORFS and exposed a memory-limit stop. NOEL-V
 has 62 inferred memories, including 512-by-32 cache data arrays; its total is
 364,353 bits. ReonV has one 136-by-32 inferred register file, totaling 4,352
-bits. The selector requires the original VHDL source order and bytes, plus the
-SHA-256 of the exact converted Verilog file. Its returned conversion profile
-digest must also be compared to the conversion receipt before ORFS launch.
+bits. The selector requires the original VHDL source order and bytes, plus a
+path-normalized SHA-256 of the converted Verilog file; it records the raw hash
+separately for each run. Its returned conversion profile digest must also be
+compared to the conversion receipt before ORFS launch.
 These limits permit only bounded exploratory mapping; neither changes the
 neutral VHDL list or proposes a physical memory macro.
 
@@ -78,6 +79,7 @@ the generated Yosys structural check completed; reaching ABC alone does not.
 | CVA6 | 16,384 | 124 / 180.42 s | Cleared | ABC mapping; no final check |
 | ReonV | 8,192 | 0 / 16.97 s | Cleared | Synthesis completed; check 0 problems |
 | NOEL-V | 524,288 | 124 / 180.74 s | Cleared | ABC mapping; no final check |
+| e603_hbird, current ORFS image | 1,048,576 | 124 / 900.58 s | Cleared | Second ABC extraction; no final check |
 
 The ReonV and NOEL-V reruns reused their exact converted Verilog bytes and
 original checked VHDL source lists. Their selector returns both the raw
@@ -112,3 +114,13 @@ was emitted.
 | `23-ReonV` | `e57f47cde4cf959384d1f5eb536cf0a2255c9027ac99ce32bba4e8500995bc89` | `11efba93041deb641e6e8020ffe7b91f6ebaba48925038ee98a242ed7b7f7e05` |
 | `22-NOEL-V` | `770e48fd00af34136d99d2d8049cfff0819b7b46419b026eb280eb003305d612` | None |
 | `08-tinyriscv-longer-cap` | `43dd94128cbd803a186f1242d4860c5b1279ffcaeaddde047e9b2c9686c7b42a` | None |
+| `05-e603_hbird` | `6a8e2f044be36f99fd2b075eadf22d51a3350be32aec71809781296425607740` | None |
+
+The current e603 job rechecked seven neutral source files and inserted the
+separately pinned target-owned `std_lvt.v` file at index five. It used the
+current corpus ORFS image, `core_clk_aon`, and the reviewed 1,048,576-bit
+limit. It hit its 900-second cap in the second ABC extraction, so the prior
+completed job under an older image does not establish a completed synthesis
+for this current-image replay. One final replay with only the cap raised to
+1,800 seconds is running in a separate cache root; its outcome will be
+recorded separately.
