@@ -494,6 +494,34 @@ def test_fpga_native_frontend_records_native_executable(tmp_path, monkeypatch):
     assert len(recorded['attempts']) == 1
 
 
+def test_fpga_rejects_empty_selected_top_before_placement(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    commands = []
+
+    def fake_run(command, **_kwargs):
+        commands.append(command)
+        (tmp_path / 'build/colorlight_i9.synth.json').write_text(json.dumps({
+            'modules': {
+                'Core': {'cells': {}, 'attributes': {'top': '1'}},
+                'unrelated_helper': {'cells': {'lut': {'type': 'LUT4'}}},
+            }
+        }))
+
+    monkeypatch.setattr('core.fpga.run_cmd', fake_run)
+    monkeypatch.setenv('YOSYS_EXE', '/locked/yosys')
+    flow = YosysFlow(
+        technology='colorlight_i9', project_files=['/src/core.v'],
+        constraint_file='default', top_module='Core',
+        include_dirs=[], env=_environment(),
+    )
+    flow.frontend = 'yosys'
+    flow.bitstream = False
+    flow.generate_project()
+    with pytest.raises(ValueError, match='empty_mapped_top: Core'):
+        flow.run_tool()
+    assert len(commands) == 1
+
+
 def test_synlig_internal_top_fallback_records_actual_parser(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv('SYNLIG_EXE', '/locked/synlig')

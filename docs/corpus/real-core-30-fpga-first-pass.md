@@ -107,3 +107,28 @@ separate directory per core, and retains failures. The VHDL conversion and
 follow-up commands are recorded separately in the compressed receipt. The
 two manually prepared large dependency trees must exist at
 `ROOT/Cores-VeeR-EL2` and `ROOT/cva6`.
+
+## Workflow corrections after the attribution review
+
+The FPGA flow now rejects an empty selected mapped top before placement. A
+fresh Pequeno-Risco-5 run returned `design_not_preserved` with
+`empty_mapped_top: Core`; its mapped top had zero cells and no placement report
+was emitted. The receipt is at
+`/home/gabcro/.cache/processorci-perf/corpus30-fix-20261219/runs/09-Pequeno-Risco-5/result.json`
+(SHA-256 `b854174c9085ce08c1f5a86b57da1e37de0596f5b50300d5320a1b6582e728f8`).
+The flow also deletes the previous mapped JSON before synthesis, so an old
+nonempty netlist cannot validate a new empty run.
+The two active PicoRV32 FPGA profile manifests now pin the reviewed flow
+engine bytes; historical execution receipts were not rewritten.
+
+The exploratory corpus launcher now converts the exact ordered ReonV VHDL
+selection in its three GHDL libraries and resolves `clk2x=0` through
+RV-Bench's pinned parameter catalog. Its fresh converted Verilog SHA-256 is
+`4a656dc3b93269a77c455f79de3dda3a6d1caafd76207670af5411a9d4a5e272`;
+the selected mapped `leon3x` has 2,438 cells. The receipt is at
+`/home/gabcro/.cache/processorci-perf/corpus30-reon-fix-20261219/runs/23-ReonV/result.json`
+(SHA-256 `1ac90bc53f1d48c923dee526fb12bcaab90b29e5f1c09632208eb938a18aca25`).
+Nextpnr still terminates with `std::invalid_argument: stoi`, so the launcher
+now records this run as `synthesis_only`; it makes no placed timing claim.
+Other VHDL corpus entries still require their separately reviewed conversion
+paths. The first-pass receipts remain unchanged.

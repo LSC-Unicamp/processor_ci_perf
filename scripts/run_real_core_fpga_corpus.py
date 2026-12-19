@@ -132,6 +132,61 @@ def key_in_prepared_pair(key: str) -> bool:
     return key in {"Cores-VeeR-EL2", "cva6"}
 
 
+def convert_reon_vhdl(config: dict, config_path: Path, source: Path,
+                      output: Path, names: list[str]) -> dict:
+    """Convert the pinned multi-library ReonV top with its reviewed generics."""
+    sys.path.insert(0, str(BENCH / "src"))
+    from rv_bench.core.models import CoreConfig
+    from rv_bench.parameters import resolve
+
+    core = CoreConfig(config["name"], config["folder"], config["top_module"],
+                      names, config, BENCH / "config/cores" / config_path.name)
+    resolved = resolve(core)
+    generics = resolved.vhdl_generics() if resolved else {}
+    if generics != {"clk2x": "0"}:
+        raise ValueError("unreviewed_reon_generic_selection")
+    entries = {entry["file"]: entry for entry in config["files"]}
+    if len(entries) != len(config["files"]) or names != list(entries):
+        raise ValueError("unreviewed_reon_source_selection")
+    libraries = sorted({entry["library"] for entry in entries.values()})
+    root = output / "ghdl"
+    for library in libraries:
+        (root / library).mkdir(parents=True, exist_ok=True)
+    search = [f"-P{root / library}" for library in libraries]
+    common = [f"--std={config['language_version']}",
+              *(config.get("extra_flags") or [])]
+    ghdl = shutil.which("ghdl")
+    if not ghdl:
+        raise ValueError("ghdl_unavailable")
+    log = output / "vhdl_analysis.log"
+    with log.open("wb") as stream:
+        for name in names:
+            library = entries[name]["library"]
+            argv = [ghdl, "-a", *common, f"--work={library}",
+                    f"--workdir={root / library}", *search, str(source / name)]
+            result = subprocess.run(argv, cwd=output, stdout=stream,
+                                    stderr=subprocess.STDOUT, timeout=60)
+            if result.returncode:
+                raise ValueError(f"vhdl_analysis_failed:{name}:{result.returncode}")
+    converted = output / "vhdl_converted.v"
+    argv = [ghdl, "--synth", "--out=verilog", *common,
+            f"--work={config['work_library']}",
+            f"--workdir={root / config['work_library']}", *search,
+            *(f"-g{name}={value}" for name, value in generics.items()),
+            config["top_module"]]
+    with converted.open("wb") as stream, (output / "vhdl_synth.log").open("wb") as errors:
+        result = subprocess.run(argv, cwd=output, stdout=stream, stderr=errors,
+                                timeout=120)
+    if result.returncode:
+        raise ValueError(f"vhdl_conversion_failed:{result.returncode}")
+    return {"generics": generics, "parameter_catalog_sha256": resolved.catalog_digest,
+            "ghdl": ghdl, "ghdl_sha256": sha(Path(ghdl)),
+            "ghdl_version": subprocess.check_output([ghdl, "--version"], text=True).splitlines()[0],
+            "ghdl_synth_argv": argv,
+            "analysis_log_sha256": sha(log), "conversion_log_sha256": sha(output / "vhdl_synth.log"),
+            "converted_sha256": sha(converted), "converted_path": str(converted)}
+
+
 def run_one(row: dict, root: Path) -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
@@ -182,8 +237,12 @@ def run_one(row: dict, root: Path) -> dict:
         for name in includes:
             if not (source / name).is_dir():
                 raise ValueError("missing_include_dir:" + name)
-        if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
+        vhdl = any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names)
+        if vhdl and key != "ReonV":
             raise ValueError("vhdl_requires_reviewed_conversion")
+        if vhdl:
+            receipt["vhdl_conversion"] = convert_reon_vhdl(
+                config, config_path, source, output, names)
         defines = (neutral.get("tool_options", {}).get("fpga_metrics", {}).get("defines", [])
                    if published.is_file() else
                    [*(config.get("defines") or []),
@@ -199,7 +258,8 @@ def run_one(row: dict, root: Path) -> dict:
         receipt["constraint_sha256"] = sha(constraint)
         argv = [sys.executable, str(PERF / "main.py"), "--flow", "fpga",
                 "--technology", "colorlight_i9", "--top", row["top_module"],
-                "--files", *(str(source / name) for name in names),
+                "--files", *([receipt["vhdl_conversion"]["converted_path"]] if vhdl else
+                             [str(source / name) for name in names]),
                 "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
                 str(constraint), "--reports", "--report-path", "reports",
                 "--nextpnr-timeout", "60"]
@@ -239,8 +299,16 @@ def run_one(row: dict, root: Path) -> dict:
         receipt["execution"] = execution
         reports = output / "reports"
         receipt["artifacts"] = {p.name: sha(p) for p in reports.glob("*") if p.is_file()}
-        receipt["status"] = "metrics_pass" if execution["exit_code"] == 0 else (
-            "timeout" if execution["timed_out"] else "metrics_failed")
+        if execution["exit_code"] == 0:
+            receipt["status"] = ("placed" if
+                (reports / "colorlight_i9_place_route.json").is_file() else "synthesis_only")
+        elif execution["timed_out"]:
+            receipt["status"] = "timeout"
+        elif "empty_mapped_top:" in (output / "run.log").read_text(errors="replace"):
+            receipt["status"] = "design_not_preserved"
+            receipt["reason"] = "empty_mapped_top"
+        else:
+            receipt["status"] = "metrics_failed"
     except Exception as exc:
         receipt["status"] = "preflight_blocked"
         receipt["reason"] = str(exc)

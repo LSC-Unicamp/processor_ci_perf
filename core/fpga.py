@@ -75,6 +75,18 @@ def _slang_yosys_bin() -> str | None:
     return None
 
 
+def _mapped_top_cell_count(path: str, top: str) -> int:
+    """Count cells in the selected mapped top, never helper library modules."""
+    with open(path, encoding='utf-8') as stream:
+        document = json.load(stream)
+    modules = document.get('modules')
+    module = modules.get(top) if isinstance(modules, dict) else None
+    cells = module.get('cells') if isinstance(module, dict) else None
+    if not isinstance(cells, dict):
+        raise ValueError(f'missing_mapped_top: {top}')
+    return len(cells)
+
+
 # -------------------------
 # Helpers
 # -------------------------
@@ -561,6 +573,11 @@ class YosysFlow(ImplementationFlow):
             os.remove(f'reports/{prefix}_place_route.json')
         except OSError:
             pass
+        mapped_path = f'build/{prefix}.synth.json'
+        try:
+            os.remove(mapped_path)
+        except OSError:
+            pass
 
         # RV-Bench local addition (not upstream): each read frontend is tried
         # with `-abc9` first and, if that synth step aborts (the `no_loops'
@@ -671,6 +688,11 @@ class YosysFlow(ImplementationFlow):
         os.replace(temporary_path, flow_path)
         if not synthesised and last_error is not None:
             raise last_error
+
+        if os.path.isfile(mapped_path) and _mapped_top_cell_count(mapped_path, self.top_module) == 0:
+            raise ValueError(f'empty_mapped_top: {self.top_module}')
+        if os.path.isfile(synth_log) and not os.path.isfile(mapped_path):
+            raise ValueError(f'missing_mapped_netlist: {self.top_module}')
 
         # RV-Bench local addition (not upstream): the metrics variant builds
         # the core's own top, which is not a board-level design and has no
