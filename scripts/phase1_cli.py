@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.operation == "status":
             result = service.get_job(args.job_id)
         elif args.operation == "asic-status":
-            result = service.get_job(args.job_id)
+            result = service.status_asic(args.job_id)
         elif args.operation == "result":
             result = service.get_result(args.job_id)
         elif args.operation == "asic-result":

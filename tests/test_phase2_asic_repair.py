@@ -50,24 +50,42 @@ def test_memory_size_and_missing_macro_are_distinct():
     assert binding["repair_proposal"]["required_replay_gate"] == "macro_binding_and_memdiag_replay"
 
 
+@pytest.mark.parametrize(("line", "code"), [
+    (b"ERROR: PDN power grid violation\n", "pdn"),
+    (b"ERROR: floorplan overflow\n", "floorplan"),
+    (b"ERROR: routing congestion\n", "cts_or_route"),
+    (b"ERROR: out of memory\n", "resource"),
+])
+def test_physical_and_resource_failures_keep_distinct_replay_gates(line, code):
+    finding = _classify(line)
+    assert finding["code"] == code
+    assert finding["repair_proposal"]["change_kind"] == "target"
+
+
 def test_replay_requires_one_reviewed_digest_delta(tmp_path: Path):
     proposal = _classify(b"ERROR: resource exhausted\n")["repair_proposal"]
     plan = {"stage": "asic", "job_id": "j", "plan_digest": "a" * 64,
             "neutral_digest": "b" * 64, "target_digest": "c" * 64}
+    candidate = {"stage": "asic", "plan_digest": "f" * 64,
+                 "neutral_digest": "b" * 64, "target_digest": "d" * 64}
     review_path = tmp_path / "review.json"
     review_path.write_text(json.dumps({
         "kind": "perf-asic-reviewed-change", "failing_plan_digest": "a" * 64,
         "change_kind": "target", "before_sha256": "c" * 64,
-        "after_sha256": "d" * 64,
+        "after_sha256": "d" * 64, "candidate_plan_digest": "f" * 64,
     }))
     change = {"kind": "target", "before_sha256": "c" * 64,
-              "after_sha256": "d" * 64, "review_receipt": str(review_path),
+              "after_sha256": "d" * 64, "candidate_plan_digest": "f" * 64,
+              "review_receipt": str(review_path),
               "review_sha256": hashlib.sha256(review_path.read_bytes()).hexdigest()}
-    assert validate_replay(proposal, plan, reviewed_change=change)["status"] == "admitted_for_disposable_replay"
+    assert validate_replay(proposal, plan, reviewed_change=change,
+                           candidate_plan=candidate)["status"] == "admitted_for_disposable_replay"
     with pytest.raises(AsicRepairError, match="change_digest_mismatch"):
-        validate_replay(proposal, plan, reviewed_change={**change, "before_sha256": "e" * 64})
+        validate_replay(proposal, plan, reviewed_change={**change, "before_sha256": "e" * 64},
+                        candidate_plan=candidate)
     with pytest.raises(AsicRepairError, match="invalid_reviewed_change"):
-        validate_replay(proposal, plan, reviewed_change={**change, "second_change": "x"})
+        validate_replay(proposal, plan, reviewed_change={**change, "second_change": "x"},
+                        candidate_plan=candidate)
     review_path.write_text(review_path.read_text() + "\n")
     with pytest.raises(AsicRepairError, match="changed_review_receipt"):
-        validate_replay(proposal, plan, reviewed_change=change)
+        validate_replay(proposal, plan, reviewed_change=change, candidate_plan=candidate)

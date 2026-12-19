@@ -106,7 +106,8 @@ def classify_asic_failure(*, plan_digest: str, input_digest: str,
 
 
 def validate_replay(proposal: Mapping[str, Any], original_plan: Mapping[str, Any],
-                    *, reviewed_change: Mapping[str, Any]) -> dict[str, Any]:
+                    *, reviewed_change: Mapping[str, Any],
+                    candidate_plan: Mapping[str, Any]) -> dict[str, Any]:
     """Admit one explicit reviewed delta to disposable replay planning.
 
     The caller creates a new target/source/memory candidate and runs its own
@@ -122,12 +123,18 @@ def validate_replay(proposal: Mapping[str, Any], original_plan: Mapping[str, Any
         raise AsicRepairError("stale_proposal", "plan or input digest")
     if (not isinstance(reviewed_change, Mapping)
             or set(reviewed_change) != {"kind", "before_sha256", "after_sha256",
+                                        "candidate_plan_digest",
                                         "review_receipt", "review_sha256"}
             or reviewed_change.get("kind") not in {"target", "source", "memory"}
             or reviewed_change["before_sha256"] == reviewed_change["after_sha256"]
             or any(not isinstance(reviewed_change.get(key), str) or not reviewed_change[key]
-                   for key in ("before_sha256", "after_sha256", "review_receipt", "review_sha256"))):
+                   for key in ("before_sha256", "after_sha256", "candidate_plan_digest",
+                               "review_receipt", "review_sha256"))):
         raise AsicRepairError("invalid_reviewed_change", "exactly one reviewed delta")
+    if (candidate_plan.get("stage") != "asic"
+            or candidate_plan.get("plan_digest") != reviewed_change["candidate_plan_digest"]
+            or candidate_plan.get("plan_digest") == original_plan.get("plan_digest")):
+        raise AsicRepairError("candidate_plan_mismatch", "reviewed full command")
     if (proposal.get("change_kind") != _CHANGE_KIND.get(proposal.get("change_class"))
             or reviewed_change["kind"] != proposal["change_kind"]):
         raise AsicRepairError("wrong_change_owner", reviewed_change["kind"])
@@ -156,7 +163,8 @@ def validate_replay(proposal: Mapping[str, Any], original_plan: Mapping[str, Any
             or review.get("failing_plan_digest") != proposal["failing_plan_digest"]
             or review.get("change_kind") != reviewed_change["kind"]
             or review.get("before_sha256") != reviewed_change["before_sha256"]
-            or review.get("after_sha256") != reviewed_change["after_sha256"]):
+            or review.get("after_sha256") != reviewed_change["after_sha256"]
+            or review.get("candidate_plan_digest") != candidate_plan["plan_digest"]):
         raise AsicRepairError("invalid_review_receipt", str(review_path))
     return {"kind": "perf-asic-replay-admission", "schema_version": "1.0.0",
             "status": "admitted_for_disposable_replay",

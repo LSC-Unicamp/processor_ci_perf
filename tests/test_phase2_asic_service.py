@@ -10,6 +10,8 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 from core.phase2_asic_service import AsicService
 
 
@@ -103,6 +105,7 @@ def test_asic_repair_replay_is_one_reviewed_target_change(tmp_path: Path):
         "change_kind": "target",
         "before_sha256": failed["plan"]["target_digest"],
         "after_sha256": candidate_plan["target_digest"],
+        "candidate_plan_digest": candidate_plan["plan_digest"],
     }))
     document = json.loads(catalog.read_text())
     document["selections"]["asic:replay"].update({
@@ -110,6 +113,7 @@ def test_asic_repair_replay_is_one_reviewed_target_change(tmp_path: Path):
         "reviewed_change": {"kind": "target",
                             "before_sha256": failed["plan"]["target_digest"],
                             "after_sha256": candidate_plan["target_digest"],
+                            "candidate_plan_digest": candidate_plan["plan_digest"],
                             "review_receipt": str(review_path),
                             "review_sha256": _sha(review_path.read_bytes())},
     })
@@ -123,3 +127,10 @@ def test_asic_repair_replay_is_one_reviewed_target_change(tmp_path: Path):
             ["asic"]["timing"]["reason"] == "finish_not_reached")
     assert (reviewed.get_asic_result(replay["candidate_job_id"])
             ["final_filelist_qualified"] is False)
+    inspection_path = (tmp_path / "state" / replay["candidate_job_id"]
+                       / "asic_inspection.json")
+    inspection = json.loads(inspection_path.read_text())
+    inspection["clock_binding"] = {"verified": True, "source_port": "ghost"}
+    inspection_path.write_text(json.dumps(inspection))
+    with pytest.raises(ValueError, match="asic_inspection_changed"):
+        reviewed.get_asic_result(replay["candidate_job_id"])
