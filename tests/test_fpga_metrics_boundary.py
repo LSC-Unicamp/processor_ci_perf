@@ -12,7 +12,7 @@ import pytest
 from core.backends.fpga.artifact_selection import HardwareArtifactError, select_hardware_bitstream
 
 from core.backends.fpga.metrics_repair import (FpgaRepairError, classify_fpga_failure,
-                                    validate_fpga_replay)
+                                    same_metrics_source_for_target_repair, validate_fpga_replay)
 from core.backends.fpga.metrics_results import FpgaMetricsError, normalize_fpga_metrics
 from core.backends.fpga.metrics_service import _implementation_evidence
 from core.fpga import _record_port_netlist
@@ -227,6 +227,8 @@ def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None
         selected = classify_fpga_failure(**{**args,
             "stderr_sha256": SHA(stderr.read_bytes())})
         assert (selected["code"], selected["owner"]) == (expected, owner)
+        if expected == "backend_crash":
+            assert selected["repair_proposal"]["change_kind"] == "target"
 
     # Perf's outer process can exit zero after a failed backend and a valid
     # synthesis fallback; only the caller's verified backend status allows it.
@@ -281,6 +283,26 @@ def test_reviewed_replay_pins_original_and_one_axis(tmp_path: Path) -> None:
         validate_fpga_replay(proposal, original,
                              **{**kwargs, "candidate_plan": {**candidate,
                                 "neutral_digest": "8" * 64}})
+
+
+def test_target_execution_change_keeps_exact_source_selection() -> None:
+    source = {"ordered_rtl": [{"path": "core.v", "sha256": "a" * 64}],
+              "effective_job_digest": "b" * 64}
+    job = {"rtl_files": ["core.v"], "execution": {},
+           "provenance": {"rtl_files": {"value": ["core.v"]}}}
+    original = {"neutral_digest": "b" * 64,
+                "input_receipt": {"config_sha256": "c" * 64, "source_root": "/src",
+                                  "effective_job": job, "source_snapshot": source}}
+    candidate = {"neutral_digest": "d" * 64,
+                 "input_receipt": {"config_sha256": "c" * 64, "source_root": "/src",
+                                   "effective_job": {**job, "execution": {"omit_pnr_json": True},
+                                                     "provenance": {**job["provenance"],
+                                                                    "execution.omit_pnr_json": {"value": True}}},
+                                   "source_snapshot": {**source, "effective_job_digest": "d" * 64}}}
+    assert same_metrics_source_for_target_repair(original, candidate)
+    candidate["input_receipt"]["source_snapshot"]["ordered_rtl"] = [
+        {"path": "core.v", "sha256": "e" * 64}]
+    assert not same_metrics_source_for_target_repair(original, candidate)
 
 
 def test_metrics_result_cannot_select_hardware_bitstream():

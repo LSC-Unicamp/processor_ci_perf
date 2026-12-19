@@ -49,6 +49,7 @@ def build_neorv32_candidate_catalog(
     *, perf_root: Path, source_root: Path, state_root: Path,
     python_path: Path, yosys_bin: Path, nextpnr_bin: Path,
     temp_root: Path | None = None,
+    target_profile_path: Path | None = None,
 ) -> dict[str, Any]:
     """Return one Phase1Service candidate; this neither plans nor executes it."""
     perf = perf_root.resolve()
@@ -58,7 +59,18 @@ def build_neorv32_candidate_catalog(
     nextpnr = nextpnr_bin.resolve()
     config = perf / "docs/phase3/artifacts/neorv32_fpga_metrics_unreviewed_candidate.json"
     manifest = perf / "docs/phase3/artifacts/neorv32_fpga_metrics_source_candidate_manifest.json"
-    profile = perf / "profiles/fpga_metrics/neorv32_ecp5_45f_candidate.json"
+    baseline_profile = perf / "profiles/fpga_metrics/neorv32_ecp5_45f_candidate.json"
+    profile = (target_profile_path.resolve(strict=True) if target_profile_path is not None
+               else baseline_profile)
+    if not profile.is_relative_to(perf / "profiles/fpga_metrics"):
+        raise ValueError("unsupported_neorv32_metrics_target")
+    baseline_value = json.loads(baseline_profile.read_text(encoding="utf-8"))
+    profile_value = json.loads(profile.read_text(encoding="utf-8"))
+    if ({k: v for k, v in profile_value.items() if k != "execution_defaults"}
+            != {k: v for k, v in baseline_value.items() if k != "execution_defaults"}
+            or profile_value.get("execution_defaults") not in ({}, {"omit_pnr_json": True})):
+        raise ValueError("unsupported_neorv32_metrics_target")
+    omit_pnr_json = profile_value["execution_defaults"].get("omit_pnr_json", False)
     constraint = perf / "profiles/fpga_metrics/neorv32_core_clock25.lpf"
     runner = perf / "scripts/vhdl_metrics_job.py"
     main_sha = _sha(perf / "main.py")
@@ -86,6 +98,8 @@ def build_neorv32_candidate_catalog(
         "--perf-main-sha256", main_sha, "--constraint", str(constraint),
         "--constraint-sha256", _CONSTRAINT_SHA,
     ]
+    if omit_pnr_json:
+        argv.append("--omit-pnr-json")
     environment = {
         "PATH": f"{yosys.parent}:/usr/bin:/bin",
         "PYTHONPATH": str(perf), "YOSYS_EXE": str(yosys),
@@ -140,6 +154,7 @@ def inspect_neorv32_candidate(**paths: Path) -> dict[str, Any]:
         perf_main_sha256=selected["argv"][selected["argv"].index("--perf-main-sha256") + 1],
         constraint=Path(paths["perf_root"]) / "profiles/fpga_metrics/neorv32_core_clock25.lpf",
         constraint_sha256=_CONSTRAINT_SHA, scratch=Path(plan["cwd"]),
+        omit_pnr_json="--omit-pnr-json" in selected["argv"],
     )
     return {"phase1_plan": plan, "nested_plan": nested,
             "qualification_status": "candidate_unreviewed_vhdl_conversion"}
@@ -206,6 +221,7 @@ def inspect_neorv32_published(**paths: Path) -> dict[str, Any]:
         perf_main_sha256=selected["argv"][selected["argv"].index("--perf-main-sha256") + 1],
         constraint=Path(paths["perf_root"]) / "profiles/fpga_metrics/neorv32_core_clock25.lpf",
         constraint_sha256=_CONSTRAINT_SHA, scratch=Path(plan["cwd"]),
+        omit_pnr_json="--omit-pnr-json" in selected["argv"],
     )
     return {"phase1_plan": plan, "nested_plan": nested,
             "qualification_status": "accepted_source_stage_target_candidate"}

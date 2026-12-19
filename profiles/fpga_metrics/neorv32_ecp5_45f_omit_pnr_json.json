@@ -1,0 +1,31 @@
+{
+  "kind": "perf-target-profile",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "target_id": "neorv32-ecp5-45f-ooc-clock25-candidate-v1",
+  "platform": "colorlight_i9",
+  "backend": "yosys",
+  "frontend": {
+    "name": "yosys",
+    "version": "0.69+274"
+  },
+  "clock": {
+    "port": "clk_i",
+    "period_ns": 40
+  },
+  "execution_limits": {
+    "wall_seconds": 180,
+    "memory_bytes": 2147483648,
+    "workers": 1
+  },
+  "assets": [
+    {
+      "role": "constraint",
+      "path": "profiles/fpga_metrics/neorv32_core_clock25.lpf",
+      "sha256": "a2fb7587696727c0dd202a49afa0a5d039a521e4991bcd4b506f741cef6b3c29"
+    }
+  ],
+  "execution_defaults": {
+    "omit_pnr_json": true
+  }
+}

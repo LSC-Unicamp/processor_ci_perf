@@ -35,6 +35,7 @@ def inspect_neorv32_service(
             yosys_bin=Path(record["environment"]["YOSYS_EXE"]),
             nextpnr_bin=Path(record["environment"]["NEXTPNR_ECP5_EXE"]),
             temp_root=Path(temp) if temp is not None else None,
+            target_profile_path=Path(record["target_profile"]),
         )
     except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise Phase1ServiceError("unreviewed_vhdl_selection", str(exc)) from exc

@@ -62,6 +62,38 @@ def _pinned(path: Path, expected: str, label: str) -> bytes:
     return raw
 
 
+def same_metrics_source_for_target_repair(
+    original_plan: Mapping[str, Any], candidate_plan: Mapping[str, Any],
+) -> bool:
+    """Allow target execution defaults to change without changing source selection."""
+    old = original_plan.get("input_receipt")
+    new = candidate_plan.get("input_receipt")
+    if not isinstance(old, Mapping) or not isinstance(new, Mapping):
+        return original_plan.get("neutral_digest") == candidate_plan.get("neutral_digest")
+    if any(old.get(key) != new.get(key) for key in ("config_sha256", "source_root")):
+        return False
+    old_job, new_job = old.get("effective_job"), new.get("effective_job")
+    old_snapshot, new_snapshot = old.get("source_snapshot"), new.get("source_snapshot")
+    if not all(isinstance(value, Mapping) for value in
+               (old_job, new_job, old_snapshot, new_snapshot)):
+        return False
+    if ({key: value for key, value in old_job.items() if key not in {"execution", "provenance"}}
+            != {key: value for key, value in new_job.items() if key not in {"execution", "provenance"}}):
+        return False
+    for job in (old_job, new_job):
+        if not isinstance(job.get("provenance"), Mapping):
+            return False
+    old_prov = {key: value for key, value in old_job["provenance"].items()
+                if key != "execution" and not key.startswith("execution.")}
+    new_prov = {key: value for key, value in new_job["provenance"].items()
+                if key != "execution" and not key.startswith("execution.")}
+    return (old_prov == new_prov
+            and {key: value for key, value in old_snapshot.items()
+                 if key != "effective_job_digest"}
+            == {key: value for key, value in new_snapshot.items()
+                if key != "effective_job_digest"})
+
+
 def classify_fpga_failure(
     *, plan_digest: str, source_digest: str, target_digest: str,
     execution_status: str, last_stage: str,
@@ -110,6 +142,8 @@ def classify_fpga_failure(
                 "first_diagnostic": None, "repair_proposal": None,
                 "execution_status": execution_status}
     code, owner, change, evidence = selected
+    if code == "backend_crash" and any(b"stoi" in raw.lower() for _, raw in streams):
+        change = "target"
     proposal = None
     if change is not None:
         proposal = {"kind": "perf-fpga-repair-proposal", "schema_version": "1.0.0",
@@ -158,9 +192,12 @@ def validate_fpga_replay(
         raise FpgaRepairError("invalid_reviewed_change")
     axis = "neutral_digest" if reviewed_change["kind"] == "source" else "target_digest"
     other = "target_digest" if axis == "neutral_digest" else "neutral_digest"
+    same_other = (same_metrics_source_for_target_repair(original_plan, candidate_plan)
+                  if reviewed_change["kind"] == "target"
+                  else candidate_plan.get(other) == original_plan.get(other))
     if (reviewed_change["before_sha256"] != original_plan.get(axis)
             or reviewed_change["after_sha256"] != candidate_plan.get(axis)
-            or candidate_plan.get(other) != original_plan.get(other)
+            or not same_other
             or any(re.fullmatch(r"[0-9a-f]{64}", reviewed_change.get(name, "")) is None
                    for name in ("before_sha256", "after_sha256", "review_sha256"))):
         raise FpgaRepairError("multiple_or_unreviewed_changes")

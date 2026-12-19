@@ -444,7 +444,9 @@ class FpgaMetricsService(Phase1Service):
     def replay_metrics_job(self, job_id: str, target_id: str, *,
                            candidate_catalog: str | Path | None = None) -> dict[str, Any]:
         """Admit a reviewed candidate in a new job directory without editing inputs."""
-        from core.backends.fpga.metrics_repair import validate_fpga_replay
+        from core.backends.fpga.metrics_repair import (
+            same_metrics_source_for_target_repair, validate_fpga_replay,
+        )
 
         original = self.status_metrics(job_id)
         old = original.get("plan")
@@ -470,8 +472,8 @@ class FpgaMetricsService(Phase1Service):
                 or review.get("after_sha256") != plan.get(field)
                 or review.get("candidate_plan_digest") != plan.get("plan_digest")
                 or plan.get("plan_digest") == old.get("plan_digest")
-                or any(old.get(other) != plan.get(other) for other in
-                       ({"neutral_digest", "target_digest"} - {field}))):
+                or (kind == "target" and not same_metrics_source_for_target_repair(old, plan))
+                or (kind == "source" and old.get("target_digest") != plan.get("target_digest"))):
             raise Phase1ServiceError("metrics_replay_mismatch", target_id)
         receipt = self._state_root / job_id / "receipt.json"
         if not receipt.is_file() or receipt.is_symlink():

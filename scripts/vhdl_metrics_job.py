@@ -48,6 +48,7 @@ def make_plan(
     perf_main_sha256: str, constraint: Path, constraint_sha256: str,
     scratch: Path, source_receipt_path: Path | None = None,
     source_receipt_sha256: str | None = None,
+    omit_pnr_json: bool = False,
 ) -> dict:
     """Check every source/tool byte and return both exact subprocess argv."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -107,6 +108,7 @@ def make_plan(
             "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
             str(constraint), "--reports", "--report-path", "reports",
             "--nextpnr-timeout", "60",
+            *(["--omit-pnr-json"] if omit_pnr_json else []),
         ],
         "tools": {
             "yosys_sha256": yosys_sha256,
@@ -125,6 +127,7 @@ def main() -> int:
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--source-receipt", type=Path)
     parser.add_argument("--source-receipt-sha256")
+    parser.add_argument("--omit-pnr-json", action="store_true")
     for name in ("yosys", "plugin", "nextpnr", "perf-main", "constraint"):
         parser.add_argument("--" + name + "-sha256", required=True)
     action = parser.add_mutually_exclusive_group(required=True)
@@ -142,6 +145,7 @@ def main() -> int:
             constraint=args.constraint, constraint_sha256=args.constraint_sha256,
             scratch=scratch, source_receipt_path=args.source_receipt,
             source_receipt_sha256=args.source_receipt_sha256,
+            omit_pnr_json=args.omit_pnr_json,
         )
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print(f"preflight_failed: {exc}", file=sys.stderr)
