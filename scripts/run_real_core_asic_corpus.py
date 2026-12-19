@@ -18,6 +18,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
                                        key_in_prepared_pair, prepare, sha)
 
@@ -96,6 +97,11 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         source = Path(prepared["source_root"])
         names, includes, defines, published_sha = _sources(row, config, source)
         result["published_neutral_sha256"] = published_sha
+        memory_profile = (select_memory_profile(row, config, source, names)
+                          if row["config_key"] in MEMORY_PROFILES else None)
+        if memory_profile:
+            result["memory_profile"] = memory_profile
+            names = memory_profile["final_ordered_sources"]
         result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
         result["include_dirs"] = includes
         result["defines"] = defines
@@ -107,6 +113,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         # The production ASIC template and ORFS synthesis target are used, but
         # a clock is source-backed only for configs that explicitly declare it.
         clock = config.get("clock_port")
+        if memory_profile and memory_profile["clock_port"]:
+            clock = memory_profile["clock_port"]
         result["clock_port"] = clock if isinstance(clock, str) and IDENTIFIER.fullmatch(clock) else None
         (output / "rtl.f").write_text("".join(_filelist_path(f"/source/{name}") + "\n"
                                                for name in names))
@@ -122,7 +130,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                    "additional_lefs": False, "additional_libs": False,
                    "core_margin": 2, "core_utilization": 5, "place_density": 0.10,
                    "synth_hdl_frontend": "slang", "synth_mock_large_memories": "",
-                   "synth_memory_max_bits": ""}
+                   "synth_memory_max_bits": (memory_profile["synth_memory_max_bits"]
+                                             if memory_profile else "")}
         (output / "openroad.mk").write_text(env.get_template("openroad.j2").render(context))
         result["template_sha256"] = sha(PERF / "templates/openroad.j2")
         result["filelist_sha256"] = sha(output / "rtl.f")
