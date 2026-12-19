@@ -1,0 +1,91 @@
+{
+  "context": {
+    "activity_source": null,
+    "clock": {
+      "period_ns": 40,
+      "port": "clk"
+    },
+    "clock_bound": null,
+    "constraint_coverage": null,
+    "corner": null,
+    "design_boundary": null,
+    "frontend": {
+      "name": "yosys",
+      "path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+      "sha256": "a34ec3acf4780419842ea74b2655698cab4c7870575c112f96379c48616531c9",
+      "version": "0.69+274"
+    },
+    "implementation_stage": null,
+    "mapping_provenance": null,
+    "memory_model_fidelity": null,
+    "neutral_digest": "a9d855392055f24a1cadeae02a6b877abf160ea688ea0f34a5383c1ced9ee043",
+    "target": null,
+    "target_digest": "5844551bef113ba0297ee0bb61ea219b958d53e7c034b1c556a2b9a6f534eb38"
+  },
+  "diagnosis": {
+    "code": null,
+    "first_match": null,
+    "owner": null
+  },
+  "execution_stage": "process",
+  "execution_status": "succeeded",
+  "job_id": "e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a",
+  "kind": "perf-job-result",
+  "last_stage": "process",
+  "metrics": {},
+  "plan_digest": "82e61c039c1c4441098d98f0fa052b77966cbec46742f0fe3224c4618c0ec52e",
+  "raw": {
+    "artifacts": [
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/processor_ci_defines.vh",
+        "sha256": "3cc33433ac47d06a323d52d623fcb986d28488310a147b4deedf6e8f6cb6bd2d"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/reports/colorlight_i9_flow.json",
+        "sha256": "01e745a19df4ccf81012181658d929abe00838926c7318cb1f7d9432101d58ad"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/reports/colorlight_i9_synthesis.log",
+        "sha256": "baf6caf2526fde89f3765b9f47cfe4b608e6f126d86c8ba8a79d272c12a08cfc"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/reports/colorlight_i9_place_route.json",
+        "sha256": "ecdc7ef433d7a9919e77b79277543f7f7f520fce7c6d1c868a10409614aa26bc"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/reports/colorlight_i9_report.csv",
+        "sha256": "54d169652a036128fdce7c7435971ef0117e2b1f3fa7a1a48adb0ae15f59777f"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/build/colorlight_i9.synth.json",
+        "sha256": "6fbca86633e2ceee0c653d056904b6096ebfb82b74e9604be541e5dcc910ade9"
+      },
+      {
+        "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/build/colorlight_i9.pnr.json",
+        "sha256": "171b07ec5610ac1407deb6b290f92c73c7a43eb9afbb3d299efca55f74db5784"
+      }
+    ],
+    "report": {
+      "bytes": 552,
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/reports/colorlight_i9_report.csv",
+      "sha256": "54d169652a036128fdce7c7435971ef0117e2b1f3fa7a1a48adb0ae15f59777f"
+    },
+    "stderr": {
+      "bytes": 70579,
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/stderr.log",
+      "sha256": "b2cf0d4958bcc20e33b5922e061e3a800d92311b5a334aac1ef03238e81e4095"
+    },
+    "stdout": {
+      "bytes": 277126,
+      "path": "/home/gabcro/.cache/processorci-perf/phase5-comparison/b/e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a/results/stdout.log",
+      "sha256": "a080e4c1ff0130fe118b10edbeca87fd4acaca6f5e2a30299640d0a840d0f4e0"
+    }
+  },
+  "repair_proposal": null,
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "status": "partial",
+  "validity_reasons": [
+    "no_backend_observations"
+  ]
+}

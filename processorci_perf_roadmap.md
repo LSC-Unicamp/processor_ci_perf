@@ -722,20 +722,20 @@ scope, not a real-tool execution requirement.
 
 ### 5A. Define measurement identity and qualification levels
 
-- [ ] **P5A-01** Add a versioned `measurement_profile/v1` section to typed
+- [x] **P5A-01** Add a versioned `measurement_profile/v1` section to typed
   results, bound to the source/parameter and target digests. Record design
   boundary (bare core or full FPGA integration), implementation stage,
   backend and tool versions, part or PDK, PVT corner, clock objective and
   constraint coverage, activity source, memory-model fidelity, frontend,
   mapping method and validity reason. Unknown dimensions remain null or
   absent, never fabricated numeric zeros.
-- [ ] **P5A-02** Publish a target capability matrix that distinguishes
+- [x] **P5A-02** Publish a target capability matrix that distinguishes
   advertised, installed, build-capable, metrics-capable, bitstream-capable and
   board-tested status per backend and target. Define area-only,
   timing-qualified, vectorless-power and activity-qualified-power result
   levels. Return `unsupported` for a missing report implementation, including
   current Gowin metrics, instead of treating a successful build as a metric.
-- [ ] **P5A-03** Verify each selected measured design retains its intended
+- [x] **P5A-03** Verify each selected measured design retains its intended
   top, clock and memory organization. Flag unexpected black boxes,
   unconnected clocks, optimized-away logic or memories, and implausible
   resource ratios against elaboration and raw reports. A nonzero area or a
@@ -748,13 +748,13 @@ scope, not a real-tool execution requirement.
   Qualify each parser against source fields, units and stage markers; add
   Gowin only after a reporting implementation exists. A new backend report
   format or version requires renewed parser qualification.
-- [ ] **P5B-02** Check missing, malformed, truncated and stale reports,
+- [x] **P5B-02** Check missing, malformed, truncated and stale reports,
   unrecognized resource cells, zero achieved frequency, empty utilization,
   absent power and synthesis-only fallback. Keep a missing field unavailable
   rather than using `0.0`; accept a genuine zero only when the raw field and
   reached stage explicitly support it. Retain valid partial utilization
   without inventing placed or routed timing.
-- [ ] **P5B-03** Report `fmax_mhz` and `clock_target_mhz` as separate typed
+- [x] **P5B-03** Report `fmax_mhz` and `clock_target_mhz` as separate typed
   dimensions with a timing-objective outcome. Keep Fmax out of generic
   resource-utilization rows, guard derived ratios against zero or invalid
   inputs, and reconcile WNS/TNS and achieved frequency with the raw report,
@@ -762,18 +762,18 @@ scope, not a real-tool execution requirement.
 
 ### 5C. Record timing, area and power methodology
 
-- [ ] **P5C-01** Record which clocks, generated clocks, input/output paths
+- [x] **P5C-01** Record which clocks, generated clocks, input/output paths
   and asynchronous groups are constrained at the measured stage. Label
   out-of-context and unconstrained-path results as such; a clock period
   inferred from a port name is a measurement assumption, not verified timing
   intent. Unbound clocks qualify only area or utilization, not timing.
-- [ ] **P5C-02** Keep standard-cell, sequential-cell, macro and physical
+- [x] **P5C-02** Keep standard-cell, sequential-cell, macro and physical
   footprint area separate, including filler/tap overhead where reported.
   Power names the voltage, corner and vectorless assumptions or a pinned
   VCD/SAIF activity source. An unsupported or incomplete power flow reports
   `unavailable`; a substituted memory model cannot claim functional
   equivalence without independent behavioral evidence.
-- [ ] **P5C-03** Version method choices in the target profile and receipt:
+- [x] **P5C-03** Version method choices in the target profile and receipt:
   optimization effort, placement density, hierarchy, seed, frontend and
   mapping engine. Preserve every attempted parser, fallback reason, reached
   stage and selected `abc9` or classic `abc` mapping with tool/plugin version.
@@ -782,19 +782,19 @@ scope, not a real-tool execution requirement.
 
 ### 5D. Gate comparisons and review the selected evidence
 
-- [ ] **P5D-01** Provide a typed comparison operation that returns compatible
+- [x] **P5D-01** Provide a typed comparison operation that returns compatible
   only when both source/parameter identities are known and design boundary,
   target, stage, metric kind/units, constraints, corner, memory fidelity,
   power-activity level and tool method support the requested comparison.
   Different core identities are allowed for a qualified cross-core
   comparison. Return an explicit reason for every incompatible dimension
   instead of a combined ranking.
-- [ ] **P5D-02** Exercise one selected directly comparable result pair and
+- [x] **P5D-02** Exercise one selected directly comparable result pair and
   focused incompatibility controls for bare-core out-of-context versus full
   hardware, `abc9` versus `abc`, and changed ASIC memory model or activity.
   Preserve the raw receipts and check source/target digests; no cross-target
   ranking is inferred from a common metric name.
-- [ ] **P5D-03** Independently review a selected ASIC and FPGA metrics result,
+- [x] **P5D-03** Independently review a selected ASIC and FPGA metrics result,
   the comparable pair, incompatibility reasons, raw-report parser evidence
   and legacy snapshot command parity. Verify missing and extra source files,
   failed or partial runs, and unavailable historical equality retain their
@@ -804,6 +804,9 @@ scope, not a real-tool execution requirement.
 **Phase 5 closure:** All 12 checks from P5A-01 through P5D-03 are marked
 with linked evidence. No comparison or ranking may use a result with missing
 identity, invalid metrics or incompatible methodology.
+
+Current status: **11/12** checks have selected evidence; P5B-01 remains open.
+See the [Phase 5 status checkpoint](docs/phase5/status_checkpoint.md).
 
 ## MCP interface and release rules
 

@@ -1,0 +1,122 @@
+{
+  "ancillary_assets": {
+    "constraint": {
+      "owner": "Perf target profile",
+      "sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c"
+    },
+    "latches": "reject",
+    "memory_images": [],
+    "primitive_models": [],
+    "vhdl_conversion": null,
+    "vhdl_libraries": {}
+  },
+  "argv": [
+    "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+    "--flow",
+    "fpga",
+    "--technology",
+    "colorlight_i9",
+    "--top",
+    "picorv32",
+    "--files",
+    "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+    "--fpga-frontend",
+    "yosys",
+    "--no-bitstream",
+    "--constraint",
+    "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+    "--reports",
+    "--report-path",
+    "reports",
+    "--nextpnr-timeout",
+    "60"
+  ],
+  "clock_binding": {
+    "board_pin_binding": false,
+    "constraint_sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c",
+    "constraint_verified": true,
+    "period_ns": 40,
+    "port": "clk",
+    "provenance": "out_of_context_name_inferred",
+    "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "source_verified": true
+  },
+  "defines": [],
+  "driver_sha256": "e8d84d73ab7225dee44369c1bb0290d72601d5fececee5c7f7197825ec9341d0",
+  "effective_job_digest": "a9d855392055f24a1cadeae02a6b877abf160ea688ea0f34a5383c1ced9ee043",
+  "environment": {
+    "MAKEFLAGS": "-j1",
+    "NEXTPNR_ECP5_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin:/usr/bin:/bin",
+    "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+    "YOSYS_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+    "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin"
+  },
+  "flow_engine_sha256": "45aafa864bed306a5ac02c0114f9865ef42928a1dabb2b01793ad6148bfecdbb",
+  "frontend_flags": [],
+  "include_dirs": [],
+  "kind": "perf-fpga-inspection",
+  "limits": {
+    "memory_bytes": 2147483648,
+    "wall_seconds": 180,
+    "workers": 1
+  },
+  "manifest_sha256": "e90a65aaa6693d848fea21cc3f700e4e83e4694a86eef22fba6bdf09367475df",
+  "ordered_rtl": [
+    {
+      "path": "picorv32.v",
+      "resolved_path": "picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "size": 94657
+    }
+  ],
+  "parameters": {},
+  "phase0_receipt_sha256": "5c2faf9b704239d396265700cfd030cdc0f179450353831cd42eef07ac729f1d",
+  "phase0_target_comparison": "intentional_clock_only_constraint_drift",
+  "plan_digest": "82e61c039c1c4441098d98f0fa052b77966cbec46742f0fe3224c4618c0ec52e",
+  "reason": null,
+  "schema_version": "1.0.0",
+  "status": "supported",
+  "support": {
+    "advertised": true,
+    "bitstream_capable": "unverified_for_core_only",
+    "board_tested": false,
+    "build_capable": true,
+    "installed": true,
+    "metrics_capable": true
+  },
+  "target": {
+    "backend": "yosys-nextpnr-ecp5",
+    "package": "CABGA381",
+    "part": "ecp5-45f",
+    "speed": "6"
+  },
+  "target_assets": [
+    {
+      "path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+      "resolved_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+      "role": "constraint",
+      "sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c",
+      "size": 31
+    }
+  ],
+  "target_profile_digest": "5844551bef113ba0297ee0bb61ea219b958d53e7c034b1c556a2b9a6f534eb38",
+  "tool_files": [
+    {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "role": "yosys",
+      "sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "version": "0.69+274"
+    },
+    {
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+      "role": "nextpnr-ecp5",
+      "sha256": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+      "version": "nextpnr-0.11.1-59-g837d0eed"
+    }
+  ],
+  "top": "picorv32",
+  "vhdl_libraries": {}
+}

@@ -1,0 +1,71 @@
+{
+  "kind": "perf-phase1-catalog",
+  "schema_version": "1.0.0",
+  "selections": {
+    "fpga_metrics:picorv32-ecp5-45f-ooc-clock25-v1": {
+      "argv": [
+        "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13",
+        "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+        "--flow",
+        "fpga",
+        "--technology",
+        "colorlight_i9",
+        "--top",
+        "picorv32",
+        "--files",
+        "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32/picorv32.v",
+        "--fpga-frontend",
+        "yosys",
+        "--no-bitstream",
+        "--constraint",
+        "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_core_clock25.lpf",
+        "--reports",
+        "--report-path",
+        "reports",
+        "--nextpnr-timeout",
+        "60"
+      ],
+      "config": "/home/gabcro/Code/Processor_CI/processor_ci_discover/published/core-config/perf/v1/picorv32.json",
+      "environment": {
+        "MAKEFLAGS": "-j1",
+        "NEXTPNR_ECP5_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+        "OMP_NUM_THREADS": "1",
+        "PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin:/usr/bin:/bin",
+        "PYTHONPATH": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+        "YOSYS_EXE": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+        "YOSYS_INSTALL_PATH": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin"
+      },
+      "expected_metrics": [],
+      "expected_outputs": [
+        "processor_ci_defines.vh",
+        "reports/colorlight_i9_flow.json",
+        "reports/colorlight_i9_synthesis.log",
+        "reports/colorlight_i9_place_route.json",
+        "reports/colorlight_i9_report.csv",
+        "build/colorlight_i9.synth.json",
+        "build/colorlight_i9.pnr.json"
+      ],
+      "fpga_manifest": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_ecp5_45f_manifest.json",
+      "fpga_manifest_sha256": "e90a65aaa6693d848fea21cc3f700e4e83e4694a86eef22fba6bdf09367475df",
+      "phase0_receipt": "/home/gabcro/Code/Processor_CI/processor_ci_perf/docs/phase0/artifacts/picorv32_metrics_final_receipt.json",
+      "phase0_receipt_sha256": "5c2faf9b704239d396265700cfd030cdc0f179450353831cd42eef07ac729f1d",
+      "source_root": "/home/gabcro/Code/Processor_CI/RV-Bench/cores/picorv32",
+      "staged_inputs": [
+        {
+          "scratch_path": "source_pins/main.py",
+          "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/main.py",
+          "source_sha256": "e8d84d73ab7225dee44369c1bb0290d72601d5fececee5c7f7197825ec9341d0"
+        },
+        {
+          "scratch_path": "source_pins/core_fpga.py",
+          "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/core/fpga.py",
+          "source_sha256": "45aafa864bed306a5ac02c0114f9865ef42928a1dabb2b01793ad6148bfecdbb"
+        }
+      ],
+      "target_profile": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/fpga_metrics/picorv32_ecp5_45f.json",
+      "target_root": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+      "tool_path": "/home/gabcro/.pyenv/versions/3.13.2/bin/python3.13"
+    }
+  },
+  "state_root": "/home/gabcro/.cache/processorci-perf/phase5-comparison/a"
+}

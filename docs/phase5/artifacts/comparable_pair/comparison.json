@@ -1,0 +1,34 @@
+{
+  "comparisons": {
+    "fmax_mhz": {
+      "compatible": true,
+      "kind": "perf-measurement-comparison",
+      "left_value": 101.55377197265625,
+      "metric_kind": "fmax_mhz",
+      "reasons": [],
+      "resource": null,
+      "right_value": 101.55377197265625,
+      "schema_version": "1.0.0",
+      "unit": "MHz"
+    },
+    "fpga_resource_used": {
+      "compatible": true,
+      "kind": "perf-measurement-comparison",
+      "left_value": 1826,
+      "metric_kind": "fpga_resource_used",
+      "reasons": [],
+      "resource": "TRELLIS_COMB",
+      "right_value": 1826,
+      "schema_version": "1.0.0",
+      "unit": "cells"
+    }
+  },
+  "job_ids": [
+    "6442e2df71b73a04d2a7a758bfd7b3f1f3a0f2cd85721b3ca8909cd98562e4a8",
+    "e4054e03238726cebfef8a78df4111c8ee9772cef723ce1d1fdd2b7628b02c3a"
+  ],
+  "kind": "perf-phase5-selected-pair",
+  "schema_version": "1.0.0",
+  "source_digest": "a9d855392055f24a1cadeae02a6b877abf160ea688ea0f34a5383c1ced9ee043",
+  "target_digest": "5844551bef113ba0297ee0bb61ea219b958d53e7c034b1c556a2b9a6f534eb38"
+}
