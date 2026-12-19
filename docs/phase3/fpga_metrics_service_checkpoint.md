@@ -52,7 +52,10 @@ It used the same corrected clock-only LPF and selected one successful Yosys
 `read_verilog_sv`/`abc9` synthesis before nextpnr rejected the recorded flag.
 The typed result is `partial_synthesis`: 1,240 LUT and 573 FF cells, no PNR
 report, no Fmax, WNS, power or bitstream. Its absence of implementation timing
-is a truthful result of the actual failed nextpnr command.
+is a truthful result of the actual failed nextpnr command. The derived
+`metrics_result.json` records the last qualified `synth` stage, attempted
+`place` stage, and the first raw `unrecognised option` line with its stdout
+hash. The placed result records `route` as its last qualified stage.
 
 For both corrected jobs, the direct service and MCP facade returned identical
 plan objects, terminal execution receipts and typed `metrics-result` objects.

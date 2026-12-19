@@ -42,6 +42,8 @@ _RULES: tuple[tuple[str, str, str | None, re.Pattern[str]], ...] = (
     ("resource_exhaustion", "execution_profile", None, re.compile(
         r"out of memory|cannot allocate memory|memory limit exceeded|resource exhausted|"
         r"killed by signal 9", re.I)),
+    ("backend_crash", "target_owner", None, re.compile(
+        r"std::invalid_argument|uncaught exception|terminate called after throwing", re.I)),
     ("synthesis_failure", "design_result", None, re.compile(
         r"(?:ERROR|fatal):|Found [1-9][0-9]* problems in 'check -assert'", re.I)),
 )

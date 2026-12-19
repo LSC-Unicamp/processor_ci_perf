@@ -71,6 +71,22 @@ def test_synthesis_only_keeps_resources_partial_and_timing_unavailable(tmp_path:
         normalize_fpga_metrics(**args)
 
 
+def test_neorv32_partial_csv_does_not_turn_missing_memory_into_zero(tmp_path: Path):
+    saved = ARTIFACTS.parent.parent / "phase3/artifacts/neorv32_synthesis_partial.csv.gz"
+    report = tmp_path / "neorv32_synthesis_partial.csv"
+    report.write_bytes(gzip.decompress(saved.read_bytes()))
+    assert SHA(report.read_bytes()) == "795d2c693e3a91ad6110cbcc691550838e6594e505dc0fea19b5e8d40ccac95a"
+    result = normalize_fpga_metrics(
+        report_path=report.resolve(), report_sha256=SHA(report.read_bytes()),
+        source_digest="a" * 64, target_digest="b" * 64,
+        target_clock_mhz=25, clock_binding={}, last_stage="synth")
+    assert result["summary"]["lut"]["used"] == 1455
+    assert result["summary"]["register"]["used"] == 716
+    assert result["summary"]["block_ram"]["status"] == "unavailable"
+    assert result["summary"]["distributed_ram_write"]["status"] == "unavailable"
+    assert result["timing"]["achieved_fmax_mhz"] is None
+
+
 def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None:
     stdout = tmp_path / "stdout.log"
     stderr = tmp_path / "stderr.log"
@@ -93,6 +109,7 @@ def test_actual_frontend_failure_and_bounded_owner_rules(tmp_path: Path) -> None
         ("ERROR: failed to meet timing", "timing_failure", "design_result"),
         ("ERROR: design does not fit", "no_fit", "design_result"),
         ("ERROR: out of memory", "resource_exhaustion", "execution_profile"),
+        ("terminate called after throwing std::invalid_argument: stoi", "backend_crash", "target_owner"),
     ):
         stderr.write_text(line + "\n")
         selected = classify_fpga_failure(**{**args,

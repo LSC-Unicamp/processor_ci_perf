@@ -134,6 +134,8 @@ def inspect_fpga_metrics(inputs: Mapping[str, Any], plan: Mapping[str, Any], *,
                                          "board_pin_binding": False}):
         raise FpgaInspectError("unbound_clock_constraint", str(constraint))
     source_text = (Path(inputs["source_root"]) / source[0]["path"]).read_text(encoding="utf-8")
+    if re.search(r"\$readmem[hb]\b|`include\b", source_text):
+        return _unsupported(plan, "unreviewed_source_asset", manifest_sha)
     header = source_text.partition("module picorv32")[2].partition(");")[0]
     if not re.search(r"\binput\s+clk\b", header):
         raise FpgaInspectError("unbound_source_clock", source[0]["path"])

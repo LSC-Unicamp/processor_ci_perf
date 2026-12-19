@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shlex
+import uuid
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -135,6 +137,66 @@ def _nextpnr_command(plan: Mapping[str, Any], execution: Mapping[str, Any],
     return {"argv": argv, "stdout_sha256": stdout["sha256"]}
 
 
+def _implementation_evidence(execution: Mapping[str, Any],
+                             *, pnr_present: bool,
+                             flow: Mapping[str, Any] | None,
+                             synth_present: bool) -> dict[str, Any]:
+    streams = []
+    for label in ("stderr", "stdout"):
+        item = execution.get(label)
+        if not isinstance(item, Mapping):
+            raise Phase1ServiceError("missing_metrics_log", label)
+        raw = _pinned_file(Path(item["path"]), item["sha256"], label)
+        streams.append((label, item["sha256"], raw.decode("utf-8", "replace").splitlines()))
+    routed = any("Routing complete." in line for _, _, lines in streams for line in lines)
+    if not synth_present:
+        attempted = ("synth" if flow and any(row.get("read_completed")
+                                             for row in flow.get("attempts", []))
+                     else "frontend")
+        return {"last_qualified_stage": None, "attempted_stage": attempted,
+                "first_diagnostic": None}
+    if pnr_present:
+        return {"last_qualified_stage": "route" if routed else "place",
+                "attempted_stage": "route" if routed else "place",
+                "first_diagnostic": None}
+    pattern = re.compile(r"unrecognised option|std::invalid_argument|timed? out|"
+                         r"failed to (?:place|route)|ERROR:.*nextpnr", re.I)
+    diagnostic = None
+    for label, digest, lines in streams:
+        for index, line in enumerate(lines, 1):
+            if pattern.search(line):
+                diagnostic = {"stream": label, "line_number": index,
+                              "text": line[:1000], "sha256": digest}
+                break
+        if diagnostic is not None:
+            break
+    return {"last_qualified_stage": "synth",
+            "attempted_stage": "route" if routed else "place",
+            "first_diagnostic": diagnostic}
+
+
+def _save_derived(root: Path, job_id: str, name: str,
+                  value: Mapping[str, Any]) -> dict[str, Any]:
+    directory = root / job_id
+    if directory.is_symlink() or not directory.is_dir():
+        raise Phase1ServiceError("invalid_metrics_state", job_id)
+    path = directory / name
+    if path.is_symlink():
+        raise Phase1ServiceError("invalid_metrics_state", name)
+    raw = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False)
+           + "\n").encode("utf-8")
+    temporary = directory / f".{name}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return dict(value)
+
+
 class FpgaMetricsService(Phase1Service):
     """Phase 3 metrics admission, execution, and typed result facade."""
 
@@ -210,38 +272,46 @@ class FpgaMetricsService(Phase1Service):
         report = _artifact(plan, execution, "reports/colorlight_i9_report.csv")
         pnr = _artifact(plan, execution, "reports/colorlight_i9_place_route.json")
         nextpnr = _nextpnr_command(plan, execution, inspection)
+        implementation = _implementation_evidence(
+            execution, pnr_present=pnr is not None,
+            flow=flow, synth_present=bool(flow and flow.get("selected") and synth_log))
         if execution.get("status") == "succeeded" and (flow is None or synth_log is None
                                                       or flow["selected"] is None
                                                       or nextpnr is None):
             raise Phase1ServiceError("missing_metrics_synthesis_evidence", job_id)
         if report is None:
-            return {"job": neutral, "fpga_metrics": None,
-                    "measurement_status": "partial_or_failed",
-                    "reason": "missing_metrics_report", "inspection": dict(inspection),
-                    "frontend_flow": flow, "effective_nextpnr": nextpnr}
+            return _save_derived(self._state_root, job_id, "metrics_result.json", {
+                "job": neutral, "fpga_metrics": None,
+                "measurement_status": "partial_or_failed",
+                "reason": "missing_metrics_report", "inspection": dict(inspection),
+                "frontend_flow": flow, "effective_nextpnr": nextpnr,
+                "implementation": implementation})
         measured = normalize_fpga_metrics(
             report_path=report[0], report_sha256=report[1],
             source_digest=plan["neutral_digest"],
             target_digest=plan["target_digest"],
             target_clock_mhz=1000.0 / plan["clock"]["period_ns"],
             clock_binding=inspection.get("clock_binding", {}),
-            last_stage="place" if pnr else "synth",
+            last_stage=implementation["last_qualified_stage"],
             pnr_path=pnr[0] if pnr else None,
             pnr_sha256=pnr[1] if pnr else None,
             backend="ecp5-nextpnr",
         )
-        qualified = execution.get("status") == "succeeded" and pnr is not None
+        qualified = (execution.get("status") == "succeeded" and pnr is not None
+                     and implementation["last_qualified_stage"] == "route")
         partial_reason = ("reviewed_nextpnr_rejection_after_synthesis"
                           if pnr is None and inspection.get("intentional_failure_injection")
                           else "implementation_report_missing" if pnr is None else None)
-        return {"job": neutral, "fpga_metrics": measured,
-                "measurement_status": ("qualified_stage_result" if qualified
-                                       else "partial_or_failed"),
-                "partial_reason": partial_reason,
-                "inspection": dict(inspection), "frontend_flow": flow,
-                "effective_nextpnr": nextpnr,
-                "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
-                                  if synth_log else None)}
+        return _save_derived(self._state_root, job_id, "metrics_result.json", {
+            "job": neutral, "fpga_metrics": measured,
+            "measurement_status": ("qualified_stage_result" if qualified
+                                   else "partial_or_failed"),
+            "partial_reason": partial_reason,
+            "implementation": implementation,
+            "inspection": dict(inspection), "frontend_flow": flow,
+            "effective_nextpnr": nextpnr,
+            "synthesis_log": ({"path": str(synth_log[0]), "sha256": synth_log[1]}
+                              if synth_log else None)})
 
     def classify_metrics_job(self, job_id: str) -> dict[str, Any]:
         from core.phase3_fpga_repair import classify_fpga_failure
