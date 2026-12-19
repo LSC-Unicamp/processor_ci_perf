@@ -465,13 +465,13 @@ than asserted equal. The current MCP and CLI plan digests agree.
   required FakeRAM LEF/Liberty views and scratch-only synthesis wrapper. Pin
   the generator, platform, memory shape, view hashes, wrapper hash and final
   filelist. Do not modify the prepared source tree.
-- [ ] **P2C-03** Run the macro job and use a memdiag equivalent to compare
+- [x] **P2C-03** Run the macro job and use a memdiag equivalent to compare
   expected and instantiated macro types/counts, remaining memory cells and
   black boxes. An explicit macro request with missing views or binding returns
   `unsupported`, not a successful no-macro measurement. Check that the top and
   intended memory organization survive synthesis rather than inferring
   correctness from nonzero area or macro count alone.
-- [ ] **P2C-04** Record read latency, write-mask and other functional
+- [x] **P2C-04** Record read latency, write-mask and other functional
   deviations of the chosen model in the result. The existing FakeRAM
   full-word-write substitution for byte-enabled writes qualifies an area
   estimation profile only; its result cannot claim functional equivalence.
@@ -484,6 +484,14 @@ clock command. The saved Yosys inventory found eight 1,024×8 RAM arrays with
 asynchronous memory read ports, two separate clocked output/hold boundaries,
 and four other arrays. The selected synchronous macro is therefore an
 area-only candidate; measured macro synthesis remains open.
+
+P2C-03 and P2C-04 evidence: the [macro area checkpoint](docs/phase2c-memory-checkpoint.md)
+records one reviewed LEF retry with zero synthesis exit, a written ODB, eight
+expected FakeRAM instances, four separately classified residual arrays and no
+unexpected black boxes. The saved Yosys report gives a top hierarchical area
+of 5056.135216 in its own units. The scratch source and macro model change
+read and write behavior, so this is an area-estimation result only; timing and
+functional equivalence remain unqualified.
 
 ### 2D. Expose the ASIC repair loop through MCP
 
