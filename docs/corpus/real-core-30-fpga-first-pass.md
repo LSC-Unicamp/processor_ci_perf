@@ -14,6 +14,8 @@ The compressed receipt SHA-256 is
 The later [checked-profile Yosys replay](real-core-30-yosys-checked-profiles.md)
 uses the five reviewed FPGA source and configuration profiles. This original
 pass and its receipts remain a record of the first attempt.
+The later [pinned Synlig replay](real-core-30-synlig-followup.md) also resolves
+the RV12 and Ibex frontend boundary without changing their selected inputs.
 
 ## Dependency preparation
 

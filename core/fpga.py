@@ -44,6 +44,21 @@ def _tcl_word(value: str) -> str:
     return f'"{escaped}"'
 
 
+def _observed_yosys_mapping(log_path: str) -> str | None:
+    """Return the last mapper actually entered by this Yosys invocation."""
+    observed = None
+    try:
+        with open(log_path, encoding='utf-8', errors='replace') as stream:
+            for line in stream:
+                if 'Executing ABC9_EXE pass' in line:
+                    observed = 'abc9'
+                elif re.search(r'Executing ABC pass\b', line):
+                    observed = 'abc'
+    except OSError:
+        pass
+    return observed
+
+
 def _slang_yosys_bin() -> str | None:
     """The `yosys` that ships the `slang` frontend plugin, or None.
 
@@ -551,12 +566,9 @@ class YosysFlow(ImplementationFlow):
                 word for name, value in top_params
                 for word in (_tcl_word('-set'), _tcl_word(name), _tcl_word(value))
             ],
-            # RV-Bench local addition (not upstream): the `abc9` mapper
-            # asserts (`no_loops' in abc9_ops.cc) on a combinational loop and
-            # aborts the whole run, even though the classic `abc` handles the
-            # same design.  Each read frontend is rendered twice -- once with
-            # `-abc9` (better timing) and once with `-noabc9` -- and run_tool()
-            # retries the `-noabc9` copy when the `-abc9` synth step fails.
+            # Keep both requested mapper modes for compatibility. The selected
+            # engine is determined from Yosys's execution log, since some
+            # builds enter ABC9 even when passed `-noabc9`.
             'synth_ecp5_flags': '-abc9' + (
                 f" -latches {self.fpga_latches}"
                 if getattr(self, 'fpga_latches', 'error') != 'error' else ''
@@ -591,10 +603,8 @@ class YosysFlow(ImplementationFlow):
             self.env, 'yosys_verilog2005.j2', context, 'yosys_verilog2005.tcl'
         )
 
-        # RV-Bench local addition (not upstream): the same four frontends with
-        # the classic `abc` instead of `abc9` (see synth_ecp5_flags above).
-        # run_tool() falls back to these when the `-abc9` synth step aborts on
-        # a combinational loop.
+        # Keep the existing `-noabc9` retry scripts. The requested option does
+        # not establish which mapper the installed Yosys actually executed.
         noabc9_context = dict(
             context, synth_ecp5_flags='-noabc9' + (
                 f" -latches {self.fpga_latches}"
@@ -656,13 +666,8 @@ class YosysFlow(ImplementationFlow):
         except OSError:
             pass
 
-        # RV-Bench local addition (not upstream): each read frontend is tried
-        # with `-abc9` first and, if that synth step aborts (the `no_loops'
-        # assert in abc9_ops.cc), with its `-noabc9` copy.  The `-noabc9`
-        # retry is taken only when the read step itself succeeded -- the
-        # templates touch `build/rvbench_read_ok` right after the read, so a
-        # frontend that fails while parsing is not re-run.  See
-        # `synth_ecp5_flags` in generate_project.
+        # Retry `-noabc9` only after a completed read. Record the mapper Yosys
+        # actually entered rather than assuming that option selects classic ABC.
         slang_yosys = _slang_yosys_bin()
         synth_log = f'reports/{prefix}_synthesis.log'
         frontends: list[tuple[str, list[str]]] = [
@@ -705,6 +710,10 @@ class YosysFlow(ImplementationFlow):
                 'script': os.path.basename(command[-1]),
             }
             try:
+                os.remove(synth_log)
+            except OSError:
+                pass
+            try:
                 os.remove(parser_marker)
             except OSError:
                 pass
@@ -716,15 +725,24 @@ class YosysFlow(ImplementationFlow):
                     if actual in {'read_systemverilog', 'read_verilog_sv'}:
                         entry['parser'] = actual
 
+            def record_effective_mapping() -> None:
+                observed = _observed_yosys_mapping(synth_log)
+                if observed is not None:
+                    entry['mapping_requested'] = mapping
+                    entry['mapping'] = observed
+                    entry['mapping_observed'] = True
+
             try:
                 run_cmd(command)
             except subprocess.CalledProcessError as exc:
                 last_error = exc
                 record_effective_parser()
+                record_effective_mapping()
                 attempts.append({**entry, 'return_code': exc.returncode,
                                  'read_completed': os.path.exists(read_ok_marker)})
                 return False
             record_effective_parser()
+            record_effective_mapping()
             attempts.append({**entry, 'return_code': 0, 'read_completed': True})
             selected = entry
             return True
@@ -739,8 +757,8 @@ class YosysFlow(ImplementationFlow):
             if attempt(label, command, 'abc9'):
                 synthesised = True
                 break
-            # The read succeeded (the marker exists) but the `-abc9` synth
-            # step aborted: retry the same frontend with the classic `abc`.
+            # The read succeeded (the marker exists) but synthesis failed:
+            # retry with the requested `-noabc9` mode.
             noabc9 = [*command[:-1], command[-1].replace('.tcl', '_noabc9.tcl')]
             if not os.path.exists(read_ok_marker) or not os.path.exists(noabc9[-1]):
                 continue

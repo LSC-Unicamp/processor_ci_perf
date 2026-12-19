@@ -31,8 +31,10 @@ An additional direct NOEL-V synthesis probe used the generated
 but the installed Yosys still reached `ABC9_EXE` and extracted 362,712 AND
 gates. The redundant probe was stopped after about eight minutes, before a
 mapped JSON existed. It does not demonstrate a classic ABC alternative.
-The current fallback's `abc` label therefore needs separate mapping-engine
-qualification before it can support a cross-engine comparison.
+The historical fallback's `abc` label therefore cannot support a cross-engine
+comparison. The later [mapping provenance correction and pinned Synlig
+replay](real-core-30-synlig-followup.md) record the engine observed in each
+new execution log; old receipts remain unchanged.
 
 The exact rerun locations, outcomes, and receipt hashes are in the
 [follow-up CSV](real-core-30-yosys-checked-profiles.csv). A compressed copy of

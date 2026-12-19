@@ -360,7 +360,8 @@ def pipyv_clock_evidence(source: Path) -> dict:
 
 
 def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
-            wall_timeout: int | None = None, checked_fpga_profiles: bool = False) -> dict:
+            wall_timeout: int | None = None, checked_fpga_profiles: bool = False,
+            frontend: str = "yosys") -> dict:
     key = row["config_key"]
     output = root / "runs" / f'{int(row["rank"]):02d}-{key}'
     output.mkdir(parents=True, exist_ok=True)
@@ -471,7 +472,7 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
                 "--technology", "colorlight_i9", "--top", row["top_module"],
                 "--files", *([receipt["vhdl_conversion"]["converted_path"]] if vhdl else
                              [str(source / name) for name in names]),
-                "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
+                "--fpga-frontend", frontend, "--no-bitstream", "--constraint",
                 str(constraint), "--reports", "--report-path", "reports",
                 "--nextpnr-timeout", str(nextpnr_timeout)]
         if includes:
@@ -511,6 +512,12 @@ def run_one(row: dict, root: Path, *, nextpnr_timeout: int = 60,
         env = dict(os.environ, YOSYS_EXE=str(TOOLCHAIN / "bin/yosys"),
                    NEXTPNR_ECP5_EXE=str(TOOLCHAIN / "bin/nextpnr-ecp5"),
                    RVBENCH_TOOLCHAIN_DIR=str(TOOLCHAIN))
+        if frontend == "synlig":
+            synlig = Path(env.get("SYNLIG_EXE", ""))
+            if not synlig.is_file():
+                raise ValueError("synlig_executable_missing")
+            receipt["frontend_executable"] = {"path": str(synlig),
+                                              "sha256": sha(synlig)}
         execution = command(argv, cwd=output,
                             timeout=wall_timeout or (180 if key == "cva6" else 120),
                             log=output / "run.log", env=env)
@@ -708,6 +715,8 @@ def main() -> None:
     parser.add_argument("--wall-timeout", type=int)
     parser.add_argument("--checked-fpga-profiles", action="store_true",
                         help="Replay the five byte-pinned source/configuration follow-up profiles")
+    parser.add_argument("--fpga-frontend", choices=("yosys", "synlig"),
+                        default="yosys", help="Select the synthesis frontend for a pinned replay")
     parser.add_argument("--classify-existing", action="store_true",
                         help="Classify saved run receipts without executing tools")
     args = parser.parse_args()
@@ -732,7 +741,8 @@ def main() -> None:
         if args.start <= rank <= args.stop:
             result = run_one(row, root, nextpnr_timeout=args.nextpnr_timeout,
                              wall_timeout=args.wall_timeout,
-                             checked_fpga_profiles=args.checked_fpga_profiles)
+                             checked_fpga_profiles=args.checked_fpga_profiles,
+                             frontend=args.fpga_frontend)
             print(f'{rank:02d} {row["config_key"]}: {result["status"]} '
                   f'{result.get("reason", "")}', flush=True)
 

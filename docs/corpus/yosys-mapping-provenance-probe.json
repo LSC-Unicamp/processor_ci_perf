@@ -1,0 +1,78 @@
+{
+  "runs": [
+    {
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-l",
+        "/home/gabcro/.cache/processorci-perf/mapping-probe-20261219/oss_yosys_abc9.log",
+        "-p",
+        "read_verilog top.v; synth_ecp5 -top top -abc9"
+      ],
+      "binary_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "flag": "-abc9",
+      "log_sha256": "f6607d7746da379ceb1a66ca4c8751565fcecf1235e692f29364682a19762847",
+      "observed_mapping": "abc9",
+      "return_code": 0,
+      "tool": "oss_yosys",
+      "version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)"
+    },
+    {
+      "argv": [
+        "/opt/oss-cad-suite/bin/yosys",
+        "-Q",
+        "-T",
+        "-l",
+        "/home/gabcro/.cache/processorci-perf/mapping-probe-20261219/oss_yosys_noabc9.log",
+        "-p",
+        "read_verilog top.v; synth_ecp5 -top top -noabc9"
+      ],
+      "binary_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "flag": "-noabc9",
+      "log_sha256": "b90308ad5ae15c7256a5195e830036d14ebd59d53db709096ecb83e5c576359a",
+      "observed_mapping": "abc9",
+      "return_code": 0,
+      "tool": "oss_yosys",
+      "version": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/bin/clang++ 21.1.8)"
+    },
+    {
+      "argv": [
+        "/home/gabcro/.cache/processorci-perf/tools/synlig-2d838ed/synlig/synlig",
+        "-Q",
+        "-T",
+        "-l",
+        "/home/gabcro/.cache/processorci-perf/mapping-probe-20261219/synlig_abc9.log",
+        "-p",
+        "read_verilog top.v; synth_ecp5 -top top -abc9"
+      ],
+      "binary_sha256": "88f7805ccdadeee0f0bc770af0cf3eee29ec7671ca0f38e2cae4cad5dee32b3c",
+      "flag": "-abc9",
+      "log_sha256": "2ada6b8210589cab952d1f64c0a727b1cc544ee07dcba884bf52b4762b6d3355",
+      "observed_mapping": "abc9",
+      "return_code": 0,
+      "tool": "synlig",
+      "version": "Synlig (git sha1 2d838edc9, g++ 12.2.0-14 -fPIC -O3)"
+    },
+    {
+      "argv": [
+        "/home/gabcro/.cache/processorci-perf/tools/synlig-2d838ed/synlig/synlig",
+        "-Q",
+        "-T",
+        "-l",
+        "/home/gabcro/.cache/processorci-perf/mapping-probe-20261219/synlig_noabc9.log",
+        "-p",
+        "read_verilog top.v; synth_ecp5 -top top -noabc9"
+      ],
+      "binary_sha256": "88f7805ccdadeee0f0bc770af0cf3eee29ec7671ca0f38e2cae4cad5dee32b3c",
+      "flag": "-noabc9",
+      "log_sha256": "5f4e672cad6fcaa2c6ba5a0887c7fc947a14ab38b6efe3e63fa17bd2621c3969",
+      "observed_mapping": "abc",
+      "return_code": 0,
+      "tool": "synlig",
+      "version": "Synlig (git sha1 2d838edc9, g++ 12.2.0-14 -fPIC -O3)"
+    }
+  ],
+  "source": "module top(input wire a,b, output wire y); assign y=a^b; endmodule\n",
+  "source_sha256": "79f5babea36a2aa229f5adbba0ed88dd8ec5732306d10ad0d697171b94d6ee6c"
+}

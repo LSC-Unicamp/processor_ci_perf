@@ -533,6 +533,13 @@ def test_fpga_records_the_parser_executable_and_mapping_that_succeeded(tmp_path,
             (tmp_path / 'build').mkdir(exist_ok=True)
             (tmp_path / 'build/rvbench_read_ok').touch()
             raise subprocess.CalledProcessError(2, command)
+        if script == 'yosys_verilog_noabc9.tcl':
+            (tmp_path / 'reports').mkdir(exist_ok=True)
+            (tmp_path / 'reports/colorlight_i9_synthesis.log').write_text(
+                'Executing ABC9_EXE pass (technology mapping using ABC9).\n')
+            (tmp_path / 'build/colorlight_i9.synth.json').write_text(json.dumps({
+                'modules': {'core': {'cells': {'lut': {'type': 'LUT4'}}}},
+            }))
 
     monkeypatch.setattr('core.fpga.run_cmd', fake_run)
     flow = YosysFlow(
@@ -549,7 +556,8 @@ def test_fpga_records_the_parser_executable_and_mapping_that_succeeded(tmp_path,
     assert recorded['requested_frontend'] == 'synlig'
     assert recorded['selected'] == {
         'parser': 'read_verilog_sv', 'executable': '/locked/synlig',
-        'mapping': 'abc', 'script': 'yosys_verilog_noabc9.tcl',
+        'mapping': 'abc9', 'script': 'yosys_verilog_noabc9.tcl',
+        'mapping_requested': 'abc', 'mapping_observed': True,
     }
     assert [attempt['return_code'] for attempt in recorded['attempts']] == [1, 2, 0]
     assert [attempt['read_completed'] for attempt in recorded['attempts']] == [
