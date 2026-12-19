@@ -22,6 +22,7 @@ from jinja2 import Environment, FileSystemLoader
 from asic_corpus_frontend import REVIEWED_KEYS as FRONTEND_KEYS, select_frontend_profile
 from asic_corpus_memory import PROFILES as MEMORY_PROFILES, select_memory_profile
 from asic_corpus_vhdl import EXPECTED as VHDL_PROFILES, convert_asic_vhdl
+from asic_published_riscuinho import prepare_published_riscuinho
 from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
                                        key_in_prepared_pair, prepare, sha)
 
@@ -84,7 +85,8 @@ def _filelist_path(path: str) -> str:
     return f'"{path}"' if any(char.isspace() for char in path) else path
 
 
-def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = None) -> dict:
+def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = None,
+            published_riscuinho_config: Path | None = None) -> dict:
     output = root / "runs" / f'{int(row["rank"]):02d}-{row["config_key"]}'
     if output.exists() and any(output.iterdir()):
         raise ValueError(f"result_directory_not_empty:{output}")
@@ -95,11 +97,31 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
     try:
         _, config = _config(row, root)
         result["config_sha256"] = row["config_sha256"]
-        prep_base = prepared_root if prepared_root and key_in_prepared_pair(row["config_key"]) else root
-        prepared = prepare(row, config, prep_base, output)
+        if published_riscuinho_config is not None:
+            published_profile = prepare_published_riscuinho(
+                row, BENCH, published_riscuinho_config,
+                PERF / "docs/phase0/artifacts", output)
+            prepared = {key: published_profile[key]
+                        for key in ("source_root", "source_revision", "preparation")}
+        else:
+            published_profile = None
+            prep_base = prepared_root if prepared_root and key_in_prepared_pair(row["config_key"]) else root
+            prepared = prepare(row, config, prep_base, output)
         result.update(prepared)
         source = Path(prepared["source_root"])
-        names, includes, defines, published_sha = _sources(row, config, source)
+        if published_profile:
+            names = published_profile["ordered_sources"]
+            includes = published_profile["include_dirs"]
+            defines = published_profile["defines"]
+            published_sha = published_profile["published_neutral_sha256"]
+            result["published_riscuinho_profile"] = {
+                "synth_memory_max_bits": published_profile["synth_memory_max_bits"],
+                "clock_port": published_profile["clock_port"],
+                "staged_image": published_profile["staged_image"],
+            }
+            result["staged_images"] = [published_profile["staged_image"]]
+        else:
+            names, includes, defines, published_sha = _sources(row, config, source)
         result["published_neutral_sha256"] = published_sha
         conversion = (convert_asic_vhdl(row, config, source, output, names)
                       if row["config_key"] in VHDL_PROFILES else None)
@@ -128,7 +150,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         result["defines"] = defines
         frontend_profile = (select_frontend_profile(row, config, source,
                                                     result["ordered_sources"], output)
-                            if row["config_key"] in FRONTEND_KEYS else None)
+                            if row["config_key"] in FRONTEND_KEYS and not published_profile
+                            else None)
         if frontend_profile:
             result["frontend_profile"] = frontend_profile
             if frontend_profile["profile_status"] != "selected":
@@ -180,6 +203,8 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         clock = config.get("clock_port")
         if memory_profile and memory_profile["clock_port"]:
             clock = memory_profile["clock_port"]
+        if published_profile:
+            clock = published_profile["clock_port"]
         result["clock_port"] = clock if isinstance(clock, str) and IDENTIFIER.fullmatch(clock) else None
         (output / "rtl.f").write_text("".join(_filelist_path(name) + "\n"
                                                for name in filelist_names))
@@ -197,7 +222,9 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                    "additional_lefs": False, "additional_libs": False,
                    "core_margin": 2, "core_utilization": 5, "place_density": 0.10,
                    "synth_hdl_frontend": "slang", "synth_mock_large_memories": "",
-                   "synth_memory_max_bits": (memory_profile["synth_memory_max_bits"]
+                   "synth_memory_max_bits": (published_profile["synth_memory_max_bits"]
+                                             if published_profile else
+                                             memory_profile["synth_memory_max_bits"]
                                              if memory_profile else "")}
         (output / "openroad.mk").write_text(env.get_template("openroad.j2").render(context))
         result["template_sha256"] = sha(PERF / "templates/openroad.j2")
@@ -215,9 +242,14 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
                 "--env", f"CLK_PORT={result['clock_port'] or 'clk'}",
                 "--env", "MAKEFLAGS=-j1", "--mount", f"type=bind,source={output},target=/work",
                 "--mount", f"type=bind,source={source},target=/source,readonly",
-                "--mount", f"type=bind,source={PERF},target=/perf,readonly",
-                "--workdir", "/work", IMAGE, "bash", "-c",
-                f"timeout {timeout} make -j1 --file={MAKEFILE} DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth"]
+                "--mount", f"type=bind,source={PERF},target=/perf,readonly"]
+        if published_profile:
+            argv.extend(["--mount", "type=bind,source="
+                         f"{published_profile['image_mount_source']},"
+                         f"target={published_profile['image_mount_target']},readonly"])
+        argv.extend(["--workdir", "/work", IMAGE, "bash", "-c",
+                     f"timeout {timeout} make -j1 --file={MAKEFILE} "
+                     "DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth"])
         result["argv"] = argv
         started = time.monotonic()
         with (output / "run.log").open("wb") as log:
@@ -258,15 +290,20 @@ def main() -> None:
     parser.add_argument("--timeout", type=int, default=120)
     parser.add_argument("--prepared-root", type=Path,
                         help="existing pinned VeeR-EL2 and CVA6 dependency preparation")
+    parser.add_argument("--published-riscuinho-config", type=Path,
+                        help="explicit current published RISCuinho patch/profile replay; rank 2 only")
     args = parser.parse_args()
     if args.timeout < 1 or args.start < 1 or args.stop > 30 or args.start > args.stop:
         parser.error("invalid rank range or timeout")
+    if args.published_riscuinho_config and (args.start, args.stop) != (2, 2):
+        parser.error("published RISCuinho replay requires --start 2 --stop 2")
     args.root.mkdir(parents=True, exist_ok=True)
     with AUDIT.open(newline="") as stream:
         rows = [row for row in csv.DictReader(stream)
                 if args.start <= int(row["rank"]) <= args.stop]
     for row in rows:
-        result = run_one(row, args.root, args.timeout, args.prepared_root)
+        result = run_one(row, args.root, args.timeout, args.prepared_root,
+                         args.published_riscuinho_config)
         print(f"{result['rank']:02d} {result['config_key']}: {result['status']} "
               f"{result.get('diagnostic', '')}", flush=True)
 
