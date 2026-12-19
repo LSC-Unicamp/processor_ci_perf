@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from asic_corpus_nf5 import select_nf5_frontend_profile
+
 
 _AQUILA_IMAGE = {
     "source": "hw/ip_repo/aquila/hdl/mem/uartboot.mem",
@@ -80,12 +82,6 @@ _PINNED = {
         "8a3cb864197b470d467f09acc6f5741a97eb6b9f37ede66d31f0b4aa0c413fc1",
         "unsupported", (), "mixed_blocking_and_nonblocking_in_cache",
     ),
-    "NF5": (
-        "303d5bc160a906c9f76b268e355a8f8a6784204d2b125032b9c9bf79caa7f629",
-        "d38d19de8cd7c27edff05fd9298e482ddae2366f",
-        "b55299d0848999f5f16147b1e22090907523f1b0f474ed00c9ca236148221c85",
-        "unsupported", (), "dcache_reset_loop_exceeds_frontend_unroll_limit",
-    ),
     "Anfield": (
         "cde8146452de29b9df6703963cd657021eb8c0b383f0551b8eea9635df5005d5",
         "81fd184e0c68f2f40647567e6f1b2a8ff2c72a7d",
@@ -114,7 +110,7 @@ _PINNED = {
     ),
 }
 
-REVIEWED_KEYS = frozenset(_PINNED)
+REVIEWED_KEYS = frozenset(_PINNED) | {"NF5"}
 
 
 def select_frontend_profile(
@@ -128,6 +124,8 @@ def select_frontend_profile(
     """
     _ = output
     key = row.get("config_key")
+    if key == "NF5":
+        return select_nf5_frontend_profile(row, config, source, ordered_sources)
     pinned = _PINNED.get(key)
     result = {
         "config_key": key,
