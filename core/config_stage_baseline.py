@@ -10,8 +10,10 @@ import base64
 import gzip
 import hashlib
 import json
+import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -77,9 +79,7 @@ def _check_revision(root: Path, revision: str,
                            capture_output=True, text=True, check=False)
     if dirty.returncode:
         raise BaselineError("tracked_source_status_failed", str(root))
-    if not dirty.stdout.strip():
-        if prepared is not None:
-            raise BaselineError("prepared_patch_missing", str(root))
+    if not dirty.stdout.strip() and prepared is None:
         return
     if prepared is None:
         raise BaselineError("tracked_source_dirty", str(root))
@@ -105,10 +105,45 @@ def _check_revision(root: Path, revision: str,
                    or re.fullmatch(r"[0-9a-f]{64}", value) is None
                    for mapping in (pins, after) for name, value in mapping.items())):
         raise BaselineError("invalid_prepared_source_pin", str(root))
-    diff = subprocess.run(["git", "-C", str(root), "diff", "--binary", "HEAD"],
-                          capture_output=True, check=False)
-    changed = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD"],
-                             capture_output=True, check=False)
+    def names(args: list[str]) -> set[str]:
+        listing = subprocess.run(["git", "-C", str(root), *args],
+                                 capture_output=True, check=False)
+        if listing.returncode:
+            raise BaselineError("prepared_source_listing_failed", str(root))
+        return set(listing.stdout.decode("utf-8", "surrogateescape").rstrip("\0").split("\0")) - {""}
+
+    tracked_head = names(["ls-tree", "-r", "--name-only", "-z", "HEAD"])
+    new_paths = set(touched) - tracked_head
+    extra_untracked = (names(["ls-files", "--others", "--exclude-standard", "-z"])
+                       | names(["ls-files", "--others", "--ignored",
+                                "--exclude-standard", "-z"])) - new_paths
+    staged_extra = names(["diff", "--cached", "--name-only", "-z", "HEAD"]) - set(touched)
+    if extra_untracked or staged_extra:
+        raise BaselineError("prepared_source_incomplete", str(root))
+    for name in new_paths:
+        if _file_sha(_source(root, name)) != after[name]:
+            raise BaselineError("prepared_source_changed", name)
+    if not dirty.stdout.strip() and not new_paths:
+        raise BaselineError("prepared_patch_missing", str(root))
+    # Keep the checkout index untouched. Intent-to-add in a private index makes
+    # reviewed ignored new files visible to git diff, preserving Git's exact
+    # patch formatting and the published patch digest.
+    with tempfile.TemporaryDirectory(prefix="perf-reviewed-index-") as temporary:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
+        init = subprocess.run(["git", "-C", str(root), "read-tree", "HEAD"],
+                              capture_output=True, check=False, env=env)
+        if init.returncode:
+            raise BaselineError("prepared_source_listing_failed", str(root))
+        if new_paths:
+            add = subprocess.run(["git", "-C", str(root), "add", "-N", "-f", "--",
+                                  *sorted(new_paths)], capture_output=True,
+                                 check=False, env=env)
+            if add.returncode:
+                raise BaselineError("prepared_patch_changed", str(root))
+        diff = subprocess.run(["git", "-C", str(root), "diff", "--binary", "HEAD"],
+                              capture_output=True, check=False, env=env)
+        changed = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD"],
+                                 capture_output=True, check=False, env=env)
     if (diff.returncode or changed.returncode or diff.stdout != diff_text.encode("utf-8")
             or _sha(diff.stdout) != patch_sha):
         raise BaselineError("prepared_patch_changed", str(root))
