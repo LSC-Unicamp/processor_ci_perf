@@ -131,6 +131,12 @@ def validate_hardware_replay(
     selected = fields[axis]
     for key in ("source_digest", "target_digest", "hardware_digest", "plan_digest", "build_id"):
         _digest(candidate.get(key))
+    if (not isinstance(original.get("board_id"), str)
+            or not original["board_id"]
+            or original.get("variant") != "hardware"
+            or candidate.get("board_id") != original["board_id"]
+            or candidate.get("variant") != "hardware"):
+        raise HardwareRepairError("hardware_board_identity_changed")
     if (candidate["build_id"] == original.get("build_id")
             or candidate["plan_digest"] == original.get("plan_digest")
             or any(candidate[key] != original.get(key) for key in fields.values() if key != selected)

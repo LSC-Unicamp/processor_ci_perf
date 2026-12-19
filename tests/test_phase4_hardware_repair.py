@@ -22,7 +22,8 @@ def _write(path: Path, value: dict) -> str:
 def test_wrong_artifact_requires_reviewed_single_axis_replay(tmp_path: Path) -> None:
     original = {"build_id": "1" * 64, "plan_digest": "2" * 64,
                 "source_digest": "3" * 64, "target_digest": "4" * 64,
-                "hardware_digest": "5" * 64}
+                "hardware_digest": "5" * 64,
+                "board_id": "colorlight_i9", "variant": "hardware"}
     receipt = tmp_path / "original.json"
     receipt_sha = _write(receipt, original)
     classification = classify_hardware_failure(
@@ -55,6 +56,10 @@ def test_wrong_artifact_requires_reviewed_single_axis_replay(tmp_path: Path) -> 
         validate_hardware_replay(classification["repair_proposal"],
                                  **{**args, "candidate": {**candidate,
                                       "source_digest": "9" * 64}})
+    with pytest.raises(HardwareRepairError, match="hardware_board_identity_changed"):
+        validate_hardware_replay(classification["repair_proposal"],
+                                 **{**args, "candidate": {**candidate,
+                                      "board_id": "other_board"}})
     with pytest.raises(HardwareRepairError, match="changed_replay_receipt"):
         validate_hardware_replay(classification["repair_proposal"],
                                  **{**args, "original_receipt_sha256": "0" * 64})
