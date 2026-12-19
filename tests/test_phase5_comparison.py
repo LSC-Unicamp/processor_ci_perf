@@ -74,3 +74,23 @@ def test_missing_identity_and_power_do_not_become_zero() -> None:
     assert "right:source_parameter_digest_unknown" in observed["reasons"]
     assert "left:metric_unavailable" in observed["reasons"]
     assert "activity_source_unknown" in observed["reasons"]
+
+
+def test_asic_power_rejects_changed_memory_and_activity() -> None:
+    left = _result()
+    left.pop("fpga_metrics")
+    left["asic"] = {"power": {"status": "estimated", "value_w": 1.2,
+                              "unit": "W"}}
+    profile = left["measurement_profile"]
+    profile["backend"] = "orfs-asap7"
+    profile["target"] = {"part": None, "pdk": "asap7", "corner": "BC"}
+    profile["activity_source"] = {"kind": "vcd", "sha256": "d" * 64,
+                                  "voltage_v": 0.77, "corner": "BC"}
+    profile["qualification_levels"] = ["activity_qualified_power"]
+    right = deepcopy(left)
+    right["measurement_profile"]["memory_model_fidelity"] = "substituted_unverified"
+    right["measurement_profile"]["activity_source"]["sha256"] = "e" * 64
+    observed = compare_measurements(left, right, metric_kind="power_w")
+    assert observed["compatible"] is False
+    assert {"memory_model_fidelity_mismatch", "activity_source_mismatch"} <= set(observed["reasons"])
+    assert observed["left_value"] is None
