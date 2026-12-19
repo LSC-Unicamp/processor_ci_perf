@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -128,6 +129,10 @@ def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = No
         result["makefile_sha256"] = sha(output / "openroad.mk")
         (output / "home").mkdir(exist_ok=True)
         (output / "cache").mkdir(exist_ok=True)
+        mem_kib = int(next(line.split()[1] for line in Path("/proc/meminfo").read_text().splitlines()
+                           if line.startswith("MemAvailable:")))
+        if mem_kib < 12 * 1024 * 1024 or shutil.disk_usage(output).free < 4 * 1024**3:
+            raise ValueError("insufficient_resources_for_asic_synthesis")
         argv = ["docker", "run", "--rm", "--init", "--memory=12g", "--memory-swap=24g",
                 "--cpus=2", "--user=1000:1000", "--env", "HOME=/work/home",
                 "--env", "XDG_CACHE_HOME=/work/cache", "--env", "NUM_CORES=1",
