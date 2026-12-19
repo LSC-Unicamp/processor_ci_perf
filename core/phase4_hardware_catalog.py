@@ -21,6 +21,10 @@ _PHASE0_RECEIPT_SHA = "255b7b58034c9fbe9b813f8516e09f7153aed85a6c5f74e06c5cb8a70
 _YOSYS_SHA = "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
 _NEXTPNR_SHA = "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836"
 _PACKER_SHA = "3485a54d9015b8f08a6ed1c22155ddc9b8b2d1f210997dd1c9a7c7e95ce86aec"
+_PICO_REPORT_SHA = "10b57fc54e173dc3f1cb917e6e51a69229f92c7164148d22169c2454279317ea"
+_PICO_REFERENCE_SHA = "b2973a417f7ae3b142165bc1bb665091928ea6d54dd5f775e07bd66d65f1a81d"
+_PICO_REPORT_ID = "d3dc6d8a9bff83a8824ffd4aa5462255868e8524f8a0ff0517c71d035d9b9df7"
+_PICO_REFERENCE_ID = "46ccda95e8e7e009f08303e74ac72dfb2fc6efc4d3905cf52fb9b74be9750038"
 
 
 def _sha(path: Path) -> str:
@@ -33,6 +37,7 @@ def build_picorv32_hardware_catalog(
     yosys_bin: Path, nextpnr_bin: Path, packer_bin: Path,
     wrapper_integration_report: Path | None = None,
     wrapper_integration_report_sha256: str | None = None,
+    wrapper_root: Path | None = None,
     temp_root: Path | None = None,
 ) -> dict[str, Any]:
     """Build one exact selection without claiming Wrapper admission."""
@@ -93,6 +98,20 @@ def build_picorv32_hardware_catalog(
               if wrapper_integration_report is not None else None)
     if report is not None and _sha(report) != wrapper_integration_report_sha256:
         raise ValueError("wrapper_integration_report_changed")
+    if wrapper_root is not None and Path(wrapper_root).is_symlink():
+        raise ValueError("invalid_wrapper_root")
+    selected_wrapper_root = wrapper_root.resolve(strict=True) if wrapper_root else None
+    reference = None
+    if selected_wrapper_root is not None:
+        if selected_wrapper_root.is_symlink() or not selected_wrapper_root.is_dir():
+            raise ValueError("invalid_wrapper_root")
+        reference = (selected_wrapper_root / "docs/evidence/picorv32_perf"
+                     / f"reference-{_PICO_REFERENCE_ID}.json")
+        selected_report = (selected_wrapper_root / "docs/evidence/picorv32_perf"
+                           / f"report-{_PICO_REPORT_ID}.json")
+        if (_sha(reference) != _PICO_REFERENCE_SHA
+                or _sha(selected_report) != _PICO_REPORT_SHA):
+            raise ValueError("selected_wrapper_reference_changed")
     environment = {
         "PATH": f"{yosys.parent}:/usr/bin:/bin",
         "PYTHONPATH": str(perf),
@@ -138,6 +157,9 @@ def build_picorv32_hardware_catalog(
         "phase0_hardware_receipt_sha256": _PHASE0_RECEIPT_SHA,
         "wrapper_integration_report": str(report) if report else None,
         "wrapper_integration_report_sha256": wrapper_integration_report_sha256,
+        "wrapper_root": str(selected_wrapper_root) if selected_wrapper_root else None,
+        "wrapper_integration_reference": str(reference) if reference else None,
+        "wrapper_integration_reference_sha256": _PICO_REFERENCE_SHA if reference else None,
         "tool_files": [
             {"role": "yosys", "path": str(yosys), "sha256": _YOSYS_SHA},
             {"role": "nextpnr-ecp5", "path": str(nextpnr), "sha256": _NEXTPNR_SHA},

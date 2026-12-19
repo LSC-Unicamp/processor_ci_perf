@@ -9,8 +9,10 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -34,6 +36,20 @@ _BENCH_REVISION = "28c952785eb2a98d0bbd4bfca1e2750dcc234f5c"
 _CORE_REVISION = "87c89acc18994c8cf9a2311e871818e87d304568"
 _PORTS = {"clk", "rst", "rx", "tx", "sck", "cs", "mosi", "miso", "rw", "intr"}
 _OUTPUTS = {"tx", "miso", "intr"}
+_PICO_REPORT_SHA = "10b57fc54e173dc3f1cb917e6e51a69229f92c7164148d22169c2454279317ea"
+_PICO_REFERENCE_SHA = "b2973a417f7ae3b142165bc1bb665091928ea6d54dd5f775e07bd66d65f1a81d"
+_PICO_REPORT_ID = "d3dc6d8a9bff83a8824ffd4aa5462255868e8524f8a0ff0517c71d035d9b9df7"
+_PICO_REFERENCE_ID = "46ccda95e8e7e009f08303e74ac72dfb2fc6efc4d3905cf52fb9b74be9750038"
+_WRAPPER_VERIFIER_SOURCE_SHA = {
+    "core/reporting/pico_directed.py": "50ff3affa9ee3d553acb2a37f3f96c168025a340a0b42c10466f0bc8dc05f88d",
+    "core/reporting/pico_directed_cli.py": "1ac9fe7bbf9ae1c47f651368b57c0330dbbcf5644d1a569e036a77d133711dc8",
+    "core/reporting/integration.py": "4a95abc3c071851258f4d6d8907495c4cf365262428f0c2d4a88ad33523c8650",
+    "core/workflow/pico_validation.py": "35cf40d02c5681f8c78be8f09126441223e2336b5f1d0bdd1efcad5ac6323e17",
+    "core/validation/wishbone_response_monitor.py": "ff67afdf1a9d175c0b92bae2a3353584fab78c1a8d1e59f73adcbd3f73722d6b",
+    "core/inputs/neutral_input.py": "1244715cbcf1d37fea3f4768a57848b9cff7b84b624628cc09beeb5b6f35794e",
+    "core/neutral_validation.py": "c5fe97e92778a7a4bf9874354b15ef74f4b36be2a9b2edf780cafb91afc650d5",
+    "core/hdl_process.py": "56d842a568ef4e25c23e14b260d2698366c11535e718d736e08abd5b19177cbc",
+}
 
 
 def _sha(raw: bytes) -> str:
@@ -184,6 +200,48 @@ def _mapped_graph(perf_root: Path, v2: Mapping[str, Any], profile: Mapping[str, 
 
 
 def _wrapper_admission(record: Mapping[str, Any], inputs: Mapping[str, Any]) -> tuple[str, str | None]:
+    reference = record.get("wrapper_integration_reference")
+    if reference:
+        root = Path(record.get("wrapper_root") or "")
+        if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+            raise Phase1ServiceError("missing_wrapper_root", "picorv32")
+        expected_reference = (root / "docs/evidence/picorv32_perf"
+                              / f"reference-{_PICO_REFERENCE_ID}.json")
+        expected_report = (root / "docs/evidence/picorv32_perf"
+                           / f"report-{_PICO_REPORT_ID}.json")
+        if (Path(reference) != expected_reference
+                or record.get("wrapper_integration_reference_sha256") != _PICO_REFERENCE_SHA):
+            raise Phase1ServiceError("unreviewed_wrapper_reference", "picorv32")
+        _pinned(expected_reference, _PICO_REFERENCE_SHA, "Pico reference")
+        _pinned(expected_report, _PICO_REPORT_SHA, "Pico report")
+        for relative, digest in _WRAPPER_VERIFIER_SOURCE_SHA.items():
+            _pinned(root / relative, digest, relative)
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(root) + (os.pathsep + env["PYTHONPATH"]
+                                         if env.get("PYTHONPATH") else "")
+        argv = [sys.executable, "-m", "core.reporting.pico_directed_cli", "verify",
+                "--reference", str(expected_reference),
+                "--config", str(record["config"]),
+                "--source-root", str(inputs["source_root"]),
+                "--wrapper-root", str(root), "--consumer", "perf"]
+        try:
+            checked = subprocess.run(argv, cwd=root, env=env, capture_output=True,
+                                     text=True, timeout=20, check=False)
+            result = json.loads(checked.stdout)
+        except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+            raise Phase1ServiceError("wrapper_reference_verifier_failed", "picorv32") from exc
+        identity = result.get("identity") if isinstance(result, dict) else None
+        if (checked.returncode != 0 or result.get("status") != "verified"
+                or not isinstance(identity, Mapping)
+                or identity.get("report_id") != _PICO_REPORT_ID
+                or identity.get("status_level") != "directed"
+                or identity.get("consumer") != "perf"
+                or identity.get("source_revision") != _CORE_REVISION
+                or identity.get("wrapper_sha256") != _WRAPPER_SHA
+                or identity.get("config_sha256") != _CONFIG_SHA
+                or identity.get("source_list_digest") != inputs["effective_job"]["source_list_digest"]):
+            raise Phase1ServiceError("unqualified_wrapper_reference", "picorv32")
+        return "accepted", _PICO_REPORT_ID
     path = record.get("wrapper_integration_report")
     digest = record.get("wrapper_integration_report_sha256")
     if not path or not digest:
