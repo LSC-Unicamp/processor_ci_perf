@@ -28,7 +28,9 @@ top with 2,617 cells, including 1,455 LUT4, 716 TRELLIS_FF and 41
 TRELLIS_DPR16X4.
 
 Nextpnr used the explicit `clk_i` 25 MHz clock-only LPF and the checked ECP5
-45F part. It printed a maximum-frequency estimate before aborting with
+45F part. It accepted the target settings, placed the out-of-context core,
+and completed routing of 8,743 arcs. It printed a post-route maximum-frequency
+estimate and slack histogram before aborting with
 `std::invalid_argument` / `stoi`. It wrote no place-route report, and the
 PNR JSON is zero bytes. Perf returned success through its documented
 synthesis-utilization fallback and emitted a CSV containing 1,455
@@ -37,6 +39,15 @@ The printed clock estimate is not a valid placed timing result. The missing
 memory row is not proof of zero memory use: the synth top contains 41
 TRELLIS_DPR16X4 cells, so memory accounting requires separate P3C review.
 No bitstream was built.
+
+Saved evidence narrows the failure to after routing and timing text, before
+the requested report and PNR JSON were completed. The installed nextpnr
+binary is stripped, and the job retained no core dump or backtrace. The
+converted netlist was accepted through synthesis and routing, so the failure
+is not a parse rejection. The exact `stoi` call and input that triggered it
+cannot be identified from these artifacts. A design-specific netlist/name
+interaction or a nextpnr post-route reporting/output defect remains possible;
+the target options were accepted through routing. No second run was made.
 
 The run proves that this pinned candidate can convert and synthesize in the
 installed frontend. It does not establish why nextpnr aborted, placed
