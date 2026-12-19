@@ -32,3 +32,31 @@ plan admits these derived files yet. A qualifying stage job must separately
 bind the converted file to its original VHDL source receipt, ASIC clock and
 target, memory policy, and design-preservation evidence. This conversion
 alone supplies no mapped area, timing, physical, or behavioral claim.
+
+## Bounded ASIC synthesis rerun
+
+The exploratory corpus runner later consumed each newly converted file as
+`/work/vhdl_converted.v` in its Slang/ASAP7 ORFS synthesis job. These three
+jobs ran serially under
+`/home/gabcro/.cache/processorci-perf/corpus30-asic-vhdl-rerun-20261219/`.
+The result receipts pin the exact original sources, conversion, filelist,
+template, Docker image and command. The conversion inputs are selected
+diagnostic profiles, not neutral-job ASIC service selections.
+
+| Core | ORFS result | Result JSON SHA-256 |
+| --- | --- | --- |
+| NEORV32 | `synthesis_completed`; exit 0, fresh synthesis statistics SHA-256 `d88cc8182ac5092a8ab5201ef7371c0256483aeeca6d398ad9c4cb3c86b2440e` and zero-problem check SHA-256 `d65e9838b8ae8683807ab7ff2e3a32a35f4a6e2519576288b2b535b264b1cf12` | `749e6fdbe3776fea28733ccedfe15809908a8e5718f8f115a610fdf9fd9bc1fd` |
+| NOEL-V | Converted source reached synthesis; exit 2 at `Synthesized memory size 4096 exceeds SYNTH_MEMORY_MAX_BITS` | `d854981606d655a7b24ace15d45c24431ca13a0ec7e8554066fd5fdd237c04b2` |
+| ReonV | Converted source reached synthesis; exit 2 at the same memory-limit diagnostic | `c56c72ab70a77dab3764a6cc5257927048e128de3e626977fdfd5ec090a4715e` |
+
+The two failures produced Yosys inferred-memory records. NOEL-V's
+`mem.json` SHA-256 is
+`30d6b38dd874d57c2051770cc5040f23c4b6b7ab41f4bfaf8defaedd6ef3c10b`:
+62 `$mem_v2` cells, 364,353 total bits, and a largest 512 by 32-bit cache
+array of 16,384 bits. ReonV's `mem.json` SHA-256 is
+`d41a6a63db718687956688080ef4230143a29f9057cf6ff6090d7241ee237d81`:
+one 136 by 32-bit register-file array of 4,352 bits. Given the current
+strict policy that the cap must exceed both the largest and total inferred
+bits, 524,288 bits for NOEL-V and 8,192 for ReonV are source-specific next
+limit candidates. Neither value selects a physical memory macro or proves a
+completed synthesis job.
