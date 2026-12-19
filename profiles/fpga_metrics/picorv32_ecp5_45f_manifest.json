@@ -1,0 +1,68 @@
+{
+  "kind": "perf-fpga-metrics-manifest",
+  "schema_version": "1.0.0",
+  "stage": "fpga_metrics",
+  "target_profile_digest": "5844551bef113ba0297ee0bb61ea219b958d53e7c034b1c556a2b9a6f534eb38",
+  "phase0_receipt_sha256": "5c2faf9b704239d396265700cfd030cdc0f179450353831cd42eef07ac729f1d",
+  "neutral_config_sha256": "71b671e2b0ababa573fcfc40dcabff08a7139ec567f0e9008acc76da7ed86867",
+  "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "top": "picorv32",
+  "ordered_sources": [
+    {
+      "path": "picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "owner": "Discover published core config"
+    }
+  ],
+  "part": "ecp5-45f",
+  "package": "CABGA381",
+  "speed": "6",
+  "backend": "yosys-nextpnr-ecp5",
+  "platform": "colorlight_i9",
+  "frontend": "read_verilog_sv",
+  "mapping": "abc9",
+  "tool_files": [
+    {
+      "role": "yosys",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/yosys",
+      "sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "version": "0.69+274"
+    },
+    {
+      "role": "nextpnr-ecp5",
+      "path": "/home/gabcro/Code/Processor_CI/RV-Bench/toolchain/oss-cad-suite/bin/nextpnr-ecp5",
+      "sha256": "ca7e27ea434997fd00996f80354e2e16f166070692c292678fe305761915d836",
+      "version": "nextpnr-0.11.1-59-g837d0eed"
+    }
+  ],
+  "assets": {
+    "constraint": {
+      "owner": "Perf target profile",
+      "sha256": "d3e79b97ea359ca98eb8a32e2cef62e3b415fb8794a242856552ee69b637352c"
+    },
+    "memory_images": [],
+    "primitive_models": [],
+    "vhdl_conversion": null,
+    "vhdl_libraries": {},
+    "latches": "reject"
+  },
+  "clock": {
+    "port": "clk",
+    "period_ns": 40,
+    "provenance": "out_of_context_name_inferred",
+    "board_pin_binding": false
+  },
+  "support": {
+    "advertised": true,
+    "installed": true,
+    "build_capable": true,
+    "metrics_capable": true,
+    "bitstream_capable": "unverified_for_core_only",
+    "board_tested": false
+  },
+  "limits": {
+    "wall_seconds": 180,
+    "memory_bytes": 2147483648,
+    "workers": 1
+  }
+}
