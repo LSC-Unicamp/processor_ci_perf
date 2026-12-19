@@ -1,0 +1,194 @@
+"""Attempt ORFS/ASAP7 synthesis for the audited 30-core corpus.
+
+This is an exploratory synthesis boundary, not a qualified ASIC target job.
+Every result retains its exact input and command; missing stage evidence fails
+closed. Physical stages and timing are deliberately outside this runner.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
+
+from run_real_core_fpga_corpus import (AUDIT, BENCH, BENCH_REVISION, PERF,
+                                       key_in_prepared_pair, prepare, sha)
+
+IMAGE = "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c"
+MAKEFILE = "/rv-bench/toolchain/openroad-flow-scripts/flow/Makefile"
+IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:=[A-Za-z0-9_.+\-]+)?\Z")
+
+
+def _config(row: dict, root: Path) -> tuple[Path, dict]:
+    path = BENCH / row["config_path"]
+    if not path.is_file() or sha(path) != row["config_sha256"]:
+        path = root / "release-configs" / f'{row["config_key"]}.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file():
+            with path.open("wb") as stream:
+                subprocess.run(["git", "-C", str(BENCH), "show",
+                                f'{BENCH_REVISION}:{row["config_path"]}'],
+                               stdout=stream, check=True)
+    if sha(path) != row["config_sha256"]:
+        raise ValueError("audited_config_changed")
+    return path, json.loads(path.read_text())
+
+
+def _sources(row: dict, config: dict, source: Path) -> tuple[list[str], list[str], list[str], str | None]:
+    key = row["config_key"]
+    published = PERF.parent / "processor_ci_discover/published/core-config/perf/v1" / f"{key.lower()}.json"
+    if published.is_file():
+        neutral = json.loads(published.read_text())
+        if neutral.get("source_revision") != row["source_revision"]:
+            raise ValueError("published_source_revision_mismatch")
+        sets = neutral["source_sets"]
+        stage = sets.get("stages", {}).get("asic", {})
+        names = stage.get("ordered_override", {}).get("files")
+        if names is None:
+            excludes = set(stage.get("exclude", []))
+            names = [name for name in [*sets["files"], *stage.get("include", [])]
+                     if name not in excludes]
+        includes = sets.get("include_dirs", [])
+        defines = neutral.get("tool_options", {}).get("asic", {}).get("defines", [])
+        published_sha = sha(published)
+    else:
+        names = [item if isinstance(item, str) else item["file"] for item in config["files"]]
+        includes = config.get("include_dirs") or []
+        defines = config.get("defines") or []
+        published_sha = None
+    if (not names or len(set(names)) != len(names)
+            or any(not isinstance(name, str) or not (source / name).is_file() for name in names)):
+        raise ValueError("missing_or_duplicate_selected_source")
+    if any(not (source / name).is_dir() for name in includes):
+        raise ValueError("missing_include_dir")
+    if any(not isinstance(item, str) or not IDENTIFIER.fullmatch(item) for item in defines):
+        raise ValueError("unsupported_define")
+    return names, includes, defines, published_sha
+
+
+def _filelist_path(path: str) -> str:
+    if any(char in path for char in ('\n', '\r', '"', "'", '\\')):
+        raise ValueError("unsupported_filelist_path")
+    return f'"{path}"' if any(char.isspace() for char in path) else path
+
+
+def run_one(row: dict, root: Path, timeout: int, prepared_root: Path | None = None) -> dict:
+    output = root / "runs" / f'{int(row["rank"]):02d}-{row["config_key"]}'
+    if output.exists() and any(output.iterdir()):
+        raise ValueError(f"result_directory_not_empty:{output}")
+    output.mkdir(parents=True, exist_ok=True)
+    result = {"rank": int(row["rank"]), "config_key": row["config_key"],
+              "top": row["top_module"], "stage": "orfs_asap7_synth_only",
+              "qualification": "exploratory", "status": "unstarted"}
+    try:
+        _, config = _config(row, root)
+        result["config_sha256"] = row["config_sha256"]
+        prep_base = prepared_root if prepared_root and key_in_prepared_pair(row["config_key"]) else root
+        prepared = prepare(row, config, prep_base, output)
+        result.update(prepared)
+        source = Path(prepared["source_root"])
+        names, includes, defines, published_sha = _sources(row, config, source)
+        result["published_neutral_sha256"] = published_sha
+        result["ordered_sources"] = [{"path": name, "sha256": sha(source / name)} for name in names]
+        result["include_dirs"] = includes
+        result["defines"] = defines
+        if any(Path(name).suffix.lower() in {".vhd", ".vhdl"} for name in names):
+            raise ValueError("vhdl_asic_conversion_not_selected")
+        if any(Path(name).suffix.lower() not in {".v", ".sv", ".vh", ".svh"} for name in names):
+            raise ValueError("non_verilog_selected_source")
+
+        # The production ASIC template and ORFS synthesis target are used, but
+        # a clock is source-backed only for configs that explicitly declare it.
+        clock = config.get("clock_port")
+        result["clock_port"] = clock if isinstance(clock, str) and IDENTIFIER.fullmatch(clock) else None
+        (output / "rtl.f").write_text("".join(_filelist_path(f"/source/{name}") + "\n"
+                                               for name in names))
+        env = Environment(loader=FileSystemLoader(str(PERF / "templates")),
+                          trim_blocks=True, lstrip_blocks=True)
+        context = {"design_name": row["top_module"], "design_nickname": row["top_module"],
+                   "platform": "asap7", "synth_hierarchical": True,
+                   "synth_min_keep_size": 10, "include_dirs": [f"/source/{name}" for name in includes],
+                   "verilog_files_file": "/work/rtl.f", "verilog_files": [],
+                   "sdc_file": "/perf/constraints/openroad.sdc",
+                   "synth_slang_args": " ".join(f"-D {value}" for value in defines),
+                   "slang_diag_json": "", "verilog_top_params": [],
+                   "additional_lefs": False, "additional_libs": False,
+                   "core_margin": 2, "core_utilization": 5, "place_density": 0.10,
+                   "synth_hdl_frontend": "slang", "synth_mock_large_memories": "",
+                   "synth_memory_max_bits": ""}
+        (output / "openroad.mk").write_text(env.get_template("openroad.j2").render(context))
+        result["template_sha256"] = sha(PERF / "templates/openroad.j2")
+        result["filelist_sha256"] = sha(output / "rtl.f")
+        result["makefile_sha256"] = sha(output / "openroad.mk")
+        (output / "home").mkdir(exist_ok=True)
+        (output / "cache").mkdir(exist_ok=True)
+        argv = ["docker", "run", "--rm", "--init", "--memory=12g", "--memory-swap=24g",
+                "--cpus=2", "--user=1000:1000", "--env", "HOME=/work/home",
+                "--env", "XDG_CACHE_HOME=/work/cache", "--env", "NUM_CORES=1",
+                "--env", f"CLK_PORT={result['clock_port'] or 'clk'}",
+                "--env", "MAKEFLAGS=-j1", "--mount", f"type=bind,source={output},target=/work",
+                "--mount", f"type=bind,source={source},target=/source,readonly",
+                "--mount", f"type=bind,source={PERF},target=/perf,readonly",
+                "--workdir", "/work", IMAGE, "bash", "-c",
+                f"timeout {timeout} make -j1 --file={MAKEFILE} DESIGN_CONFIG=/work/openroad.mk check-yosys check-openroad synth"]
+        result["argv"] = argv
+        started = time.monotonic()
+        with (output / "run.log").open("wb") as log:
+            try:
+                completed = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT,
+                                           timeout=timeout + 30)
+                result["exit_code"] = completed.returncode
+            except subprocess.TimeoutExpired:
+                result["exit_code"] = 124
+        result["wall_seconds"] = round(time.monotonic() - started, 3)
+        result["log_sha256"] = sha(output / "run.log")
+        synth = output / "reports" / "asap7" / row["top_module"] / "base" / "synth_stat.txt"
+        check = synth.with_name("synth_check.txt")
+        result["synth_stat_sha256"] = sha(synth) if synth.is_file() else None
+        result["synth_check_sha256"] = sha(check) if check.is_file() else None
+        clean_check = (check.is_file() and
+                       "Found and reported 0 problems." in check.read_text(errors="replace"))
+        result["status"] = ("synthesis_completed" if result["exit_code"] == 0 and
+                            result["synth_stat_sha256"] and clean_check
+                            else "timeout" if result["exit_code"] == 124 else "synthesis_failed")
+        if result["status"] == "synthesis_failed":
+            lines = (output / "run.log").read_text(errors="replace").splitlines()
+            result["diagnostic"] = next((line.strip()[:600] for line in reversed(lines)
+                                         if re.search(r"Error:|ERROR:|fatal|No rule to make target", line)),
+                                        lines[-1][:600] if lines else "empty_log")
+    except Exception as exc:
+        result["status"] = "preflight_blocked"
+        result["diagnostic"] = str(exc)
+    (output / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--start", type=int, default=1)
+    parser.add_argument("--stop", type=int, default=30)
+    parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--prepared-root", type=Path,
+                        help="existing pinned VeeR-EL2 and CVA6 dependency preparation")
+    args = parser.parse_args()
+    if args.timeout < 1 or args.start < 1 or args.stop > 30 or args.start > args.stop:
+        parser.error("invalid rank range or timeout")
+    args.root.mkdir(parents=True, exist_ok=True)
+    with AUDIT.open(newline="") as stream:
+        rows = [row for row in csv.DictReader(stream)
+                if args.start <= int(row["rank"]) <= args.stop]
+    for row in rows:
+        result = run_one(row, args.root, args.timeout, args.prepared_root)
+        print(f"{result['rank']:02d} {result['config_key']}: {result['status']} "
+              f"{result.get('diagnostic', '')}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
