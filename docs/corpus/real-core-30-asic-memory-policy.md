@@ -80,6 +80,7 @@ the generated Yosys structural check completed; reaching ABC alone does not.
 | ReonV | 8,192 | 0 / 16.97 s | Cleared | Synthesis completed; check 0 problems |
 | NOEL-V | 524,288 | 124 / 180.74 s | Cleared | ABC mapping; no final check |
 | e603_hbird, current ORFS image | 1,048,576 | 124 / 900.58 s | Cleared | Second ABC extraction; no final check |
+| e603_hbird, same current image and inputs | 1,048,576 | 0 / 1,565.09 s | Cleared | Synthesis completed; check 0 problems |
 
 The ReonV and NOEL-V reruns reused their exact converted Verilog bytes and
 original checked VHDL source lists. Their selector returns both the raw
@@ -115,12 +116,23 @@ was emitted.
 | `22-NOEL-V` | `770e48fd00af34136d99d2d8049cfff0819b7b46419b026eb280eb003305d612` | None |
 | `08-tinyriscv-longer-cap` | `43dd94128cbd803a186f1242d4860c5b1279ffcaeaddde047e9b2c9686c7b42a` | None |
 | `05-e603_hbird` | `6a8e2f044be36f99fd2b075eadf22d51a3350be32aec71809781296425607740` | None |
+| `05-e603_hbird-longer-cap` | `ac244b79734eb42dff0625959a63f757d72b114387356e831465a97bc4599088` | `2bab9a0bfe2bbe26d28043343d397d1944d985af3834825270c7b5e68a883525` |
 
 The current e603 job rechecked seven neutral source files and inserted the
 separately pinned target-owned `std_lvt.v` file at index five. It used the
 current corpus ORFS image, `core_clk_aon`, and the reviewed 1,048,576-bit
-limit. It hit its 900-second cap in the second ABC extraction, so the prior
-completed job under an older image does not establish a completed synthesis
-for this current-image replay. One final replay with only the cap raised to
-1,800 seconds is running in a separate cache root; its outcome will be
-recorded separately.
+limit. It hit its 900-second cap in the second ABC extraction. One final
+fresh-root replay with only the cap raised to 1,800 seconds completed at
+1,565.09 seconds under the same 12 GiB/24 GiB container limits. The checked
+`rtl.f` and `openroad.mk` SHA-256 values were
+`6345ba628ab05f190a9f998f6620b806c8edd2ababe57de9d28521397fc79da8`
+and `6102914b8f2cea39a2ea95ec0f8bd93dc4450d01454188885ef15b41495fa026`
+in both runs. The final `synth_stat.txt` SHA-256 is
+`2052adeba3ae70b7d712423a548267cb30ea2839b769cb45880fc98fb40e01e8`;
+the final receipt SHA-256 is
+`14047741ad6d58093216619e8aa4b9abd46a8ec3e2e1bc36f0cd25f982a44de9`.
+The raw result is at
+`/home/gabcro/.cache/processorci-perf/asic-memory-reruns-20261219/05-e603_hbird-longer-cap/result.json`.
+This establishes completed mapped synthesis for the exact current-image
+target job, while physical memory choice, area suitability and timing remain
+outside this check. No further retry was made.
