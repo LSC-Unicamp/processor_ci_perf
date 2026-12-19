@@ -1,6 +1,6 @@
 # Phase 5 frozen-check status
 
-The frozen denominator remains 12 checks. Eleven have selected evidence; **P5B-01 remains open** because the only genuine Vivado raw report available here is an external EQY example, not a selected neutral Perf Vivado route. Vivado is not installed on this host. Phase 5 is not closed, and no cross-target ranking is released.
+The frozen denominator remains 12 checks. Eleven have selected evidence; **P5B-01 remains open** because the only genuine Vivado raw report available here is an external EQY example, not a selected neutral Perf Vivado route. [Vivado 2024.2 is registered](vivado_install_probe.json) on an unmounted volume, so its binary cannot currently be run. Phase 5 is not closed, and no cross-target ranking is released.
 
 | Check | Status | Evidence |
 | --- | --- | --- |
@@ -17,4 +17,4 @@ The frozen denominator remains 12 checks. Eleven have selected evidence; **P5B-0
 | P5D-02 | Complete | [Two fresh selected, directly comparable Pico ECP5 results and mutation controls](comparison_checkpoint.md) |
 | P5D-03 | Complete | [Independent raw ASIC/FPGA, archive, source/target and historical-drift review](comparison_checkpoint.md) |
 
-The remaining decision is concrete: either supply a Vivado installation and an exact selected neutral job with implementation reports for P5B-01 as frozen, or explicitly amend that one check to accept the archived real Vivado optimized-utilization format as a partial parser qualification while leaving neutral Vivado metrics unsupported. Neither choice changes the other 11 checks or claims placed Vivado timing from the example.
+The immediate need is access to the registered Vivado binary or another verified installation. Once mounted, a selected neutral job with implementation reports can be attempted for P5B-01 as frozen. An explicit scope amendment remains an alternative if that installation is unavailable; the external example alone cannot claim placed Vivado timing.

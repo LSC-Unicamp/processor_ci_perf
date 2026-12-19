@@ -1,0 +1,21 @@
+{
+  "kind": "perf-vivado-installation-probe",
+  "schema_version": "1.0.0",
+  "observed_date": "2026-12-19",
+  "registry_path": "/home/gabcro/.Xilinx/registry/installedSW.xml",
+  "registry_sha256": "26c53e19007e7ab49a0c2c32bded88496444a15ecae51c0456c237810f766321",
+  "registered_product": "Vivado ML Standard",
+  "registered_version": "2024.2",
+  "registered_installation_root": "/run/media/gabcro/cum_starved_beast/opt/Xilinx",
+  "expected_binary": "/run/media/gabcro/cum_starved_beast/opt/Xilinx/Vivado/2024.2/bin/vivado",
+  "block_device": "/dev/nvme0n1p2",
+  "filesystem": "ntfs",
+  "block_label": "cum_starved_beast",
+  "volume_mounted": false,
+  "expected_binary_accessible": false,
+  "binary_on_path": false,
+  "runtime_version_verified": false,
+  "license_verified": false,
+  "read_only_mount_attempt": "udisksctl waited for polkit authorization and was canceled without mounting",
+  "selected_neutral_job_available": false
+}

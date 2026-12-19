@@ -73,16 +73,17 @@
       "backend": "vivado",
       "target_id": "digilent_nexys4_ddr",
       "advertised": true,
-      "installed": false,
+      "installed": true,
+      "accessible": false,
       "build_capable": false,
       "metrics_capable": false,
       "bitstream_capable": false,
       "board_tested": false,
       "report_kinds": [],
-      "metrics_reason": "selected_parser_and_target_unqualified",
-      "host_probe": "vivado_absent_from_PATH_2026-12-19",
-      "qualification": "legacy_generator_only; no_selected_neutral_target_job",
-      "evidence": ["core/board_defines.py", "docs/phase1/legacy-parity-matrix.md", "docs/phase0/compile-path-baseline.md"]
+      "metrics_reason": "vivado_installation_volume_unmounted",
+      "host_probe": "Vivado ML Standard 2024.2 registered on /dev/nvme0n1p2; binary inaccessible while volume is unmounted",
+      "qualification": "registered_installation_inaccessible; legacy_generator_only; no_selected_neutral_target_job",
+      "evidence": ["core/board_defines.py", "docs/phase1/legacy-parity-matrix.md", "docs/phase0/compile-path-baseline.md", "docs/phase5/vivado_install_probe.json"]
     },
     {
       "backend": "gowin",

@@ -206,7 +206,8 @@ def load_capability_matrix(path: Path) -> dict[str, Any]:
         if (None in key or key in seen or
                 any(type(row.get(field)) is not bool for field in
                     ("advertised", "installed", "build_capable", "metrics_capable",
-                     "bitstream_capable", "board_tested"))):
+                     "bitstream_capable", "board_tested"))
+                or ("accessible" in row and type(row["accessible"]) is not bool)):
             raise MeasurementProfileError("invalid_capability_matrix")
         seen.add(key)
     return matrix
@@ -228,6 +229,9 @@ def metric_capability(matrix: Mapping[str, Any], *, backend: str,
     report_kinds = row.get("report_kinds")
     if not row.get("installed"):
         return {"status": "unsupported", "reason": "tool_not_installed"}
+    if row.get("accessible") is False:
+        return {"status": "unsupported",
+                "reason": row.get("metrics_reason", "tool_inaccessible")}
     if not row.get("metrics_capable") or not isinstance(report_kinds, list) or metric_kind not in report_kinds:
         return {"status": "unsupported", "reason": row.get("metrics_reason", "metric_not_qualified")}
     return {"status": "supported", "target_id": target_id,

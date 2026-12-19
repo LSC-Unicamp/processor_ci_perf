@@ -40,7 +40,7 @@ timing and power remain unavailable.
 
 [The v1 matrix](../../profiles/measurement_capabilities/v1.json) is a
 2026-12-19 selected-host and checked-job snapshot, SHA-256
-`2b157f0f28a1ab0b9f6135803a3328a2a36ec45e48347c4e4be85bf93e87bba5`.
+`13e517e7bddf159614cda6bdcb333bd18b90e7d0cff9bb47421293c550a7c01b`.
 It distinguishes advertised, installed, build-capable, metrics-capable,
 bitstream-capable and board-tested status for seven exact backend/target
 pairs. The ECP5 core-only metrics target has placed utilization and
@@ -50,15 +50,18 @@ NEORV32 ECP5 target has synthesis-only utilization. The two ORFS/ASAP7
 entries distinguish finish-stage Pico metrics from synthesis-only
 `riscv_fpga` macro area. These statuses do not transfer to unlisted cores.
 
-The source advertises Vivado, but `vivado` is absent from this host's PATH
-and no selected neutral Vivado target job exists. `/usr/bin/gw_sh` resolves
+The [installation probe](vivado_install_probe.json) found Vivado ML Standard
+2024.2 registered on an external NTFS volume. That volume is unmounted, so
+the binary is inaccessible and `vivado` is absent from PATH; runtime version
+and licensing remain unverified. No selected neutral Vivado target job exists.
+`/usr/bin/gw_sh` resolves
 to `/opt/gowin-eda-edu-ide/bin/gw_sh`, SHA-256
 `9dce00756a67283dbf8d04cbeb3cc81ae43c352cc7af1555d830b7ca6beb1f4a`;
 that is executable presence only, not a qualified Gowin build. Gowin's
 current `report()` implementation is empty. `metric_capability` therefore
 returns `unsupported` with `missing_report_implementation` for Gowin
-metrics; unlisted targets and unavailable Vivado tools also return explicit
-unsupported reasons. A capability decision is separate from an individual
+metrics; unlisted targets and the currently inaccessible Vivado installation
+also return explicit unsupported reasons. A capability decision is separate from an individual
 result's qualification level.
 
 Three focused identity/capability tests pass. The directly implicated ASIC
