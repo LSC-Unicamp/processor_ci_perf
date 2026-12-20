@@ -15,4 +15,6 @@ The local state root is `/home/gabcro/.cache/processorci-perf/mcp-selected-corpu
 
 The successful RISCuinho synthesis took 1:05.38 with 1,151,504 KiB maximum process RSS. The e603 synthesis took 22:57.62 with 9,191,968 KiB maximum process RSS. Both used one ORFS Make worker. The reported cell counts include mapped hierarchy; they are not physical area or functional checks.
 
+After completion, the shared CLI and in-process FastMCP facade independently returned `readmem_image` and `memory_size_limit` from the pinned failures, and `qualified_stage_result` with the respective mapped-cell counts from both replays. The focused selected-catalog and repair suites passed 26 tests; syntax and staged diff checks were clean.
+
 These outcomes establish selected synthesis and repair attribution only. They do not qualify physical placement, timing, power, core correctness, or general repair of arbitrary RTL. The local private source worktrees and ORFS image must be available for replay; missing or changed inputs fail closed.
