@@ -61,7 +61,8 @@ _CHANGE_KIND = {"source_closure": "source", "integration": "source",
 def classify_asic_failure(*, plan_digest: str, input_digest: str,
                           argv: list[str], last_stage: str,
                           stdout: bytes, stderr: bytes,
-                          execution_status: str) -> dict[str, Any]:
+                          execution_status: str,
+                          saved_logs: Mapping[str, bytes] | None = None) -> dict[str, Any]:
     """Return the first classified line from one exact failed ASIC command."""
     if (not isinstance(plan_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", plan_digest)
             or not isinstance(input_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", input_digest)
@@ -77,10 +78,24 @@ def classify_asic_failure(*, plan_digest: str, input_digest: str,
     if execution_status == "unsupported":
         return {"code": "unsupported", "owner": None, "first_match": None,
                 "repair_proposal": None}
-    for stream_name, raw in (("stderr", stderr), ("stdout", stdout)):
-        for number, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
-            for pattern, code, owner, gate in _RULES:
-                if pattern.search(line):
+    if saved_logs is not None and (not isinstance(saved_logs, Mapping)
+            or any(not isinstance(name, str) or not name
+                   or type(raw) is not bytes for name, raw in saved_logs.items())):
+        raise AsicRepairError("invalid_evidence", "saved logs")
+    streams = [("stderr", stderr), ("stdout", stdout),
+               *((name, raw) for name, raw in (saved_logs or {}).items())]
+    # A failed OpenROAD job can emit a matching warning immediately before its
+    # fatal error. Attribute the error when present, retaining warning-only
+    # failures as a fallback for other toolchains.
+    for warnings_only in (False, True):
+        for stream_name, raw in streams:
+            lines = raw.decode("utf-8", "replace").splitlines()
+            for number, line in enumerate(lines, 1):
+                if bool(re.search(r"\bWARNING\b", line, re.I)) != warnings_only:
+                    continue
+                for pattern, code, owner, gate in _RULES:
+                    if not pattern.search(line):
+                        continue
                     match = {"stream": stream_name, "line": number,
                              "text": line[:1000],
                              "log_sha256": hashlib.sha256(raw).hexdigest()}

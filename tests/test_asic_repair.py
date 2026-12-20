@@ -13,6 +13,7 @@ import pytest
 from core.backends.asic.repair import (
     AsicRepairError, classify_asic_failure, validate_replay,
 )
+from core.backends.asic.service import AsicService, Phase1ServiceError
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "docs" / "phase0" / "artifacts"
 
@@ -80,6 +81,45 @@ def test_memory_size_and_missing_macro_are_distinct():
         b"[ERROR ORD-2013] instance memory_bus_0/ram_0/lane_0 "
         b"LEF master fakeram7_1024x8 not found.\n")
     assert no_lef["code"] == "missing_macro_binding"
+
+
+def test_macro_service_classifies_pinned_synthesis_log(tmp_path: Path, monkeypatch):
+    results = tmp_path / "results"
+    results.mkdir()
+    log = results / "synth.log"
+    log.write_text("[WARNING ORD-2012] Liberty cell fakeram has no LEF master.\n"
+                   "[ERROR ORD-2013] instance ram LEF master fakeram not found.\n")
+    stdout = results / "stdout.log"
+    stderr = results / "stderr.log"
+    stdout.write_bytes(b"")
+    stderr.write_bytes(b"")
+    receipt = lambda path: {"path": str(path),
+                            "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    plan = {"stage": "asic", "plan_digest": "a" * 64,
+            "neutral_digest": "b" * 64, "argv": ["make", "synth"],
+            "results_dir": str(results), "expected_outputs": ["synth.log"]}
+    execution = {"status": "failed", "last_stage": "process",
+                 "stdout": receipt(stdout), "stderr": receipt(stderr),
+                 "artifacts": [receipt(log)]}
+    service = AsicService({"kind": "perf-phase1-catalog", "schema_version": "1.0.0",
+                           "state_root": str(tmp_path), "selections": {}})
+    monkeypatch.setattr(service, "get_job", lambda _: {"status": "failed",
+                        "plan": plan, "execution": execution})
+    monkeypatch.setattr(service, "get_result", lambda _: {})
+    job_dir = tmp_path / "failed-macro"
+    job_dir.mkdir()
+    (job_dir / "asic_inspection.json").write_text(
+        json.dumps({"asic_inspection_kind": "selected_macro_area"}))
+    diagnosis = service.classify_job("failed-macro")
+    assert diagnosis["code"] == "missing_macro_binding"
+    assert diagnosis["first_match"] == {
+        "stream": "synth.log", "line": 2,
+        "text": "[ERROR ORD-2013] instance ram LEF master fakeram not found.",
+        "log_sha256": receipt(log)["sha256"]}
+    assert diagnosis["repair_proposal"]["change_kind"] == "memory"
+    log.write_text(log.read_text() + "changed\n")
+    with pytest.raises(Phase1ServiceError, match="changed_log"):
+        service.classify_job("failed-macro")
 
 
 @pytest.mark.parametrize(("line", "code"), [

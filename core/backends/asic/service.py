@@ -314,10 +314,18 @@ class AsicService(Phase1Service):
         self.get_result(job_id)  # Verify all plan, log and report references first.
         last_stage = execution["last_stage"]
         stages = None
+        saved_logs = None
         inspection = self._state_root / job_id / "asic_inspection.json"
         if inspection.is_file():
             saved = json.loads(inspection.read_text(encoding="utf-8"))
-            if saved.get("asic_inspection_kind") != "selected_macro_area":
+            if saved.get("asic_inspection_kind") == "selected_macro_area":
+                macro_log = _pinned_relative_artifact(plan, execution, "synth.log")
+                if macro_log is not None:
+                    macro_record = next(item for item in execution["artifacts"]
+                                        if isinstance(item, Mapping)
+                                        and item.get("path") == str(macro_log))
+                    saved_logs = {"synth.log": _pinned_log(macro_record, "synth.log")}
+            else:
                 stages = capture_production_synthesis_stages(plan, execution)
                 if stages["coverage"] == "complete":
                     last_stage = (stages["stages"]["stopped_at"]
@@ -329,6 +337,7 @@ class AsicService(Phase1Service):
             stdout=_pinned_log(execution["stdout"], "stdout"),
             stderr=_pinned_log(execution["stderr"], "stderr"),
             execution_status=execution["status"],
+            saved_logs=saved_logs,
         )
         if stages is not None:
             diagnosis["synthesis_stages"] = stages
