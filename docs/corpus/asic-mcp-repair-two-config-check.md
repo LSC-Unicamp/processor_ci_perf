@@ -48,10 +48,7 @@ rejects changed bytes. It attributes the fatal LEF error ahead of a matching
 warning. One focused service test covers the diagnosis and changed-log
 rejection.
 
-**Remaining loop gap:** the exact selected-macro catalog currently admits
-only the successful macro profile. Its inspector rejects a record with
-`replay_of` and `reviewed_change`, so the MCP cannot yet execute a failed
-no-LEF job followed by a reviewed memory-only candidate. The ordinary ASIC
-inspector is likewise limited to the selected PicoRV32 final job. Thus this
-check verifies both selected successful paths and the missing-macro diagnosis
-path, but not end-to-end MCP repair or physical/timing equivalence.
+The later [reviewed FakeRAM replay](asic-mcp-fakeram-reviewed-replay.md) closes
+this selected macro catalog gap. The ordinary ASIC inspector remains limited
+to the selected PicoRV32 final job. Neither check establishes physical/timing
+equivalence or a general ASIC replay profile for other cores.

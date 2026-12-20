@@ -1,0 +1,4 @@
+# Diagnostic fixture: valid LEF library with no FakeRAM macro master.
+VERSION 5.7 ;
+BUSBITCHARS "[]" ;
+END LIBRARY

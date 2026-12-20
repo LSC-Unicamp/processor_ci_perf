@@ -343,7 +343,8 @@ class AsicService(Phase1Service):
             diagnosis["synthesis_stages"] = stages
         return diagnosis
 
-    def replay_job(self, job_id: str, target_id: str) -> dict[str, Any]:
+    def replay_job(self, job_id: str, target_id: str, *,
+                   candidate_catalog: str | Path | None = None) -> dict[str, Any]:
         """Start one catalogued, reviewed candidate in its own job directory."""
         original = self.get_job(job_id)
         original_plan = original.get("plan")
@@ -352,11 +353,15 @@ class AsicService(Phase1Service):
         proposed = self.classify_job(job_id).get("repair_proposal")
         if not isinstance(proposed, Mapping):
             raise Phase1ServiceError("no_repair_proposal", job_id)
-        record = self._selection("asic", target_id)
+        candidate_service = (self if candidate_catalog is None else
+                             type(self).from_file(candidate_catalog))
+        if candidate_service._state_root != self._state_root:
+            raise Phase1ServiceError("asic_replay_state_mismatch", target_id)
+        record = candidate_service._selection("asic", target_id)
         if record.get("replay_of") != job_id:
             raise Phase1ServiceError("unreviewed_replay", target_id)
         reviewed = record.get("reviewed_change")
-        candidate = self.plan_job("asic", target_id)
+        candidate = candidate_service.plan_job("asic", target_id)
         admission = validate_replay(proposed, original_plan,
                                     reviewed_change=reviewed,
                                     candidate_plan=candidate)
@@ -369,7 +374,7 @@ class AsicService(Phase1Service):
         if (kind == "target" and candidate.get("neutral_digest") != original_plan.get("neutral_digest")
                 or kind == "source" and candidate.get("target_digest") != original_plan.get("target_digest")):
             raise Phase1ServiceError("multiple_replay_changes", target_id)
-        selected = self.plan_asic(target_id)
+        selected = candidate_service.plan_asic(target_id)
         if selected["plan"] != candidate:
             raise Phase1ServiceError("candidate_plan_changed", target_id)
         status = start_planned_job(selected["plan"], prelaunch_receipts={

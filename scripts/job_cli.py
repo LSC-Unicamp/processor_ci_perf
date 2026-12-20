@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     replay = sub.add_parser("asic-replay")
     replay.add_argument("--job-id", required=True)
     replay.add_argument("--target", required=True)
+    replay.add_argument("--candidate-catalog")
     metrics_replay = sub.add_parser("metrics-replay")
     metrics_replay.add_argument("--job-id", required=True)
     metrics_replay.add_argument("--target", required=True)
@@ -68,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.operation == "asic-start":
             result = service.start_asic_job(args.target)
         elif args.operation == "asic-replay":
-            result = service.replay_job(args.job_id, args.target)
+            result = service.replay_job(
+                args.job_id, args.target, candidate_catalog=args.candidate_catalog)
         elif args.operation == "metrics-inspect":
             result = service.inspect_metrics_job(args.target)
         elif args.operation == "metrics-plan":

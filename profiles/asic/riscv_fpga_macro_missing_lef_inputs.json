@@ -1,0 +1,97 @@
+{
+  "expected_instances": 8,
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "kind": "perf-selected-riscv-fpga-macro-inputs",
+  "ordered_sources": [
+    {
+      "path": "src/spi.v",
+      "sha256": "57bd395e667d9bd384201787da8bf66cf2b818f4053553346e1ca93e5cb8e9f6"
+    },
+    {
+      "path": "src/peripherals.v",
+      "sha256": "5f8e4770b26f13c604a73aefe42981381ddc89a3ff0f59e3fb2acd41af6c34b9"
+    },
+    {
+      "path": "src/rom.v",
+      "sha256": "b20508831f5f76fcaf350a508fc8ce944141e8c7a09a1e27a781ffdf30aff8ac"
+    },
+    {
+      "path": "src/ram.v",
+      "sha256": "1ba64bccc2c147b3c25f13fee5b0f859f5e1d67fc4cdd74869d9537c49c0af30"
+    },
+    {
+      "path": "src/memory_bus.v",
+      "sha256": "64677319ec7715426a5da3835aec9d207102042a420855ef8559fc3455c24172"
+    },
+    {
+      "path": "src/ciscv.v",
+      "sha256": "4c442de07555eb9db5412153d7ec358da1604fa2664494b336390a7f98731656"
+    },
+    {
+      "path": "src/eeprom.v",
+      "sha256": "2bf954f493b09a98b052d462eded4d8251b31a6cf7718872f7136b00ae619754"
+    },
+    {
+      "path": "src/mandelbrot.v",
+      "sha256": "2d760760907224c8b741d4979e3a2ecd654dd0d1b8cd289396a4450d9c412903"
+    },
+    {
+      "path": "src/uart.v",
+      "sha256": "581f300c98e529f35f490bcc52cdd6cf722ffee038d396bdcf02cc05eb606cc6"
+    }
+  ],
+  "profile": "area_estimation_only",
+  "schema_version": "1.0.0",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "source_root": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source",
+  "staged": {
+    "candidate_patch": {
+      "scratch_path": "review/mandelbrot.patch",
+      "sha256": "c968df2203267388a67f11f3b4fecb9a0e9fbcf6ca622af47fcf6559ef7556b5",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/mandelbrot-front-end-candidate.patch"
+    },
+    "lef": {
+      "scratch_path": "views/fakeram7_1024x8.lef",
+      "sha256": "2f5cff5805ee93a0aa7566725243b6039ba93b57c493fa216f90bbe884073583",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/profiles/asic/fixtures/fakeram7_no_master.lef"
+    },
+    "liberty": {
+      "scratch_path": "views/fakeram7_1024x8.lib",
+      "sha256": "d25362533edba9f8eec72729267d393ce2d84b8d60f0ebabde4118593b077b32",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lib"
+    },
+    "make_template": {
+      "scratch_path": "template/openroad.mk",
+      "sha256": "e8ab3ae33c966587818b18c96dfc0b8f2623e7dd158b61066f44c68bbfe818a0",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/openroad.mk"
+    },
+    "mandelbrot": {
+      "scratch_path": "replacements/mandelbrot.v",
+      "sha256": "f0940ce5fb7cff830fd71c4703fcc84003ac920a544e442e11090f7c978059c0",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source-clocked-candidate/src/mandelbrot.v"
+    },
+    "rom": {
+      "scratch_path": "rom.txt",
+      "sha256": "5fbc9a32dfde6899b697ccc69d223cd9f8637562f795f034d0d6028bf6c9fd86",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/rom.txt"
+    },
+    "sdc": {
+      "scratch_path": "constraints/openroad.sdc",
+      "sha256": "c25840482bfc930ffd4dba7be3b3b0a531e892679471a705b296f843fb84f634",
+      "source_path": "/home/gabcro/Code/Processor_CI/processor_ci_perf/constraints/openroad.sdc"
+    },
+    "wrapper": {
+      "scratch_path": "replacements/ram.v",
+      "sha256": "8a2f6e23edb71574191734cd850ada535ab4f0cd708c491d0e97d1b684bbd83a",
+      "source_path": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/memory_wrapper.v"
+    }
+  },
+  "template_paths": {
+    "filelist": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/rtl.f",
+    "lef": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lef",
+    "liberty": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/handoff-clocked-area-lef/fakeram7_1024x8.lib",
+    "sdc": "/home/gabcro/.cache/processorci-perf/worktrees/phase2-macro/constraints/openroad.sdc",
+    "source_root": "/home/gabcro/.cache/processorci-perf/macro-riscv-neutral/source-clocked-candidate"
+  },
+  "top": "riscv"
+}

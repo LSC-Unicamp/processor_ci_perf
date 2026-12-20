@@ -1,4 +1,4 @@
-"""Build one fixed Phase 1 catalog record for the reviewed macro area job.
+"""Build exact catalogs for the selected macro area job and LEF repair probe.
 
 The catalog is operator-owned and generated source-only. Its command runs the
 reviewed Python runner copied to private scratch; clients cannot supply argv.
@@ -20,6 +20,8 @@ SELECTED_CONFIG = Path(
 CONFIG_SHA = "02e71d4b2c460b7208ae87ef3f0eba963819ef39648b41881a91225ba04df98d"
 TARGET_ID = "riscv-fpga-asap7-area"
 MANIFEST_SHA = "4d6799998f48c511b1d8cd5ab93674831124f13da874d4f9890de0edc4823c95"
+MISSING_LEF_MANIFEST_SHA = "42c7160cdb37b2fe9974139ad05b6314319ed792fe5d04fd3e1bcd0d3b6e4189"
+MISSING_LEF_SHA = "2f5cff5805ee93a0aa7566725243b6039ba93b57c493fa216f90bbe884073583"
 RUNNER_SHA = "679bcde435712e593c9ed75a1416f8ff35841e5f3ab05076e5cf72d1156df058"
 PROFILE_SHA = "b1263abea7a3beba6e3f9e1fd8645259092ad55fcb9e2b87ab2fe1defd979b77"
 INVENTORY = Path(
@@ -92,6 +94,30 @@ def build_selected_catalog(repo_root: Path, state_root: Path) -> dict[str, Any]:
                 ], "expected_metrics": []}}}
 
 
+def build_missing_lef_catalog(repo_root: Path, state_root: Path) -> dict[str, Any]:
+    """Select the same source and target with one deliberately absent LEF master."""
+    catalog = build_selected_catalog(repo_root, state_root)
+    repo = repo_root.resolve(strict=True)
+    original = json.loads((repo / "profiles/asic/riscv_fpga_macro_area_inputs.json").read_text())
+    missing_path = repo / "profiles/asic/riscv_fpga_macro_missing_lef_inputs.json"
+    lef_path = repo / "profiles/asic/fixtures/fakeram7_no_master.lef"
+    _pin(missing_path, MISSING_LEF_MANIFEST_SHA, "missing-master manifest")
+    _pin(lef_path, MISSING_LEF_SHA, "missing-master LEF")
+    missing = json.loads(missing_path.read_text())
+    lef = {"scratch_path": "views/fakeram7_1024x8.lef",
+           "source_path": str(lef_path), "sha256": MISSING_LEF_SHA}
+    if missing != {**original, "staged": {**original["staged"], "lef": lef}}:
+        raise MacroPlanError("missing-master manifest changed outside LEF")
+    record = catalog["selections"][f"asic:{TARGET_ID}"]
+    record["memory_profile_digest"] = MISSING_LEF_MANIFEST_SHA
+    for item in record["staged_inputs"]:
+        if item["scratch_path"] == "selected-inputs.json":
+            item.update(source_path=str(missing_path), source_sha256=MISSING_LEF_MANIFEST_SHA)
+        elif item["scratch_path"] == lef["scratch_path"]:
+            item.update(source_path=str(lef_path), source_sha256=MISSING_LEF_SHA)
+    return catalog
+
+
 def inspect_selected_macro_plan(record: Mapping[str, Any], plan: Mapping[str, Any],
                                 state_root: Path) -> dict[str, Any]:
     """Admit only the exact selected plan for a shared ASIC service route."""
@@ -99,8 +125,17 @@ def inspect_selected_macro_plan(record: Mapping[str, Any], plan: Mapping[str, An
             or record.get("asic_inspection_kind") != "selected_macro_area"):
         raise MacroPlanError("not a selected macro plan")
     repo = Path(record.get("target_root", ""))
-    selected = build_selected_catalog(repo, state_root)["selections"][f"asic:{TARGET_ID}"]
-    if dict(record) != selected:
+    digest = record.get("memory_profile_digest")
+    if digest == MANIFEST_SHA:
+        catalog = build_selected_catalog(repo, state_root)
+    elif digest == MISSING_LEF_MANIFEST_SHA:
+        catalog = build_missing_lef_catalog(repo, state_root)
+    else:
+        raise MacroPlanError("unreviewed macro memory selection")
+    selected = catalog["selections"][f"asic:{TARGET_ID}"]
+    replay_metadata = {"replay_of", "reviewed_change"}
+    if set(record) - set(selected) - replay_metadata or {
+            key: value for key, value in record.items() if key not in replay_metadata} != selected:
         raise MacroPlanError("macro catalog record changed")
     inputs = resolve_inputs(selected["config"], selected["target_profile"], "asic",
                             source_root=selected["source_root"],
@@ -115,5 +150,5 @@ def inspect_selected_macro_plan(record: Mapping[str, Any], plan: Mapping[str, An
         raise MacroPlanError("macro job plan changed")
     return {"status": "supported", "asic_inspection_kind": "selected_macro_area",
             "target_id": TARGET_ID, "plan_digest": expected["plan_digest"],
-            "manifest_digest": MANIFEST_SHA, "profile": "area_estimation_only",
+            "manifest_digest": digest, "profile": "area_estimation_only",
             "clock": expected["clock"], "limits": expected["limits"]}
