@@ -1,0 +1,105 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.1.0",
+  "config_key": "RISCuinho",
+  "name": "RISCuinho",
+  "folder": "RISCuinho",
+  "repository": "https://github.com/RISCuinho/core",
+  "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "reviewed_external_patch",
+        "review_status": "approved",
+        "base_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+        "diff": "diff --git a/src/DataBusControl.v b/src/DataBusControl.v\nindex fd347df..c67122c 100644\n--- a/src/DataBusControl.v\n+++ b/src/DataBusControl.v\n@@ -24,7 +24,10 @@ reg local_busy = 1'bx;\n reg local_rst;\n \n reg [31:0] memory [0:`DBC_RAM_SIZE];\n-reg [31:0] dbc_register;\n+reg [7:0] dbc_register;\n+// Reserved status bits are zero; only busy and the two exception bits exist.\n+wire [31:0] dbc_status = {24'b0, dbc_register[7], 5'b0,\n+                          dbc_register[1:0]};\n \n wire ram_addr_out = (addr_out >= `DBC_RAM_START       && addr_out <= `DBC_RAM_END) ||\n                     (addr_out >= `DBC_RAM_GLASS_START && addr_out <= `DBC_RAM_GLASS_END); \n@@ -50,7 +53,7 @@ assign data_out = dbc_register_addrs                                    ? // end\n                   \n                   (addr_out == `DBC_REGISTER_MISALIGNED_EXCEPTION_ADDR || // registrador desalinhamento\n                    addr_out == `DBC_REGISTER_EMPTY_ADDR_EXCPETION_ADDR) ?  // registrador endere\u00e7o vazio/invalido\n-                   dbc_register[31:0]                                   : \n+                   dbc_status                                           : \n                   \n                    32'b1                                   :  // default para registradores dbc \n \n@@ -78,10 +81,10 @@ end\n // pode se usar BRAM mas melhor que use a DRAM que acompanha a placa\n // se HUB75 tamb\u00e9m, j\u00e1 a TANG Nano preciso verificar.\n initial begin\n-   local_rst  <= 1'bx;\n-   busy       <= 1'bx;\n+   local_rst  = 1'bx;\n+   busy       = 1'bx;\n    \n-   ready      <= 1'b1;\n+   ready      = 1'b1;\n end\n \n always @(*) begin\n@@ -104,10 +107,6 @@ always @(posedge clk) begin\n    else if(!rst && ready && local_busy)begin\n       local_busy <= 1'b0;\n    end\n-end\n-\n-\n-always @(posedge clk) begin\n    if(!rst && ready && !local_busy && ram_addr_in)begin\n       if(wd) begin\n          local_busy <= 1'b1;\n@@ -122,7 +121,6 @@ always @(posedge clk) begin\n          $display(\"Memoria in 0h%08h <= 0h%08h\", local_ram_addr_in, memory[local_ram_addr_in]);\n       end\n    end\n-\n end\n \n `ifdef RISCUIN_DUMP\ndiff --git a/src/RISCuin.v b/src/RISCuin.v\nindex 8f89708..650538a 100644\n--- a/src/RISCuin.v\n+++ b/src/RISCuin.v\n@@ -5,6 +5,15 @@ module RISCuin(\n    input clk, rst, \n    output internal_rst,\n    output pc_end\n+`ifdef SIMULATION\n+   ,input [31:0] sim_instr_data,\n+   input [31:0] sim_data_in,\n+   output [31:0] sim_instr_addr,\n+   output [31:0] sim_data_addr,\n+   output [31:0] sim_data_out,\n+   output sim_data_we,\n+   output [3:0] sim_data_sel\n+`endif\n `ifdef RISCUIN_DUMP\n    ,input dump\n    ,output [`INSTR_ADDR_WIDTH-1:0] pc\n@@ -21,6 +30,8 @@ wire rb_ready, alu_sel, bus_ready, bus_w, bus_r, bus_busy, unsigned_value;\n wire [1:0]  bus_size;\n \n wire local_rst = rst | ~rb_ready;\n+// No internally generated reset source is implemented by this core.\n+assign internal_rst = 1'b0;\n \n wire branch_sel, jump_sel;\n \n@@ -51,7 +62,7 @@ reg pgm;\n wire [31:0] instr;\n \n initial begin\n-   pgm <= 1'b0;\n+   pgm = 1'b0;\n    //$monitor(\"Program Counter: %h\",pc_ext);\n end\n \n@@ -115,9 +126,14 @@ ProgramCountControlUnit #(.INSTR_ADDR_WIDTH(`INSTR_ADDR_WIDTH))\n    Mem\u00f3ria de programa\n    Este core usa Arquitetura Havard\n  */\n+`ifdef SIMULATION\n+assign instr = sim_instr_data;\n+assign sim_instr_addr = pc_ext;\n+`else\n ProgramMemory #(.INSTR_ADDR_WIDTH(`INSTR_ADDR_WIDTH)) \n                      prog_m(.clk(clk), \n                             .pc(pc), .pgm(pgm), .instr(instr));\n+`endif\n \n /* ########\n    Decodificador de instru\u00e7\u00f5es RV32I b\u00e1sico.\n@@ -165,6 +181,17 @@ IntegerBasicALU #(.DATA_WIDTH(`INTERNAL_DATA_WIDTH)) ib_alu(\n    emitindo uma exe\u00e7\u00e3o e gravando nos registradores de estados propriet\u00e1rios \n    criados por mim.\n  */\n+`ifdef SIMULATION\n+assign bus_ready = 1'b1;\n+assign bus_busy = 1'b0;\n+assign sim_data_addr = alu_out;\n+assign sim_data_out = data_in << (8*alu_out[1:0]);\n+assign sim_data_we = bus_w;\n+assign sim_data_sel = (bus_size == 2'b00 ? 4'b0001 :\n+                       bus_size == 2'b01 ? 4'b0011 : 4'b1111)\n+                      << alu_out[1:0];\n+assign data_out = sim_data_in >> (8*alu_out[1:0]);\n+`else\n DataBusControl data_m_ctl(\n                         .rst(local_rst),\n                         .clk(clk), \n@@ -177,6 +204,7 @@ DataBusControl data_m_ctl(\n                         , .dump(dump)\n `endif\n );\n+`endif // !SIMULATION\n \n \n /* ########\ndiff --git a/src/RegisterBank.v b/src/RegisterBank.v\nindex 392b0fd..bef0595 100644\n--- a/src/RegisterBank.v\n+++ b/src/RegisterBank.v\n@@ -23,7 +23,7 @@ initial\n begin\n    $display(\"Register Bank with %d registers\", SIZE);\n    idx = {BANK_WIDTH{1'b0}};\n-   ready <= 1'b0;\n+   ready = 1'b0;\n end\n \n wire [BANK_WIDTH:0] mux_idx_rd_sel = (rst && ready) || !ready ? idx : rd_sel;\n",
+        "diff_sha256": "4e8dc1b4f9207a71d44ae3626333af4cebcf83294ce43216234d8e0160f620f5",
+        "allowed_paths": [
+          "src/DataBusControl.v",
+          "src/RISCuin.v",
+          "src/RegisterBank.v"
+        ],
+        "touched_paths": [
+          "src/DataBusControl.v",
+          "src/RISCuin.v",
+          "src/RegisterBank.v"
+        ],
+        "before_sha256": {
+          "src/DataBusControl.v": "7ef304ddba04748396d95316b84127bce3aef600cd6000445aeea6c5a5fc77d6",
+          "src/RISCuin.v": "8472687b2b321283cb2f8ab22a1fcda261a710d3256c32341958d3a6811d4b64",
+          "src/RegisterBank.v": "18ef81ea849b010b7752e526182b186ff6d8a57328fdcd6a2da01c95597999fc"
+        },
+        "after_sha256": {
+          "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+          "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24",
+          "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d"
+        },
+        "selected_source_sha256": {
+          "src/BranchControlUnit.v": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934",
+          "src/DataBusControl.v": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc",
+          "src/InstructionDecoderCSO.v": "d5d91e0bc74851cbc987bc523664af67b7ef8e738506bbb016bce7e139bf04c4",
+          "src/InstructionDecoderRV32I.v": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2",
+          "src/IntegerBasicALU.v": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb",
+          "src/IVerilogInstructionTable.v": "700d1723cd0da677dceb58ad878b7ddf1675d0a5b8f60b1de08771fb2553ce24",
+          "src/ProgramCountControlUnit.v": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191",
+          "src/ProgramMemory.v": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d",
+          "src/RegisterBank.v": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d",
+          "src/RISCuin.v": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24",
+          "src/config.vh": "2c1c02fb48b813212ca2165297cd0c5439611cc9776b4b069547539d91c22951"
+        },
+        "consumed_headers": [
+          "src/config.vh"
+        ],
+        "source_budget": {
+          "max_bytes": 134217728,
+          "max_files": 2000
+        }
+      }
+    ]
+  },
+  "source_sets": {
+    "files": [
+      "src/BranchControlUnit.v",
+      "src/DataBusControl.v",
+      "src/InstructionDecoderCSO.v",
+      "src/InstructionDecoderRV32I.v",
+      "src/IntegerBasicALU.v",
+      "src/IVerilogInstructionTable.v",
+      "src/ProgramCountControlUnit.v",
+      "src/ProgramMemory.v",
+      "src/RegisterBank.v",
+      "src/RISCuin.v"
+    ],
+    "include_dirs": [
+      "src"
+    ],
+    "stages": {
+      "asic": {
+        "include": [],
+        "exclude": [
+          "src/InstructionDecoderCSO.v",
+          "src/IVerilogInstructionTable.v"
+        ]
+      },
+      "fpga_metrics": {
+        "include": [],
+        "exclude": [
+          "src/DataBusControl.v",
+          "src/InstructionDecoderCSO.v",
+          "src/IVerilogInstructionTable.v",
+          "src/ProgramMemory.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "RISCuin"
+  },
+  "tool_options": {
+    "fpga_metrics": {
+      "defines": [
+        "SIMULATION"
+      ]
+    }
+  }
+}

@@ -11,6 +11,7 @@ replaying a pinned job.
 | Optional MCP server | `python mcp_server.py --catalog CATALOG` | `python phase1_mcp.py --catalog CATALOG` |
 | Release inventory | `python scripts/inventory.py --help` | `python scripts/phase0_inventory.py --help` |
 | Selected ASIC catalog | `python -m scripts.asic_catalog --help` | `python -m scripts.phase2_asic_catalog --help` |
+| Selected real-core ASIC repair catalogs | `python -m scripts.build_selected_corpus_catalog --help` | direct script form also works |
 | VHDL metrics runner | `python -m scripts.vhdl_metrics_job --help` | `python -m scripts.phase3_vhdl_metrics_job --help` |
 
 The other scripts already have role-based names, including

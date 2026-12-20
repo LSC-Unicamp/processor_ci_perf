@@ -1,0 +1,57 @@
+{
+  "kind": "perf-selected-corpus-asic",
+  "schema_version": "1.0.0",
+  "core": "RISCuinho",
+  "top": "RISCuin",
+  "source_root": "/home/gabcro/.cache/processorci-perf/mcp-riscuinho-source",
+  "source_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+  "perf_root": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "sources": [
+    {
+      "path": "src/BranchControlUnit.v",
+      "sha256": "fba64bc9c6a16b00e4b1e201934dceb30b15763f02f4da2916b9a6383b070934"
+    },
+    {
+      "path": "src/DataBusControl.v",
+      "sha256": "ff3bfdfc6c6e410d9130f89aa61c0f21c2c3f817fb5cbf0d79aab8a7b0e8cccc"
+    },
+    {
+      "path": "src/InstructionDecoderRV32I.v",
+      "sha256": "90fcf844b4ddcabb03a65dbc587816e58bfcc0e3f41b3d36fe70c02366c857e2"
+    },
+    {
+      "path": "src/IntegerBasicALU.v",
+      "sha256": "357dd5633e18b4e6e545f3dc2b2ed95f7be1cb06662d8911147fecb1ce614acb"
+    },
+    {
+      "path": "src/ProgramCountControlUnit.v",
+      "sha256": "05bc06322283523b0d225ec3564a48309ad6018a8b854de2d6c622faef535191"
+    },
+    {
+      "path": "src/ProgramMemory.v",
+      "sha256": "d5b3fba5617ffee5e30606cd39919c9cb56870eac3d6ad041d9f3909e4c03b6d"
+    },
+    {
+      "path": "src/RegisterBank.v",
+      "sha256": "0ee729b94b3b6bd353041ebb1c2423ecd525f4926da1246f1b8e3d80ec174d0d"
+    },
+    {
+      "path": "src/RISCuin.v",
+      "sha256": "708aa104effcaf64b163acd119caeff3446a3075b4e7b85ff988f939d7c22b24"
+    }
+  ],
+  "headers": [
+    {
+      "path": "src/config.vh",
+      "sha256": "2c1c02fb48b813212ca2165297cd0c5439611cc9776b4b069547539d91c22951"
+    }
+  ],
+  "include_dirs": [
+    "src"
+  ],
+  "clock_port": "clk",
+  "timeout_seconds": 180,
+  "memory_limit": 18432,
+  "program_image": null
+}

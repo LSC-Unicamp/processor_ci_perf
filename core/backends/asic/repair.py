@@ -21,7 +21,7 @@ class AsicRepairError(ValueError):
 
 
 _RULES: tuple[tuple[re.Pattern[str], str, str, str], ...] = (
-    (re.compile(r"(?:can\s*not|cannot|failed to)\s+open\s+file.*\$(?:readmemh|readmemb)|\$(?:readmemh|readmemb).*?(?:missing|not found|no such file)", re.I),
+    (re.compile(r"(?:can\s*not|cannot|failed to)\s+open\s+file.*(?:\$(?:readmemh|readmemb)|\.hex\b)|\$(?:readmemh|readmemb).*?(?:missing|not found|no such file)", re.I),
      "readmem_image", "Perf", "stage_pinned_image_and_replay"),
     (re.compile(r"(?:unknown macro or compiler directive|duplicate definition of .*_pkg|top-level module .*unconnected interface port)", re.I),
      "frontend_profile", "Perf", "review_compilation_unit_and_source_profile"),

@@ -128,7 +128,8 @@ def _write_json(path: Path, value: Mapping[str, Any]) -> None:
 class AsicService(Phase1Service):
     def plan_job(self, stage: str, target_id: str) -> dict[str, Any]:
         record = self._selection(stage, target_id)
-        if stage != "asic" or record.get("asic_inspection_kind") == "selected_macro_area":
+        if stage != "asic" or record.get("asic_inspection_kind") in {
+                "selected_macro_area", "selected_corpus_synth"}:
             return super().plan_job(stage, target_id)
         inputs = self._resolve_inputs(stage, target_id)
         profile = inputs["target_profile"]
@@ -147,6 +148,10 @@ class AsicService(Phase1Service):
 
             return inspect_selected_macro_plan(
                 record, self.plan_job("asic", target_id), self._state_root)
+        if record.get("asic_inspection_kind") == "selected_corpus_synth":
+            from core.backends.asic.selected_corpus import inspect_selected_plan
+            return inspect_selected_plan(record, self.plan_job("asic", target_id),
+                                         self._state_root)
         if any(key not in record for key in ("asic_manifest", "phase0_receipt",
                                               "asic_manifest_sha256",
                                               "phase0_receipt_sha256")):
@@ -213,6 +218,10 @@ class AsicService(Phase1Service):
         if inspection.get("asic_inspection_kind") == "selected_macro_area":
             return _profiled_asic_result(
                 self._selected_macro_result(neutral, plan, execution, inspection),
+                plan, execution, inspection)
+        if inspection.get("asic_inspection_kind") == "selected_corpus_synth":
+            return _profiled_asic_result(
+                self._selected_corpus_result(neutral, plan, execution, inspection),
                 plan, execution, inspection)
         stages = capture_production_synthesis_stages(plan, execution)
         filelist = _pinned_artifact(plan, execution, "rtl.f")
@@ -303,6 +312,44 @@ class AsicService(Phase1Service):
                 "final_filelist_qualified": True,
                 "inspection": dict(inspection)}
 
+    def _selected_corpus_result(self, neutral: Mapping[str, Any],
+                                plan: Mapping[str, Any], execution: Mapping[str, Any],
+                                inspection: Mapping[str, Any]) -> dict[str, Any]:
+        """Qualify only a nonempty, zero-problem selected synthesis result."""
+        if execution.get("status") != "succeeded":
+            return {"job": dict(neutral), "asic": None,
+                    "measurement_status": "partial_or_failed",
+                    "final_filelist_qualified": False,
+                    "inspection": dict(inspection)}
+        top = inspection["top"]
+        names = ("rtl.f", "openroad.mk", "synth.log", "synth.time",
+                 f"reports/asap7/{top}/base/synth_check.txt",
+                 f"reports/asap7/{top}/base/synth_stat.txt",
+                 f"results/asap7/{top}/base/1_2_yosys.v")
+        artifacts = {name: _pinned_relative_artifact(plan, execution, name)
+                     for name in names}
+        if any(path is None for path in artifacts.values()):
+            raise Phase1ServiceError("missing_selected_synthesis_output", plan["job_id"])
+        from scripts.run_selected_corpus_asic import prepare
+        prepare(Path(plan["cwd"]))
+        check = artifacts[names[4]].read_text(encoding="utf-8")
+        stat = artifacts[names[5]].read_text(encoding="utf-8")
+        timing = artifacts["synth.time"].read_text(encoding="utf-8")
+        counts = re.findall(r"(?m)^\s*(\d+)\s+[0-9.E+]+ cells\s*$", stat)
+        if (len(re.findall(r"(?m)^Found and reported 0 problems\.\s*$", check)) != 1
+                or not counts or int(counts[-1]) <= 0
+                or len(re.findall(r"(?m)^\s*Exit status: 0\s*$", timing)) != 1):
+            raise Phase1ServiceError("selected_synthesis_unqualified", plan["job_id"])
+        measured = {"status": "measured_synthesis_only", "stage": "synth",
+                    "mapped_cells": int(counts[-1]),
+                    "timing": {"status": "unavailable", "reason": "synthesis_only"},
+                    "power": {"status": "unavailable", "reason": "no_activity"},
+                    "functional_equivalence": "unqualified"}
+        return {"job": dict(neutral), "asic": measured,
+                "measurement_status": "qualified_stage_result",
+                "final_filelist_qualified": True,
+                "inspection": dict(inspection)}
+
     def classify_job(self, job_id: str) -> dict[str, Any]:
         state = self.get_job(job_id)
         if state.get("status") not in {"succeeded", "failed", "timed_out", "unsupported"}:
@@ -318,7 +365,8 @@ class AsicService(Phase1Service):
         inspection = self._state_root / job_id / "asic_inspection.json"
         if inspection.is_file():
             saved = json.loads(inspection.read_text(encoding="utf-8"))
-            if saved.get("asic_inspection_kind") == "selected_macro_area":
+            if saved.get("asic_inspection_kind") in {
+                    "selected_macro_area", "selected_corpus_synth"}:
                 macro_log = _pinned_relative_artifact(plan, execution, "synth.log")
                 if macro_log is not None:
                     macro_record = next(item for item in execution["artifacts"]

@@ -1,0 +1,50 @@
+{
+  "kind": "perf-selected-corpus-asic",
+  "schema_version": "1.0.0",
+  "core": "e603_hbird",
+  "top": "e603_core_rams",
+  "source_root": "/home/gabcro/.cache/processorci-perf/mcp-e603-source",
+  "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "perf_root": "/home/gabcro/Code/Processor_CI/processor_ci_perf",
+  "image_id": "sha256:7aebc8b99f99d4d516b79edb7d0d39d2b1cb1fb6db412712bb550a7e1d697e2c",
+  "sources": [
+    {
+      "path": "design/tech/e603_hand_mux_bit.v",
+      "sha256": "e6a49b1897b37cd46da5e0bffd51a0f863d04adf38bcc1b7bafe94c03fc3cb48"
+    },
+    {
+      "path": "design/tech/e603_gnrl_tech_ram.v",
+      "sha256": "caa317be9119fed54560aca485ffbbc7c57e09cda4ac07507aa136050b82eb29"
+    },
+    {
+      "path": "design/tech/e603_gnrl_tech_sync.v",
+      "sha256": "ede499c7dbac699f08a5407e29d11977407d59d2c80097afc0f3162c2c2f34e1"
+    },
+    {
+      "path": "design/tech/e603_gnrl_tech_clkgate.v",
+      "sha256": "c9f7d68cb5b4b0324983afc1db00b032d0c01338e7ab4ed897f4bca299a8af2b"
+    },
+    {
+      "path": "design/core/e603_core_wrapper.v",
+      "sha256": "69a5ccc3034b07d6124bb6988dad7ddd8209e43a8dd97c112972e0610b96cf9e"
+    },
+    {
+      "path": "design/core/e603_core_rams.v",
+      "sha256": "f9d784f21dedd00afad3b77ac087d4b618cae9b280c6e5b50dfc13cd907361f8"
+    },
+    {
+      "path": "design/soc/e603_soc_misc.v",
+      "sha256": "4b76c0d48cc24add539fa6e296d1b978106e6c15bb453eba530935b6c2a022bb"
+    }
+  ],
+  "headers": [],
+  "include_dirs": [
+    "design/core",
+    "design/soc",
+    "design/tech"
+  ],
+  "clock_port": "core_clk_aon",
+  "timeout_seconds": 1950,
+  "memory_limit": 1048576,
+  "program_image": null
+}
