@@ -29,6 +29,22 @@ export ADDITIONAL_LEFS = $(PLATFORM_DIR)/{{ additional_lef_files | join(' \\\n\t
 export ADDITIONAL_LIBS = $(PLATFORM_DIR)/{{ additional_lib_files | join(' \\\n\t$(PLATFORM_DIR)/') }}
 {% endif %}
 
+{% if mem_macro_lefs %}
+export ADDITIONAL_LEFS += {{ mem_macro_lefs | join(' ') }}
+{% endif %}
+{% if mem_macro_libs %}
+export ADDITIONAL_LIBS += {{ mem_macro_libs | join(' ') }}
+{% endif %}
+{% if pdn_tcl %}
+export PDN_TCL = {{ pdn_tcl }}
+{% endif %}
+{% if routing_layer_adjustment %}
+export ROUTING_LAYER_ADJUSTMENT = {{ routing_layer_adjustment }}
+{% endif %}
+{% if detailed_route_end_iteration %}
+export DETAILED_ROUTE_END_ITERATION = {{ detailed_route_end_iteration }}
+{% endif %}
+
 export ABC_AREA           = 1
 export CORE_MARGIN        = {{ core_margin }}
 export MACRO_PLACE_HALO   = 3 3

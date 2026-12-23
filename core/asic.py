@@ -75,7 +75,20 @@ class OpenRoadFlow(ImplementationFlow):
             'synth_mock_large_memories': os.environ.get(
                 'SYNTH_MOCK_LARGE_MEMORIES', ''
             ),
+            'pdn_tcl': os.environ.get('RVB_PDN_TCL', ''),
+            'routing_layer_adjustment': os.environ.get('RVB_ROUTING_LAYER_ADJUSTMENT', ''),
+            'detailed_route_end_iteration': os.environ.get('RVB_DETAILED_ROUTE_END_ITERATION', ''),
+            'mem_macro_lefs': [],
+            'mem_macro_libs': [],
         }
+
+        if os.environ.get('RVB_MEM_MACROS') == '1':
+            for pair in os.environ.get('RVB_MEM_MACRO_VIEWS', '').split():
+                lef, separator, lib = pair.partition(';')
+                if not separator or not os.path.isfile(lef) or not os.path.isfile(lib):
+                    raise FileNotFoundError(f'incomplete FakeRAM view pair: {pair}')
+                context['mem_macro_lefs'].append(lef)
+                context['mem_macro_libs'].append(lib)
 
         write_template_to_file(self.env, 'openroad.j2', context, 'openroad.mk')
         print_green(
