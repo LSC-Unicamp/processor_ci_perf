@@ -15,6 +15,7 @@ from processor_ci_configuration_contracts import (
 
 from core.discovery.baseline import BaselineError, _check_revision, _check_tracked_sources, _prepared_pin
 from core.jobs.source_receipt import SourceReceiptError, capture_source_snapshot
+from core.jobs.discover_lineage import DiscoverLineageError, admit_discover_lineage
 
 
 _STAGE_BACKENDS = {
@@ -168,6 +169,9 @@ def resolve_inputs(
     source_root: str | Path, target_root: str | Path,
     generated_files: Mapping[str, str | Path] | None = None,
     catalog_path: str | Path | None = None,
+    discovery_report: str | Path | None = None,
+    discovery_report_sha256: str | None = None,
+    admitted_config_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Return a JSON-serializable receipt for one stage and exact target.
 
@@ -200,16 +204,43 @@ def resolve_inputs(
                      "frontend_version": target["frontend"]["version"]},
             consumer="perf",
         )
-        _check_tracked_sources(root, [*job.raw["rtl_files"], *(job.raw.get("source_files") or [])])
+        report_pins = (discovery_report, discovery_report_sha256, admitted_config_sha256)
+        if any(pin is not None for pin in report_pins) and not all(pin is not None for pin in report_pins):
+            raise Phase1InputError("incomplete_discover_pin", "$.discovery_report")
+        lineage = None
+        if discovery_report is not None:
+            source_sets = raw.get("source_sets")
+            if not isinstance(source_sets, Mapping):
+                raise Phase1InputError("invalid_discover_selection", "$.source_sets")
+            lineage = admit_discover_lineage(
+                discovery_report, discovery_report_sha256, admitted_config_sha256,
+                source_root=root, source_revision=revision,
+                rtl_files=job.raw["rtl_files"],
+                authored_files=job.raw.get("source_files") or [],
+                base_rtl_files=source_sets.get("files"),
+            )
+        admitted = set(lineage["generated_files"]) if lineage else set()
+        if lineage:
+            listing = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached"],
+                                     capture_output=True, check=False)
+            if listing.returncode:
+                raise Phase1InputError("tracked_source_listing_failed", str(root))
+            tracked = set(listing.stdout.decode("utf-8", "surrogateescape").rstrip("\0").split("\0"))
+            selected_untracked = set(job.raw["rtl_files"]) - tracked
+            if selected_untracked != admitted:
+                raise Phase1InputError("discover_selection_mismatch", "$.rtl_files")
+        _check_tracked_sources(root, [name for name in job.raw["rtl_files"] if name not in admitted]
+                               + (job.raw.get("source_files") or []))
         snapshot = capture_source_snapshot(
             job.raw, source_root=root, target_assets=assets,
             generated_files=generated_files,
         )
         _revision(root, revision, prepared)
-    except (ContractError, BaselineError, SourceReceiptError, KeyError, OSError) as exc:
+    except (ContractError, BaselineError, SourceReceiptError, DiscoverLineageError,
+            KeyError, OSError) as exc:
         if isinstance(exc, ContractError):
             raise Phase1InputError(exc.code, exc.path) from exc
-        if isinstance(exc, (BaselineError, SourceReceiptError)):
+        if isinstance(exc, (BaselineError, SourceReceiptError, DiscoverLineageError)):
             raise Phase1InputError(exc.code, getattr(exc, "path", str(exc).partition(": ")[2])) from exc
         raise Phase1InputError("invalid_neutral_job", str(config_path)) from exc
     return {
@@ -220,12 +251,13 @@ def resolve_inputs(
         "generated_files": {k: str(v) for k, v in (generated_files or {}).items()},
         "catalog_path": str(Path(catalog_path).resolve()) if catalog_path else None,
         "catalog_sha256": catalog_sha,
+        "discover_lineage": lineage,
         "effective_job": job.raw, "effective_job_digest": job.digest,
         "target_profile": target, "target_profile_digest": canonical_digest(target),
         "target_assets": {k: str(v) for k, v in assets.items()},
         "source_snapshot": snapshot,
         "input_digest": canonical_digest({"job": job.digest, "target": canonical_digest(target),
-                                           "source": snapshot}),
+                                           "source": snapshot, "discover_lineage": lineage}),
     }
 
 
@@ -234,13 +266,19 @@ def verify_inputs(
     stage: str, *, source_root: str | Path, target_root: str | Path,
     generated_files: Mapping[str, str | Path] | None = None,
     catalog_path: str | Path | None = None,
+    discovery_report: str | Path | None = None,
+    discovery_report_sha256: str | None = None,
+    admitted_config_sha256: str | None = None,
 ) -> None:
     """Recheck all selected bytes and reject drift before a launch."""
     if not isinstance(saved, Mapping) or saved.get("kind") != "perf-phase1-inputs":
         raise Phase1InputError("invalid_input_receipt", "$.kind")
     actual = resolve_inputs(config_path, target_profile_path, stage,
                             source_root=source_root, target_root=target_root,
-                            generated_files=generated_files, catalog_path=catalog_path)
+                            generated_files=generated_files, catalog_path=catalog_path,
+                            discovery_report=discovery_report,
+                            discovery_report_sha256=discovery_report_sha256,
+                            admitted_config_sha256=admitted_config_sha256)
     for field, code in (("config_sha256", "neutral_config_changed"),
                         ("profile_sha256", "target_profile_changed"),
                         ("catalog_sha256", "catalog_changed"),

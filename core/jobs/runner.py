@@ -217,7 +217,10 @@ def _verify_input_bytes(inputs: Mapping[str, Any]) -> None:
                       inputs["stage"], source_root=inputs["source_root"],
                       target_root=inputs["target_root"],
                       generated_files=inputs.get("generated_files"),
-                      catalog_path=inputs.get("catalog_path"))
+                      catalog_path=inputs.get("catalog_path"),
+                      discovery_report=(inputs.get("discover_lineage") or {}).get("path"),
+                      discovery_report_sha256=(inputs.get("discover_lineage") or {}).get("sha256"),
+                      admitted_config_sha256=(inputs.get("discover_lineage") or {}).get("config_sha256"))
     except (Phase1InputError, KeyError, TypeError, OSError) as exc:
         raise JobError("input_changed", str(exc)) from exc
     snapshot = inputs["source_snapshot"]

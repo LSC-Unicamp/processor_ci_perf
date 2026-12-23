@@ -86,6 +86,10 @@ class Phase1Service:
             generated_files=record.get("generated_files"),
             catalog_path=_path(record["source_catalog"], "source_catalog")
             if record.get("source_catalog") else None,
+            discovery_report=_path(record["discovery_report"], "discovery_report")
+            if record.get("discovery_report") else None,
+            discovery_report_sha256=record.get("discovery_report_sha256"),
+            admitted_config_sha256=record.get("admitted_config_sha256"),
         )
         if receipt.get("target_profile", {}).get("target_id") != target_id:
             raise Phase1ServiceError("target_id_mismatch", target_id)
@@ -124,6 +128,10 @@ class Phase1Service:
             generated_files=record.get("generated_files"),
             catalog_path=_path(record["source_catalog"], "source_catalog")
             if record.get("source_catalog") else None,
+            discovery_report=_path(record["discovery_report"], "discovery_report")
+            if record.get("discovery_report") else None,
+            discovery_report_sha256=record.get("discovery_report_sha256"),
+            admitted_config_sha256=record.get("admitted_config_sha256"),
         )
         return start_job(plan)
 
