@@ -1,6 +1,7 @@
 # core/asic.py
 import os
 import re
+import json
 from core import ensure_env
 from typing import Any, Dict
 
@@ -197,17 +198,16 @@ class OpenRoadFlow(ImplementationFlow):
                         seq_area = float(seq_match.group(1))
 
         # Hierarchical Yosys statistics contain one "Chip area for module"
-        # line per module; the last one is often a leaf, not the chip. The
-        # routed OpenROAD finish report includes the full placed design and
-        # macro area, so use that measurement for the Chip,Total CSV row.
-        if os.path.exists(finish_timing):
-            with open(finish_timing, 'r') as f:
-                finish_text = f.read()
-            finish_area = re.search(
-                r'^Design area\s+([0-9]*\.?[0-9]+)\s+um\^2',
-                finish_text, re.MULTILINE)
-            if finish_area:
-                chip_area = float(finish_area.group(1))
+        # line per module; the last one is often a leaf, not the chip. ORFS
+        # writes its placed total, including macros, to the final metrics JSON.
+        final_metrics_path = (
+            f'logs/{self.technology}/{self.top_module}/base/6_report.json')
+        if os.path.exists(final_metrics_path):
+            with open(final_metrics_path, 'r') as f:
+                final_metrics = json.load(f)
+            placed_area = final_metrics.get('finish__design__instance__area')
+            if isinstance(placed_area, (int, float)) and placed_area > 0:
+                chip_area = float(placed_area)
 
         # --- PRINT RESULTS ---
         print_green("\nClock Information:")
