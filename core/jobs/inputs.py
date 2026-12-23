@@ -243,6 +243,9 @@ def resolve_inputs(
         if isinstance(exc, (BaselineError, SourceReceiptError, DiscoverLineageError)):
             raise Phase1InputError(exc.code, getattr(exc, "path", str(exc).partition(": ")[2])) from exc
         raise Phase1InputError("invalid_neutral_job", str(config_path)) from exc
+    digest_payload = {"job": job.digest, "target": canonical_digest(target), "source": snapshot}
+    if lineage is not None:
+        digest_payload["discover_lineage"] = lineage
     return {
         "kind": "perf-phase1-inputs", "schema_version": "1.0.0", "stage": stage,
         "config_path": str(Path(config_path).resolve()), "config_sha256": config_sha,
@@ -251,13 +254,12 @@ def resolve_inputs(
         "generated_files": {k: str(v) for k, v in (generated_files or {}).items()},
         "catalog_path": str(Path(catalog_path).resolve()) if catalog_path else None,
         "catalog_sha256": catalog_sha,
-        "discover_lineage": lineage,
+        **({"discover_lineage": lineage} if lineage is not None else {}),
         "effective_job": job.raw, "effective_job_digest": job.digest,
         "target_profile": target, "target_profile_digest": canonical_digest(target),
         "target_assets": {k: str(v) for k, v in assets.items()},
         "source_snapshot": snapshot,
-        "input_digest": canonical_digest({"job": job.digest, "target": canonical_digest(target),
-                                           "source": snapshot, "discover_lineage": lineage}),
+        "input_digest": canonical_digest(digest_payload),
     }
 
 
