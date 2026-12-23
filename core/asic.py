@@ -196,6 +196,19 @@ class OpenRoadFlow(ImplementationFlow):
                     if seq_match:
                         seq_area = float(seq_match.group(1))
 
+        # Hierarchical Yosys statistics contain one "Chip area for module"
+        # line per module; the last one is often a leaf, not the chip. The
+        # routed OpenROAD finish report includes the full placed design and
+        # macro area, so use that measurement for the Chip,Total CSV row.
+        if os.path.exists(finish_timing):
+            with open(finish_timing, 'r') as f:
+                finish_text = f.read()
+            finish_area = re.search(
+                r'^Design area\s+([0-9]*\.?[0-9]+)\s+um\^2',
+                finish_text, re.MULTILINE)
+            if finish_area:
+                chip_area = float(finish_area.group(1))
+
         # --- PRINT RESULTS ---
         print_green("\nClock Information:")
         for clk, info in clock_info.items():
