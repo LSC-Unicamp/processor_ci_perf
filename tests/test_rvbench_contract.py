@@ -75,22 +75,32 @@ def test_ihp_pdn_ring_receives_sufficient_die_margin(tmp_path, monkeypatch):
 def test_asic_requests_reports_without_gds(tmp_path, monkeypatch):
     from core import asic
 
+    monkeypatch.chdir(tmp_path)
     flow_root = tmp_path / "orfs"
     (flow_root / "flow").mkdir(parents=True)
     (flow_root / "flow/Makefile").write_text("finish:\n\t@true\n")
     monkeypatch.setitem(asic.TOOLCHAINS_INSTALL_PATH, "openroad", str(flow_root))
     commands = []
     monkeypatch.setattr(asic, "run_cmd", lambda command: commands.append(command))
+    canonical = tmp_path / "results/asap7/core/base/1_1_yosys_canonicalize.rtlil"
+    canonical.parent.mkdir(parents=True)
+    canonical.write_text("module \\core\nend\n")
+    monkeypatch.setattr(asic, "run_live_design_gate",
+                        lambda **kwargs: {"rtlil_sha256": asic.hashlib.sha256(
+                            canonical.read_bytes()).hexdigest()})
+    monkeypatch.setattr(asic, "capture_synthesis_stages",
+                        lambda *_args: {"schema_version": 1})
     flow = OpenRoadFlow(
         technology="asap7", project_files=[], constraint_file="default",
         top_module="core", include_dirs=[], env=_environment(),
     )
     flow.run_tool()
-    assert commands == [[
-        "make", f"--file={flow_root / 'flow/Makefile'}",
-        "DESIGN_CONFIG=openroad.mk", "check-yosys", "check-openroad",
-        "synth", "floorplan", "place", "cts", "route", "do-finish",
-    ]]
+    base = ["make", f"--file={flow_root / 'flow/Makefile'}", "DESIGN_CONFIG=openroad.mk"]
+    assert commands == [
+        [*base, "check-yosys", "check-openroad",
+         "results/asap7/core/base/1_1_yosys_canonicalize.rtlil"],
+        [*base, "synth", "floorplan", "place", "cts", "route", "do-finish"],
+    ]
 
 
 def test_fpga_includes_and_flags_reach_one_compilation_unit(tmp_path, monkeypatch):
