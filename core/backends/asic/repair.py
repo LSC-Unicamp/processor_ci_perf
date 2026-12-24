@@ -91,6 +91,12 @@ def classify_asic_failure(*, plan_digest: str, input_digest: str,
         for stream_name, raw in streams:
             lines = raw.decode("utf-8", "replace").splitlines()
             for number, line in enumerate(lines, 1):
+                # A Python launcher's exception includes the entire make argv.
+                # Words such as floorplan and route in that argv describe
+                # requested stages, not the stage which failed.  Use the
+                # underlying tool log to classify the failure instead.
+                if line.startswith("subprocess.CalledProcessError:"):
+                    continue
                 if bool(re.search(r"\bWARNING\b", line, re.I)) != warnings_only:
                     continue
                 for pattern, code, owner, gate in _RULES:

@@ -1,0 +1,16 @@
+{
+  "kind": "perf-asic-memory-review",
+  "schema_version": "1.0.0",
+  "scope": "exploratory_synthesis_only",
+  "config_key": "spinalhdl_vexriscv",
+  "config_sha256": "e8e0e3fb8d4987a27853dd688710e1b45c3b7877893b95b4fa494645b3af2067",
+  "source_revision": "baf7dc82f855eddaf5b0a20a6802c526f127e38a",
+  "source_sha256": "23a5b77354176ac1a0e55cb2062304566a8bcf617c07d48f6fb4d209ed5a21b5",
+  "top": "VexRiscv",
+  "failed_job_id": "731a1062707860334ebb2ab0a5a59577e6bb51d7bbf232b42bef501a1bddc3a4",
+  "failed_plan_digest": "049f65c9a9cf4a584251f2db0384eca58debbfa990b79f3a88e4a522bda70f59",
+  "failed_stdout_sha256": "b7036a43687ed5ac43f1ca206dfe85f7174a619e0db8a0d749c00fc91bc24390",
+  "largest_memory_bits": 32768,
+  "total_memory_bits": 71168,
+  "synth_memory_max_bits": 131072
+}

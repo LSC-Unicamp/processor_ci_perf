@@ -86,6 +86,22 @@ PROFILES = {
         "total_memory_bits": 71168,
         "synth_memory_max_bits": 131072,
     },
+    "spinalhdl_vexriscv": {
+        # URL-only generated RTL at baf7dc8, independently pinned to its
+        # Discover-published stage config and the failed ORFS memory summary.
+        # This is a new source identity, separate from the older VexRiscv row.
+        "config_sha256": "e8e0e3fb8d4987a27853dd688710e1b45c3b7877893b95b4fa494645b3af2067",
+        "config_semantic_sha256": "4f44c69a9e1a6dccde322755a4a686e8a5818fd24d887c863e337f838b1d0134",
+        "source_revision": "baf7dc82f855eddaf5b0a20a6802c526f127e38a",
+        "top": "VexRiscv",
+        "source_digest": "f570b0d77fe4e2f01b36e9b1beeaf3a4d6c5c76d20047e1fa2356fee8005c258",
+        "yosys_log_sha256": "b7036a43687ed5ac43f1ca206dfe85f7174a619e0db8a0d749c00fc91bc24390",
+        "largest_memory_bits": 32768,
+        "total_memory_bits": 71168,
+        "synth_memory_max_bits": 131072,
+        "clock_port": "clk",
+        "evidence": "docs/asic-url-vex-memory-review.md",
+    },
     "cva6": {
         "config_sha256": "61f125a69b3eb6e236f134cbfda1a12901ecf5699e6f606731f3eb46200a6c18",
         "config_semantic_sha256": "b6f4c44d25e7becad379e6c2ece0bcfaf5494617efef685faf138fa41ce61633",
@@ -141,10 +157,12 @@ def select_memory_profile(row: Mapping, config: Mapping, source: Path,
     expected = PROFILES.get(key)
     if expected is None:
         raise MemoryProfileError("no_reviewed_memory_profile")
+    config_top = (config.get("elaboration", {}).get("top")
+                  if config.get("kind") == "core-config" else config.get("top_module"))
     if (row.get("config_sha256") != expected["config_sha256"]
             or row.get("source_revision") != expected["source_revision"]
             or row.get("top_module") != expected["top"]
-            or config.get("top_module") != expected["top"]):
+            or config_top != expected["top"]):
         raise MemoryProfileError("memory_profile_identity_drift")
     config_digest = hashlib.sha256(json.dumps(config, sort_keys=True,
                                                separators=(",", ":")).encode()).hexdigest()

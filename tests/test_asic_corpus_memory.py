@@ -68,6 +68,18 @@ def test_memory_profile_rejects_unreviewed_and_changed_inputs(tmp_path, monkeypa
         memory.select_memory_profile(row, config, source, names)
 
 
+def test_reviewed_memory_limit_accepts_pinned_neutral_top(tmp_path, monkeypatch):
+    source, row, _config, names = _profile(tmp_path, monkeypatch, "sample")
+    neutral = {"kind": "core-config", "elaboration": {"top": "top"},
+               "source_sets": {"files": names}}
+    memory.PROFILES["sample"]["config_semantic_sha256"] = _digest(neutral)
+    assert memory.select_memory_profile(row, neutral, source, names)[
+        "synth_memory_max_bits"] == "8192"
+    neutral["elaboration"]["top"] = "other"
+    with pytest.raises(memory.MemoryProfileError, match="memory_profile_identity_drift"):
+        memory.select_memory_profile(row, neutral, source, names)
+
+
 def test_target_library_is_separate_from_neutral_core_list(tmp_path, monkeypatch):
     source, row, config, names = _profile(tmp_path, monkeypatch,
                                           "e603_hbird", target=True)

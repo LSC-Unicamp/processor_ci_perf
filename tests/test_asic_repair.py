@@ -83,6 +83,21 @@ def test_memory_size_and_missing_macro_are_distinct():
     assert no_lef["code"] == "missing_macro_binding"
 
 
+def test_tool_memory_error_precedes_launcher_command_traceback():
+    result = classify_asic_failure(
+        plan_digest="a" * 64, input_digest="b" * 64,
+        argv=["make", "synth", "floorplan", "route"], last_stage="process",
+        stdout=(b"- SYNTH_MEMORY_MAX_BITS: 4096\n- Status: FAIL\n"
+                b"Error: Synthesized memory size 4096 exceeds SYNTH_MEMORY_MAX_BITS\n"),
+        stderr=(b"subprocess.CalledProcessError: Command '['make', 'synth', "
+                b"'floorplan', 'route']' returned non-zero exit status 2.\n"),
+        execution_status="failed",
+    )
+    assert result["code"] == "memory_size_limit"
+    assert result["owner"] == "Perf"
+    assert result["repair_proposal"]["change_kind"] == "memory"
+
+
 def test_macro_service_classifies_pinned_synthesis_log(tmp_path: Path, monkeypatch):
     results = tmp_path / "results"
     results.mkdir()
